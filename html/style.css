@@ -360,3 +360,49 @@ html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b183
     background: var(--vidro); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--linha); }
   html.foco .aa-pop { left: auto; right: 0; }
 }
+
+/* ====================  Dicas em camadas  ==================== */
+.ltx_theorem.camada { display: none; }
+.ltx_theorem.camada.aberta { display: block; margin: .7rem 0 0; padding: .6rem .85rem; border: 0 !important; border-left: 3px solid #d9a42b !important;
+  border-radius: 0 10px 10px 0; background: rgba(217,164,43,.09); font-size: .95em; }
+.ltx_theorem_respostaT.camada.aberta { border-left-color: #2e9e5b !important; background: rgba(46,158,91,.08); }
+.ltx_theorem.camada > .ltx_title_theorem { font: 700 .78rem system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #a8760d; margin-bottom: .2rem; }
+.ltx_theorem_respostaT.camada > .ltx_title_theorem { color: #23794a; }
+.ltx_theorem_dicaT.camada .ltx_tag_theorem[data-n]::after { content: " " attr(data-n); }
+html[data-tema="escuro"] .ltx_theorem.camada > .ltx_title_theorem { color: #f0c463; }
+html[data-tema="escuro"] .ltx_theorem_respostaT.camada > .ltx_title_theorem { color: #7fdc8c; }
+.dicas-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-top: .8rem; font-family: system-ui, sans-serif; }
+.dicas-bar[hidden] { display: none; }
+.dicas-btn { border: 1px solid #d9a42b; background: transparent; color: #a8760d; border-radius: 999px; padding: .42rem .95rem; font: 600 .82rem system-ui, sans-serif; cursor: pointer; }
+.dicas-btn::before { content: "\1F4A1  " attr(data-l); }
+.dicas-btn.armado { background: #d9a42b; color: #fff; }
+.dicas-btn:disabled { opacity: .6; cursor: default; }
+html[data-tema="escuro"] .dicas-btn { color: #f0c463; }
+html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
+.dicas-info { font-size: .78rem; color: var(--muted); }
+.dicas-info::before { content: attr(data-l); }
+@media print { .ltx_theorem.camada, .dicas-bar { display: none !important; } }
+
+/* ====================  Modo estudo  ==================== */
+.aa-pop { flex-wrap: wrap; }
+.aa-estudo { flex-basis: 100%; margin-top: .3rem; font-size: .9rem !important; }
+.estudo-fundo { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,.4); }
+.estudo-caixa { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 121; width: min(24rem, calc(100% - 2rem)); box-sizing: border-box;
+  padding: 1.2rem 1.2rem 1rem; border-radius: 18px; background: var(--bg); color: var(--texto); box-shadow: 0 12px 40px rgba(0,0,0,.35); font-family: system-ui, sans-serif; }
+.estudo-caixa h3 { margin: 0 0 .4rem; font-size: 1.15rem; color: var(--cor); }
+.estudo-caixa p { margin: 0 0 .9rem; font-size: .9rem; line-height: 1.45; }
+.estudo-ops { display: flex; gap: .5rem; margin-bottom: .9rem; }
+.estudo-ops button { flex: 1; padding: .7rem .3rem; border: 0; border-radius: 12px; background: var(--acc); color: #fff; font: 700 .92rem system-ui, sans-serif; cursor: pointer; }
+.estudo-nota { font-size: .8rem !important; color: var(--muted); }
+.estudo-cancela { display: block; margin: 0 auto; border: 0; background: none; color: var(--muted); font: 600 .88rem system-ui, sans-serif; padding: .4rem .8rem; cursor: pointer; }
+.estudo-pill { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 85; display: flex; align-items: center; gap: .5rem;
+  padding: .3rem .3rem .3rem .85rem; border-radius: 999px; background: var(--cor); color: var(--bg); font: 600 .85rem system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  font-variant-numeric: tabular-nums; opacity: .92; }
+.estudo-pill button { border: 0; border-radius: 999px; padding: .35rem .75rem; background: rgba(127,127,127,.35); color: inherit; font: inherit; cursor: pointer; }
+.estudo-pill.fim { background: #2e9e5b; color: #fff; }
+@media (max-width: 63.99rem) {
+  html.estudo .ltx_page_navbar { transition: transform .25s ease; }
+  html.estudo.nav-oculta .ltx_page_navbar { transform: translateY(-100%); }
+  html.estudo.nav-oculta .progresso { top: 0; }
+}
+@media print { .estudo-pill { display: none !important; } }

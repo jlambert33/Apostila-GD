@@ -61,6 +61,8 @@
       fer.appendChild(bFoco); fer.appendChild(bNav); fer.appendChild(bBusca); fer.appendChild(bAa); fer.appendChild(bTema);
 
       var pop = el("div", "aa-pop", '<button type="button" data-d="-1" aria-label="Diminuir">A−</button><span class="aa-v"></span><button type="button" data-d="1" aria-label="Aumentar">A+</button>');
+      var bEst = el("button", "aa-estudo", "Modo estudo"); bEst.type = "button"; pop.appendChild(bEst);
+      bEst.addEventListener("click", function (e) { e.stopPropagation(); pop.hidden = true; escolheEstudo(); });
       pop.hidden = true; fer.appendChild(pop);
       nav.appendChild(fer);
 
@@ -80,6 +82,7 @@
       pop.addEventListener("click", function (e) {
         var b = e.target.closest("button[data-d]"); if (b) setFs(fs() + 0.06 * parseInt(b.getAttribute("data-d"), 10));
         if (e.target.classList.contains("aa-v")) setFs(1);
+        if (e.target.classList.contains("aa-estudo")) return;
       });
       bAa.addEventListener("click", function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; });
       document.addEventListener("click", function (e) { if (!pop.hidden && !pop.contains(e.target)) pop.hidden = true; });
@@ -112,7 +115,7 @@
     });
 
     /* ===== copiar link de teoremas e seções ===== */
-    document.querySelectorAll(".ltx_page_content .ltx_theorem[id], .ltx_page_content section[id] > h2, .ltx_page_content section[id] > h3").forEach(function (alvo) {
+    document.querySelectorAll(".ltx_page_content .ltx_theorem[id]:not(.ltx_theorem_dicaT):not(.ltx_theorem_respostaT), .ltx_page_content section[id] > h2, .ltx_page_content section[id] > h3").forEach(function (alvo) {
       var cont = alvo.matches(".ltx_theorem") ? alvo : alvo.parentNode;
       var id = cont.id; if (!id) return;
       var b = el("button", "link-btn", '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.2-1.2"/></svg>');
@@ -151,7 +154,7 @@
       fechaPrevia(); limpaSel();
       var clone = alvo.cloneNode(true);
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
-      clone.querySelectorAll(".link-btn, .feito-grp, .feito-btn").forEach(function (n) { n.remove(); });
+      clone.querySelectorAll(".link-btn, .feito-grp, .feito-btn, .dicas-bar, .ltx_theorem_dicaT, .ltx_theorem_respostaT").forEach(function (n) { n.remove(); });
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
       var topo = el("div", "previa-topo", (voltar ? '<button type="button" class="previa-volta" aria-label="Voltar">←</button>' : '') + '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">Ir para ↗</a><button type="button" class="previa-x" aria-label="Fechar">×</button>');
       topo.querySelector(".previa-rot").textContent = rotulo;
@@ -396,6 +399,127 @@
       bd.addEventListener("click", function (e) { alterna("d", e); });
       pinta();
       (ex.querySelector(".ltx_title_theorem") || ex).appendChild(g);
+    });
+
+
+    /* ===== modo estudo: tela cheia, tela acesa, barra que some ao rolar e temporizador.
+       Um site não consegue silenciar as notificações do sistema: só lembramos o leitor. ===== */
+    var sess = null, wl = null, tSess, focoAntes = false;
+    function lerSess() { try { return JSON.parse(LS.get("gd-estudo") || "null"); } catch (e) { return null; } }
+    function telaCheia() { var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
+    function pedeWL() { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request("screen").then(function (x) { wl = x; x.addEventListener("release", function () { wl = null; }); }, function () {}); } catch (e) {} }
+    function escolheEstudo() {
+      if (document.querySelector(".estudo-caixa")) return;
+      var fundo = el("div", "estudo-fundo"), cx = el("div", "estudo-caixa",
+        '<h3>Modo estudo</h3><p>Tela cheia, menos distrações e a tela sempre acesa. A barra do topo some ao rolar e volta ao rolar para cima.</p>' +
+        '<div class="estudo-ops"><button type="button" data-m="25">25 min</button><button type="button" data-m="50">50 min</button><button type="button" data-m="0">Sem tempo</button></div>' +
+        '<p class="estudo-nota">Para silenciar as notificações, ative o <b>Não perturbe</b> do celular. O site não consegue fazer isso sozinho.</p>' +
+        '<button type="button" class="estudo-cancela">Cancelar</button>');
+      cx.setAttribute("role", "dialog");
+      function fecha() { fundo.remove(); cx.remove(); }
+      fundo.onclick = fecha; cx.querySelector(".estudo-cancela").onclick = fecha;
+      cx.querySelectorAll("[data-m]").forEach(function (x) {
+        x.onclick = function () {
+          var m = parseInt(x.getAttribute("data-m"), 10);
+          LS.set("gd-estudo", JSON.stringify({ ini: Date.now(), fim: m ? Date.now() + m * 60000 : 0, min: m }));
+          fecha(); telaCheia(); iniciaEstudo();
+        };
+      });
+      document.body.appendChild(fundo); document.body.appendChild(cx);
+    }
+    function iniciaEstudo() {
+      sess = lerSess(); if (!sess) return;
+      if (sess.fim && sess.fim < Date.now() - 10 * 60000) { LS.set("gd-estudo", "null"); sess = null; return; }
+      focoAntes = root.classList.contains("foco");
+      root.classList.add("estudo"); if (wide) root.classList.add("foco");
+      pedeWL();
+      var pill = document.querySelector(".estudo-pill") || document.body.appendChild(el("div", "estudo-pill", '<span class="ep-t"></span><button type="button">Sair</button>'));
+      pill.querySelector("button").onclick = saiEstudo;
+      function tique() {
+        var t = pill.querySelector(".ep-t");
+        if (!sess.fim) { var d = Math.floor((Date.now() - sess.ini) / 60000); t.textContent = "Estudando · " + d + " min"; tSess = setTimeout(tique, 15000); return; }
+        var r = sess.fim - Date.now();
+        if (r <= 0) {
+          t.textContent = "Sessão concluída"; pill.classList.add("fim");
+          if (!sess.avisou) { sess.avisou = 1; LS.set("gd-estudo", JSON.stringify(sess)); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} toast("Sessão de " + sess.min + " min concluída. Faça uma pausa."); }
+          return;
+        }
+        var s2 = Math.ceil(r / 1000); t.textContent = Math.floor(s2 / 60) + ":" + ("0" + (s2 % 60)).slice(-2);
+        tSess = setTimeout(tique, 1000);
+      }
+      clearTimeout(tSess); tique();
+    }
+    function saiEstudo() {
+      LS.set("gd-estudo", "null"); sess = null; clearTimeout(tSess);
+      root.classList.remove("estudo", "nav-oculta"); if (!focoAntes) root.classList.remove("foco");
+      var p = document.querySelector(".estudo-pill"); if (p) p.remove();
+      try { if (wl) wl.release(); } catch (e) {}
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", function () { if (sess && document.visibilityState === "visible") pedeWL(); });
+    var ultY = scrollY;
+    addEventListener("scroll", function () {
+      if (!sess) return;
+      var y = scrollY;
+      if (y > ultY + 8 && y > 80) root.classList.add("nav-oculta"); else if (y < ultY - 8) root.classList.remove("nav-oculta");
+      ultY = y;
+    }, { passive: true });
+    /* sessão continua ao mudar de capítulo; a tela cheia volta no primeiro toque (o navegador exige um gesto) */
+    if (lerSess()) {
+      iniciaEstudo();
+      if (sess) document.addEventListener("pointerdown", function voltaTC() { document.removeEventListener("pointerdown", voltaTC); if (sess) telaCheia(); });
+    }
+
+    /* ===== dicas em camadas =====
+       uma camada por vez; a 1ª dica e a resposta pedem confirmação; cada camada só libera
+       ESPERA ms depois da anterior. Estado em gd-dicas: { "Ch1.html#Thm…": { n: abertas, t: hora da última } } */
+    var ESPERA = 30000;
+    function dicasSalvas() { try { return JSON.parse(LS.get("gd-dicas") || "{}"); } catch (e) { return {}; } }
+    document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
+      var cams = [].slice.call(ex.querySelectorAll(".ltx_theorem_dicaT, .ltx_theorem_respostaT"));
+      if (!cams.length) return;
+      var k = arquivo + "#" + ex.id, nd = 0, armado = false, tArm, tCont;
+      cams.forEach(function (c) {
+        c.classList.add("camada");
+        if (c.classList.contains("ltx_theorem_dicaT")) { nd++; c.setAttribute("data-n", nd); }
+      });
+      cams.forEach(function (c) { var tg = c.querySelector(".ltx_tag_theorem"); if (tg && nd > 1 && c.getAttribute("data-n")) tg.setAttribute("data-n", c.getAttribute("data-n")); });
+      var bar = el("div", "dicas-bar"), b = el("button", "dicas-btn"), info = el("span", "dicas-info");
+      b.type = "button"; bar.appendChild(b); bar.appendChild(info);
+      cams[cams.length - 1].parentNode.insertBefore(bar, cams[cams.length - 1].nextSibling);
+      function estado() { return dicasSalvas()[k] || { n: 0, t: 0 }; }
+      function rot(i) { return cams[i].classList.contains("ltx_theorem_respostaT") ? "a resposta" : (nd > 1 ? "a dica " + cams[i].getAttribute("data-n") : "a dica"); }
+      function pinta() {
+        var e = estado();
+        cams.forEach(function (c, i) { c.classList.toggle("aberta", i < e.n); });
+        clearTimeout(tCont);
+        if (e.n >= cams.length) { bar.hidden = true; return; }
+        bar.hidden = false;
+        var resta = e.n ? e.t + ESPERA - Date.now() : 0, prox = rot(e.n);
+        b.disabled = resta > 0;
+        b.classList.toggle("armado", armado && resta <= 0);
+        if (resta > 0) {
+          b.setAttribute("data-l", "Ver " + prox + " em " + Math.ceil(resta / 1000) + " s");
+          info.setAttribute("data-l", "Tente com o que já tem.");
+          tCont = setTimeout(pinta, 1000);
+        } else if (armado) {
+          b.setAttribute("data-l", e.n === 0 ? "Já tentou? Toque de novo" : "Toque de novo para ver " + prox);
+          info.setAttribute("data-l", "");
+        } else {
+          b.setAttribute("data-l", "Ver " + prox);
+          info.setAttribute("data-l", e.n === 0 ? (nd ? (nd > 1 ? nd + " dicas" : "1 dica") + (cams.length > nd ? " e resposta" : "") : "") : "");
+        }
+      }
+      b.addEventListener("click", function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var e = estado(); if (e.n >= cams.length || (e.n && e.t + ESPERA > Date.now())) return;
+        var precisa = e.n === 0 || cams[e.n].classList.contains("ltx_theorem_respostaT");
+        if (precisa && !armado) { armado = true; clearTimeout(tArm); tArm = setTimeout(function () { armado = false; pinta(); }, 4000); pinta(); return; }
+        armado = false; clearTimeout(tArm);
+        var m = dicasSalvas(); m[k] = { n: e.n + 1, t: Date.now() }; LS.set("gd-dicas", JSON.stringify(m));
+        pinta();
+      });
+      pinta();
     });
 
     /* ===== painel: índice de resultados + marcadores ===== */

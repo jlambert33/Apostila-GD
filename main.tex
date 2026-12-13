@@ -176,6 +176,7 @@
 \pgfplotsset{compat=1.18}
 
 \DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\usepackage{dicas} % dicas em camadas e respostas dos exercícios (ver dicas.sty)
 \input{macros} % macros compartilhadas com a versão HTML
 
 \chapterimage{cabecalho/img.pdf} % Chapter heading image
@@ -306,6 +307,8 @@
 \part{Apêndices}
 
 \include{capitulos/apendices}
+
+\imprimirdicas % apêndice "Dicas e respostas" (só aparece se houver alguma dica)
 
 %----------------------------------------------------------------------------------------
 

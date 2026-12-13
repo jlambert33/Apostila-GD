@@ -1,0 +1,94 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{dicas}[2026/12/13 Dicas em camadas e respostas para os exercicios]
+% ---------------------------------------------------------------------------
+% Uso, dentro de um exercício (de preferência no fim dele):
+%
+%   \begin{exer}
+%     Calcule a curvatura de $\gamma(t)=(t,t^2)$.
+%     \begin{dica} Use $\kappa=\|\gamma'\times\gamma''\|/\|\gamma'\|^3$. \end{dica}
+%     \begin{dica} $\gamma'=(1,2t)$ e $\gamma''=(0,2)$. \end{dica}
+%     \begin{resposta} $\kappa(t)=2/(1+4t^2)^{3/2}$. \end{resposta}
+%   \end{exer}
+%
+% No PDF: o texto das dicas e respostas não aparece no exercício; ele vai para
+% o apêndice "Dicas e respostas" (comando \imprimirdicas, em main.tex), com
+% links nos dois sentidos. Dicas e respostas ficam em seções separadas.
+% No site: viram botões que abrem uma camada de cada vez.
+% Exercícios sem dica continuam iguais.
+% ---------------------------------------------------------------------------
+\RequirePackage{environ}
+\RequirePackage{xcolor}
+\AtBeginDocument{\providecolor{cormodelo}{named}{black}}
+
+% dicas e respostas ficam guardadas na memória (sem arquivo auxiliar: funciona com
+% -outdir, no Overleaf e no CI) e são impressas por \imprimirdicas, no fim do livro
+\gdef\dicas@listadic{}
+\gdef\dicas@listares{}
+
+\newcounter{dicaN}
+\@addtoreset{dicaN}{exerciseT}
+\newif\ifdicas@temdica
+\newif\ifdicas@temres
+\gdef\dicas@marcadic{}
+\gdef\dicas@marcares{}
+
+% link "Dicas p. 241" (só o número da página, sem link duplo)
+\newcommand\dicas@link[2]{\hyperref[#1]{#2,~p.~\pageref*{#1}}}
+
+\NewEnviron{dica}{%
+  \global\dicas@temdicatrue
+  \stepcounter{dicaN}%
+  \edef\dicas@ex{\theexerciseT}%
+  \ifx\dicas@ex\dicas@marcadic\else
+    \xdef\dicas@marcadic{\dicas@ex}%
+    \par\smallskip\noindent\hypertarget{dicasex:\dicas@ex}{}%
+    {\footnotesize\sffamily\color{cormodelo}$\triangleright$~\dicas@link{dicas:\dicas@ex}{Dicas}}%
+  \fi
+  \xdef\dicas@listadic{\unexpanded\expandafter{\dicas@listadic}%
+    \noexpand\dicas@item{\dicas@ex}{\arabic{dicaN}}{\unexpanded\expandafter{\BODY}}}%
+  \ignorespacesafterend
+}
+
+\NewEnviron{resposta}{%
+  \global\dicas@temrestrue
+  \edef\dicas@ex{\theexerciseT}%
+  \ifx\dicas@ex\dicas@marcares\else
+    \xdef\dicas@marcares{\dicas@ex}%
+    \ifx\dicas@ex\dicas@marcadic\quad\else\par\smallskip\noindent\fi
+    \hypertarget{resex:\dicas@ex}{}%
+    {\footnotesize\sffamily\color{cormodelo}$\triangleright$~\dicas@link{resp:\dicas@ex}{Resposta}}%
+  \fi
+  \xdef\dicas@listares{\unexpanded\expandafter{\dicas@listares}%
+    \noexpand\dicas@resp{\dicas@ex}{\unexpanded\expandafter{\BODY}}}%
+  \ignorespacesafterend
+}
+
+% ---- apêndice -------------------------------------------------------------
+\gdef\dicas@ultimo{}
+\newcommand\dicas@item[3]{%
+  \def\dicas@este{#1}%
+  \ifx\dicas@este\dicas@ultimo\else
+    \par\medskip\noindent\phantomsection\label{dicas:#1}%
+    \hyperlink{dicasex:#1}{\textbf{\sffamily\color{cormodelo}Exercício #1}}\par\nopagebreak
+    \global\let\dicas@ultimo\dicas@este
+  \fi
+  \noindent\textit{Dica #2.}~#3\par}
+\newcommand\dicas@resp[2]{%
+  \par\medskip\noindent\phantomsection\label{resp:#1}%
+  \hyperlink{resex:#1}{\textbf{\sffamily\color{cormodelo}Exercício #1}}\par\nopagebreak
+  \noindent #2\par}
+
+\newcommand\imprimirdicas{%
+  \ifnum0\ifdicas@temdica1\fi\ifdicas@temres1\fi>0
+    \chapter{Dicas e respostas}
+    \ifdicas@temdica
+      \section*{Dicas}
+      \gdef\dicas@ultimo{}\dicas@listadic
+    \fi
+    \ifdicas@temres
+      \clearpage\section*{Respostas}
+      \dicas@listares
+    \fi
+    \clearpage
+  \fi}
+\endinput

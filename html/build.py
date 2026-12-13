@@ -253,6 +253,22 @@ def tex_texto(t):
     return re.sub(r"[{}\\]", "", t)
 
 
+def sem_camadas(h):
+    """Remove dicas e respostas (blocos ltx_theorem_dicaT / respostaT) — não entram na busca nem nos índices."""
+    while True:
+        m = re.search(r'<div[^>]*class="ltx_theorem ltx_theorem_(?:dicaT|respostaT)"[^>]*>', h)
+        if not m:
+            return h
+        i, prof = m.end(), 1
+        for t in re.finditer(r'<(/?)div\b', h[i:]):
+            prof += -1 if t.group(1) else 1
+            if prof == 0:
+                h = h[:m.start()] + h[i + t.end() + h[i + t.end():].find(">") + 1:]
+                break
+        else:
+            return h
+
+
 def gerar_busca(site):
     """site/busca.json: um registro por seção (título, contexto, texto sem tags; fórmulas viram LaTeX)."""
     import html as _html, json
@@ -260,7 +276,7 @@ def gerar_busca(site):
     for f in sorted(site.glob("*.html")):
         if f.name in ("index.html", "idx.html") or f.name.startswith("Pt"):
             continue
-        h = f.read_text(encoding="utf-8")
+        h = sem_camadas(f.read_text(encoding="utf-8"))
         m = re.search(r'<div class="ltx_page_content">(.*)</div>\s*<footer', h, re.S)
         corpo = m.group(1) if m else h
         def _tex(k):
@@ -355,7 +371,7 @@ def gerar_resultados(site):
 
     regs = []
     for f in sorted(site.glob("Ch*.html")) + sorted(site.glob("A*.html")):
-        p = P(f.name); p.feed(f.read_text(encoding="utf-8"))
+        p = P(f.name); p.feed(sem_camadas(f.read_text(encoding="utf-8")))
         regs.extend(p.out)
     (site / "resultados.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # capitulos.json: ordem do sumário, título e nº de exercícios (para o painel de progresso)
@@ -547,7 +563,7 @@ def main():
     web_text = "\n".join(web_body)
 
     # ---- 2. documento das figuras (LaTeX de verdade, preâmbulo do PDF) ----------
-    for f in ("LegrandOrangeBook.cls", "biblio.bib", "macros.tex", "indice.ist"):
+    for f in ("LegrandOrangeBook.cls", "biblio.bib", "macros.tex", "indice.ist", "dicas.sty"):
         if (ROOT / f).exists():
             shutil.copy(ROOT / f, FIGS / f)
     for d in ("Images", "cabecalho"):
