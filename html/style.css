@@ -395,14 +395,17 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 .estudo-ops button { flex: 1; padding: .7rem .3rem; border: 0; border-radius: 12px; background: var(--acc); color: #fff; font: 700 .92rem system-ui, sans-serif; cursor: pointer; }
 .estudo-nota { font-size: .8rem !important; color: var(--muted); }
 .estudo-cancela { display: block; margin: 0 auto; border: 0; background: none; color: var(--muted); font: 600 .88rem system-ui, sans-serif; padding: .4rem .8rem; cursor: pointer; }
-.estudo-aba { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 85; display: flex; align-items: center; font: 600 .85rem system-ui, sans-serif; }
-.ea-puxa { position: relative; width: 1.6rem; height: 4.2rem; border: 0; padding: 0; background: none; cursor: pointer; }
-.ea-puxa::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 5px; border-radius: 4px 0 0 4px; background: var(--linha2); opacity: .8; }
-.ea-puxa i { position: absolute; right: 0; bottom: 0; width: 5px; height: 0; border-radius: 4px 0 0 4px; background: var(--acc); opacity: .55; transition: height 1s linear; }
-.estudo-aba.fim .ea-puxa i { background: #2e9e5b; opacity: .9; height: 100% !important; }
-.ea-painel { display: none; align-items: center; gap: .5rem; margin-right: .4rem; padding: .35rem .35rem .35rem .85rem; border-radius: 999px;
-  background: var(--cor); color: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.25); white-space: nowrap; }
-.estudo-aba.aberta .ea-painel { display: flex; order: -1; }
+.estudo-aba { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 85; font: 600 .85rem system-ui, sans-serif; }
+.ea-puxa { position: relative; display: block; width: 1.9rem; height: 4.4rem; border: 0; padding: 0; background: none; cursor: pointer; }
+.ea-puxa::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 9px; border-radius: 6px 0 0 6px; background: var(--acc); opacity: .28;
+  box-shadow: -1px 0 6px rgba(0,0,0,.12); transition: width .25s, opacity .25s; }
+.ea-puxa i { position: absolute; right: 0; bottom: 0; width: 9px; height: 0; border-radius: 6px 0 0 6px; background: var(--acc); opacity: .85; transition: height 1s linear; }
+.ea-puxa:active::before, .estudo-aba.aberta .ea-puxa::before { width: 12px; opacity: .45; }
+.estudo-aba.fim .ea-puxa i { background: #2e9e5b; height: 100% !important; }
+.ea-painel { position: absolute; right: 1.2rem; top: 50%; display: flex; align-items: center; gap: .5rem; padding: .35rem .35rem .35rem .85rem; border-radius: 999px;
+  background: var(--cor); color: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.25); white-space: nowrap;
+  transform: translate(calc(100% + 2rem), -50%); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.estudo-aba.aberta .ea-painel { transform: translate(0, -50%); opacity: 1; pointer-events: auto; }
 .ea-sair { border: 0; border-radius: 999px; padding: .35rem .75rem; background: rgba(127,127,127,.35); color: inherit; font: inherit; cursor: pointer; }
 @media (max-width: 63.99rem) {
   html.estudo .ltx_page_navbar { transition: transform .25s ease; }

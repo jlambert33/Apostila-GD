@@ -422,12 +422,12 @@
         x.onclick = function () {
           var m = parseInt(x.getAttribute("data-m"), 10);
           LS.set("gd-estudo", JSON.stringify({ ini: Date.now(), fim: m ? Date.now() + m * 60000 : 0, min: m }));
-          fecha(); telaCheia(); iniciaEstudo();
+          fecha(); telaCheia(); iniciaEstudo(true);
         };
       });
       document.body.appendChild(fundo); document.body.appendChild(cx);
     }
-    function iniciaEstudo() {
+    function iniciaEstudo(mostra) {
       sess = lerSess(); if (!sess) return;
       if (sess.fim && sess.fim < Date.now() - 10 * 60000) { LS.set("gd-estudo", "null"); sess = null; return; }
       focoAntes = root.classList.contains("foco");
@@ -443,6 +443,10 @@
         if (aba.classList.contains("aberta")) tFecha = setTimeout(function () { aba.classList.remove("aberta"); }, 4000);
       };
       aba.querySelector(".ea-sair").onclick = saiEstudo;
+      if (mostra) {  /* abre ao começar, para o leitor ver onde fica, e recolhe em seguida */
+        setTimeout(function () { aba.classList.add("aberta"); tique(); }, 400);
+        tFecha = setTimeout(function () { aba.classList.remove("aberta"); }, 3400);
+      }
       function tique() {
         var t = aba.querySelector(".ea-t"), fill = aba.querySelector(".ea-puxa i"), agora = Date.now();
         if (!sess.fim) { t.textContent = "Estudando há " + Math.floor((agora - sess.ini) / 60000) + " min"; fill.style.height = "0"; tSess = setTimeout(tique, 30000); return; }
