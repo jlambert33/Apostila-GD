@@ -1,0 +1,695 @@
+\chapter{Curvas planas e curvatura com sinal}
+
+O objetivo desta aula é quantificar o quanto uma curva contida no plano se desvia de uma reta. Diferentemente do espaço tridimensional, o plano $\mathbb{R}^2$ possui uma orientação natural fixa. Isso nos permite não apenas medir a intensidade com que uma curva se dobra, mas também distinguir algebricamente se ela vira para a ``esquerda'' ou para a ``direita''.
+
+\section{O Referencial Móvel Planar}
+\index{Refeferencial móvel!planar}
+
+Seja $\gamma: I \to \mathbb{R}^2$ uma curva plana parametrizada pelo comprimento de arco (p.p.c.a.). A velocidade da curva em cada ponto define o \textbf{vetor tangente unitário}\index{Vetor!tangente unitário}:
+\[ T(s) = \gamma'(s). \]
+
+Como estamos no plano, existe uma única maneira (a menos de sinal) de escolher um vetor ortogonal a $T(s)$ para formar uma base. Definimos o \textbf{vetor normal com sinal}\index{Vetor!normal com sinal} $\Nsinal(s)$ como a rotação de $T(s)$ em $90^\circ$ grau no sentido anti-horário. Se $T(s) = (x(s), y(s))$, então:
+\[\Nsinal(s) = (-y(s), x(s)). \]
+
+O conjunto $\{T(s), \Nsinal(s)\}$ forma uma base ortonormal com orientação positiva em cada ponto da curva, denominado referencial móvel planar.
+
+\section{Curvatura com Sinal}
+
+Como a curva está parametrizada pelo comprimento de arco, a norma do vetor tangente é constante e igual a 1. Consequentemente, o produto interno $T(s) 
+\cdot T(s) = 1$ é constante. 
+
+Derivando esta identidade em relação a $s$, obtemos $ T'(s)\cdot T(s)  = 0$. Isso mostra que a aceleração $T'(s) = \gamma''(s)$ é sempre ortogonal à velocidade. Sendo $\Nsinal(s)$ o único vetor ortogonal a $T(s)$ na base, $T'(s)$ deve ser um múltiplo escalar de $\Nsinal(s)$.
+
+\begin{defic}[Curvatura com sinal]\index{Curvatura!com sinal}
+A \textbf{curvatura com sinal} $\ksinal(s)$ de uma curva p.p.c.a. $\gamma$ no ponto $\gamma(s)$ é o escalar definido pela relação:
+\[ \gamma''(s) = \ksinal(s) \Nsinal(s). \]
+\end{defic}
+A curvatura com sinal pode ser calculado como $\kappa_s(s)=\gamma''(s)\cdot N_s(s)$. O sinal de $\ksinal(s)$ carrega a informação geométrica da concavidade:
+\begin{itemize}
+    \item Se $\ksinal(s) > 0$, a aceleração aponta na mesma direção de $\Nsinal(s)$, indicando que a curva está virando para a esquerda em relação ao sentido de percurso.
+    \item Se $\ksinal(s) < 0$, a aceleração aponta na direção oposta, e a curva vira para a direita.
+    \item Se $\ksinal(s) = 0$, a aceleração é nula e a curva aproxima-se instantaneamente de uma reta.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    \begin{scope}
+        \draw[curve={.3}{.3}, 
+        decoration={
+            markings,
+            %mark=at position 0.2 with {\coordinate (t);},
+            mark=at position 0.5 with {
+                % Desenha o vetor tangente
+                \draw[vec] (0,0) to (1.5,0) node[right,black] {$T$};
+                \draw[vec] (0,0) to (0,1.5) node[left] {$\Nsinal$};
+                \draw[vec] (0,0) to (0,.7) node[left] {$\gamma''(s)$};
+            },
+            mark=at position 0.75 with {\coordinate (dt);}
+        },
+        postaction={decorate}
+    ] (0,0) .. controls (.5,0) and (2,0) .. (2.5,1.5);
+    \end{scope}
+
+    \begin{scope}[shift={(4,-.5)}, rotate=57]
+        \draw[curve={.3}{.3}, 
+        decoration={
+            markings,
+            %mark=at position 0.2 with {\coordinate (t);},
+            mark=at position 0.5 with {
+                % Desenha o vetor tangente
+                \draw[vec] (0,0) to (1.5,0) node[right,black] {$T$};
+                \draw[vec] (0,0) to (0,1.5) node[left] {$\Nsinal$};
+                \draw[vec] (0,0) to (0,-.7) node[above right] {$\gamma''(s)$};
+            },
+            mark=at position 0.75 with {\coordinate (dt);}
+        },
+        postaction={decorate}
+    ] (0,0) .. controls (.5,0) and (2,0) .. (2.5,-1.5);
+    
+    \end{scope}
+
+    \node at (1.6,-.3) {$\ksinal>0$};
+    \node at (5.6,-.3) {$\ksinal<0$};
+\end{tikzpicture}
+\end{center}
+
+\begin{exem}
+Seja $\gamma(t) = at + b$ uma reta parametrizada. Sua aceleração é identicamente nula ($\gamma''(t) = 0$). Consequentemente, a equação $\gamma'' = \ksinal\Nsinal$ implica $\ksinal \equiv 0$. Retas possuem curvatura nula.
+\end{exem}
+
+\begin{exem}
+Considere o círculo de raio $r > 0$ com parametrização p.p.c.a. no sentido anti-horário: $\gamma(s) = (r \cos(s/r), r \sen(s/r))$. O vetor tangente é:
+\[ T(s) = \gamma'(s) = (-\sen(s/r), \cos(s/r)). \]
+O normal rotacionado em $90^\circ$ é $\Nsinal(s) = (-\cos(s/r), -\sen(s/r))$.
+A aceleração é:
+\[ \gamma''(s) = \left(-\frac{1}{r}\cos(s/r), -\frac{1}{r}\sen(s/r)\right) = \frac{1}{r} \Nsinal(s). \]
+Logo, $\ksinal(s) = 1/r$. %A curvatura é constante, positiva e inversamente proporcional ao raio.
+
+A curvatura de um círculo é o inverso do seu raio, o que faz sentido: círculos menores se curvam mais (maior $\kappa$), enquanto círculos maiores se curvam menos (menor $\kappa$).
+\begin{center}
+\begin{tikzpicture}
+    \tkzInit[xmin=-1.5, xmax=1.5, xstep=1, ymin=-1.5,ymax=1.5]
+    %\tkzDrawXY[black!60]
+    %\tkzAxeXY[fill=black!5]
+    \tkzFctPar[curve={.3}{.3}]{1.2*cos(t)}{1.2*sin(t)};
+    \tkzFctPar[curve={.3}{.3}]{0.6*cos(t)+.6}{0.6*sin(t)};
+
+    \node[dot] at (1.2,0) {};
+\end{tikzpicture}
+\end{center}
+\end{exem}
+
+%\subsection{Interpretação Geométrica}
+\newpage
+\begin{obs}
+Podemos interpretar geometricamente a curvatura com sinal como o desvio da curva em relação à reta tangente, analisando a posição de um ponto vizinho $\gamma(s+h)$.
+\begin{center}
+    \begin{tikzpicture}[rotate=20, scale=.8]
+    \draw[curve={.6}{.6}, 
+        decoration={
+            markings,
+            mark=at position 0.25 with {
+                % Desenha o vetor tangente
+                \coordinate (t);
+            },
+            mark=at position 0.75 with {\coordinate (dt);}
+        },
+        postaction={decorate}
+    ] (-.8,0.2) .. controls (-.6,.1) .. (0,0) .. controls (2,0) and (3,1) .. (4,2);
+
+    
+    \node[dot, label=above:{$\gamma(s)$}] at (0,0) {};
+    \node[dot, label=right:{$\gamma(s+h)$}] at (dt) {};
+
+    \draw[vec] (0,0) to (4,0) node[right,black] {$\gamma'(s)$} ;
+    \draw[vec] (3,0) to (3,2) node[left] {$\Nsinal$} ;
+    
+    \node at (2.75,.5) {$d$};
+\end{tikzpicture}
+\end{center}
+
+Pela fórmula de Taylor:
+\begin{align*}
+    \gamma(s+h) &= \gamma(s) + \gamma'(s)h + \frac{1}{2}\gamma''(s)h^2 + \varepsilon(h)\\
+    \gamma(s+h) &=  \gamma(s) + h T(s) + \frac{1}{2}\ksinal(s)h^2 \Nsinal(s) + \varepsilon(h).
+\end{align*}
+onde $\lim_{h \to 0} \frac{\|\varepsilon(h)\|}{h^2} = 0$.
+%Substituindo $\gamma'(s) = T(s)$ e $\gamma''(s) = \ksinal(s)\Nsinal(s)$, temos:
+
+Considere o desvio $d(h)$, definido como a projeção ortogonal do vetor deslocamento sobre a direção normal $\Nsinal(s)$. Assim:
+\begin{align*}
+    d(h) &= (\gamma(s+h) - \gamma(s))\cdot \Nsinal(s) \\
+    &= h T(s)\cdot \Nsinal(s) + \frac{1}{2}\ksinal(s)h^2 \Nsinal(s)\cdot \Nsinal(s) +  \varepsilon(h)\cdot \Nsinal(s) \\
+    &= \frac{1}{2}\ksinal(s)h^2 + \varepsilon(h)\cdot \Nsinal(s).
+\end{align*}
+
+Dividindo por $h^2$ e tomando o limite quando $h \to 0$:
+\begin{equation*}
+    \lim_{h \to 0} \frac{d(h)}{h^2} = \frac{1}{2}\ksinal(s).
+\end{equation*}
+
+Este limite estabelece que, localmente, a curva afasta-se de sua reta tangente de forma parabólica, e o coeficiente de proporcionalidade principal deste afastamento orientado é exatamente $\frac{1}{2}\ksinal(s)$.
+\end{obs}
+
+
+    %Esta aula introduz as ferramentas fundamentais para medir como uma curva se desvia de ser uma linha reta (curvatura) e de ser uma curva plana (torção). Começamos com a definição mais simples de curvatura para curvas parametrizadas por comprimento de arco e, em seguida, generalizamos para qualquer curva regular. Concluímos com a análise completa de curvas no espaço $\mathbb{R}^3$ através do Triedro de Frenet-Serret.
+
+%\section{Curvatura}
+
+%A noção intuitiva de curvatura busca quantificar uma curva se dobra. Uma linha reta, por exemplo, não tem curvatura alguma. Portanto, uma medida de curvatura deve nos dizer o quanto a curva se afasta de sua linha tangente em cada ponto.
+
+% A noção intuitiva de curvatura busca quantificar o quanto uma curva se desvia de uma linha reta, ou seja, mensurar o quanto uma curva se curva. Intuitivamente, esperamos que uma linha reta, por não apresentar curvatura, tenha curvatura zero. Para isso, mediremos o desvio da reta tangente em um ponto específico da curva.
+
+% Para curvas planas, podemos introduzir o conceito de curvatura com sinal, que não apenas mede a intensidade da curvatura, mas também a direção em que a curva se dobra (para ``esquerda'' ou para ``direita'').
+
+% A maneira mais simples de definir a curvatura é para curvas que são parametrizadas pelo comprimento de arco (p.p.c.a).
+
+% \begin{defic}[Curvatura]\index{Curvatura}
+%     Seja $\gamma(s)$ uma curva parametrizada pelo comprimento de arco (p.p.c.a). A \textbf{curvatura} $\kappa(s)$ de $\gamma$ no ponto $\gamma(s)$ é a magnitude de sua aceleração:
+%     \[
+%         \kappa(s) = \|\gamma''(s)\|.
+%     \]
+% \end{defic}
+
+% \begin{obs} \textbf{Motivação Geométrica:}
+%     Como $\gamma(s)$ é p.p.c.a, seu vetor velocidade $\gamma'(s)$ é unitário. Disso, segue que o vetor aceleração $\gamma''(s)$ é sempre ortogonal à velocidade. A magnitude da aceleração, $\kappa(s)$, nos diz a taxa com que o vetor tangente muda de direção. Uma aceleração grande (alta curvatura) significa que a direção da curva muda rapidamente, enquanto uma aceleração nula (curvatura zero) significa que a direção é constante, ou seja, a curva é uma reta.
+% \end{obs}
+
+% Para entender a motivação geométrica para a curvatura, consideremos uma curva $\gamma(s)$ p.p.c.a e um vetor unitário $N$ normal à $\gamma'(s)$.
+
+% \begin{center}
+%     \begin{tikzpicture}[rotate=20]
+%     \draw[curve={.6}{.6}, 
+%         decoration={
+%             markings,
+%             mark=at position 0.25 with {
+%                 % Desenha o vetor tangente
+%                 \coordinate (t);
+%             },
+%             mark=at position 0.75 with {\coordinate (dt);}
+%         },
+%         postaction={decorate}
+%     ] (-.8,0.2) .. controls (-.6,.1) .. (0,0) .. controls (2,0) and (3,1) .. (4,2);
+
+    
+%     \node[dot, label=above:{$\gamma(s)$}] at (0,0) {};
+%     \node[dot, label=right:{$\gamma(s+h)$}] at (dt) {};
+
+%     \draw[vec] (0,0) to (4,0) node[right,black] {$\gamma'(s)$} ;
+%     \draw[vec] (3,0) to (3,2) node[left] {$N$} ;
+    
+%     \node at (2.75,.5) {$d$};
+% \end{tikzpicture}
+% \end{center}
+
+% O ponto $\gamma(s+h)$ pode ser aproximado usando a fórmula de Taylor:
+% \begin{equation*}
+%     \gamma(s+h) = \gamma(s) + \gamma'(s)h + \frac{1}{2}\gamma''(s)h^2 + \varepsilon,
+% \end{equation*}
+% onde $\|\varepsilon\|/h^2 \to 0$ quando $h \to 0$.
+% O desvio $d$ com relação à tangente pode ser expresso como a projeção de $\gamma(s+h) - \gamma(s)$ no vetor normal $N$:
+% \begin{align*}
+%     d &= (\gamma(s+h) - \gamma(s)) \cdot N\\
+%     &= \left( \gamma'(s)h + \frac{1}{2}\gamma''(s)h^2 + \varepsilon \right) \cdot N\\
+%     &=\frac{1}{2} h^2(\gamma''(s)\cdot N) + \varepsilon \cdot N,
+% \end{align*}
+% pois $N$ é normal a $\gamma'(s)$. Logo,
+% \begin{equation*}
+%     \lim_{h \to 0} \frac{d}{h^2} = \frac{1}{2}\gamma''(s)\cdot N.
+% \end{equation*}
+
+% Note que a escolha da normal $N$ determiná quando o sinal deste limite é positivo ou negativo. 
+
+%Essa relação mostra que o quadrado da variação do tempo $\Delta t$ é proporcional ao desvio da curva em relação à tangente, e a constante de proporcionalidade está diretamente ligada à magnitude da segunda derivada, que é a curvatura.
+
+% \begin{obs}
+% Note que, para uma curva parametrizada por comprimento de arco, a curvatura $\kappa(s)$ não depende da parametrização em si, mas sim da geometria da curva.
+% \end{obs}
+
+%\section{Cálculo de Curvatura para Curvas Não Parametrizadas por Comprimento de Arco}
+
+% A definição $\kappa(t) = \|\gamma''(t)\|$ é válida para curvas parametrizadas por comprimento de arco. Contudo, nem sempre é prático ou possível parametrizar uma curva por comprimento de arco. Como podemos calcular $\kappa(t)$ se $\gamma(t)$ não é uma curva p.p.c.a?
+
+% \begin{prop}
+% Seja $\gamma(t)$ uma curva regular em $\mathbb{R}^3$. Então a curvatura $\kappa(t)$ é dada por:
+% \begin{equation*}
+%     \kappa(t) = \frac{\|\gamma'(t) \times \gamma''(t)\|}{\|\gamma'(t)\|^3} \quad \text{}
+% \end{equation*}
+% \end{prop}
+
+% Esta fórmula também é válida para curvas planas, uma vez que $\mathbb{R}^2 \subset \mathbb{R}^3$ tomando a coordenada $z=0$.
+
+% \begin{proof}
+% Suponha que $\gamma(s)$ seja a reparametrização de $\gamma(t)$ por comprimento de arco, onde $s$ é o comprimento de arco. Sabemos que $\gamma(t) = \gamma(s(t))$. Usando a regra da cadeia, temos:
+% \begin{align*}
+%     \gamma'(t) &= \frac{ds}{dt} \gamma'(s)\\
+%     \gamma''(t) &= \frac{d^2s}{dt^2} \gamma'(s) + \left(\frac{ds}{dt}\right)^2 \gamma''(s).
+% \end{align*}
+
+% Note que $\gamma'(s)$ é um vetor unitário, então $\|\gamma'(s)\| = 1$. Além disso, $\dfrac{ds}{dt} = \|\gamma'(t)\|>0$.
+
+% Calculamos o produto vetorial $\gamma'(t) \times \gamma''(t)$:
+% \begin{align*}
+%     \gamma'(t) \times \gamma''(t) &= \left(\frac{ds}{dt} \gamma'(s)\right) \times \left(\frac{d^2s}{dt^2} \gamma'(s) + \left(\frac{ds}{dt}\right)^2 \gamma''(s)\right) \quad \text{} \\
+%     &= \frac{ds}{dt}\frac{d^2s}{dt^2} (\gamma'(s) \times \gamma'(s)) + \left(\frac{ds}{dt}\right)^3 (\gamma'(s) \times \gamma''(s)) \quad \text{} \\
+%     &= \left(\frac{ds}{dt}\right)^3 (\gamma'(s) \times \gamma''(s)) \quad \text{(pois $\gamma'(s) \times \gamma'(s) = 0$).}
+% \end{align*}
+
+% Tomando a norma de ambos os lados:
+% \begin{equation*}
+%     \|\gamma'(t) \times \gamma''(t)\| = \left|\frac{ds}{dt}\right|^3 \|\gamma'(s) \times \gamma''(s)\|
+% \end{equation*}
+
+% Como para uma curva parametrizada por comprimento de arco $\gamma'(s)$ é unitário e ortogonal a $\gamma''(s)$, temos 
+% $$\|\gamma'(s) \times \gamma''(s)\| = \|\gamma'(s)\| \|\gamma''(s)\| \sen(\pi/2) = 1 \cdot \kappa(s) \cdot 1 = \kappa(s).$$
+
+% Portanto,
+% \begin{equation*}
+%     \kappa(t) = \frac{\|\gamma'(t) \times \gamma''(t)\|}{\|\gamma'(t)\|^3}\qedhere
+% \end{equation*}
+% \end{proof}
+
+% \begin{exem}
+%     Recalculando a curvatura do círculo de raio $r$, agora parametrizado por $\gamma(t) = (r \cos t, r \sen t)$:
+%     \begin{align*}
+%         \gamma'(t) &= (-r \sen t, r \cos t) \\
+%         \gamma''(t) &= (-r \cos t, -r \sen t) \\
+%         \gamma'(t) \times \gamma''(t) &= \begin{vmatrix} i & j & k \\ -r \sen t & r \cos t & 0 \\ -r \cos t & -r \sen t & 0 \end{vmatrix} = (r^2 \sen^2 t + r^2 \cos^2 t)k = (0,0,r^2).
+%     \end{align*}
+
+%     %Logo, $\|\gamma'(t) \times \gamma''(t)\| = r^2$.
+%     Portanto, $\kappa(t) = \frac{\|\gamma'(t) \times \gamma''(t)\|}{\|\gamma'(t)\|^3} = \frac{r^2}{r^3} = \frac{1}{r}$.
+% \end{exem}
+
+% \begin{exem}
+%     A hélice circular é a curva em $\mathbb{R}^3$ dada por $\gamma(t) = (a \cos t, a \sen t, bt)$, onde $a, b$ são constantes. Assim,
+%     \begin{align*}
+%         \gamma'(t) &= (-a \sen t, a \cos t, b)\\
+%     \gamma''(t) &= (-a \cos t, -a \sen t, 0)\\
+%     \|\gamma'(t)\| &= \sqrt{a^2 + b^2}\\
+%     \gamma'(t) \times \gamma''(t) &= (ab \sen t)i - (ab \cos t)j + a^2 k\\
+%     \|\gamma'(t) \times \gamma''(t)\|& = \sqrt{a^2b^2 + a^4} = |a|\sqrt{a^2 + b^2}
+%     \end{align*}
+    
+    
+%     Portanto, $\kappa(t) = \frac{|a|\sqrt{a^2 + b^2}}{(\sqrt{a^2 + b^2})^3} = \frac{|a|}{a^2 + b^2}$.
+%     A curvatura de uma hélice circular é constante.
+% \end{exem}
+
+% Suponha que $\gamma(s)$ seja uma curva parametrizada por comprimento de arco em $\mathbb{R}^2$. Denotamos $T(s) = \gamma'(s)$ o \textbf{vetor tangente unitário}\index{Vetor!tangente unitário}.
+
+% O vetor $\Nsinal(s)$ é o \textbf{vetor normal com sinal}\index{Vetor!normal com sinal} a $T(s)$ obtido pela rotação anti-horária de $T(s)$ em $90^\circ$. Assim, $\{T(s), \Nsinal(s)\}$ formam uma base ortonormal com orientação positiva. Veja que $T'(s) = \gamma''(s)$ é ortogonal à $T(s) = \gamma'(s)$ pois a curva é p.p.c.a.
+
+% \begin{defic}[Curvatura com sinal]\index{Curvatura!com sinal}
+%     A \textbf{curvatura com sinal} $\ksinal$ é definida tal que $$\gamma''(s) = \ksinal(s) \Nsinal(s).$$
+% \end{defic}
+% %A curvatura (sem sinal) $\kappa(s)$ está relacionada com a curvatura com sinal $\ksinal$ por $\kappa= \|\gamma''(s)\| = \|\ksinal \Nsinal\| = |\ksinal|$,
+
+% \begin{center}
+% \begin{tikzpicture}[scale=1.5]
+%     \begin{scope}
+%         \draw[curve={.3}{.3}, 
+%         decoration={
+%             markings,
+%             %mark=at position 0.2 with {\coordinate (t);},
+%             mark=at position 0.5 with {
+%                 % Desenha o vetor tangente
+%                 \draw[vec] (0,0) to (1.5,0) node[right,black] {$T$};
+%                 \draw[vec] (0,0) to (0,1.5) node[left] {$\Nsinal$};
+%                 \draw[vec] (0,0) to (0,.7) node[left] {$\gamma''(s)$};
+%             },
+%             mark=at position 0.75 with {\coordinate (dt);}
+%         },
+%         postaction={decorate}
+%     ] (0,0) .. controls (.5,0) and (2,0) .. (2.5,1.5);
+%     \end{scope}
+
+%     \begin{scope}[shift={(4,-.5)}, rotate=57]
+%         \draw[curve={.3}{.3}, 
+%         decoration={
+%             markings,
+%             %mark=at position 0.2 with {\coordinate (t);},
+%             mark=at position 0.5 with {
+%                 % Desenha o vetor tangente
+%                 \draw[vec] (0,0) to (1.5,0) node[right,black] {$T$};
+%                 \draw[vec] (0,0) to (0,1.5) node[left] {$\Nsinal$};
+%                 \draw[vec] (0,0) to (0,-.7) node[above right] {$\gamma''(s)$};
+%             },
+%             mark=at position 0.75 with {\coordinate (dt);}
+%         },
+%         postaction={decorate}
+%     ] (0,0) .. controls (.5,0) and (2,0) .. (2.5,-1.5);
+    
+%     \end{scope}
+
+%     \node at (1.6,-.3) {$\ksinal>0$};
+%     \node at (5.6,-.3) {$\ksinal<0$};
+% \end{tikzpicture}
+% \end{center}
+
+% \begin{exem}
+%     Considere a reta $\gamma(t) = at + b$ para $a, b \in \mathbb{R}^2$ constantes.
+%     Então, $\gamma'(t) = a$ e $\gamma''(t) = 0$.
+%     Portanto, $\ksinal(t) = 0$. Como esperado, a curvatura com sinal de uma reta é zero.
+% \end{exem}
+% \begin{exem}
+%     Considere a parametrização p.p.c.a do círculo de raio $r$ dada por $\gamma(s) = (r \cos(s/r), r \sen(s/r))$.
+%     Temos 
+%     \begin{align*}
+%         \gamma'(s) &= (-\sen(s/r), \cos(s/r)),\\
+%         \gamma''(s) &= (-\frac{1}{r}\cos(s/r), -\frac{1}{r}\sen(s/r)).
+%     \end{align*}
+    
+%     Assim, 
+%     $$\kappa(s) = \|\gamma''(s)\| = \sqrt{\frac{1}{r^2}(\cos^2(s/r) + \sen^2(s/r))} = \sqrt{\frac{1}{r^2}} = \frac{1}{r}.$$
+%     A curvatura de um círculo é o inverso do seu raio, o que faz sentido: círculos menores se curvam mais (maior $\kappa$), enquanto círculos maiores se curvam menos (menor $\kappa$).
+%     \begin{center}
+%     \begin{tikzpicture}
+%         \tkzInit[xmin=-1.5, xmax=1.5, xstep=1, ymin=-1.5,ymax=1.5]
+%         %\tkzDrawXY[black!60]
+%         %\tkzAxeXY[fill=black!5]
+%         \tkzFctPar[curve={.3}{.3}]{1.2*cos(t)}{1.2*sin(t)};
+%         \tkzFctPar[curve={.3}{.3}]{0.6*cos(t)+.6}{0.6*sin(t)};
+
+%         \node[dot] at (1.2,0) {};
+%     \end{tikzpicture}
+%     \end{center}
+% \end{exem}
+
+Podemos descrever a variação de maneira simples as derivadas dos vetores tangente e normal com sinal associados à curva plana.
+
+%No estudo de curvas planas, é útil associar a cada ponto da curva um referencial ortonormal móvel, o que nos permite descrever a geometria da curva de forma intrínseca.
+
+\begin{prop}[Equações de Frenet-Serre para curvas planas]\index{Equações de Frenet-Serre!curvas planas}
+Seja $\gamma: I \to \mathbb{R}^2$ uma curva plana regular parametrizada pelo comprimento de arco $s$. A curva satisfaz o seguinte sistema de equações:
+\begin{align*}
+    T'(s) &= \ksinal(s) \Nsinal(s), \\
+    \Nsinal'(s) &= -\ksinal(s) T(s).
+\end{align*}
+
+Na forma matricial, o sistema é expresso como:
+\begin{equation*}
+    \begin{pmatrix} T' \\ N'\end{pmatrix} = \begin{pmatrix} 0 & \ksinal  \\ -\ksinal & 0  \end{pmatrix} \begin{pmatrix} T \\ N  \end{pmatrix}.
+\end{equation*}
+\end{prop}
+
+\begin{proof}
+Por definição, temos que 
+$T'(s) = \gamma'' = \ksinal(s)\Nsinal(s).$
+
+Para analisar a derivada do vetor normal com sinal, lembramos que $\Nsinal$ é unitário, ou seja, a derivada $\Nsinal'(s)$ é ortogonal à  $\Nsinal(s)$. Sendo assim, $\Nsinal'(s)$ é um múltiplo do vetor tangente:
+\[ \Nsinal'(s) = a(s) T(s), \]
+onde $a(s)$ é uma função escalar a ser determinada. Para descobrir $a(s)$, utilizamos o fato de que os vetores da base são ortogonais em qualquer ponto da curva:
+\[ T(s)\cdot \Nsinal(s) = 0. \]
+Derivando essa identidade em relação a $s$, temos:
+\[ T'(s) \cdot \Nsinal(s) + T(s)\cdot \Nsinal'(s) = 0. \]
+Substituindo as expressões obtidas para as derivadas $T'(s)$ e $\Nsinal'(s)$:
+\[ \ksinal(s) \Nsinal(s) \cdot \Nsinal(s) + T(s) \cdot a(s) T(s) = 0. \]
+Logo, a equação se simplifica para:
+\[ \ksinal(s) + a(s) = 0. \]
+Portanto, concluímos que $\Nsinal'(s) = -\ksinal(s) T(s)$.
+\end{proof}
+
+A definição da curvatura com sinal depende de a curva estar parametrizada por comprimento de arco. Na prática computacional, é mais simples utilizar uma fórmula que dependa apenas de um parâmetro arbitrário $t$.
+
+É importante salientar que escrevemos $\ksinal(t)=\ksinal(s(t))$, ou seja, a curvatura da curva no ponto correspondente ao comprimento de arco $s(t)$. O mesmo se aplica ao vetor normal com sinal $\Nsinal(t) = \Nsinal(s(t))$.
+
+\begin{prop}
+Seja $\gamma: I \to \R^2$ uma curva plana regular parametrizada por um parâmetro arbitrário $t$, com $\gamma(t) = (x(t), y(t))$. A curvatura com sinal avaliada em $t$ é dada por:
+$$ \ksinal(t) = \frac{\det(\gamma'(t), \gamma''(t))}{\|\gamma'(t)\|^3}. $$
+\end{prop}
+
+\begin{proof}
+Seja $\tilde{\gamma}(s)$ a reparametrização de $\gamma$ por comprimento de arco, de modo que $\gamma(t) = \tilde{\gamma}(s(t))$. A velocidade de $\gamma(t)$ é dada por $v(t) = s'(t) = \|\gamma'(t)\| = \sqrt{x'(t)^2 + y'(t)^2}$. 
+
+O vetor tangente unitário em função de $t$ é $T(t) = \frac{\gamma'(t)}{v(t)} = \left(\frac{x'(t)}{v(t)}, \frac{y'(t)}{v(t)}\right)$. Pela definição de reparametrização, sabemos que $T(t)$ coincide com a derivada de $\tilde{\gamma}$ avaliada em $s(t)$, isto é, $T(t) = \tilde{\gamma}'(s(t))$. O vetor normal com sinal $\Nsinal(t) = \Nsinal(s(t))$ é a rotação de $T(t)$ em $90^\circ$ no sentido anti-horário:
+$$ \Nsinal(t) = \left(-\frac{y'(t)}{v(t)}, \frac{x'(t)}{v(t)}\right). $$
+
+Pela definição de curvatura com sinal no parâmetro $s$, sabemos que $\tilde{\gamma}''(s) = \ksinal(s)\Nsinal(s)$. 
+Derivando a identidade $T(t) = \tilde{\gamma}'(s(t))$ em relação a $t$ obtemos:
+$$T'(t) = \tilde{\gamma}''(s(t)) \cdot s'(t) = \ksinal(t) v(t) \Nsinal(t). $$
+
+Tomando o produto escalar de ambos os membros por $\Nsinal(t)$, e sabendo que $\|\Nsinal(t)\|^2 = 1$, isolamos a curvatura:
+$$ \ksinal(t) = \frac{T'(t) \cdot \Nsinal(t)}{v(t)}. $$
+
+Para calcular $T'(t)$ explicitamente, derivamos $T(t) = \frac{1}{v(t)}\gamma'(t)$:
+$$ T'(t) = -\frac{v'(t)}{v(t)^2}\gamma'(t) + \frac{1}{v(t)}\gamma''(t). $$
+
+Substituindo na expressão do produto escalar:
+$$ T'(t) \cdot \Nsinal(t) = \left( -\frac{v'}{v^2}\gamma' + \frac{1}{v}\gamma'' \right) \cdot \Nsinal = -\frac{v'}{v^2}(\gamma' \cdot \Nsinal) + \frac{1}{v}(\gamma'' \cdot \Nsinal). $$
+
+Como $\Nsinal$ é ortogonal a $\gamma'$ (por construção de $\Nsinal$), o termo $\gamma' \cdot \Nsinal$ anula-se. Resta apenas avaliar $\gamma'' \cdot \Nsinal$:
+$$ \gamma'' \cdot \Nsinal = (x'', y'') \cdot \left(-\frac{y'}{v}, \frac{x'}{v}\right) = \frac{x'y'' - x''y'}{v} = \frac{\det(\gamma'(t), \gamma''(t))}{v(t)}. $$
+
+Portanto, $T'(t) \cdot \Nsinal(t) = \frac{\det(\gamma'(t), \gamma''(t))}{v^2}$. Substituindo este resultado na expressão isolada para $\ksinal(t)$, obtemos a fórmula final:
+\begin{equation*}
+    \ksinal(t) = \frac{\det(\gamma'(t), \gamma''(t))}{v(t)^3}.\qedhere
+\end{equation*}
+\end{proof}
+
+\begin{exem}
+Considere a elipse parametrizada por 
+$$\gamma(t) = (a \cos t, b \sen t),$$
+com constantes $a > b > 0$ e $t \in [0, 2\pi)$. 
+
+Primeiro, calculamos as derivadas da parametrização:
+\begin{align*}
+    \gamma'(t) &= (-a \sen t, b \cos t), \\
+    \gamma''(t) &= (-a \cos t, -b \sen t).
+\end{align*}
+
+A velocidade é:
+\[ v(t) = \|\gamma'(t)\| = \sqrt{a^2 \sen^2 t + b^2 \cos^2 t}. \]
+
+O vetor tangente unitário $T(t)$ é a normalização da velocidade:
+\[ T(t) = \frac{\gamma'(t)}{v(t)} = \frac{1}{\sqrt{a^2 \sen^2 t + b^2 \cos^2 t}} (-a \sen t, b \cos t). \]
+
+O vetor normal com sinal $\Nsinal(t)$ é obtido pela rotação de $T(t)$ em $90^\circ$ no sentido anti-horário. Se $T = (x_T, y_T)$, então $\Nsinal = (-y_T, x_T)$:
+\[ \Nsinal(t) = \frac{1}{\sqrt{a^2 \sen^2 t + b^2 \cos^2 t}} (-b \cos t, -a \sen t). \]
+
+Para calcular a curvatura com sinal $\ksinal(t)$, utilizamos a fórmula do determinante para parâmetros arbitrários:
+\[ \ksinal(t) = \frac{\det(\gamma'(t), \gamma''(t))}{v(t)^3}. \]
+
+O determinante é dado por:
+\begin{align*}
+    \det(\gamma'(t), \gamma''(t)) &= \left| \begin{matrix} -a \sen t & -a \cos t \\ b \cos t & -b \sen t \end{matrix} \right| \\
+    &= (-a \sen t)(-b \sen t) - (-a \cos t)(b \cos t) \\
+    &= ab \sen^2 t + ab \cos^2 t = ab.
+\end{align*}
+
+Substituindo o determinante e a velocidade na fórmula da curvatura, obtemos:
+\[ \ksinal(t) = \frac{ab}{(a^2 \sen^2 t + b^2 \cos^2 t)^{3/2}}. \]
+% \textbf{Análise Geométrica:} Como $a > b > 0$, a curvatura com sinal é estritamente positiva, refletindo a convexidade da elipse. 
+% Podemos encontrar os vértices da elipse analisando os extremos da função $\ksinal(t)$. 
+% A curvatura atinge seu valor máximo quando o denominador é minimizado, o que ocorre em $t = 0$ e $t = \pi$ (os vértices no semieixo maior):
+% \[ \ksinal_{max} = \frac{ab}{(b^2)^{3/2}} = \frac{a}{b^2}. \]
+% Analogamente, a curvatura atinge seu valor mínimo em $t = \pi/2$ e $t = 3\pi/2$ (os vértices no semieixo menor):
+% \[ \ksinal_{min} = \frac{ab}{(a^2)^{3/2}} = \frac{b}{a^2}. \]
+\end{exem}
+
+\section{Índice de rotação}
+
+A curvatura com sinal possui uma interpretação simples quando analisamos a taxa de variação da rotação do vetor tangente com relação a uma direção fixa.
+
+\begin{defic}[Índice de rotação]
+    O \textbf{índice de rotação}\index{Indice de rotação@Índice de rotação} de uma curva p.p.c.a $\gamma(s)$ em $\mathbb{R}^2$ é uma função $\varphi:I\to\R$ suave dada por
+    $$\gamma'(s)=(\cos\varphi(s),\sen\varphi(s)),$$
+    com condição $\varphi(s_0)=\varphi_0$.
+\end{defic}
+
+\begin{center}
+    \begin{tikzpicture}[scale=1.5]
+    \begin{scope}
+        \draw[curve={.6}{.6}, 
+        decoration={
+            markings,
+            mark=at position 0.2 with {
+                % Desenha o vetor tangente
+                \draw[vec] (0,0) to (1.5,0);
+                %\draw[vec] (0,0) to (0,1.5) node[left] {$\Nsinal$};
+                \draw[gray] (.2,-.2) node[right] {$\varphi_0$};
+                \draw (0,0) node[above] {$\gamma(s_0)$};
+                \coordinate(s0);
+            },
+            mark=at position 0.7 with {
+                % Desenha o vetor tangente
+                \draw[vec] (0,0) to (1.5,0);
+                %\draw[vec] (0,0) to (0,1.5) node[left] {$\Nsinal$};
+                \draw[gray] (.1,-.1) node[right] {$\varphi(s)$};
+                \draw (-.2,.2) node[above] {$\gamma(s)$};
+                \coordinate(s1);
+            },
+        },
+        postaction={decorate}
+    ] (0,0) .. controls (.5,0) and (2,0) .. (2.5,1.5);
+    \draw[vec,gray] (s0) -- +(.6,-.6);
+    \draw[vec,gray] (s1) -- +(.6,-.6);
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{prop}
+    Considere $\gamma:I\to\R^2$ uma curva p.p.c.a, $s_0\in I$ e $\varphi_0$ tal que $\gamma'(s_0)=(\cos\varphi_0,\sen\varphi_0)$. Então, existe única função $\varphi:I\to\R$ suave que satisfaz $$\gamma'(s)=(\cos\varphi(s),\sen\varphi(s)),$$
+    com  $\varphi(s_0)=\varphi_0$.
+\end{prop}
+\begin{proof}
+    Ver Apêndice \ref{ap:indice_de_rotacao}.
+\end{proof}
+
+\newpage
+\begin{prop}\label{prop:curvatura_com_sinal}
+Se $\gamma(s)$ é uma curva p.p.c.a e $\varphi(s)$ é o seu índice de rotação, então a curvatura com sinal $\ksinal$ é dada por:
+\begin{equation*}
+    \ksinal = \frac{d\varphi}{ds}.
+\end{equation*}
+\end{prop}
+
+\begin{proof}
+Temos $T(s) = \gamma'(s) = (\cos \varphi(s), \sen \varphi(s))$.
+Derivando $T(s)$ em relação a $s$:
+$$T'(s) = (-\sen \varphi(s) \frac{d\varphi}{ds}, \cos \varphi(s) \frac{d\varphi}{ds}) = \frac{d\varphi}{ds} (-\sen \varphi(s), \cos \varphi(s)).$$
+
+O vetor $\Nsinal$ é obtido girando $T(s)$ $90^\circ$ no sentido anti-horário:
+$\Nsinal = (-\sen \varphi(s), \cos \varphi(s))$.
+Pela definição de $\ksinal$, sabemos que $\gamma''(s) = T'(s) = \ksinal \Nsinal$.
+Comparando as duas expressões para $T'(s)$, obtemos:
+$\ksinal \Nsinal = \frac{d\varphi}{ds} \Nsinal$.
+Portanto, $\ksinal = \frac{d\varphi}{ds}$.
+\end{proof}
+
+% \begin{obs}
+% \textbf{Sugestão de melhoria}: O conceito de círculo osculador (ou círculo de curvatura) é uma forma muito intuitiva de visualizar a curvatura em um ponto para curvas planas. Pode-se definir a curvatura como o inverso do raio do círculo osculador, o círculo que "melhor aproxima" a curva naquele ponto. O centro do círculo osculador é chamado de centro de curvatura. Este círculo passa por três pontos próximos da curva.
+% \end{obs}
+
+%\section{Teorema de Existência e Unicidade para Curvas Planas}
+
+% Um resultado fundamental na geometria diferencial de curvas planas é que se duas curvas planas têm a mesma curvatura com sinal, elas são essencialmente a mesma curva, apenas posicionadas de forma diferente no espaço.
+
+% \begin{defic}[Isometria direta]
+%     Uma \textbf{isometria direta}\index{Isometria direta} (ou \textbf{movimento rígido}\index{Movimento rígido|see{Isometria direta}}) é uma transformação $M:\mathbb{R}^2\to\R^2$ obtida pela composição $M=T_a\circ R_\theta$, onde  $R_\theta:\R^2\to\R^2$ é a rotação anti-horária por um ângulo $\theta\in \R$ e $T_a:\R^2\to\R^2$ uma translação por $a\in \R^2$. Uma isometria direta preserva distâncias e orientação.
+% \end{defic}
+
+O próximo teorema estabelece que a curvatura com sinal $\kappa_s(s)$ caracteriza uma curva parametrizada pelo comprimento de arco de maneira única, a menos de uma transformação que preserve a geometria euclidiana e a orientação do plano.
+\begin{defic}[Movimento rígido] Um \textbf{movimento rígido}\index{Movimento rígido} (ou \textbf{isometria direta}\index{Isometria direta}) de $\mathbb{R}^n$ é uma aplicação afim $M: \mathbb{R}^n \to \mathbb{R}^n$ da forma
+$$ M(v) = \rho(v) + p, $$
+onde $p \in \mathbb{R}^n$ é um vetor de translação e $\rho: \mathbb{R}^n \to \mathbb{R}^n$ é uma transformação linear ortogonal especial, ou seja, $\rho^T = \rho^{-1}$ e $\det(\rho) = 1$.\end{defic}
+
+No caso  $\mathbb{R}^2$, toda transformação $\rho$ é uma rotação anti-horária $\rho_\theta$ por um ângulo $\theta \in \mathbb{R}$, cuja matriz na base canônica é dada por:
+$$ [\rho_\theta] = \begin{pmatrix} \cos \theta & -\sen \theta \\ \sen \theta & \cos \theta \end{pmatrix}. $$
+
+Como a rotação anti-horária tem determinante 1, ela deve preservar a orientação de uma base aplicada a ela.
+
+\begin{teo}[Teorema Fundamental das Curvas Planas]\index{Teorema Fundamental das Curvas! Planas}
+Seja $\kappa: (\alpha, \beta) \to \mathbb{R}$ uma função suave. Então, existe uma curva p.p.c.a $\gamma: (\alpha, \beta) \to \mathbb{R}^2$ cuja curvatura com sinal é $\kappa$.
+
+Além disso, se $\tilde{\gamma}: (\alpha, \beta) \to \mathbb{R}^2$ é outra curva p.p.c.a cuja curvatura com sinal é $\kappa$, então existe um movimento rígido $M: \mathbb{R}^2 \to \mathbb{R}^2$ tal que $\tilde{\gamma}(s) = M(\gamma(s))$ para todo $s \in (\alpha, \beta)$.
+\end{teo}
+
+\begin{proof}
+%\textbf{Existência:}
+Para provar a existência, podemos construir explicitamente a curva. Fixe $s_0 \in (\alpha, \beta)$ e defina a função do ângulo de rotação $\varphi(s)$ como:
+\begin{equation*}
+    \varphi(s) = \int_{s_0}^s \kappa(u) du.
+\end{equation*}
+%com a condição inicial $\varphi(s_0) = \varphi_0$.
+
+Agora, definimos a curva $\gamma(s)$ como:
+\begin{equation*}
+    \gamma(s) = \left( \int_{s_0}^s \cos(\varphi(t)) dt, \int_{s_0}^s \sen(\varphi(t)) dt \right).
+\end{equation*}
+%Com uma condição inicial $\gamma(s_0) = (x_0, y_0)$.
+
+A derivada de $\gamma(s)$ é $\gamma'(s) = (\cos(\varphi(s)), \sen(\varphi(s)))$.
+Esta curva é unitária pois $\|\gamma'(s)\| = \sqrt{\cos^2(\varphi(s)) + \sen^2(\varphi(s))} = 1$.
+A curvatura com sinal de $\gamma(s)$ é 
+$$\ksinal = \frac{d\varphi}{ds} = \frac{d}{ds}\left(\int_{s_0}^s \kappa(u) du\right) = \kappa(s).$$
+
+Assim, a curva $\gamma(s)$ construída tem a curvatura com sinal desejada.
+
+%\textbf{Unicidade:}
+Suponha que $\tilde{\gamma}(s)$ seja outra curva p.p.c.a com a mesma curvatura com sinal $\kappa(s)$.
+Seja $\tilde{\varphi}(s)$ o índice de rotação de $\tilde{\gamma}(s)$. Então, $\tilde\gamma'(s) = (\cos \tilde\varphi(s), \sen \tilde\varphi(s))$, implicando que
+$$
+\tilde\gamma(s) = \left(\int_{s_0}^s\cos \tilde\varphi(u) du, \int_{s_0}^s\sen \tilde\varphi(u) du\right) + p.
+$$
+
+Além disso, $\dfrac{d\tilde{\varphi}}{ds} = \kappa(s)$.
+Isso implica que $\tilde{\varphi}(s) = \varphi(s) + \theta$ para alguma constante $\theta$.
+Assim, podemos reescrever as integrais:
+
+\begin{align*}
+    \int_{s_0}^s\cos \tilde\varphi(u) du &= \int_{s_0}^s\cos (\varphi(u)+\theta) du \\
+    &= \cos\theta \int_{s_0}^s\cos  \varphi(u) du - \sen\theta \int_{s_0}^s\sen\varphi(u) du,\\
+    \int_{s_0}^s\sen \tilde\varphi(u) du &= \int_{s_0}^s\sen (\varphi(u)+\theta) du \\
+    &= \sen\theta \int_{s_0}^s\cos  \varphi(u) du + \cos\theta \int_{s_0}^s\sen\varphi(u) du.
+\end{align*}
+
+Portanto,
+\begin{equation*}
+    \tilde\gamma(s) = \rho_\theta \left(\int_{s_0}^s\cos \varphi(u) du, \int_{s_0}^s\sen \varphi(u) du\right)+p = M(\gamma(s)).\qedhere
+\end{equation*}
+\end{proof}
+
+\begin{exem}
+Considere a curvatura com sinal $\ksinal(s) = s$.
+Para encontrar a curva correspondente, calculamos o índice de rotação:
+$\varphi(s) = \int_{0}^s t dt = \frac{s^2}{2}$ (assumindo $\varphi(0) = 0$).
+Então, a curva $\gamma(s)$ é dada por:
+\begin{equation*}
+    \gamma(s) = \left( \int_{0}^s \cos\left(\frac{t^2}{2}\right) dt, \int_{0}^s \sen\left(\frac{t^2}{2}\right) dt \right).
+\end{equation*}
+
+Estas integrais são conhecidas como as integrais de Fresnel e a curva resultante é a \textbf{Espiral de Cornu}\index{Espiral!de Cornu}.
+
+\begin{center}
+\begin{tikzpicture}[scale=.8]
+    \begin{axis}[
+        %title={Espiral de Cornu},
+        %xlabel={$\int_0^s \cos(t^2/2) dt$},
+        %ylabel={$\int_0^s \sen(t^2/2) dt$},
+        axis lines=center,
+        axis equal,
+        xmin=-1.0, xmax=1.0,
+        ymin=-0.8, ymax=0.8,
+        xtick=\empty,
+        ytick=\empty,
+        grid=both,
+        every axis x label/.append style={below},
+        every axis y label/.append style={left},
+    ]
+        % Usa o comando \addplot para desenhar a espiral a partir do arquivo
+        \addplot [thick] table[x=x, y=y] {Images/espiral_cornu.dat};
+
+        % Adiciona as assíntotas
+        %\draw[dashed, red, thick] (axis cs:-0.5,-0.5) -- (axis cs:0.5,0.5);
+        %\draw[dashed, red, thick] (axis cs:-0.5,0.5) -- (axis cs:0.5,-0.5);
+        
+        % Adiciona os pontos de convergência
+        %\draw[dot] (.5,.5);
+        %\fill (axis cs:0.5,0.5) circle (2pt) node[above right] {$(\frac{1}{2}, \frac{1}{2})$};
+        %\fill (axis cs:-0.5,-0.5) circle (2pt) node[below left] {$(-\frac{1}{2}, -\frac{1}{2})$};
+        
+        % Marca o ponto de origem
+        %\fill (axis cs:0,0) circle (2pt) node[below left, font=\tiny] {$(0,0)$};
+        
+    \end{axis}
+\end{tikzpicture}
+\end{center}
+\end{exem}
+
+\section{Exercícios}
+\begin{exer}
+    Seja a parábola parametrizada por $\gamma(t) = (t, t^2)$.
+    \begin{enumerate}[a)]
+        \item Calcule a curvatura com sinal $\ksinal(t)$ em um ponto arbitrário.
+        \item Determine o ponto de curvatura máxima e justifique o resultado geometricamente.
+    \end{enumerate}
+\end{exer}
+
+\begin{exer}
+    Calcule a curvatura com sinal $\ksinal(t)$ da curva plana $\gamma(t) = (t, e^t)$. Determine o ponto exato em que a curvatura atinge seu valor máximo e calcule os limites de $\ksinal(t)$ quando $t \to +\infty$ e $t \to -\infty$.
+\end{exer}
+
+\begin{exer}
+    Utilize a demonstração do Teorema Fundamental das Curvas Planas para obter a parametrização por comprimento de arco $\gamma(s)$ da curva cuja curvatura com sinal é constante e igual a $\ksinal(s) = \kappa > 0$, sujeita às condições iniciais $\gamma(0) = (0, 1/\kappa)$ e $\gamma'(0) = (1, 0)$.
+\end{exer}

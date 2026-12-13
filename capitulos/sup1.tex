@@ -1,0 +1,753 @@
+\chapter{O que é uma superfície regular?}
+
+Nesta aula, faremos a transição do estudo de curvas para o de superfícies regulares em $\mathbb{R}^3$. Diferente das curvas, que são objetos unidimensionais, as superfícies são bidimensionais. Intuitivamente, uma superfície é um conjunto que, ao redor de qualquer um de seus pontos, se ``aproxima'' de uma parte de um plano e que seja suficientemente suave.
+Para formalizar esta noção e permitir o uso das ferramentas do cálculo, introduzimos o conceito de superfície regular através de parametrizações.
+
+%\section{Funções diferenciáveis em \texorpdfstring{$\R^n$}{Rn}}
+%-------------------------------------------------------------------
+
+Para formalizar essa estrutura por meio de parametrizações, precisamos estabelecer de antemão as noções de diferenciabilidade e de isomorfismo topológico.
+
+\begin{defic}%[Função Suave em espaços euclidianos]
+Seja $U \subset \R^m$ um subconjunto aberto. Uma aplicação $F: U \to \R^n$, escrita em coordenadas como
+$$F(x_1, \dots, x_m) = (f_1(x_1, \dots, x_m), \dots, f_n(x_1, \dots, x_m)),$$
+é dita \textbf{suave} (ou de \textbf{classe $C^\infty$}) se todas as suas derivadas parciais
+\[ \frac{\partial^k f_i}{\partial x_{j_k} \cdots \partial x_{j_1}} \]
+de qualquer ordem existem e são contínuas em $U$.
+\end{defic}
+
+Neste texto, utilizaremos frequentemente a notação compacta $(f_i)_{x_j}$ para denotar a derivada parcial $\frac{\partial f_i}{\partial x_j}$.
+
+\begin{defic}[Homeomorfismo]
+Sejam $A \subset \R^m$ e $B \subset \R^n$ subconjuntos. Uma aplicação $F: A \to B$ é um \textbf{homeomorfismo} se for uma bijeção contínua cuja inversa $F^{-1}: B \to A$ também seja contínua.
+\end{defic}
+
+\section{Superfícies regulares}
+
+Dado um subconjunto $S \subset \mathbb{R}^3$ e um ponto $p \in S$, uma \textbf{vizinhança} de $p$ em $S$ é um conjunto $W \subset S$ da forma $W = S \cap V$, onde $V$ é um conjunto aberto do espaço $\mathbb{R}^3$.
+
+\begin{defic}[Superfície Regular e Parametrização] Um subconjunto $S \subset \mathbb{R}^3$ é uma \textbf{superfície regular}\index{Superfície!regular} se, para cada ponto $p \in S$, existir uma vizinhança $W$ de $p$ em $S$, um conjunto aberto $U \subset \mathbb{R}^2$ cujos pontos denotamos por $(u,v)$, e uma aplicação $\sigma: U \rightarrow W$ tal que:
+\begin{enumerate}
+\item $\sigma$ é suave;
+
+\item $\sigma$ é um homeomorfismo de $U$ em $W$. Como $\sigma$ é continua pela condição 1, então $\sigma^{-1}:W\to U$ deve ser contínua; 
+
+\item (Condição de regularidade)\index{Condição! de regularidade} 
+%Para todo $(u,v) \in U$, a aplicação diferencial $D_{(u,v)}\sigma$ é injetiva. Esta condição é chamada de regularidade e é equivalente a afirmar que 
+Para todo $(u,v) \in U$, os vetores $\sigma_u = \frac{\partial \sigma}{\partial u}$ e $\sigma_v = \frac{\partial \sigma}{\partial v}$ são linearmente independentes, ou seja, $\sigma_u \times \sigma_v \neq \mathbf{0}$. 
+\end{enumerate}
+\end{defic}
+
+A aplicação $\sigma$ é chamada de \textbf{parametrização regular}\index{Parametrização!regular}, sistema de coordenadas locais ou carta de $S$ em torno de $p$. A vizinhança $W$ coberta pela parametrização é chamada de \textbf{vizinhança coordenada}.
+
+% \begin{defic}[Vizinhança]
+%     Uma vizinhança de $p\in S$ é um conjunto $W\subset S$ da forma $W=S\cap V$ onde $V\subset \R^3$ é um aberto.
+% \end{defic}
+
+% \begin{defic}[Vizinhança coordenada]
+%     Dada uma parametrização regular $\sigma:U\to W = S\cap V$, a vizinhança $W=S\cap V$ de $p$ em $S$ é chamada de uma \textbf{vizinhança coordenada}.
+% \end{defic}
+
+% \begin{obs}
+%     Para simplificar a notação, usaremos a forma $\sigma:U\to W=S\cap V$.
+%     %Para simplificar a notação, chamaremos de $W$ uma vizinhança coordenada de $p\in S$. Assim, a parametrização regular será da forma $\sigma:U\to W=S\cap V$.
+% \end{obs}
+
+\begin{defic}[Atlas]\index{Atlas}
+    Uma coleção de parametrizações regulares que cobrem $S$ é chamada de um \textbf{atlas} de $S$.
+\end{defic}
+A condição de regularidade é importante, pois garante que em cada ponto da imagem da parametrização, os vetores $\sigma_u$ e $\sigma_v$ formam uma base para o plano tangente que será estudado em breve.
+
+\begin{center}
+    \tdplotsetmaincoords{70}{125}
+    \begin{tikzpicture}[scale=1]
+\begin{scope}[->,line width=0.6pt,>=stealth]
+        \draw (0,-0.4) to (0,1.5) node[right] {$v$} ;
+        \draw (-0.4,0) to  (2.5,0) node[above] {$u$} ;
+
+        \draw[->, looseness=.7] (2,1) to[bend left] node[midway,above] {$\sigma$}(6,2);
+        
+    \end{scope}
+    %\draw [fill=gray,opacity=1,fill opacity=0.5] (1,.5) circle (.8);
+    %\draw [fill=gray!40, draw=black, thick]
+% (0.5,0.3) .. controls (0.2,1) and (0.8,1.8) .. (1.5,2)
+% .. controls (2,1.8) and (2.5,1) .. (2,0.5)
+% .. controls (1.5,0) and (0.8,0) .. (0.5,0.3);
+
+    \draw [fill=gray,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+
+
+
+    \node at (1.8,1.5) {$U$};
+    %\filldraw (1,1) circle (1pt) node[right] {$(u_0,v_0)$};
+
+\begin{scope}[shift={(8,1.5)}, scale=1, tdplot_main_coords]
+    \draw[thick,looseness=.6] (2,-2,-0.3)
+  to[bend left] (2,2,-0.3) node[above] {$S$}
+  to[bend left] coordinate (mp) (-2,2,-0.3)
+  to[bend right] (-2,-2,-0.3)
+  to[bend right] coordinate (mm) (2,-2,-0.3)
+  -- cycle;
+  %\draw [fill=gray,opacity=1,fill opacity=0.5] (0,0,0) circle (1);
+  \begin{scope}[shift={(1.4,.9)}, scale=1.6, rotate=180]
+      \draw [fill=gray,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+  \end{scope}
+  %\draw [fill=black!30] plot [smooth cycle] coordinates {  (-1,-.6)(-.6,.5)(1,1)(.5,-.4)};
+  \filldraw (0,0,0) circle (1pt) node[right] {$p$};
+  \node at (-1,1.35) {\small$W$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{exem} Um plano $P$ em $\mathbb{R}^3$ é o exemplo mais simples de uma superfície regular. Seja $p$ um ponto no plano e $\{a, b\}$ uma base ortonormal de vetores paralelos a ele. A aplicação $\sigma: \mathbb{R}^2 \to P$ dada por
+$$\sigma(u,v) = p + ua + vb$$
+é uma parametrização que cobre todo o plano. Vejamos que satisfaz as condições: 
+\begin{enumerate}
+    \item A aplicação $\sigma$ é claramente suave.
+    
+    \item Dado um ponto arbitrário $x$ no plano, a função inversa $\sigma^{-1}:P\to \R^2$ é obtida a partir da projeção do vetor $x-p$ em cada um dos vetores $a$, $b$ e pode ser escrita como
+\begin{equation*}
+    \sigma^{-1}(x) = \left((x-p)\cdot a, (x-p)\cdot b\right). 
+\end{equation*}
+
+    \item Os vetores tangentes, $\sigma_u = a$ e $\sigma_v = b$, são linearmente independentes por construção. 
+\end{enumerate}
+\end{exem}
+
+\begin{exem} O \textbf{cilindro}\index{Cilindro} $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=1\}$ é uma superfície regular. A parametrização natural seria $\sigma:\R^2\to\R^3$ dada por $\sigma(u,v) = (\cos v, \sen v, u)$ é suave e regular, pois $\sigma_u = (0,0,1)$ e $\sigma_v = (-\sen v, \cos v, 0)$ são LI. Contuto, esta aplicação, definido em $\R^2$, não é um homeomorfismo, pois não é injetivo.
+Para obter um homeomorfismo, restringimos o domínio. Se tomarmos $U = \{(u,v) \in \mathbb{R}^2 \mid 0 < v < 2\pi\}$, a aplicação $\sigma|_U$ é um homeomorfismo, mas sua imagem não cobre todo o cilindro $S$ (exclui a reta $(0,0,z)$). Para cobrir todo o cilindro, precisamos de um atlas com pelo menos mais uma parametrização, por exemplo, $\sigma|_{\tilde{U}}$, onde $\tilde{U} = \{(u,v) \in \mathbb{R}^2 \mid -\pi < v < \pi\}$. Juntas, as imagens de $\sigma|_U$ e $\sigma|_{\tilde{U}}$ cobrem todo o cilindro, mostrando que ele é uma superfície regular.
+\begin{center}
+    \begin{tikzpicture}[line width=0.6pt,>=stealth]
+    \tdplotsetmaincoords{75}{135} % Define o ângulo de visão 3D
+    \begin{scope}[shift={(-1.5,0)}, tdplot_main_coords]
+        % Eixos do R^3
+        %\draw[->] (-2,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+        %\draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+        %\draw[->] (0,0,-2) -- (0,0,2) node[anchor=south]{$z$};
+
+        % O cone S
+        % Desenhamos elipses para as bordas superior e inferior da interseção
+        \draw[thick] (0,0,1.414) circle (1);
+        \draw[thick] (-.707, .707,-1.414) arc (135:-45:1);
+        \draw[dashed, thick] (-.707, .707,-1.414) arc (135:315:1);
+        % Linhas laterais do cone
+        %\draw[thick] (-1, 0, 1.414) -- (1, 0, -1.414);
+        \draw[thick] (.707, -.707, 1.414) -- (.707, -.707, -1.414);
+        \draw[thick] (-.707, .707, -1.414) -- (-.707, .707, 1.414);
+        \draw[red, dotted, thick] (1, 0, -1.414) -- (1, 0, 1.414);       
+    \end{scope}
+    \begin{scope}[shift={(1.5,0)}, tdplot_main_coords]
+        % Eixos do R^3
+        %\draw[->] (-2,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+        %\draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+        %\draw[->] (0,0,-2) -- (0,0,2) node[anchor=south]{$z$};
+
+        % O cone S
+        % Desenhamos elipses para as bordas superior e inferior da interseção
+        \draw[thick] (0,0,1.414) circle (1);
+        \draw[thick] (-.707, .707,-1.414) arc (135:-45:1);
+        \draw[dashed, thick] (-.707, .707,-1.414) arc (135:315:1);
+        % Linhas laterais do cone
+        %\draw[thick] (-1, 0, 1.414) -- (1, 0, -1.414);
+        \draw[thick] (.707, -.707, 1.414) -- (.707, -.707, -1.414);
+        \draw[thick] (-.707, .707, -1.414) -- (-.707, .707, 1.414);
+        \draw[red, dotted, thick] (-1, 0, -1.414) -- (-1, 0, 1.414);       
+    \end{scope}
+    \node at (-1.5,2) {$\sigma|_U$};
+    \node at (1.5,2) {$\sigma|_{\tilde U}$};
+\end{tikzpicture}
+\end{center}
+\end{exem}
+
+% \begin{exem}A esfera unitária $S^2 = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2+z^2=1\}$ é uma superfície regular. No entanto, ela não pode ser coberta por uma única parametrização regular. Uma forma de construir um atlas é usar a projeção estereográfica. A projeção a partir do polo norte $(0,0,1)$ define uma parametrização regular $\sigma_N$ entre o plano $\mathbb{R}^2$ e $S^2 - \{(0,0,1)\}$. Adicionando uma segunda projeção $\sigma_S$, a partir do polo sul, cobrimos toda a esfera.
+% \begin{center}
+% %     \pgfmathdeclarefunction{sphereX}{2}{%
+% %     % #1  - longitude
+% %     % #1  - latitude
+% %     \pgfmathparse{cos(#2) * cos(#1)}%
+% % }
+% % \pgfmathdeclarefunction{sphereY}{2}{%
+% %     \pgfmathparse{cos(#2) * sin(#1)}%
+% % }
+% % \pgfmathdeclarefunction{sphereZ}{2}{%
+% %     \pgfmathparse{sin(#2)}%
+% % }
+% % \pgfmathdeclarefunction{stereographicprojection}{2}{%
+% %     \pgfmathparse{#1 / (1 - #2)}%
+% % }
+% % \pgfmathsetmacro{\azimuth}{100}
+% % \pgfmathsetmacro{\elevation}{30}
+% % \pgfmathsetmacro{\longitude}{60}
+% % \pgfmathsetmacro{\latitude}{30}
+
+% %     \pgfmathsetmacro{\scale}{2}
+% %     \tdplotsetmaincoords{90-\elevation}{\azimuth}
+
+% %     \begin{tikzpicture}[tdplot_main_coords,very thin]
+% %         % x, y and z axes (pre-clip)
+% %         \draw[-latex] 
+% %             (-3*\scale,0,0) -- (3*\scale,0,0) node[right] {$x$};
+% %         \draw[-latex] 
+% %             (0,-3*\scale,0) -- (0,3*\scale,0) node[below] {$y$};
+% %         \draw[-latex] 
+% %             (0,0,-1.5*\scale) -- (0,0,1.5*\scale) node[right] {$z$};
+% %         \begin{scope}
+% %             % clip and blank out sphere
+% %             \clip[
+% %                 tdplot_screen_coords
+% %                 ,postaction = {
+% %                     %tdplot_screen_coords
+% %                     ,fill
+% %                     ,black!5
+% %                 }
+% %             ] (0,0) circle [radius = {1*\scale}];
+% %             % x, y and z axes (post-clip)
+% %             \draw[densely dashed] 
+% %                 (-2.5*\scale,0,0) -- (1*\scale,0,0);
+% %             \draw[densely dashed] 
+% %                 (0,-1.5*\scale,0) -- (0,1*\scale,0);
+% %             \draw[densely dashed] 
+% %                 (0,0,-1.5*\scale) -- (0,0,1*\scale);
+% %             % outer circle
+% %             \draw[tdplot_screen_coords, very thick]
+% %                 (0,0) circle [radius = {1*\scale}];
+% %             \draw[densely dashed, thick]
+% %                 (\azimuth:1*\scale) arc [
+% %                     start angle = {\azimuth}
+% %                     ,end angle = {\azimuth+180}
+% %                     ,radius = {1*\scale}
+% %                 ];
+% %             \draw[thick] (\azimuth:1*\scale) arc [
+% %                     start angle = {\azimuth}
+% %                     ,end angle = {\azimuth-180}
+% %                     ,radius = {1*\scale}
+% %                 ];
+% %                 % origin
+% %                 \coordinate (O) at (0,0);
+% %                 % point on sphere
+% %                 \coordinate (P) at 
+% %                     (
+% %                         {sphereX(\longitude,\latitude)*\scale}
+% %                         ,{sphereY(\longitude,\latitude)*\scale}
+% %                         ,{sphereZ(\longitude,\latitude)*\scale}
+% %                     );
+% %                 % stereographic projection 
+% %                 % of point on sphere
+% %                 \coordinate (P') at 
+% %                     (
+% %                         {
+% %                             stereographicprojection(
+% %                             sphereX(\longitude,\latitude)
+% %                             ,sphereZ(\longitude,\latitude)
+% %                             )*\scale
+% %                         }
+% %                         ,{
+% %                             stereographicprojection(
+% %                             sphereY(\longitude,\latitude)
+% %                             ,sphereZ(\longitude,\latitude)
+% %                             )*\scale
+% %                         }
+% %                         ,{0}
+% %                     );
+% %                 % north pole
+% %                 \coordinate (N) at (0,0,1*\scale);
+% %                 % south pole
+% %                 \coordinate (S) at (0,0,-1*\scale);
+
+% %                 % constructions which don't exceed the clip
+% %                 \draw 
+% %                     (N) -- (0,0,1.5*\scale)
+% %                     (1*\scale,0,0) -- (2.5*\scale,0,0)
+% %                     (0,1*\scale,0) -- (0,1.5*\scale,0)
+% %                     ;
+% %         \end{scope}
+% %         % constructions which exceed the clip
+% %         \draw[densely dashed]
+% %             (N) -- (P)
+% %             ;
+% %         \draw 
+% %             (P) -- (P')
+% %             ;
+% %         % points
+% %         \pgfmathsetmacro{\pointradius}{0.025*\scale}
+% %         \begin{scope}[tdplot_screen_coords]
+% %             \fill 
+% %                 (O) circle[radius = \pointradius] 
+% %                 node[below left=5pt]{};
+% %             \fill 
+% %                 (P) circle[radius = \pointradius]
+% %                 node[right]{$\scriptstyle P$};
+% %             \fill 
+% %                 (P') circle[radius = \pointradius];
+% %             \fill 
+% %                 (N) circle[radius = \pointradius]
+% %                 node[left]{$\scriptstyle N$};
+% %             \fill 
+% %                 (S) circle[radius = \pointradius]
+% %                 node[right]{$\scriptstyle S$};
+% %         \end{scope}
+% %     \end{tikzpicture}
+
+% % \tikzset{
+% %     % Estilo para a curva principal
+% %     curve/.style 2 args={
+% %         samples=60,
+% %         very thick, % Linha mais grossa
+% %         postaction={decorate},
+% %         decoration={
+% %             markings, 
+% %             mark=at position #1 with {\arrow{Stealth}},
+% %             mark=at position #2 with {\arrow{Stealth}}
+% %         }
+% %     },
+% %     dot/.style={fill, circle, inner sep=1.5pt},
+% %     vec/.style={-{Stealth[length=3mm]}, thick},
+% %     axis/.style={-{Stealth[length=2mm]}, black!60}
+% % }
+
+% \begin{tikzpicture}[scale=1.5]
+%     \tdplotsetmaincoords{75}{135}
+%     \begin{scope}[shift={(0,0)}, tdplot_main_coords, line width=0.6pt,>=stealth]
+%         % Eixos do R^3
+%         \draw[->] (-1.5,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+%         \draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+%         \draw[->] (0,0,-1.2) -- (0,0,1.5) node[right]{$z$};
+
+%         \draw[domain=0:2*pi, samples=50, thick] plot ({(1*cos(\x r)*cos(-45)}, {(1*cos(\x r)*sin(-45)}, {sin(\x r)});
+
+%         % O cone S
+%         % Desenhamos elipses para as bordas superior e inferior da interseção
+%         \draw[thick] ({-.707*1}, {.707*1},0) arc (135:-45:1); %1.468
+%         \draw[dashed, thick] ({-.707*1}, {.707*1},0) arc (135:315:1);
+%         % Linhas laterais do cone
+%         %\draw[thick] (-1, 0, 1.414) -- (1, 0, -1.414);
+        
+%         %\node[below] at (1,0,-1.5) {$\gamma$};
+%         \coordinate (p) at ({(1*cos(45)*cos(70)}, {(1*cos(45)*sin(70)}, {sin(45)});     
+%         \coordinate (q) at ({(1*cos(45)*cos(70)/(1-sin(45))}, {(1*cos(45)*sin(70)/(1-sin(45)}, 0);
+
+%         \coordinate (p1) at ({(1*cos(-30)*cos(30)}, {(1*cos(-30)*sin(30)}, {sin(-30)});     
+%         \coordinate (q1) at ({(1*cos(-30)*cos(30)/(1-sin(-30))}, {(1*cos(-30)*sin(30)/(1-sin(-30)}, 0);
+
+%         \draw[dashed,red] (0,0,1) to (p);
+%         \draw[red] (p) to (q);
+%         \draw[dashed,red] (0,0,1) to (p1);
+%         %\fill[red] ({(1*cos(45)*cos(0)}, {(1*cos(45)*sin(0)}, {sin(45)}) circle (1.5pt);% node[left,black] {\small$\gamma(u)$};
+%         % \draw (0,0,0) to ({(1*cos(0)*cos(70)}, {(1*cos(0)*sin(70)}, {sin(0)});
+%         % \draw (.4,0,0) node[below] {$v$} arc (0:70:.4) ;
+
+%         \fill (p) circle (1.0pt); % node[right] {\small$\sigma(u,v)$};
+%         \fill (q) circle (1.0pt);
+%         \fill (p1) circle (1.0pt); % node[right] {\small$\sigma(u,v)$};
+%         \fill (q1) circle (1.0pt);
+%         \fill (0, 0, 1) circle (1.5pt) node[above left] {$N$};
+%     \end{scope}
+% \end{tikzpicture}
+% \end{center}
+% %Outra parametrização comum é a de latitude e longitude: $$ \sigma(\theta, \phi) = (\cos \theta \cos\phi, \cos \theta \sen\phi, \sen \theta) $$ Para que esta parametrização seja regular, restringimos o domínio a $U = {(\theta, \phi) \mid -\pi/2 < \theta < \pi/2, 0 < \phi < 2\pi}$. Neste domínio, $\sigma$ é um homeomorfismo sobre sua imagem e o produto vetorial $\sigma_\theta \times \sigma_\phi$ tem norma $|\cos\theta|$, que é não nula em $U$. Para cobrir toda a esfera, necessitamos de pelo menos mais uma parametrização.
+% \end{exem}
+
+\begin{exem}
+A \textbf{esfera unitária}\index{Esfera unitária} $S^2 = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2+z^2=1\}$ é uma superfície regular. No entanto, ela não pode ser coberta por uma única parametrização regular. 
+
+Uma abordagem clássica e direta para construir um atlas é parametrizar a esfera como união de gráficos locais. Projetando $S^2$ nos planos coordenados, obtemos seis vizinhanças naturais (os seis hemisférios abertos). O domínio comum para essas parametrizações é o disco aberto unitário $U = \{(u,v) \in \mathbb{R}^2 \mid u^2 + v^2 < 1\}$. As seis cartas são definidas por:
+
+\begin{itemize}
+    \item Hemisférios superior e inferior ($z > 0$ e $z < 0$):
+    \[ \sigma_3^\pm(u,v) = \left(u, v, \pm\sqrt{1 - u^2 - v^2}\right) \]
+    \item Hemisférios direito e esquerdo ($y > 0$ e $y < 0$):
+    \[ \sigma_2^\pm(u,v) = \left(u, \pm\sqrt{1 - u^2 - v^2}, v\right) \]
+    \item Hemisférios anterior e posterior ($x > 0$ e $x < 0$):
+    \[ \sigma_1^\pm(u,v) = \left(\pm\sqrt{1 - u^2 - v^2}, u, v\right) \]
+\end{itemize}
+
+Como cada componente é suave no disco $U$ e constitui o gráfico de uma função escalar, estas aplicações são parametrizações regulares. Como todo ponto $p \in S^2$ possui pelo menos uma coordenada não nula, estas seis cartas cobrem a esfera inteira.
+
+Embora o atlas dos hemisférios seja intuitivo, podemos otimizar a cobertura de $S^2$. Uma forma de construir um atlas com apenas duas cartas é usar a \textbf{projeção estereográfica}\index{Projeção!estereográfica}. A projeção a partir do polo norte $N=(0,0,1)$ define uma parametrização regular $\sigma_N$ entre o plano $\mathbb{R}^2$ e $S^2 - \{(0,0,1)\}$. Adicionando uma segunda projeção $\sigma_S$, a partir do polo sul, cobrimos toda a esfera.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    \tdplotsetmaincoords{75}{135}
+    \begin{scope}[shift={(0,0)}, tdplot_main_coords, line width=0.6pt,>=stealth]
+        % Eixos do R^3
+        \draw[->] (-1.5,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+        \draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+        \draw[->] (0,0,-1.2) -- (0,0,1.5) node[right]{$z$};
+
+        \draw[domain=0:2*pi, samples=50, thick] plot ({(1*cos(\x r)*cos(-45)}, {(1*cos(\x r)*sin(-45)}, {sin(\x r)});
+
+        % O cone S (Aqui o comentário original do seu código indica cone, mas o traçado é da esfera)
+        \draw[thick] ({-.707*1}, {.707*1},0) arc (135:-45:1); 
+        \draw[dashed, thick] ({-.707*1}, {.707*1},0) arc (135:315:1);
+        
+        \coordinate (p) at ({(1*cos(45)*cos(70)}, {(1*cos(45)*sin(70)}, {sin(45)});     
+        \coordinate (q) at ({(1*cos(45)*cos(70)/(1-sin(45))}, {(1*cos(45)*sin(70)/(1-sin(45)}, 0);
+
+        \coordinate (p1) at ({(1*cos(-30)*cos(30)}, {(1*cos(-30)*sin(30)}, {sin(-30)});     
+        \coordinate (q1) at ({(1*cos(-30)*cos(30)/(1-sin(-30))}, {(1*cos(-30)*sin(30)/(1-sin(-30)}, 0);
+
+        \draw[dashed,red] (0,0,1) to (p);
+        \draw[red] (p) to (q);
+        \draw[dashed,red] (0,0,1) to (p1);
+        
+        \fill (p) circle (1.0pt); 
+        \fill (q) circle (1.0pt);
+        \fill (p1) circle (1.0pt); 
+        \fill (q1) circle (1.0pt);
+        \fill (0, 0, 1) circle (1.5pt) node[above left] {$N$};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+% Outra parametrização comum é a de coordenadas esféricas: 
+% \[ \sigma(\theta, \phi) = (\cos \theta \cos\phi, \cos \theta \sen\phi, \sen \theta) \] 
+% Para que esta parametrização seja regular, restringimos o domínio a $U = \{(\theta, \phi) \mid -\pi/2 < \theta < \pi/2, \; 0 < \phi < 2\pi\}$. Neste domínio, $\sigma$ é um homeomorfismo sobre sua imagem e o produto vetorial $\sigma_\theta \times \sigma_\phi$ tem norma $|\cos\theta|$, que é não nula em $U$. Para cobrir toda a esfera, necessitamos de pelo menos mais uma parametrização.
+\end{exem}
+
+Para a análise do próximo exemplo, recorreremos a algumas propriedades topológicas fundamentais de conjuntos em espaços euclidianos.
+
+\begin{defic}[Conexidade por caminhos]\index{Conjunto!conexo por caminhos}
+Um subconjunto $A \subset \R^n$ é \textbf{conexo por caminhos} se, para quaisquer dois pontos $p, q \in A$, existe um caminho contínuo $\gamma: [a, b] \to A$ tal que $\gamma(a) = p$ e $\gamma(b) = q$.
+\end{defic}
+
+\begin{defic}[Conexidade]\index{Conjunto!conexo}\index{Conexidade}
+Um subconjunto $A \subset \R^n$ é \textbf{conexo} se, dados conjuntos abertos $U, V \subset \R^n$ tais que $A \subset U \cup V$ e $A \cap U \cap V = \emptyset$, tivermos $A \cap U = \emptyset$ ou $A \cap V = \emptyset$.
+\end{defic}
+
+Todo conjunto conexo por caminhos é conexo. O recíproco, no entanto, não é verdadeiro em geral. A importância da conexidade para o estudo de superfícies baseia-se no fato de ser um invariante topológico, conforme assegura o próximo resultado.
+
+\begin{prop}[Invariância Topológica da Conexidade -- \emph{Análise no $\R^n$}]
+Seja $F: A \subset \R^n \to \R^m$ uma aplicação contínua. Se $A$ é um conjunto conexo (respectivamente, conexo por caminhos), então a sua imagem $F(A)$ é conexa (respectivamente, conexa por caminhos).
+\end{prop}
+
+\begin{exem}O \textbf{cone}\index{Cone} $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=z^2\}$ não é uma superfície regular devido ao seu vértice na origem. Vejamos que qualquer vizinhança do vértice não é homeomorfa a um disco aberto em $\mathbb{R}^2$.
+
+Suponha, por absurdo, que o cone seja uma superfície. Então, deve existir uma vizinhança $W \subset S$ contendo o vértice $p$, um aberto $U \subset \mathbb{R}^2$ e um homeomorfismo $\sigma: U \to W$.
+Se $\sigma: U \to W$ é um homeomorfismo, então a aplicação restrita $\sigma|_{U - \{a\}}: U - \{a\} \to W - \{p\}$ também é um homeomorfismo, onde $a = \sigma^{-1}(p)$ é o ponto em $U$ que corresponde ao vértice.
+
+Podemos assumir, sem perda de generalidade, que $U$ é um disco aberto (pois todo aberto contém um disco) conexo por caminhos, i.e., existe um caminho contínuo ligando quaisquer dois pontos de $U$. Se removermos um ponto $a$ de um disco aberto $U$, o conjunto resultante, $U - \{a\}$, permanece conexo por caminhos.
+%Ou seja, quaisquer dois pontos em $U \setminus {a}$ podem ser ligados por um caminho contínuo que não sai do conjunto.
+
+Por outro lado, o conjunto $W - \{p\}$ é desconexo. A remoção do vértice $v$ separa a vizinhança em duas partes distintas: uma na folha superior do cone e outra na folha inferior. Não existe um caminho contínuo inteiramente contido em $W - \{p\}$ que ligue um ponto da parte superior a um ponto da parte inferior.
+Como um homeomorfismo preserva conexidade por caminhos, temos uma contradição.
+
+\begin{center}
+    \begin{tikzpicture}[scale=0.9, line width=0.6pt,>=stealth]
+
+    \begin{scope}[shift={(-5,0)}]
+        % Eixos do R^2
+        \draw[->] (-2,-1) -- (2,-1) node[right] {$u$};
+        \draw[->] (-1,-2) -- (-1,2) node[above] {$v$};
+
+        % O aberto U (disco)
+        \draw[dashed, thick] (0,0) circle (1.3);
+        \node at (1.5, 1.5) {$U-\{a\}$};
+        
+        % O ponto 'a' no centro
+        \fill[fill=white, draw=black] (0,0) circle (2pt) node[below left] {$a$};
+
+        % Caminho contínuo entre p1 e p2 que não passa por 'a'
+        \draw[red, thick] (0.5, .7) to[out=270, in=30] (-0.6, -0.9);\
+        % Dois pontos p1 e p2 em U \ {a}
+        \fill (0.5, .7) circle (1.5pt) node[above] {};
+        \fill (-0.6, -0.9) circle (1.5pt) node[below] {};
+        
+        
+    \end{scope}
+
+    % ===================================================================
+    % 2. CENA DA DIREITA: A IMAGEM no R^3
+    % ===================================================================
+    \tdplotsetmaincoords{75}{135} % Define o ângulo de visão 3D
+    \begin{scope}[shift={(3.5,0)}, tdplot_main_coords]
+        % Eixos do R^3
+        %\draw[->] (-2,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+        %\draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+        %\draw[->] (0,0,-2) -- (0,0,2) node[anchor=south]{$z$};
+
+        % O cone S
+        % Desenhamos elipses para as bordas superior e inferior da interseção
+        \draw[thick] (0,0,1.414) circle (1);
+        \draw[thick] (-.707, .707,-1.414) arc (135:-45:1);
+        \draw[dashed, thick] (-.707, .707,-1.414) arc (135:315:1);
+        % Linhas laterais do cone
+        %\draw[thick] (-1, 0, 1.414) -- (1, 0, -1.414);
+        \draw[thick] (.707, -.707, 1.414) -- (-.707, .707, -1.414);
+        \draw[thick] (.707, -.707, -1.414) -- (-.707, .707, 1.414);
+        %\draw[thick] (0, 1, 1.414) -- (0, -1, -1.414);
+        %\draw[thick] (0, -1, 1.414) -- (0, 1, -1.414);
+        \node at (1.5,-1.5,1.5) {$W-\{p\}$};
+
+        \draw[red, thick] (0.8, .4, -.7) to[out=0, in=290] (0,0,0);
+        \draw[red, thick] (0,0,0) to[out=100, in=200] (0, 0.4, 1);
+        % O vértice v
+        \fill[fill=white, draw=black] (0,0) circle (2pt) node[left] {$p$};
+        
+        % Pontos correspondentes a p1 e p2
+        \fill (0, 0.4, 1) circle (1.5pt) node[right] {}; % Folha superior
+        \fill (0.8, .4, -.7) circle (1.5pt) node[left] {}; % Folha inferior
+        
+    \end{scope}
+    \draw[->, thick] (-2, 0) 
+        to[out=20, in=160] (1.5,0); 
+        %node[midway, above=2mm] {$\sigma$};
+
+    
+\end{tikzpicture}
+\end{center}
+
+No entanto, se removermos o vértice, o conjunto $S - {(0,0,0)}$ é uma superfície regular. Podemos cobri-lo com um atlas de duas parametrizações, uma para a folha superior ($z>0$) e outra para a inferior ($z<0$):
+\begin{align*} \sigma_+(u,v) &= (u, v, \sqrt{u^2+v^2}) \\
+\sigma_-(u,v) &= (u, v, -\sqrt{u^2+v^2}) \end{align*} ambas definidas no domínio $U = \mathbb{R}^2 \setminus {(0,0)}$. \end{exem}
+
+\section{Mudança de parâmetros}
+
+Seja $S$ uma superfície regular. É comum que um mesmo ponto $p \in S$ pertença a duas vizinhanças coordenadas distintas, digamos $W = \sigma(U)$ e $\tilde{W} = \tilde{\sigma}(\tilde{U})$, dadas por parametrizações regulares $\sigma$ e $\tilde{\sigma}$. Se a interseção $W \cap \tilde{W}$ for não vazia, os conjuntos $\sigma^{-1}(W \cap \tilde{W}) \subset U$ e $\tilde{\sigma}^{-1}(W \cap \tilde{W}) \subset \tilde{U}$ são abertos em $\mathbb{R}^2$, pois as parametrizações são contínuas. Neste caso, definimos o mapa de \textbf{mudança de parâmetros}\index{Mudança de parâmetros} como a aplicação
+\[ \Phi = \sigma^{-1} \circ \tilde{\sigma}: \tilde{\sigma}^{-1}(W \cap \tilde{W}) \longrightarrow \sigma^{-1}(W \cap \tilde{W}). \]
+
+%Podemos perceber que um ponto $p$ de uma superfície regular pode pertencer à imagem de duas parametrizações regulares distintas, $\sigma: U \rightarrow W$ e $\tilde{\sigma}: \tilde{U} \rightarrow \tilde{W}$. Na região de interseção, elas estão relacionadas pelo mapa de mudança de parâmetros. 
+
+% \begin{defic}[Mudança de parâmetros]
+% O mapa de \textbf{mudança de parâmetros}\index{{Mudança de parâmetros}} é o homeomorfismo $\Phi = \sigma^{-1} \circ \tilde{\sigma}$ que relaciona as coordenadas de $\tilde{\sigma}$ com as de $\sigma$. Este homeomorfismo está definido entre os abertos $\sigma^{-1}(W\cap \tilde W)$ e $\tilde{\sigma}^{-1}(W\cap \tilde{W})$.
+% \end{defic}
+
+\tdplotsetmaincoords{70}{125}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+    \begin{scope}
+    \begin{scope}[->,line width=0.6pt,>=stealth]
+        \draw (0,-0.4) to (0,1.5) node[right] {$v$} ;
+        \draw (-0.4,0) to  (2.5,0) node[above] {$u$} ;
+
+        \draw[->, looseness=.7] (1,1.7) to[bend left] node[midway,above] {$\sigma$}(2.7,4);
+        \draw[->] (6,.7) to node[midway,above] {$\Phi =\sigma^{-1}\circ\tilde\sigma$} (3,.7);
+    \end{scope}
+    %\draw [fill=gray,opacity=1,fill opacity=0.5] (1,.5) circle (.8);
+    %\draw [fill=gray!40, draw=black, thick]
+% (0.5,0.3) .. controls (0.2,1) and (0.8,1.8) .. (1.5,2)
+% .. controls (2,1.8) and (2.5,1) .. (2,0.5)
+% .. controls (1.5,0) and (0.8,0) .. (0.5,0.3);
+
+    \draw [fill=gray,opacity=1,fill opacity=0.5]
+    (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+    \draw[fill=gray,opacity=1,fill opacity=0.5] (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1,.4) and (1,.9) .. (1.27,1.31) -- cycle;
+    \node at (1.8,1.5) {$U$};
+    %\filldraw (1,1) circle (1pt) node[right] {$(u_0,v_0)$};
+    \end{scope}
+    
+    \begin{scope}[shift={(6.5,0)}]
+    \begin{scope}[->,line width=0.6pt,>=stealth]
+        \draw (0,-0.4) to (0,1.5) node[right] {$\tilde v$} ;
+        \draw (-0.4,0) to  (2.5,0) node[above] {$\tilde u$} ;
+
+        \draw[->, looseness=.7] (1,1.7) to[bend right] node[midway,above] {$\tilde \sigma$}(-1,4);
+    \end{scope}
+    %\draw [fill=gray,opacity=1,fill opacity=0.5] (1,.5) circle (.8);
+    %\draw [fill=gray!40, draw=black, thick]
+% (0.5,0.3) .. controls (0.2,1) and (0.8,1.8) .. (1.5,2)
+% .. controls (2,1.8) and (2.5,1) .. (2,0.5)
+% .. controls (1.5,0) and (0.8,0) .. (0.5,0.3);
+
+    \begin{scope}[shift={(1,1.5)}, rotate=230]
+        \draw [fill=gray,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+    
+        \draw [fill=gray,opacity=1,fill opacity=0.5] (0.15,0.13) .. controls (.4,.4) and (1.1,.6) ..(1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) -- cycle;
+    \end{scope}
+
+    \node at (1.4,1.5) {$\tilde U$};
+    %\filldraw (1,1) circle (1pt) node[right] {$(u_0,v_0)$};
+    
+    \end{scope}
+
+\begin{scope}[shift={(4,4)}, scale=1, tdplot_main_coords]
+    \draw[thick,looseness=.6] (2,-2,-0.3)
+  to[bend left] (2,2,-0.3) node[above] {$S$}
+  to[bend left] coordinate (mp) (-2,2,-0.3)
+  to[bend right] (-2,-2,-0.3)
+  to[bend right] coordinate (mm) (2,-2,-0.3)
+  -- cycle;
+  %\draw [fill=gray,opacity=1,fill opacity=0.5] (0,0,0) circle (1);
+  \begin{scope}[shift={(1.2,.7)}, scale=1.3, rotate=200]
+      \draw [fill=gray,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+  \end{scope}
+  \begin{scope}[shift={(-1.2,-.2)}, scale=1.3, rotate=0]
+      \draw [fill=gray,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+  \end{scope}
+  %\draw [fill=black!30] plot [smooth cycle] coordinates {  (-1,-.6)(-.6,.5)(1,1)(.5,-.4)};
+ % \filldraw (0,0,0) circle (1pt) node[right] {$p$};
+  \node at (1.2,-.4) {\small$W$};
+  \node at (-1,.8) {\small$\tilde W$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+% O próximo resultado depende do Teorema da Função Inversa, cujo enunciado recordamos a seguir.
+% \begin{teo}[Teorema da Função Inversa] Seja $F: U \to \mathbb{R}^n$ um mapa suave definido em um aberto $U \subset \mathbb{R}^n$. Suponha que, em um ponto $x_0 \in U$, a matriz Jacobiana $J(F)$ é invertível. Então, existe um aberto $V \subset \mathbb{R}^n$ contendo $y_0 = F(x_0)$ e um aberto $W' \subset U$ contendo $x_0$ tais que $F: W' \to V$ é um difeomorfismo suave. \end{teo}
+
+Como $\Phi$ é a composição de homeomorfismos, ela é um homeomorfismo entre abertos de $\mathbb{R}^2$. Geometricamente, isso garante a equivalência topológica entre as duas parametrizações.
+
+Para garantir que esta transição preserve a estrutura suave da superfície, precisaremos recorrer a alguns resultados do cálculo em $\mathbb{R}^n$.
+
+\begin{defic}[Matriz Jacobiana]
+Para uma função suave $F: U \subset \R^m \to \R^n$, com $F(x_1, \dots, x_m) = (f_1(x_1, \dots, x_m), \dots, f_n(x_1, \dots, x_m))$, a \textbf{matriz Jacobiana} de $F$ em um ponto $p \in U$ é a matriz $n \times m$ dada por:
+\[ J(F)(p) = 
+\begin{pmatrix} 
+\frac{\partial f_1}{\partial x_1}(p) & \cdots & \frac{\partial f_1}{\partial x_m}(p) \\ 
+\vdots & \ddots & \vdots \\ 
+\frac{\partial f_n}{\partial x_1}(p) & \cdots & \frac{\partial f_n}{\partial x_m}(p) 
+\end{pmatrix} 
+\]
+A matriz Jacobiana nos informa como a função se comporta localmente e é a peça central dos principais teoremas do cálculo em várias variáveis.
+\end{defic}
+
+\begin{prop}[Regra da Cadeia -- \emph{Análise no $\R^n$}]
+Sejam $F: U \subset \R^m \to V \subset \R^n$ e $G: V \to \R^p$ aplicações suaves. A matriz Jacobiana da composta $G \circ F$ em um ponto $x \in U$ é o produto das matrizes Jacobianas:
+\[ J(G \circ F)(x) = J(G)(F(x)) \cdot J(F)(x). \]
+\end{prop}
+
+%O conceito de ``equivalência" no mundo das funções suaves é o difeomorfismo.
+
+A Regra da Cadeia permite calcular a derivada de uma composição de funções. Assim, se $F: U\subset \R^m \to V\subset\R^n$ e $G: V \to \R^p$, com ${y} = F({x})$ e ${z} = G({y})$, então %Para encontrar a taxa de variação de uma componente de saída $z_i$ em relação a uma variável de entrada $x_j$, devemos somar as influências de \textbf{todas} as $n$ variáveis intermediárias $y_k$:
+\[
+\frac{\partial z_i}{\partial x_j} = \frac{\partial z_i}{\partial y_1}\frac{\partial y_1}{\partial x_j} + \frac{\partial z_i}{\partial y_2}\frac{\partial y_2}{\partial x_j} + \dots + \frac{\partial z_i}{\partial y_n}\frac{\partial y_n}{\partial x_j}.
+%= \sum_{k=1}^{n} \frac{\partial z_i}{\partial y_k} \frac{\partial y_k}{\partial x_j}
+\]
+%Esta expressão é precisamente a definição do elemento $(i,j)$ do produto de duas matrizes Jacobianas.
+
+\begin{defic}[Difeomorfismo]
+Sejam $U$ e $V$ subconjuntos abertos de $\R^n$ (note que a dimensão é a mesma). Uma aplicação $F: U \to V$ é um \textbf{difeomorfismo suave} se $F$ é bijetora, e tanto $F$ quanto sua inversa $F^{-1}: V \to U$ são aplicações suaves.
+\end{defic}
+
+%É precisamente este resultado que usaremos para garantir que os mapas de mudança de coordenadas em uma superfície diferenciável são suaves.
+
+% \begin{teo}[Teorema da Função Implícita]
+% Seja $F: U \to \R^n$ uma aplicação suave, onde $U$ é um aberto de $\R^{m+n}$. Seja $(p, q) \in U$ (com $p \in \R^m, q \in \R^n$) um ponto tal que $F(p, q) = \mathbf{0}$. Se a matriz Jacobiana de $F$ com respeito às últimas $n$ variáveis é invertível em $(p, q)$, então o conjunto de nível $F^{-1}(\mathbf{0})$ pode ser localmente representado como o gráfico de uma função suave $g: A \to B$, onde $A$ é uma vizinhança de $p$ e $B$ é uma vizinhança de $q$.
+% \end{teo}
+
+% Este teorema é a ferramenta que nos permite ver superfícies, frequentemente definidas por uma equação $F(\mathbf{x})=0$, como gráficos de funções, permitindo assim a sua parametrização local.
+
+
+
+Para que possamos desenvolver o cálculo diferencial sobre a superfície de maneira consistente, a equivalência topológica não é suficiente. O resultado a seguir garante a suavidade da mudança de parâmetros.
+
+%Como $\sigma$ e $\tilde\sigma$ são homeomorfismos, claramente a mudança de parâmetros entre elas é um homeomorfismo. No entanto, usando o Teorema da Função Inversa, podemos verificar que este mapa é, na verdade, um difeomorfismo.
+
+\begin{prop}\label{prop:mudanca_parametros} 
+%Seja $S$ uma superfície regular. Se $\sigma: U \to W$ e $\tilde{\sigma}: \tilde{U} \to \tilde{W}$ são duas parametrizações regulares e suaves cujas imagens se sobrepõem, 
+O mapa de mudança de parâmetros $\Phi = \sigma^{-1} \circ \tilde{\sigma}$ é um difeomorfismo suave. \end{prop}
+\begin{proof}
+A demonstração baseia-se na aplicação do Teorema da Função Inversa para garantir a diferenciabilidade local da projeção das coordenadas. A demonstração completa encontra-se detalhada no Apêndice \ref{ap:mudanca_parametros}.\end{proof}
+% \begin{proof} 
+% Seja $p$ um ponto na interseção das imagens, ou seja, $p = \sigma(u_0, v_0) = \tilde{\sigma}(\tilde{u}_0, \tilde{v}_0)$. Denote $\sigma(u,v)=(x(u,v), y(u,v), z(u,v))$. Como $\sigma$ é regular, os vetores $\sigma_u = (x_u, y_u, z_u)$ e $\sigma_v = (x_v, y_v, z_v)$ são linearmente independentes em $(u_0, v_0)$. Isso significa que a matriz Jacobiana de $\sigma$:
+% $$ J(\sigma) = \begin{pmatrix} x_u & x_v \\ y_u & y_v \\ z_u & z_v \end{pmatrix} $$
+% tem posto 2. Portanto, pelo menos uma de suas submatrizes $2 \times 2$ é invertível.
+% Suponhamos, sem perda de generalidade, que a submatriz 
+% $$\begin{pmatrix} x_u & x_v \\ y_u & y_v \end{pmatrix}$$
+% seja invertível em $(u_0, v_0)$. Considere o mapa $F: U \to \mathbb{R}^2$ dado por $$F(u,v) = (x(u,v), y(u,v)).$$
+
+
+% A matriz Jacobiana de $F$ é precisamente a submatriz que supusemos invertível. Pelo Teorema da Função Inversa, existe um aberto $V \subset \mathbb{R}^2$ contendo $(x_0, y_0) = (x(u_0, v_0), y(u_0, v_0))$ e um aberto $W' \subset U$ contendo $(u_0, v_0)$ tais que $F: W' \to V$ é um difeomorfismo suave.
+% O mapa $\sigma^{-1}$ pode ser localmente escrito como a composição da projeção $\pi(x,y,z) = (x,y)$ com a inversa de $F$, ou seja, $\sigma^{-1}(x,y,z) =  F^{-1}(x,y)=F^{-1}\circ \pi(x,y,z)$.
+
+% Assim, a mudança de parâmetros  $\Phi = \sigma^{-1} \circ \tilde \sigma = F^{-1}\circ \pi \circ \tilde \sigma$ 
+% é suave, pois $F^{-1}$, $\pi$ e $\tilde{\sigma}$ são suaves. O mesmo argumento prova que $\Phi^{-1}$ é suave, concluindo que $\Phi$ é um difeomorfismo.
+% \end{proof}
+
+Agora, se tomarmos uma parametrização regular existente  e aplicarmos um difeomorfismo, buscamos obter uma nova parametrização regular. %Isso formaliza a noção clássica de "mudança de variáveis".
+
+\begin{defic}[Reparametrização]
+Seja $\sigma: U \to W$ uma parametrização regular de uma superfície $S$. Se $\Phi: \tilde{U} \to U$ é um difeomorfismo entre conjuntos abertos de $\mathbb{R}^2$, a composição
+\[ \tilde{\sigma} = \sigma \circ \Phi: \tilde{U} \to W \]
+é chamada de \textbf{reparametrização}\index{Reparametrização} de $\sigma$ através de $\Phi$.
+\end{defic}
+
+Precisamos garantir que a reparametrização construa uma nova parametrização regular.
+
+\begin{prop}\label{prop:reparametrizacao_regular} 
+Toda reparametrização de uma parametrização regular é também uma parametrização regular.
+\end{prop}
+\begin{proof} 
+Seja $\tilde{\sigma} = \sigma \circ \Phi$. Denotemos $\Phi(\tilde{u}, \tilde{v}) = (u(\tilde{u}, \tilde{v}), v(\tilde{u}, \tilde{v}))$. Por hipótese, tanto $\sigma$ quanto $\Phi$ são homeomorfismos suaves, logo a composição $\tilde{\sigma}$ também é um homeomorfismo suave sobre a imagem $W$. Resta verificar a condição de regularidade.
+
+Usando a regra da cadeia para as derivadas parciais, temos:
+\begin{align*} 
+\tilde{\sigma}_{\tilde{u}} &= \sigma_u u_{\tilde{u}} + \sigma_v v_{\tilde{u}}, \\ 
+\tilde{\sigma}_{\tilde{v}} &= \sigma_u u_{\tilde{v}} + \sigma_v v_{\tilde{v}}.
+\end{align*}
+Agora, calculamos o produto vetorial de $\tilde{\sigma}_{\tilde{u}}$ e $\tilde{\sigma}_{\tilde{v}}$ e aplicamos a bilinearidade: 
+\begin{align*} 
+\tilde{\sigma}_{\tilde{u}} \times \tilde{\sigma}_{\tilde{v}} &= (\sigma_u u_{\tilde{u}} + \sigma_v v_{\tilde{u}}) \times (\sigma_u u_{\tilde{v}} + \sigma_v v_{\tilde{v}}) \\
+&= (u_{\tilde{u}}v_{\tilde{v}} - v_{\tilde{u}}u_{\tilde{v}})(\sigma_u \times \sigma_v).
+\end{align*}
+
+O termo escalar resultante $(u_{\tilde{u}}v_{\tilde{v}} - v_{\tilde{u}}u_{\tilde{v}})$ é precisamente o determinante da matriz Jacobiana do mapa de transição $\Phi$: 
+\[ \det(J(\Phi)) = \begin{vmatrix} u_{\tilde{u}} & u_{\tilde{v}} \\ v_{\tilde{u}} & v_{\tilde{v}} \end{vmatrix} \]
+
+Como $\Phi$ é um difeomorfismo, possui inversa $\Phi^{-1}$ suave. Pela regra da cadeia, $J(\Phi)J(\Phi^{-1}) = J(\Phi \circ \Phi^{-1}) = J(id) = \Id$ e, analogamente, $J(\Phi^{-1}\circ\Phi)=\Id$, o que implica que $J(\Phi)$ é uma matriz invertível e seu determinante é não nulo em todo o domínio $\tilde{U}$. Sendo $\sigma$ regular, sabemos que $\sigma_u \times \sigma_v \neq \mathbf{0}$. Portanto, o produto por um escalar não nulo garante que:
+\[ \tilde{\sigma}_{\tilde{u}} \times \tilde{\sigma}_{\tilde{v}} \neq \mathbf{0} \]
+em todos os pontos, concluindo a prova.
+\end{proof}
+
+Estes resultados garantem que a estrutura suave de uma superfície regular independe da carta escolhida, assegurando que as transições entre diferentes parametrizações regulares preservem a regularidade local.
+
+\begin{obs}
+As propriedades geométricas locais e globais das superfícies regulares independem da escolha particular do sistema de coordenadas. Desse modo, podmeos selecionar a parametrização ou reparametrização que tornar os cálculos algébricos mais tratáveis para o problema em questão.
+\end{obs}
+
+% \begin{prop}\label{prop:reparametrizacao_regular} Seja $\sigma: U \to W$ uma parametrização regular e $\Phi: \tilde{U} \to U$ um difeomorfismo entre abertos de $\mathbb{R}^2$. Então a composição $\tilde{\sigma} = \sigma \circ \Phi: \tilde{U} \to W$ é também uma parametrização regular. 
+% \end{prop}
+% \begin{proof} Denotemos $\Phi(\tilde{u}, \tilde{v})= (u(\tilde{u}, \tilde{v}),v(\tilde{u}, \tilde{v}))$. Por hipótese, como $\sigma$ e $\Phi$ são ambos homeomorfismos e suaves, então $\tilde{\sigma} = \sigma \circ \Phi$ é homeomorfismo e suave.
+% Resta verificar a condição de regularidade. Usando a regra da cadeia para as derivadas parciais, temos:
+% \begin{align*} \tilde{\sigma}_{\tilde{u}} & = \sigma_u u_{\tilde{u}} + \sigma_v v_{\tilde{u}}, \\ \tilde{\sigma}_{\tilde{v}} &= \sigma_u u_{\tilde{v}} + \sigma_v v_{\tilde{v}}.
+% \end{align*}
+% Agora, calculamos o produto vetorial de $\tilde{\sigma}_{\tilde{u}}$ e $\tilde{\sigma}_{\tilde{v}}$: 
+% \begin{align*} \tilde{\sigma}_{\tilde{u}} \times \tilde{\sigma}_{\tilde{v}} &= (\sigma_u u_{\tilde{u}} + \sigma_v v_{\tilde{u}}) \times (\sigma_u u_{\tilde{v}} + \sigma_v v_{\tilde{v}}) 
+% %\\ 
+% %&= (u_{\tilde{u}}u_{\tilde{v}})(\sigma_u \times \sigma_u) + (u_{\tilde{u}}v_{\tilde{v}})(\sigma_u \times \sigma_v) + (v_{\tilde{u}}u_{\tilde{v}})(\sigma_v \times \sigma_u) + (v_{\tilde{u}}v_{\tilde{v}})(\sigma_v \times \sigma_v) \\
+% = (u_{\tilde{u}}v_{\tilde{v}} - v_{\tilde{u}}u_{\tilde{v}})(\sigma_u \times \sigma_v) \end{align*}
+
+% O termo $(u_{\tilde{u}}v_{\tilde{v}} - v_{\tilde{u}}u_{\tilde{v}})$ é o determinante da matriz Jacobiana do mapa de reparametrização $\Phi$: 
+% $$ \det(J(\Phi)) = \begin{vmatrix} u_{\tilde{u}} & u_{\tilde{v}} \\ v_{\tilde{u}} & v_{\tilde{v}} \end{vmatrix} $$
+
+% Como $\Phi$ é um difeomorfismo, então $\Phi\circ \Phi^{-1}=I$ e pela regra da cadeia $J(\Phi\circ \Phi^{-1})=J(\Phi)J(\Phi^{-1})=Id$, ou seja, $J(\Phi)$ é inversível e seu determinante é não nulo. Como $\sigma$ é regular, $\sigma_u \times \sigma_v \neq \mathbf{0}$. Portanto, $\tilde{\sigma}_{\tilde{u}} \times \tilde{\sigma}_{\tilde{v}} \neq \mathbf{0}$ em todos os pontos de $\tilde{U}$.
+% \end{proof}
+
+% %Essas duas proposições são fundamentais. A primeira garante que a noção de diferenciabilidade de uma superfície regular é intrínseca, não dependendo de uma escolha particular de parametrizações.
+
+% Com esta proposição, podemos dizer que $\tilde{\sigma}$ é uma \textbf{reparametrização}\index{Reparametrização} de $\sigma$. 
+
+% \begin{obs}
+% As propriedades geométricas de superfícies regulares independem da escolha de parametrizações regulares. Desse modo, podemos selecionar, em cada caso, a parametrização que for mais conveniente para a situação considerada.
+% %, desde que sejam definidas de forma apropriada.
+% \end{obs}
+
+\newpage
+\section{Exercícios}
+
+\begin{exer}
+Seja $S = \{(x,y,z) \in \R^{3} \mid x^{2}+y-z^{2}=1\}$. Mostre que a aplicação $\sigma: \R^{2} \to S$ dada por
+$$\sigma(u,v) = (u+v, 1-4uv, u-v)$$
+é uma parametrização regular que cobre toda a superfície $S$. (Dica: verifique que $\sigma^{-1}(x,y,z)=(\frac{x+z}{2},\frac{x-z}{2})$).
+\end{exer}
+
+\begin{exer}
+    Seja $S^{2}= \{(x,y,z) \in \mathbb{R}^{3}: x^{2}+y^{2}+z^{2}=1\}$ a esfera unitária centrada na origem. A projeção estereográfica\index{Projeção!estereográfica} a partir do polo Norte $N=(0,0,1)$ é a aplicação $\pi_{N}:S^{2} - \{N\} \to \mathbb{R}^{2}$ que leva um ponto $p \in S^2$ ao ponto de interseção $(u,v,0)$ da reta que une $N$ e $p$ com o plano do equador $z=0$.
+    Mostre que a aplicação inversa $\pi_{N}^{-1}: \mathbb{R}^{2} \to S^{2}-\{N\}$ é dada por:
+    {\footnotesize
+        $$
+        \pi_{N}^{-1}(u,v)=\left(\frac{2u}{u^{2}+v^{2}+1}, \frac{2v}{u^{2}+v^{2}+1}, \frac{u^{2}+v^{2}-1}{u^{2}+v^{2}+1} \right)
+        $$
+    }
+    e que $\pi_{N}^{-1}$ define um parametrização regular para a esfera.
+\end{exer}
+
+\begin{exer}
+Considere o cilindro unitário $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=1\}$ e duas das suas parametrizações regulares:
+$$\sigma_1(u,v) = (\cos u, \sen u, v), \quad \text{com } U_1 = \{(u,v) \in \mathbb{R}^2 \mid 0 < u < 2\pi, v \in \mathbb{R}\}$$
+$$\sigma_2(x,z) = (x, \sqrt{1-x^2}, z), \quad \text{com } U_2 = \{(x,z) \in \mathbb{R}^2 \mid -1 < x < 1, z \in \mathbb{R}\}$$
+\begin{enumerate}[a)]
+    \item Determine o aberto $W = \sigma_1(U_1) \cap \sigma_2(U_2)$ em $S$ e identifique os respetivos domínios de interseção $\tilde{U}_1 = \sigma_1^{-1}(W)$ e $\tilde{U}_2 = \sigma_2^{-1}(W)$.
+    \item Obtenha explicitamente a expressão analítica do mapa de mudança de parâmetros $\Phi = \sigma_1^{-1} \circ \sigma_2: \tilde{U}_2 \to \tilde{U}_1$.
+    \item Calcule a matriz jacobiana $J(\Phi)$ e comprove que $\det(J(\Phi)) \neq 0$ em todo o domínio $\tilde{U}_2$.
+\end{enumerate}
+\end{exer}

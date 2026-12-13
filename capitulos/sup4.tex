@@ -1,0 +1,501 @@
+\chapter{Tangentes e Diferenciais em Superfícies}
+
+Nesta aula, formalizaremos a noção de linearização para superfícies. O objetivo é estabelecer o plano tangente como a melhor aproximação linear local de uma superfície e construir a ferramenta da diferencial para estudar o comportamento de funções e aplicações entre superícies.
+
+\section{Vetores e Planos Tangentes}
+%A seguir, definiremos formalmente o que significa um vetor ser tangente a uma superfície e introduziremos o conceito de plano tangente.
+
+%Seja $S$ uma superfície regular. Uma curva regular em $S$ é uma curva regular $\gamma:I\subset \R \to \R^3$ com $\gamma(t)\in S$ para todo $t\in I$.
+
+Sabemos que a derivada de uma curva em $\mathbb{R}^3$ fornece um vetor tangente à sua trajetória. Estenderemos este conceito restringindo as curvas à superfície.
+
+\begin{defic}[Vetor Tangente]\index{Vetor!tangente}
+Seja $S$ uma superfície regular. Um \textbf{vetor tangente} a $S$ em um ponto $p \in S$ é o vetor velocidade $\gamma'(0)$ de alguma curva diferenciável $\gamma: (-\varepsilon, \varepsilon) \to S$ tal que $\gamma(0) = p$.
+\end{defic}
+
+Em princípio, um ponto em uma superfície é cruzado por infinitas curvas, o que nos fornece uma infinidade de vetores tangentes. Reuniremos todos esses vetores em um único conjunto.
+
+\begin{defic}[Plano tangente]\index{Plano!tangente}
+O \textbf{plano tangente} $T_pS$ a uma superfície $S$ no ponto $p \in S$ é o conjunto de todos os vetores tangentes a $S$ em $p$, ou seja,
+\begin{equation*}
+    T_pS = \{\gammap(0) \mid \gamma:(-\varepsilon,\varepsilon)\to S, \text{ com } \gamma(0)=p\}.
+\end{equation*} 
+\end{defic}
+
+% \begin{defic}[Vetor Tangente]\index{Vetor tangente}
+% Um \textbf{vetor tangente} de uma superfície diferenciável $S$ em um ponto $p \in S$ é o vetor tangente de uma curva regular em $S$ que passa por $p$.
+
+% \end{defic}
+
+% \begin{defic}[Plano tangente]\index{Plano tangente}
+% O \textbf{plano tangente} $T_pS$ em um ponto $p \in S$ é o conjunto de todos os vetores tangentes a $S$ em $p$, ou seja,
+% \begin{equation*}
+%     T_pS = \{\gammap(0) \mid \gamma:(-\varepsilon,\varepsilon)\to S, \text{ com } \gamma(0)=p\}.
+% \end{equation*} 
+% %Os elementos de $T_pS$ são chamados de \textbf{vetores tangentes}\index{Vetor tangente} a $S$ em $p$.
+% \end{defic}
+
+% \begin{obs}
+% Assim, $w\in T_pS$ se, se somente se, existe $\gamma:(-\varepsilon,\varepsilon)\to S$ com $\gamma(0)=p$ e $\gammap(0)=w$.
+% \end{obs}
+
+A definição acima é puramente geométrica, mas não deixa explícito se o conjunto $T_pS$ possui estrutura algébrica (por exemplo, não é óbvio que a soma de dois vetores tangentes resulte em outro vetor tangente). A utilização de uma parametrização regular resolve esta questão.
+
+Seja $\sigma: U \to W$ uma parametrização regular em torno de um ponto $p = \sigma(u_0, v_0)$. Se $\gamma(t) = \sigma(u(t), v(t))$ é uma curva regular em $S$ com $\gamma(0) = p$, a regra da cadeia estabelece que:
+\begin{equation*}
+\gammap(0) = u'(0)\sigma_u(u_0, v_0) + v'(0)\sigma_v(u_0, v_0).
+\end{equation*}
+Como $u'(0)$ e $v'(0)$ são números reais arbitrários que dependem da curva escolhida no plano de parâmetros, a equação acima indica que qualquer vetor tangente é uma combinação linear dos vetores $\sigma_u$ e $\sigma_v$.
+
+% Para compreender a estrutura do plano tangente, é útil considerar uma parametrização regular. Seja $\sigma: U \to W$ uma parametrização regular de uma superfície regular $S$ em torno de um ponto $p = \sigma(u_0, v_0)$. Se $\gamma(t) = \sigma(u(t), v(t))$ é uma curva regular em $S$ tal que $\gamma(0) = p$, então seu vetor tangente $\gammap(0)$ pode ser expresso, pela regra da cadeia, como
+% \begin{equation*}
+% \gammap(0) = \sigma_u(u_0, v_0)u'(0) + \sigma_v(u_0, v_0)v' (0).
+% \end{equation*}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+    \begin{scope}[->,line width=0.6pt,>=stealth]
+        \draw (0,-0.4) to (0,1.5) node[right] {$v$} ;
+        \draw (-0.4,0) to  (2.5,0) node[above] {$u$} ;
+
+        \draw[->, looseness=.7] (2,1) to[bend left] node[midway,above] {$\sigma$}(6,2);
+        
+    \end{scope}
+    
+    \draw [fill=white,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+
+    %\node at (1.8,1.5) {$U$};
+    
+    \begin{scope}[shift={(1,.5)},rotate=45, scale=1]
+    \draw[thick,red] (0,0) arc (270:240:1);
+    \draw[thick,red] (0,0) arc (270:300:1);
+    \filldraw (0,0) circle (1pt) node[right] {\small $(u_0,v_0)$};
+    \end{scope}
+    %\filldraw (1,1) circle (1pt) node[right] {$(u_0,v_0)$};
+
+\begin{scope}[shift={(8,1.5)}, scale=1, tdplot_main_coords]
+    \draw[thick,looseness=.6] (2,-2,-0.3)
+  to[bend left] (2,2,-0.3) node[above] {$S$}
+  to[bend left] coordinate (mp) (-2,2,-0.3)
+  to[bend right] (-2,-2,-0.3)
+  to[bend right] coordinate (mm) (2,-2,-0.3)
+  -- cycle;
+  %\draw [fill=red,opacity=1,fill opacity=0.5] (0,0,0) circle (1);
+  \begin{scope}[shift={(1.4,.9)}, scale=1.6, rotate=180]
+      \draw [dashed, fill=white,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+  \end{scope}
+  %\draw [fill=black!30] plot [smooth cycle] coordinates {  (-1,-.6)(-.6,.5)(1,1)(.5,-.4)};
+  \begin{scope}[rotate=0, scale=1.5]
+    \draw[thick, red] (0,0) arc (270:240:1) node[below] {$\gamma$};
+    \draw[thick, red] (0,0) arc (270:300:1);
+    %\filldraw (0,0) circle (1pt);% node[right] {$(u(t),v(t))$};
+    \draw[->,line width=0.6pt,>=stealth] (0,0) to (-.6,0);
+    \end{scope}
+    \filldraw (0,0,0) circle (1pt) node[above] {$p$};
+    \draw[fill=gray,opacity=1, fill opacity=0.25] (-1.6,-1.6,0) -- (-1.6,1.6,0) -- (1.6,1.6,0) -- (1.6,-1.6,0) -- cycle;
+  %\node at (-1,1.35) {\small$W\cap S$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+ %Isso demonstra que $\gammap(0)$ é uma combinação linear dos vetores $\sigma_u$ e $\sigma_v$.
+
+O próximo resultado mostra que o conjunto $T_pS$ é, de fato, um subespaço vetorial bidimensional do $\mathbb{R}^3$.
+
+\begin{prop}\label{prop:geracao-plano-tangente}
+Seja $p \in S$ e $\sigma(u,v)$ uma parametrização regular com $\sigma(u_0, v_0) = p$. O conjunto $T_pS$ é um subespaço vetorial de $\mathbb{R}^3$ de dimensão dois, gerado pelos vetores $\sigma_u$ e $\sigma_v$ no ponto $(u_0, v_0)$. Ou seja, 
+$$T_pS = \text{span}\{\sigma_u, \sigma_v\}.$$
+Ademais, o subespaço $T_pS$ independe da escolha da parametrização regular $\sigma$.
+\end{prop}
+\begin{proof}
+Seja $\gamma(t) = \sigma(u(t), v(t))$ uma curva suave em $S$ com $\gamma(0) = p$. Pela regra da cadeia, $\gamma'(0) = u'(0)\sigma_u(u_0, v_0) + v'(0)\sigma_v(u_0, v_0)$. Isso mostra que qualquer vetor tangente pertence ao espaço gerado, ou seja, $T_pS \subseteq \text{span}\{\sigma_u, \sigma_v\}$.
+
+Reciprocamente, dado um vetor qualquer $w = a\sigma_u(u_0, v_0) + b\sigma_v(u_0, v_0)$ no espaço gerado, podemos construir a curva $\gamma(t) = \sigma(u_0 + at, v_0 + bt)$. Esta curva é suave, $\gamma(0) = p$, e sua derivada é $\gamma'(0) = w$. Portanto, $w$ é um vetor tangente, garantindo que $\text{span}\{\sigma_u, \sigma_v\} \subseteq T_pS$.
+
+Se $\tilde{\sigma}$ for outra parametrização cobrindo $p$, a mudança de parâmetros $\Phi = \sigma^{-1}\circ \tilde\sigma$ é um difeomorfismo e seu jacobiano $J(\Phi)$ é a matriz de mudança de base entre $\{\sigma_u, \sigma_v\} $ e $\{\tilde{\sigma}_{\tilde{u}}, \tilde{\sigma}_{\tilde{v}}\}$, confirmando que o plano tangente independe da carta escolhida.
+\end{proof}
+
+Como $\sigma$ é parametrização regular, os vetores $\sigma_u$ e $\sigma_v$ são linearmente independentes, formando assim uma base natural para o subespaço $T_pS$.
+%eometricamente, estes vetores base emergem de curvas especiais da superfície.
+
+\begin{defic}[Curvas de parâmetro]
+As \textbf{curvas de parâmetro}\index{Curva!de parâmetro} associadas a uma carta $\sigma$ em $p = \sigma(u_0, v_0)$ são as curvas obtidas fixando-se uma das variáveis: $\alpha(u) = \sigma(u, v_0)$ e $\beta(v) = \sigma(u_0, v)$. Seus vetores tangentes no ponto $p$ são exatamente $\sigma_u$ e $\sigma_v$.
+\end{defic}
+
+% \begin{prop}\label{prop:geracao-plano-tangente}
+% O plano tangente $T_pS$ em um ponto $p = \sigma(u_0, v_0)$ de uma superfície diferenciável $S$ é gerado pelos vetores $\sigma_u$ e $\sigma_v$ no ponto $(u_0, v_0)$. Ou seja, $$T_pS = \text{span}\{\sigma_u, \sigma_v\}.$$ \end{prop}
+% \begin{proof}
+% Seja $\gamma(t) = \sigma(u(t), v(t))$ uma curva suave em $S$ com $\gamma(0) = p$. Pela regra da cadeia, $\gammap(0) = u'(0)\sigma_u(u_0, v_0) + v'(0)\sigma_v(u_0, v_0)$. Isso mostra que qualquer vetor tangente a uma curva em $S$ é uma combinação linear de $\sigma_u$ e $\sigma_v$, ou seja, $T_pS \subseteq \text{span}\{\sigma_u, \sigma_v\}$.
+
+% Reciprocamente, dado qualquer vetor $w = a\sigma_u(u_0, v_0) + b\sigma_v(u_0, v_0)$ no espaço gerado por $\sigma_u$ e $\sigma_v$, podemos definir uma curva $\gamma(t) = \sigma(u_0 + a t, v_0 + b t)$. Esta curva é suave, $\gamma(0) = \sigma(u_0, v_0) = p$, e $\gammap(0) = a\sigma_u(u_0, v_0) + b\sigma_v(u_0, v_0) = w$. Portanto, todo vetor no espaço gerado é um vetor tangente a uma curva em $S$ passando por $p$, o que implica $\text{span}\{\sigma_u, \sigma_v\} \subseteq T_pS$.
+% \end{proof}
+
+% \begin{obs}
+%     Como $\sigma$ é uma parametrização regular, os vetores $\sigma_u$ e $\sigma_v$ são linearmente independentes e, portanto, formam uma base para $T_pS$. Assim, $T_pS$ é um plano bidimensional.
+% \end{obs}
+
+% \begin{defic}
+% As \textbf{curvas de parâmetro}\index{Curvas de parâmetro}, $u \mapsto \sigma(u, v_0)$ e $v \mapsto \sigma(u_0, v)$, são curvas na superfície cujos vetores tangentes em $p$ são, respectivamente, $\sigma_u$ e $\sigma_v$.
+% \end{defic}
+
+\begin{center}
+    \begin{tikzpicture}[scale=1]
+    \begin{scope}[->,line width=0.6pt,>=stealth]
+        \draw (0,-0.4) to (0,1.5) node[right] {$v$} ;
+        \draw (-0.4,0) to  (2.5,0) node[above] {$u$} ;
+
+        \draw[->, looseness=.7] (2,1) to[bend left] node[midway,above] {$\sigma$}(6,2);
+        
+    \end{scope}
+    
+    \draw [fill=white,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+
+    %\node at (1.8,1.5) {$U$};
+    
+    \begin{scope}[shift={(1,.5)},rotate=0, scale=1]
+    \draw[thick,red] (-.4,0) to (.4,0);
+    \draw[thick,blue] (0,-.4) to (0,.4);
+    \filldraw (0,0) circle (1pt); %node[right] {\small $(u_0,v_0)$};
+    \end{scope}
+    %\filldraw (1,1) circle (1pt) node[right] {$(u_0,v_0)$};
+
+\begin{scope}[shift={(8,1.5)}, scale=1, tdplot_main_coords]
+    \draw[thick,looseness=.6] (2,-2,-0.3)
+  to[bend left] (2,2,-0.3) node[above] {$S$}
+  to[bend left] coordinate (mp) (-2,2,-0.3)
+  to[bend right] (-2,-2,-0.3)
+  to[bend right] coordinate (mm) (2,-2,-0.3)
+  -- cycle;
+  %\draw [fill=red,opacity=1,fill opacity=0.5] (0,0,0) circle (1);
+  \begin{scope}[shift={(1.4,.9)}, scale=1.6, rotate=180]
+      \draw [fill=white,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+  \end{scope}
+  %\draw [fill=black!30] plot [smooth cycle] coordinates {  (-1,-.6)(-.6,.5)(1,1)(.5,-.4)};
+  \begin{scope}[rotate=00, scale=1.5]
+    \draw[thick, blue] (0,0) arc (270:240:1);
+    \draw[thick, blue] (0,0) arc (270:300:1);
+    %\filldraw (0,0) circle (1pt);% node[right] {$(u(t),v(t))$};
+    \draw[->,line width=0.6pt,>=stealth] (0,0) to (-.6,0) node[right] {\small$\sigma_v$};
+    \end{scope}
+    \begin{scope}[rotate=-60, scale=1.5]
+    \draw[thick, red] (0,0) arc (270:240:1);
+    \draw[thick, red] (0,0) arc (270:300:1);
+    %\filldraw (0,0) circle (1pt);% node[right] {$(u(t),v(t))$};
+    \draw[->,line width=0.6pt,>=stealth] (0,0) to (-.6,0) node[right] {\small$\sigma_u$};
+    \end{scope}
+    \filldraw (0,0,0) circle (1pt); % node[above] {$p$};
+  %\node at (-1,1.35) {\small$W$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+
+\begin{exem} Consideremos $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=1\}$, o cilindro  parametrizada por $\sigma(u,v) = (\cos u, \sen u, v)$. Os vetores tangentes às curvas coordenadas são
+\begin{align*}
+\sigma_u &= (-\sen u, \cos u, 0), \\
+\sigma_v &= (0, 0, 1).
+\end{align*}
+
+ Para um ponto $p = \sigma(u_0, v_0)$, o plano tangente $T_pS$ é gerado por $\sigma_u(u_0, v_0)$ e $\sigma_v(u_0, v_0)$. Por exemplo, em $p = \sigma(0,0) = (1,0,0)$, os vetores são $\sigma_u(0,0) = (0,1,0)$ e $\sigma_v(0,0) = (0,0,1)$. O plano tangente é $T_pS = \text{span}\{(0,1,0), (0,0,1)\}$, que é o plano $x=1$. Note que o vetor normal a este plano é $(1,0,0)$, que é o vetor posição do ponto $p$ (com a coordenada $x$ fixa para o plano). \end{exem}
+
+\begin{exem} Consideremos a esfera unitária $S^2 = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2+z^2=1\}$, uma superfície regular. Uma parametrização regular utilizando uma revolução é $\sigma(u, v) = (\cos u \cos v, \cos u \sen v, \sen u)$ para $-\pi/2 < u < \pi/2$ e $0 < v < 2\pi$. Os vetores parciais são:
+\begin{align*}\sigma_u &= (-\sen u \cos v, -\sen u \sen v, \cos u), \\ \sigma_v &= (-\cos u \sen v, \cos u \cos v, 0).\end{align*}
+ Para um ponto $p = \sigma(u_0, v_0)$, o plano tangente $T_pS$ é gerado por $\sigma_u(u_0, v_0)$ e $\sigma_v(u_0, v_0)$. Por exemplo, em $p = \sigma(0,0) = (1,0,0)$ (um ponto no equador), os vetores são $\sigma_u(0,0) = (0,0,1)$ e $\sigma_v(0,0) = (0,1,0)$. O plano tangente é $T_pS = \text{span}\{(0,0,1), (0,1,0)\}$, que é o plano $x=1$. \end{exem}
+
+
+
+\section{Diferencial de Funções e Aplicações}
+
+Com a estrutura de espaço vetorial do plano tangente estabelecida, podemos generalizar o conceito de derivada direcional. A ideia central é que a linearização de uma função ou aplicação geométrica em um ponto $p$ deve ser uma transformação linear operando estritamente sobre os vetores tangentes em $p$.
+
+Iniciaremos com o caso de funções escalares. Como os valores da função pertencem a $\mathbb{R}$, e o espaço tangente a $\mathbb{R}$ em qualquer ponto é naturalmente isomorfo ao próprio $\mathbb{R}$, a diferencial atuará como um funcional linear.
+
+\begin{defic}[Diferencial de uma função] \index{Diferencial!de uma função}
+Seja $f: S \to \mathbb{R}$ uma função diferenciável sobre uma superfície regular $S$ e $p \in S$. A \textbf{diferencial} de $f$ em $p$, denotada por $\dif{f}{p}$, é a aplicação linear $\dif{f}{p}: T_pS \to \mathbb{R}$ definida da seguinte forma: para qualquer vetor tangente $w \in T_pS$, se escolhermos uma curva suave $\gamma: (-\varepsilon, \varepsilon) \to S$ com $\gamma(0) = p$ e $\gamma'(0) = w$, então
+\begin{equation*}
+    \dif{f}{p}(w) = (f\circ \gamma)'(0).
+\end{equation*}
+\end{defic}
+
+Para que esta definição seja consistente, é necessário garantir que a operação não dependa da curva particular escolhida para representar o vetor $w$, e que a aplicação resultante preserve a estrutura de espaço vetorial.
+
+\begin{prop}
+A diferencial $\dif{f}{p}: T_pS \to \mathbb{R}$ de uma função diferenciável $f: S \to \mathbb{R}$ não depende da escolha da curva $\gamma$ e é, de fato, uma transformação linear.
+\end{prop}
+\begin{proof}
+Seja $\sigma: U \subset \mathbb{R}^2 \to W$ uma parametrização em torno de $p \in S$, com $\sigma(u_0, v_0) = p$. O conjunto $\{\sigma_u, \sigma_v\}$ forma uma base para $T_pS$. A representação local da função é a composição $f \circ \sigma: U \to \mathbb{R}$.
+
+Seja $w \in T_pS$ um vetor tangente, que na base local se escreve de forma única como $w = a \sigma_u + b \sigma_v$, com $a,b \in \mathbb{R}$. Considere a curva $\gamma(t) = \sigma(u_0 + at, v_0 + bt)$ contida em $S$. Por construção, $\gamma(0)=p$ e $\gamma'(0)=w$. 
+
+Calculando a diferencial através desta curva, obtemos:
+\begin{align*}
+\dif{f}{p}(w) &= (f\circ \gamma)'(0)\\
+&= \frac{d}{dt}\bigg|_{t=0} (f \circ \sigma)(u_0+at, v_0+bt) \\
+&= \frac{\partial (f \circ \sigma)}{\partial u}(u_0,v_0) \cdot a + \frac{\partial (f \circ \sigma)}{\partial v}(u_0,v_0) \cdot b.
+\end{align*}
+A expressão final depende exclusivamente das componentes $a$ e $b$ do vetor $w$ e das derivadas parciais da representação local $f \circ \sigma$. Logo, o resultado independe da curva $\gamma$. 
+
+A linearidade de $\dif{f}{p}$ decorre imediatamente da linearidade da expressão algébrica em relação às componentes $(a,b)$. Em notação vetorial,
+$$\dif{f}{p}(w) = \nabla (f \circ \sigma)(u_0,v_0) \cdot (a,b),$$ o que caracteriza uma transformação linear de $\mathbb{R}^2$ em $\mathbb{R}$.
+\end{proof}
+
+\begin{exem}[Diferencial da Função Altura] 
+Considere uma superfície regular $S$ e a função altura $f: S \to \mathbb{R}$ dada por $f(x,y,z) = z$, que sabemos ser diferenciável. Para calcular a ação de $\dif{f}{p}$ num vetor tangente $w \in T_pS$, tome uma curva $\gamma(t) = (x(t), y(t), z(t))$ em $S$ com $\gamma(0) = p$ e $\gamma'(0) = w = (w_1, w_2, w_3)$.
+Como $(f \circ \gamma)(t) = z(t)$, aplicando a definição obtemos:
+\[ \dif{f}{p}(w) = z'(0) = w_3 = w \cdot (0,0,1). \]
+A diferencial atua extraindo simplesmente a componente vertical do vetor tangente.
+\end{exem}
+
+A extensão deste conceito para aplicações entre duas superfícies é direta.
+
+\begin{defic}[Diferencial de uma aplicação] \index{Diferencial!de uma aplicação}
+Seja $f: S_1 \to S_2$ uma aplicação diferenciável entre superfícies regulares, e seja $p \in S_1$. A \textbf{diferencial} de $f$ em $p$ é a aplicação linear $\dif{f}{p}: T_pS_1 \to T_{f(p)}S_2$ definida por: para todo $w \in T_pS_1$, se $w = \gamma'(0)$ para alguma curva suave $\gamma$ em $S_1$ com $\gamma(0) = p$, então
+\[ \dif{f}{p}(w) = (f\circ \gamma)'(0), \]
+onde $f \circ \gamma$ é a curva contida em $S_2$.
+\end{defic}
+
+\begin{prop}
+A diferencial $\dif{f}{p}: T_pS_1 \to T_{f(p)}S_2$ independe da curva $\gamma$ escolhida e é uma transformação linear.
+\end{prop}
+\begin{proof}
+Considere parametrizações regulares $\sigma: U \to W$ em $p = \sigma(u_0, v_0)$ e $\tilde{\sigma}: \tilde{U} \to \tilde{W}$ em $f(p) = \tilde{\sigma}(\tilde{u}_0, \tilde{v}_0)$. A aplicação expressa em coordenadas locais é a composição $\tilde{\sigma}^{-1} \circ f \circ \sigma: U \to \tilde{U}$, que denotaremos por 
+$$\tilde{\sigma}^{-1} \circ f \circ \sigma(u,v) =(\alpha(u,v), \beta(u,v)).$$
+    
+Seja $w = a \sigma_u + b \sigma_v \in T_pS_1$. Tomando a curva $\gamma(t) = \sigma(u_0 + at, v_0 + bt)$, a diferencial $\dif{f}{p}(w)$ é a derivada da curva $f \circ \gamma = \tilde{\sigma} \circ (\alpha, \beta)$ em $t=0$:
+\begin{align*}
+\dif{f}{p}(w) &= (f\circ \gamma)'(0)\\
+&= \frac{d}{dt}\bigg|_{t=0} \tilde{\sigma}(\alpha(u_0+at, v_0+bt), \beta(u_0+at, v_0+bt)) \\
+&= \tilde{\sigma}_{\tilde{u}} \big(a \alpha_u(u_0, v_0) + b \alpha_v(u_0, v_0)\big) + \tilde{\sigma}_{\tilde{v}} \big(a \beta_u(u_0, v_0) + b \beta_v(u_0, v_0)\big),
+\end{align*}
+onde as derivadas da carta $\tilde{\sigma}$ são avaliadas em $(\tilde{u}_0, \tilde{v}_0)$. Como a expressão depende apenas de $(a,b)$ e das parciais de $\alpha$ e $\beta$, a diferencial está bem definida. 
+
+Ademais, ao adotarmos as bases coordenadas $\{\sigma_u, \sigma_v\}$ e $\{\tilde{\sigma}_{\tilde{u}}, \tilde{\sigma}_{\tilde{v}}\}$, a representação matricial de $\dif{f}{p}$ é exatamente a matriz Jacobiana da representação local em $(u_0, v_0)$:
+\[ [\dif{f}{p}] = \begin{pmatrix} \alpha_u & \alpha_v \\ \beta_u & \beta_v \end{pmatrix} = J(\tilde{\sigma}^{-1} \circ f \circ \sigma). \]
+Por ser representada de forma única por uma matriz atuando sobre as coordenadas de $w$, $\dif{f}{p}$ é uma transformação linear.
+\end{proof}
+
+\begin{exem}[Diferencial da Projeção Ortogonal]\index{Projeção!ortogonal} 
+Seja $S_1 \subset \mathbb{R}^3$ uma superfície regular qualquer e considere como $S_2$ o plano $xy$ em $\mathbb{R}^3$. A projeção ortogonal sobre $S_2$ é a aplicação $f: S_1 \to S_2$ dada por $f(x,y,z) = (x,y,0)$. A aplicação $f$ é diferenciável, pois é a restrição à superfície $S_1$ da transformação linear $F: \mathbb{R}^3 \to \mathbb{R}^3$ definida pela mesma lei.
+
+Para calcular a diferencial $df_p: T_pS_1 \to T_{f(p)}S_2$ em um ponto $p \in S_1$, seja $w = (w_1, w_2, w_3) \in T_pS_1$ um vetor tangente e $\gamma(t) = (x(t), y(t), z(t))$ uma curva em $S_1$ tal que $\gamma(0) = p$ e $\gamma'(0) = w$.
+
+A curva projetada em $S_2$ é a composição $(f \circ \gamma)(t) = (x(t), y(t),0)$. Aplicando a definição da diferencial e derivando em $t=0$, obtemos:
+\begin{align*}
+df_p(w) &= (f \circ \gamma)'(0) \\
+&= \frac{d}{dt}\bigg|_{t=0} \big(x(t), y(t),0\big) \\
+&= (x'(0), y'(0),0) = (w_1, w_2,0) = F(w).
+\end{align*}
+A diferencial desta projeção ortogonal atua projetando os vetores tangentes no plano $xy$.
+\end{exem}
+
+% \begin{exem}[Diferencial da Projeção Ortogonal] 
+% Considere o cilindro $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=1\}$ e o plano $xy$ (que é trivialmente uma superfície regular). A projeção ortogonal $P: S \to \mathbb{R}^2$ é dada por $P(x,y,z) = (x,y)$, sendo a restrição da aplicação linear no espaço $F(x,y,z) = (x,y,0)$.
+
+% Tomando a parametrização $\sigma(u,v) = (\cos u, \operatorname{sen} u, v)$ para $S$, a base do plano tangente num ponto $p=(x_0, y_0, z_0)=(\cos u_0,\sen u_0, z_0)$ é gerado por $\sigma_u = (-\sen u_0, \cos u_0) =  (-y_0, x_0, 0) $ e $ \sigma_v = (0, 0, 1)$.
+% Para um vetor $w = a\sigma_u + b\sigma_v \in T_pS$, calculamos $\dif{P}{p}(w)$ considerando a curva $\gamma(t) = (\cos(u_0+at), \operatorname{sen}(u_0+at), z_0+bt)$ que possui $w$ como velocidade. 
+
+% A curva projetada no plano é $(P\circ\gamma)(t) = (\cos(u_0+at), \operatorname{sen}(u_0+at))$. Derivando em $t=0$:
+% \begin{align*}
+% \dif{P}{p}(w) &= \frac{d}{dt}\bigg|_{t=0} \big(\cos(u_0+at), \operatorname{sen}(u_0+at)\big) \\
+% &= (-a\operatorname{sen} u_0, a\cos u_0) = a P(\sigma_u).
+% \end{align*}
+% Geometricamente, a diferencial remove a componente vertical ($b\sigma_v$).
+% \end{exem}
+
+A diferencial herda propriedades fundamentais do cálculo, permitindo operar com aplicações compostas e inversas.
+
+\begin{prop}\label{prop:prop-fundamentais-diferencial}
+Temos as seguintes propriedades para a diferencial:
+\begin{enumerate}
+    \item \textbf{Identidade:} Se $\mathrm{Id}: S \to S$ é a aplicação identidade\index{Aplicação!identidade}, então $\dif{(\mathrm{Id})}{p}=\mathrm{Id}$ é a transformação identidade em $T_pS$.
+    \item \textbf{Regra da Cadeia:}\index{Regra da cadeia para aplicações} Se $f_1: S_1 \to S_2$ e $f_2: S_2 \to S_3$ são diferenciáveis, então para todo $p \in S_1$,
+    \[ \dif{(f_2 \circ f_1)}{p} = \dif{(f_2)}{f_1(p)} \circ \dif{(f_1)}{p}. \]
+    \item \textbf{Inversibilidade:} Se $f: S_1 \to S_2$ é um difeomorfismo, então a transformação linear $\dif{f}{p} : T_pS_1 \to T_{f(p)}S_2$ é um isomorfismo (invertível).
+\end{enumerate}
+\end{prop}
+\begin{proof}
+A afirmação (1) é direta da definição. Para (2), seja $w = \gamma'(0) \in T_pS_1$. A curva imagem por $f_1$ é $\gamma_2 = f_1 \circ \gamma$, cujo vetor tangente em $f_1(p)$ é $\dif{f_1}{p}(w)$. A composição final resulta na curva $\gamma_3 = f_2 \circ \gamma_2 = (f_2 \circ f_1) \circ \gamma$. O vetor tangente a esta curva em $p$ é, por um lado, $\dif{(f_2 \circ f_1)}{p}(w)$ e, pelo outro, $\dif{f_2}{f_1(p)}(\gamma_2'(0)) = \dif{f_2}{f_1(p)}(\dif{f_1}{p}(w))$, provando a igualdade.
+
+Para (3), seja $g = f^{-1}$. Como $g \circ f = \mathrm{Id}_{S_1}$ e $f \circ g = \mathrm{Id}_{S_2}$, aplicamos a Regra da Cadeia em ambas as composições para obter $\dif{g}{f(p)} \circ \dif{f}{p} = \mathrm{Id}_{T_pS_1}$ e $\dif{f}{p} \circ \dif{g}{f(p)} = \mathrm{Id}_{T_{f(p)}S_2}$, o que garante que $\dif{f}{p}$ é um isomorfismo linear com inversa $(\dif{f}{p})^{-1} = \dif{g}{f(p)}$.
+\end{proof}
+
+A propriedade (3) acima admite uma volta local de extrema importância, caracterizando o análogo do Teorema da Função Inversa para as variedades bidimensionais.
+
+\begin{prop}[Teorema da Função Inversa para Superfícies]\index{Teorema!da Função Inversa para Superfícies} \label{prop:difeo_local}
+Sejam $S$ e $\tilde{S}$ superfícies e $f: S \to \tilde{S}$ uma aplicação diferenciável. A aplicação $f$ é um difeomorfismo local\index{Difeomorfismo!local} em $p \in S$ se, e somente se, a transformação linear $\dif{f}{p}: T_p S \to T_{f(p)} \tilde{S}$ for invertível para todo $p\in S$.
+\end{prop}
+\begin{proof}
+Se $f$ é um difeomorfismo local, sua restrição a uma vizinhança é um difeomorfismo, e a Proposição \ref{prop:prop-fundamentais-diferencial} garante que $\dif{f}{p}$ é invertível.
+
+Reciprocamente, assuma que $\dif{f}{p}$ é invertível em $p$. Sejam $\sigma: U \to W$ e $\tilde{\sigma}: \tilde{U} \to \tilde{W}$ parametrizações em $p = \sigma(u_0, v_0)$ e $f(p) = \tilde{\sigma}(\tilde{u}_0, \tilde{v}_0)$. Restringindo os domínios, se necessário, garantimos que $f(W) \subset \tilde{W}$. 
+
+Sabemos que a representação matricial da diferencial $\dif{f}{p}$ nas bases coordenadas $\{\sigma_u, \sigma_v\}$ e $\{\tilde{\sigma}_{\tilde{u}}, \tilde{\sigma}_{\tilde{v}}\}$ é precisamente a matriz Jacobiana da representação local $\tilde{\sigma}^{-1} \circ f \circ \sigma$ em $(u_0, v_0)$. Como a transformação $\dif{f}{p}$ é invertível, a sua representação matricial possui determinante não nulo em $(u_0,v_0)$.
+
+Pelo Teorema da Função Inversa em  $\mathbb{R}^2$, a composição local é um difeomorfismo entre uma vizinhança aberta $V \subset U$ de $(u_0, v_0)$ e uma vizinhança $\tilde{V} \subset \tilde{U}$. Definindo os abertos na superfície como $O = \sigma(V)$ e $\tilde{O} = \tilde{\sigma}(\tilde{V})$, concluímos que a restrição $f|_{O} = \tilde{\sigma} \circ (\tilde{\sigma}^{-1} \circ f \circ \sigma) \circ \sigma^{-1}$ é a composição de difeomorfismos, sendo ela própria um difeomorfismo.
+\end{proof}
+
+\newpage
+\section{Exercícios}
+
+\begin{exer}
+Determine os planos tangentes ao hiperboloide $x^2+y^2-z^2=1$ nos pontos da forma $(x,y,0)$ e demonstre que todos estes planos contêm vetores diretores paralelos ao eixo $z$.
+\end{exer}
+
+\begin{exer}
+Seja $S$ uma superfície regular em $\mathbb{R}^{3}$ e considere a função $f: S \to \mathbb{R}$ dada por $f(p) = \|p-p_{0}\|^2$, onde $p_0 \in \mathbb{R}^{3}$ é um ponto fixo. Prove que a diferencial de $f$ num ponto $p \in S$ atua sobre um vetor tangente $w \in T_p S$ através da expressão $\dif{f}{p}(w) = 2(p-p_0) \cdot w$.
+\end{exer}
+
+% \section{Diferencial de funções e aplicações entre Superfícies} Introduzimos a noção de diferencial de um mapa, generalizando a ideia de derivada para funções entre superfícies.
+
+% Inicialmente, vejamos a diferencial de uma superfície regular em valores reais.
+
+% \begin{defic}[Diferencial de uma função sobre Superfícies] Seja $f: S \to \R$ uma função diferenciável de uma superfície regular $S$ e $p \in S$. O \textbf{diferencial} $D_pf$ de $f$ em $p$ é a função linear $D_pf: T_pS \to \R$ definido da seguinte forma: para qualquer vetor tangente $w \in T_pS$, se $w = \gammap(0)$ para alguma curva suave $\gamma$ em $S$ com $\gamma(0) = p$, então
+% \begin{equation*}
+%     D_pf(w) = (f\circ \gamma)'(0). %\left.\dfrac{d}{dt}\right|_{t=0} f(\gamma(t)).
+% \end{equation*}
+% \end{defic}
+
+% Vejamos que o diferencial $D_pf:T_pS\to \R$ está bem definido, ou seja, não depende da escolha da curva $\gamma$, e que é linear.
+
+% \begin{prop}
+% O diferencial $D_pf: T_pS \to \mathbb{R}$ de uma função diferenciável $f: S \to \mathbb{R}$ não depende da escolha da curva $\gamma$ e é uma transformação linear.
+% \end{prop}
+
+% \begin{proof}
+% Seja $\sigma: U \subset \mathbb{R}^2 \to W$ uma parametrização em torno de $p \in S$, com $\sigma(u_0, v_0) = p$. A base do espaço tangente $T_pS$ é dada por $\{\sigma_u, \sigma_v\}$.
+% A função $f$ pode ser representada em coordenadas locais pela composição $F = f \circ \sigma: U \to \mathbb{R}$.
+
+% Seja $w \in T_pS$ um vetor tangente, que na base local se escreve como $w = a \sigma_u + b \sigma_v$ para $a,b \in \mathbb{R}$.
+% Para calcular $D_pf(w)$, escolhemos a curva $\gamma(t) = \sigma(u_0 + at, v_0 + bt)$ em $S$, que satisfaz $\gamma(0)=p$ e $\gamma'(0)=w$.
+% O diferencial $D_pf(w)$ é dado por
+% \begin{align*}
+% D_pf(w) &= (f\circ \gamma)'(0) \\
+% &= \frac{d}{dt}\Big|_{t=0} F(u_0+at, v_0+bt) \\
+% &= F_u(u_0,v_0) \cdot \frac{d}{dt}\Big|_{t=0}(u_0+at) + F_v(u_0,v_0) \cdot \frac{d}{dt}\Big|_{t=0}(v_0+bt) \\
+% &= aF_u(u_0,v_0) + bF_v(u_0,v_0).
+% \end{align*}
+
+% Ou seja, o diferencial não depende de $\gamma$.
+
+% A linearidade da aplicação $D_pf$ é uma consequência direta da linearidade da fórmula acima em $a$ e $b$.
+% Veja que na base $\{\sigma_u,\sigma_v\}$, o diferencial corresponde ao vetor gradiente de $F$:
+% \begin{equation*}
+%     D_pf(w)=\nabla F(u_0,v_0)\cdot (a,b).
+% \end{equation*}
+
+% Portanto, $D_pf$ é uma transformação linear.
+% \end{proof}
+
+% \begin{exem}[Diferencial da função Altura] Considere $S$ uma superfície regular e a função altura $f: S \to \mathbb{R}$ por $f(x,y,z) = z$, que é diferenciável. Para calcular $D_pf(w)$, seja $\gamma(t)=(\gamma_1(t),\gamma_2(t),\gamma_3(t))$ uma curva em $S$ com $\gamma(0)=p\in S$ e $\gammap(0)=w=(w_1,w_2,w_3)$.
+% Assim, $f(\gamma(t))=\gamma_3(t)$ e $D_pf(w)=\gammap_3(0) = w_3 = w\cdot (0,0,1)$.
+% \end{exem}
+
+% Agora, vejamos o diferencial de um mapa entre superfícies regulares.
+
+% \begin{defic}[Diferencial de um Mapa entre Superfícies] Seja $f: S \to \tilde S$ um mapa diferenciável entre duas superfícies regulares $S$ e $\tilde S$, e $p \in S$. O \textbf{diferencial} $D_pf$ de $f$ em $p$ é o mapa linear $D_pf: T_pS \to T_{f(p)}\tilde S$ definido da seguinte forma: para qualquer vetor tangente $w \in T_pS$, se $w = \gammap(0)$ para alguma curva suave $\gamma$ em $S$ com $\gamma(0) = p$, então $D_pf(w) = \tilde\gamma'(0)$, onde $\tilde\gamma = f \circ \gamma$ é a imagem da curva em $\tilde S$. \end{defic}
+
+% \begin{prop}
+% O diferencial $D_pf: T_pS \to T_{f(p)}\tilde S$ de uma função diferenciável $f: S \to \tilde S$ não depende da escolha da curva $\gamma$ em $S$ e é uma transformação linear.
+% \end{prop}
+% \begin{proof}
+%     Considere parametrizações regulares $\sigma: U \to W$ e $\tilde{\sigma}: \tilde{U} \to \tilde{W}$ em torno de $p$ e $f(p)$, respectivamente, com $p = \sigma(u_0, v_0)$ e $f(p) = \tilde{\sigma}(\tilde{u}_0, \tilde{v}_0)$. 
+%     O mapa local $F: U \to \tilde{U}$ é dado por:
+%     $$F(u,v) = (\tilde{\sigma}^{-1} \circ f \circ \sigma)(u,v) = (\alpha(u,v), \beta(u,v)).$$
+    
+%     Seja $w \in T_pS$ um vetor tangente, que na base local $\{\sigma_u, \sigma_v\}$ se escreve como $w = a \sigma_u + b \sigma_v$, para $a,b \in \mathbb{R}$. 
+%     Para calcular $D_pf(w)$, definimos a curva $\gamma(t) = \sigma(u_0 + at, v_0 + bt)$ em $S$, a qual satisfaz $\gamma(0) = p$ e $\gamma'(0) = w$.
+    
+%     O diferencial $D_pf(w)$ é obtido derivando a composição $f \circ \gamma$ em $t=0$:
+%     \begin{align*}
+%         D_pf(w) &= (f\circ \gamma)'(0) \\
+%         &= \frac{d}{dt}\bigg|_{t=0} (\tilde{\sigma} \circ F)(u_0+at, v_0+bt) \\
+%         &= \frac{d}{dt}\bigg|_{t=0} \tilde{\sigma}(\alpha(u_0+at, v_0+bt), \beta(u_0+at, v_0+bt)) \\
+%         &= \tilde{\sigma}_{\tilde{u}} \left( \frac{d}{dt}\bigg|_{t=0} \alpha(u_0+at, v_0+bt) \right) + \tilde{\sigma}_{\tilde{v}} \left( \frac{d}{dt}\bigg|_{t=0} \beta(u_0+at, v_0+bt) \right) \\
+%         &= \tilde{\sigma}_{\tilde{u}} \big(a \alpha_u(u_0, v_0) + b \alpha_v(u_0, v_0)\big) + \tilde{\sigma}_{\tilde{v}} \big(a \beta_u(u_0, v_0) + b \beta_v(u_0, v_0)\big),
+%     \end{align*}
+%     onde as derivadas parciais $\tilde{\sigma}_{\tilde{u}}$ e $\tilde{\sigma}_{\tilde{v}}$ são avaliadas no ponto $(\tilde{u}_0, \tilde{v}_0)$.
+    
+%     Como a expressão final para $D_pf(w)$ depende exclusivamente das componentes $a$ e $b$ do vetor $w$ e das derivadas parciais do mapa local $F$ em $(u_0, v_0)$, o resultado é estritamente independente da curva $\gamma$ escolhida para representar $w$.
+    
+%     Além disso, tomando as bases $\{\sigma_u, \sigma_v\}$ para $T_pS$ e $\{\tilde{\sigma}_{\tilde{u}}, \tilde{\sigma}_{\tilde{v}}\}$ para $T_{f(p)}\tilde{S}$, a representação matricial do diferencial $D_pf$ corresponde à matriz jacobiana de $F$:
+%     $$[D_pf] = \begin{pmatrix} \alpha_u & \alpha_v \\ \beta_u & \beta_v \end{pmatrix} = J(F).$$
+%     Sendo representado por uma matriz que opera sobre os coeficientes do vetor tangente, $D_pf$ é uma transformação linear.
+% \end{proof}
+
+% % \begin{exem}[Diferencial de Projeção em Superfície de Revolução]
+% % Considere uma superfície de revolução $S$ gerada pela rotação da curva $(f(u), 0, g(u))$ em torno do eixo $z$, com parametrização $\sigma(u,v) = (f(u)\cos v, f(u)\sen v, g(u))$. Seja o mapa de projeção $P: S \to \mathbb{R}^2$ dado por $P(x,y,z) = (x,y)$ é diferenciável.
+
+% % O plano tangente $T_pS$ em um ponto $p=\sigma(u_0, v_0)$ é gerado pelos vetores:
+% % \begin{itemize}
+% %     \item $\sigma_u = (f'(u_0)\cos v_0, f'(u_0)\sen v_0, g'(u_0))$
+% %     \item $\sigma_v = (-f(u_0)\sen v_0, f(u_0)\cos v_0, 0)$
+% % \end{itemize}
+
+% % Seja $w = a\sigma_u + b\sigma_v$ um vetor em $T_pS$. Para calcular o diferencial, tomamos uma curva $\gamma(t)$ em $S$ tal que $\gamma(0)=p$ e $\gamma'(0)=w$. Uma escolha natural é $\gamma(t) = \sigma(u_0+at, v_0+bt)$. A projeção desta curva no plano $\mathbb{R}^2$ é
+% % $$(P \circ \gamma)(t) = (f(u_0+at)\cos(v_0+bt), f(u_0+at)\sen(v_0+bt)).$$
+% % O diferencial $D_pP(w)$ é a derivada desta curva projetada em $t=0$. Assim:
+% % \begin{align*}
+% % D_pP(w) &= (P\circ\gamma)'(0) = \frac{d}{dt}\Big|_{t=0} \left( f(u_0+at)\cos(v_0+bt), f(u_0+at)\sen(v_0+bt) \right) \\
+% % &= \left( af'(u_0)\cos v_0 - bf(u_0)\sen v_0, af'(u_0)\sen v_0 + bf(u_0)\cos v_0 \right).
+% % \end{align*}
+% % Podemos reagrupar os termos para expressar o resultado em função das projeções dos vetores da base:
+% % \begin{align*}
+% % D_pP(w) &= a(f'(u_0)\cos v_0, f'(u_0)\sen v_0) + b(-f(u_0)\sen v_0, f(u_0)\cos v_0) \\
+% % &= a P(\sigma_u) + b P(\sigma_v).
+% % \end{align*}
+% % Isso mostra que o diferencial da projeção atua linearmente nos vetores tangentes, simplesmente projetando seus componentes no plano $xy$. Essencialmente, $D_pP(w)$ é o próprio vetor $w$ sem sua componente $z$.
+% % \end{exem}
+
+% \begin{exem}[Diferencial de Projeção] Considere o cilindro $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=1\}$ e o mapa de projeção $P: S \to \mathbb{R}^3$ dado por $P(x,y,z) = (x,y,0)$. Usando a parametrização usual $\sigma(u,v) = (\cos u, \sen u, v)$ para $S$, o plano tangente $T_pS$ em um ponto $p=(x_0, y_0, z_0)$ no cilindro é gerado por $\sigma_u = (-\sen u_0, \cos u_0, 0)$ e $\sigma_v = (0, 0, 1)$.
+
+% Se $w = a\sigma_u + b\sigma_v\in T_pS$, e $\gamma(t) = (\cos(u_0+at), \sen(u_0+at), z_0+bt)$ é uma curva em $S$ tal que $\gammap(0)=w$, então o diferencial $D_pP: T_pS \to T_{(x_0,y_0,0)}\mathbb{R}^3=\R^3$ é %$(P \circ \gamma)(t) = (\cos(u_0+at), \sen(u_0+at))$.
+% \begin{align*}
+% D_pP(w) = (P\circ\gamma)'(0) &=\frac{d}{dt}\left( \cos(u_0+at), \sen(u_0+at),0 \right)\Big|_{t=0} \\
+% & = (-a\sen u_0, a\cos u_0,0)=a\sigma_u.
+% \end{align*}
+% %Este é o componente horizontal do vetor $w$, mostrando como o mapa de projeção atua nos vetores tangentes. 
+% \end{exem}
+
+% \begin{prop}\label{prop:prop-fundamentais-diferencial}
+%     Temos as seguintes propriedades do diferencial:
+%     \begin{enumerate}
+%   \item Se $S$ é uma superfície e $p \in S$, a derivada em $p$ do mapa identidade $\mathrm{Id_S}:S \to S$ é a aplicação identidade $\mathrm{Id}:T_pS \to T_pS$.
+%   \item (Regra da Cadeia) Se $S_1$, $S_2$ e $S_3$ são superfícies e $f_1: S_1 \to S_2$ e $f_2: S_2 \to S_3$ são aplicações diferenciáveis, então para todo $p \in S_1$, $$ D_p(f_2 \circ f_1) = D_{f_1(p)}f_2 \circ D_p f_1. $$
+%   \item Se $f: S_1 \to S_2$ é um difeomorfismo, então para todo $p \in S_1$ a aplicação linear $D_p f : T_pS_1 \to T_{f(p)}S_2$ é invertível.
+% \end{enumerate}
+
+% \end{prop}
+% \begin{proof}
+% A parte (1) é óbvia. Para (2), seja $w \in T_pS_1$ o vetor tangente em $p$ de uma curva $\gamma_1$ em $S_1$. Então, $\gamma_2 = f_1 \circ \gamma_1$ é uma curva em $S_2$ com vetor tangente $D_p f_1(w)$ em $f_1(p)$, de modo que $\gamma_3 = f_2 \circ \gamma_2 = (f_2 \circ f_1) \circ \gamma_1$ é uma curva em $S_3$ com vetor tangente $D_{f_1(p)}f_2(D_p f_1(w))$ em $f_2(f_1(p))$. Mas o vetor tangente de $\gamma_3$ em $p$ é também $D_p(f_2 \circ f_1)(w)$.
+
+% Finalmente, para (3) seja $g: S_2 \to S_1$ a aplicação inversa de $f$, de modo que $g \circ f=id:S_1 \to S_1$ e $f \circ g = id:S_2 \to S_2$ são mapas identidade. As partes (i) e (ii) mostram que $(D_p f)^{-1}=D_{f(p)}g$.
+% \end{proof}
+
+% Podemos generalizar o Teorema da Função Inversa no contexto de superfícies da seguinte forma:
+
+% \begin{prop}\label{prop:difeo_local}%[Teorema da Função Inversa para Superfícies]
+% Sejam $S$ e $\tilde{S}$ superfícies e seja $f: S \to \tilde{S}$ uma aplicação diferenciável. Então, $f$ é um difeomorfismo local se, e somente se, para todo $p \in S$, a aplicação linear $D_p f: T_p S \to T_{f(p)} \tilde{S}$ for invertível.
+% \end{prop}
+
+% \begin{proof}
+% Suponha primeiro que $f$ é um difeomorfismo local e seja $p \in S$. Então, existe uma vizinhança $O$ de $p$ em $S$ tal que $f(O)$ é uma vizinhança de $f(p)$ em $\tilde{S}$ e a restrição $f|_{O}: O \to f(O)$ é um difeomorfismo. Pela Proposição \ref{prop:prop-fundamentais-diferencial}, a derivada $D_p(f|_{O})$ é invertível. Como $O$ é uma vizinhança de $p$ em $S$, o espaço tangente $T_p O$ é o mesmo que $T_p S$. Portanto, $D_p f$ é invertível.
+
+% Agora, suponha que para todo $p \in S$, a aplicação linear $D_p f$ é invertível. Devemos mostrar que $f$ é um difeomorfismo local.
+
+% Seja $\sigma: U \to W$ uma parametrização local de $S$ contendo $p$, digamos $\sigma(u_0, v_0) = p$, e seja $\tilde{\sigma}: \tilde{U} \to \tilde W$ uma parametrização local de $\tilde{S}$ contendo $f(p)$. Restringindo o domínio $U$ e $\tilde U$ se necessário, podemos assumir que $f$ mapeia $W$ em $\tilde W$. Como $f$ é diferenciável, existem funções suaves $\alpha: U \to \mathbb{R}$ e $\beta: U \to \mathbb{R}$ tais que a aplicação $f$ pode ser escrita em coordenadas locais como:
+% $$f(\sigma(u, v)) = \tilde{\sigma}(\alpha(u, v), \beta(u, v)).$$
+% A matriz de $D_p f$ com respeito às bases $\{\sigma_u, \sigma_v\}$ de $T_p S$ e $\{\tilde{\sigma}_{\tilde{u}}, \tilde{\sigma}_{\tilde{v}}\}$ de $T_{f(p)} \tilde{S}$ é a matriz Jacobiana do mapa $F(u,v) = (\alpha(u,v), \beta(u,v))$ em $(u_0, v_0)$, i.e., $[D_pf] = J(F)$.
+% Como, por hipótese, $D_p f$ é invertível, pelo {Teorema da Função Inversa}, o mapa $F: U \to \tilde U$ é um difeomorfismo de um aberto $V \subset U$ contendo $(u_0, v_0)$ para um aberto $\tilde{V} \subset \tilde{U}$.
+
+% Tome $O = \sigma(V)$ e $\tilde{O} = \tilde{\sigma}(\tilde{V})$. Como $V$ e $\tilde{V}$ são abertos e $\sigma, \tilde{\sigma}$ são homeomorfismos em suas imagens, então $O$ é uma vizinhança de $p$ em $S$ e $\tilde{O}$ é uma vizinhança de $\tilde p$ em $\tilde{S}$. A restrição $f|_{O}: O \to \tilde{O}$ é a composição de difeomorfismos, $f|_{O} = \tilde{\sigma} \circ F \circ \sigma^{-1}$, e portanto é, um difeomorfismo.
+% \end{proof}
+
+% \section{Exercícios}
+
+% \begin{exer}
+% Determine os planos tangentes ao hiperboloide $x^2+y^2-z^2=1$ nos pontos da forma $(x,y,0)$ e demonstre que todos estes planos contêm vetores diretores paralelos ao eixo $z$.
+% \end{exer}
+
+% \begin{exer}
+% Seja $S$ uma superfície regular em $\R^{3}$ e considere a função $f: S \to \R$ dada por $f(p) = \|p-p_{0}\|^2$, onde $p_0 \in \R^{3}$ é um ponto fixo. Prove que a diferencial de $f$ num ponto $p \in S$ atua sobre um vetor tangente $w \in T_p S$ através da expressão $D_p f (w) = 2(p-p_0) \cdot w$.
+% \end{exer}

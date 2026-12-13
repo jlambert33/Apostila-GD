@@ -1,0 +1,228 @@
+\chapterimage{}
+\chapterspaceabove{2.5cm} % Whitespace from the top of the page to the chapter title on chapter pages
+\chapterspacebelow{2cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
+\chapter*{Exercícios -- Formas Fundamentais e Curvatura}
+\addcontentsline{toc}{chapter}{Exercícios }
+\markboth{\sffamily\normalsize\bfseries Exercícios -- Superfícies Regulares}{\sffamily\normalsize\bfseries Exercícios -- Superfícies Regulares}
+
+\setcounter{exerciseT}{0}
+\renewcommand{\theexerciseT}{\thepart.\arabic{exerciseT}}
+
+\chapterimage{cabecalho/img.pdf}
+\chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
+\chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
+
+% \begin{exer}
+% Calcule a primeira forma fundamental das superfícies:
+% \begin{enumerate}[a)]
+% \item Elipsóide: 
+% $$\sigma(u,v) = (a\sen u \cos v, b\sen u \sen v, c\cos u).$$
+% \item Parabolóide elíptico:
+% $$\sigma(u,v) = (au\cos v, bu \sen v, u^2).$$
+% \item Parabolóide hiperbólico: 
+% $$\sigma(u,v) = (au \cosh v, bu \sinh v, u^{2}).$$
+% \item Hiperbóide de duas folhas: 
+% $$\sigma(u,v) = (a\sinh u \cos v, b\sinh u \sin v, c\cosh u).$$
+% \end{enumerate}
+% \end{exer}
+
+\begin{exer}
+Dada a superfície parametrizada
+$$
+\sigma(u,v) = (u\cos v, u\sen v, \log \cos v + u),
+$$
+onde $-\frac{\pi}{2}<v<\frac{\pi}{2}$, mostre que as duas curvas $\sigma(u,v_{1})$ e $\sigma(u,v_{2})$ determinam segmentos com comprimentos iguais sobre todas as curvas $\sigma(u,const)$.
+\end{exer}
+
+\begin{exer}
+Mostre que a área $A$ de uma região limitada $R$ da superfície $z = f(x,y)$ é
+$$
+A = \iint_{Q} \sqrt{1+f_{x}^{2}+f_{y}^{2}}\ dx\ dy
+$$
+onde $Q$ é a projeção ortogonal de $R$ sobre o plano $xy$.
+\end{exer}
+
+\begin{exer}
+A \textbf{Trombeta de Gabriel}\index{Trombeta de Gabriel} é a superfície de revolução gerada pela rotação da hipérbole $\gamma(u) = (u, 1/u, 0)$, com $u \ge 1$, em torno do eixo $x$.
+\begin{enumerate}[a)]
+    \item Utilizando os coeficientes da primeira forma fundamental, calcule a área da superfície e prove que a integral imprópria diverge para o infinito.
+    \item Calcule o volume do sólido de revolução delimitado pela superfície e mostre que este converge para o valor exato $\pi$.
+    \item Esta superfície é conhecida pelo ``Paradoxo do Pintor'': é possível encher o seu interior com uma quantidade finita de tinta, mas impossível pintar a sua superfície interna, uma vez que isso exigiria uma quantidade infinita de tinta. Explique por que o paradoxo é fisicamente falso.
+\end{enumerate}
+\end{exer}
+
+% \begin{exer}
+
+% A Trombeta de Gabriel é a superfície de revolução gerada pela rotação da curva $\gamma(u) = (u, 1/u, 0)$, com $u \ge 1$, em torno do eixo $x$.
+% \begin{enumerate}[a)]
+%     \item Exiba uma parametrização regular $\sigma(u,v)$ para esta superfície e determine os coeficientes $E$, $F$ e $G$ da sua primeira forma fundamental.
+%     \item Utilizando o elemento de área $\sqrt{EG-F^2}$, mostre que a área da superfície diverge para o infinito.
+%     \item Mostre que o volume da região interior delimitada pela superfície é  finito e igual a $\pi$.
+% \end{enumerate}
+% \end{exer}
+
+\begin{exer}
+    Seja $S$ uma superfície de revolução. Mostre que as rotações em torno do seu eixo são isometrias de $S$.
+\end{exer}
+
+% \begin{exer}
+% Um cone circular pode ser ``desenrolado'' sobre o plano. Escreva uma isometria de
+% $$ \sigma(u,v) = (u \cos v, u \sin v, u), \quad u > 0, \ 0 < v < 2\pi, $$
+% para um subconjunto aberto do plano $xy$.
+% \end{exer}
+
+\begin{exer}
+Mostre que toda isometria local é conforme. Dê um exemplo de uma aplicação conforme que não é uma isometria local.
+\end{exer}
+
+% \begin{exer}
+% Mostre que a \textbf{superfície de Enneper}\index{Superfície!Enneper}, dada pela parametrização
+% $$ \sigma(u,v) = \left(u - \frac{u^3}{3} + uv^2, v - \frac{v^3}{3} + vu^2, u^2 - v^2\right) $$
+% é conforme.
+% \end{exer}
+
+% \begin{exer}
+%     Calcule a segunda forma fundamental do paraboloide elíptico $\sigma(u,v)=(u,v,u^2+v^2)$.
+% \end{exer}
+
+\begin{exer}
+    Suponha que a segunda forma fundamental de um sistema de coordenadas locais $\sigma$ é zero para qualquer ponto. Prove que $\sigma$ parametriza um aberto de um plano.
+\end{exer}
+
+\begin{exer}
+Seja $\tilde{\sigma}(\tilde{u}, \tilde{v})$ uma reparametrização de $\sigma(u,v)$ dada pela aplicação $\Phi(\tilde{u}, \tilde{v}) = (u,v)$, e seja $J$ a matriz Jacobiana de $\Phi$.
+Sejam $A_I, A_{\II}$ as matrizes da primeira e segunda formas fundamentais de $\sigma$, e $\widetilde A_{I}, \widetilde A_{\II}$ as matrizes correspondentes para $\tilde{\sigma}$.
+
+Prove que:
+\begin{enumerate}[a)]
+    \item $\widetilde A_{I} = J^T A_I J$;
+    \item $\widetilde A_{\II} = \pm J^T A_{\II} J$, onde o sinal é $+$ se $\det(J) > 0$ e $-$ se $\det(J) < 0$.
+\end{enumerate}
+\end{exer}
+
+% \begin{exer}
+%     Calcule as curvaturas normais de qualquer círculo na esfera (não necessariamente grandes círculos).
+% \end{exer}
+
+\begin{exer}
+    Provar que a soma das curvaturas normais em um ponto $p\in S$, para qualquer par de direções ortogonais, é constante.
+\end{exer}
+
+\begin{exer}
+    Uma curva $\gamma$ em $S$ é dita \textbf{assintótica}\index{Curva!assintótica} se sua curvatura normal é identicamente nula. 
+\begin{enumerate}[a)]
+    \item Mostre que toda reta em uma superfície é uma curva assintótica.
+    \item Mostre que uma curva $\gamma$ com curvatura positiva é assintótica se, e somente se, o vetor binormal $B$ de $\gamma$ é paralelo ao vetor normal da superfície $S$ em todos os pontos.
+    \item Prove que as curvas assintóticas sobre a superfície
+    $$ \sigma(u,v) = (u \cos v, u \sin v, \ln u) $$
+    são dadas por
+    $$ \ln u = \pm(v + c),$$
+    onde $c$ é uma constante arbitrária.
+\end{enumerate}
+\end{exer}
+
+% \begin{exer}
+% Mostre que as curvaturas Gaussiana e média da superfície $z = f(x,y)$, onde $f$ é uma função suave, são dadas por:
+% \begin{align*}
+% K &= \frac{f_{xx} f_{yy} - f_{xy}^2}{(1 + f_x^2 + f_y^2)^2}, \\
+% H &= \frac{(1 + f_y^2)f_{xx} - 2 f_x f_y f_{xy} + (1 + f_x^2)f_{yy}}{2(1 + f_x^2 + f_y^2)^{3/2}}.
+% \end{align*}
+% \end{exer}
+
+\begin{exer}
+Mostre que a imagem da aplicação de Gauss de um cone generalizado é uma {curva} em $S^2$, e deduza que o cone tem curvatura Gaussiana nula.
+\end{exer}
+
+\begin{exer}
+    Seja $\gamma$ uma curva regular de uma superfície $S$ com curvatura Gaussiana $K>0$. Provar que a curvatura $\kappa$ de $\gamma$ em $p$ verifica:
+$$
+\kappa \geqslant \min(|k_{1}|,|k_{2}|)
+$$
+onde $k_{1}$ e $k_{2}$ são as curvaturas principais de $S$ em $p$.
+\end{exer}
+
+\begin{exer}
+    Mostre que um ponto $p$ é umbílico se, e somente se, a curvatura Gaussiana $K$ e a curvatura Média $H$ satisfazem $H^{2} = K$.
+\end{exer}
+
+\begin{exer}
+    Mostre que se $H=0$ em $S$, e $S$ não tem pontos planares, então a aplicação de Gauss $N: S\to S^{2}$ tem a seguinte propriedade:
+$$
+\langle dN_{p}(w_{1}), dN_{p}(w_{2})\rangle = - K(p) \langle w_{1},w_{2}\rangle.
+$$
+\end{exer}
+
+\begin{exer}
+    % Lembre que tractriz é a curva parametrizada $\gamma:(0,\pi) \to \R^2$ dada por
+    % $\gamma(t)=\left(\sen t, \cos t+\ln \tg\frac{t}{2}\right)$,
+    % onde $t$ é o ângulo que o vetor $\gammap(t)$ faz com o eixo $y$.
+    A tractriz é uma curva $C$ tal que o segmento da tangente entre o ponto de tangência e uma reta $r$ do plano, que não encontra a curva $C$, é constante igual a $1$ (Ver exercício ?? da parte de curvas).
+    A \textbf{pseudo-esfera}\index{Pseudo-esfera} é a superfície de revolução da tractriz ao redor da reta $r$.
+    Mostre que $K = -1$ em todo ponto da pseudo-esfera.
+\end{exer}
+
+\begin{exer}
+    Provar que a curvatura média $H$ em $p\in S$ verifica:
+$$
+H=\dfrac{1}{\pi}\int_{0}^{\pi} k_{n}(\theta)d\theta
+$$
+onde $k_{n}(\theta)$ é a curvatura normal em $p$ na direção que faz um ângulo $\theta$ com uma direção fixa.
+\end{exer}
+
+% \begin{exer}
+%     Seja $\sigma$ um sistema de coordenadas locais de uma superfície $S$ tal que $E=G=\lambda(u,v)$ e $F=0$. Provar que 
+% $$
+% K = - \dfrac{1}{2\lambda} \Delta(\mathrm{ln}\, \lambda),
+% $$
+% onde $\Delta(f(x,y)) = f_{xx}+f_{yy}$ é o Laplaciano de $f$
+% \end{exer}
+
+\begin{exer}
+Uma curva $\gamma$ em uma superfície $S$ é chamada de \textbf{linha de curvatura}\index{Linha de curvatura} se o vetor tangente de $\gamma$ é um vetor principal de $S$ em todos os pontos de $\gamma$. 
+Demonstre o \emph{Teorema de Olinde Rodrigues}: $\gamma$ é uma linha de curvatura se, e somente se,
+$$ N' = -\lambda\gammap, $$
+para algum escalar $\lambda$, onde $N$ é o campo normal unitário de $S$ ao longo de $\gamma$. Neste caso, $\lambda$ é a curvatura principal correspondente.
+\end{exer}
+
+\begin{exer}
+A \textbf{Terceira Forma Fundamental}\index{Forma Fundamental!Terceira} $\III_p$ de uma superfície $S$ em um ponto $p$ é definida em $w\in T_pS$ por:
+$$ \III_p(w) = \langle \mathcal W (w), \mathcal W(w) \rangle_p.$$
+
+Prove que as três formas fundamentais estão relacionadas pela seguinte equação:
+$$\III_p  - 2H \cdot \II_p + K \cdot I_p = 0.$$
+
+Isto mostra que toda a geometria extrínseca local de uma superfície está contida em $I$ e $\II$.
+
+\noindent\textit{Dica: Use o Teorema de Cayley-Hamilton para o operador $\mathcal{W}_p$ e a equação característica $k^2 - 2Hk + K = 0$.}
+\end{exer}
+
+% \begin{exer}
+%     Descrever os pontos elípticos, hiperbólicos, parabólicos e planos das seguintes superfícies:
+% \begin{enumerate}[a)]
+% \item Esfera;
+% \item Parabolóide hiperbólico;
+% \item Cilindro sobre $y=x^{3}$.
+% \end{enumerate}
+% \end{exer}
+
+\begin{exer}
+Seja $S \subset \mathbb{R}^3$ uma superfície compacta com $K > 0$. Se $S$ tem curvatura média $H$ constante, mostre que $S$ é uma esfera de raio $1/|H|$.
+\end{exer}
+
+\begin{exer}
+Uma superfície regular é chamada de \textbf{superfície mínima}\index{Superfície!mínima} quando a sua curvatura média é identicamente nula em todos os seus pontos ($H = 0$). O catenoide é o exemplo mais clássico desta propriedade. Considere a parametrização do catenoide:
+$$\sigma(u,v) = (\cosh u \cos v, \cosh u \sen v, u)$$
+com $(u,v) \in \mathbb{R} \times (0, 2\pi)$.
+Mostre que o catenoide é, de fato, uma superfície mínima.
+\end{exer}
+
+\begin{exer}
+A \textbf{superfície de Scherk}\index{Superfície!Scherk} é um exemplo clássico de superfície mínima de translação. Ela pode ser parametrizada como o gráfico da função $$h(x,y) = \ln(\cos y) - \ln(\cos x),$$ definida no domínio $U = \{(x,y) \in \mathbb{R}^2 \mid -\pi/2 < x < \pi/2, \; -\pi/2 < y < \pi/2\}$.
+\begin{enumerate}[a)]
+    \item Calcule as derivadas parciais de primeira e segunda ordem da função $h(x,y)$ e determine os coeficientes da primeira e da segunda forma fundamental desta superfície.
+    \item Demonstre analiticamente que a superfície de Scherk é uma superfície mínima, ou seja, que a sua curvatura média $H$ é identicamente nula em todo o domínio $U$.
+\end{enumerate}
+\end{exer}
+
+% Restaura a formatação atrelada ao capítulo para as aulas seguintes
+\renewcommand{\theexerciseT}{\thechapter.\arabic{exerciseT}}

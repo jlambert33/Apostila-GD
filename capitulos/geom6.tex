@@ -1,0 +1,239 @@
+\chapter{Curvaturas Principais}
+
+Nas aulas anteriores, definimos a curvatura normal $k_n(w) = \II_p(w)$ para um vetor tangente unitário $w \in T_pS$. Vimos que $k_n(w)$ quantifica como a superfície se curva na direção $w$. Uma questão fundamental é identificar as direções em $T_pS$ onde esta curvatura atinge seus valores máximo e mínimo. Esse problema nos leva diretamente ao estudo das propriedades algébricas do Mapa de Weingarten, $\mathcal{W}_p$, que, como veremos, é um operador linear auto-adjunto. Os autovalores deste operador corresponderão a essas curvaturas extremas.
+
+\begin{prop}
+A aplicação de Weingarten $\mathcal{W}_p: T_pS \to T_pS$ é um operador linear auto-adjunto em relação à Primeira Forma Fundamental, ou seja, para todos $v, w \in T_pS$, vale:
+$$ \langle \mathcal{W}_p(v), w \rangle_p = \langle v, \mathcal{W}_p(w) \rangle_p.$$
+\end{prop}
+\begin{proof}
+Consideremos a base $\{\sigma_u, \sigma_v\}$ de $T_pS$. O resultado segue diretamente do Lema \ref{lem:segundaforma} aplicado as fórmulas $\mathcal{W}(\sigma_u)=-N_u$, $\mathcal{W}(\sigma_v)=-N_v$.
+\end{proof}
+
+Uma vez que $\mathcal{W}$ é auto-adjunto, podemos aplicar um resultado fundamental da Álgebra Linear:
+
+\newpage
+\begin{teo}[Teorema Espectral -- \emph{Álgebra linear}]
+Todo operador auto-adjunto em um espaço vetorial real de dimensão finita possui apenas autovalores reais e é diagonalizável em relação a uma base ortonormal de autovetores.
+\end{teo}
+
+Aplicando este teorema ao nosso caso, como $T_pS$ é um espaço vetorial real de dimensão 2 (equipado com o produto interno $\I_p$), o operador $\mathcal{W}_p$ possui dois autovalores reais. Além disso, existe uma base ortonormal $\{t_1, t_2\}$ de $T_pS$ composta por autovetores associados. Estes autovalores e autovetores são centrais para a geometria da superfície.
+
+% Relembramos que a Segunda Forma Fundamental, ${\II}_p(v, w) = \langle W(v), w \rangle$ (onde $\langle \cdot, \cdot \rangle$ é o produto interno restrito ao plano tangente), é uma forma bilinear simétrica. Esta simetria implica que a aplicação de Weingarten $W_p: T_pS \to T_pS$ é um operador auto-adjunto (ou autônomo).
+
+% Pelo Teorema Espectral da Álgebra Linear, um operador auto-adjunto num espaço vetorial real de dimensão finita (no nosso caso, $T_pS$ tem dimensão 2) é sempre diagonalizável. Isso garante a existência de autovalores reais e uma base ortonormal de autovetores no plano tangente $T_pS$.
+
+\begin{defic}[Curvaturas Principais e Vetores Principais]
+\index{Curvatura!principal}\index{Vetor!principal}
+Seja $\mathcal W: T_pS \to T_pS$ a aplicação de Weingarten em um ponto $p \in S$. Os autovalores de $\mathcal{W}$, $k_1$ e $k_2$ são chamados de \textbf{curvaturas principais} de $S$ em $p$. Os autovetores associados, $t_1$ e $t_2$, são chamados de \textbf{vetores principais}.
+\end{defic}
+
+Se as curvaturas principais $k_1$ e $k_2$ são distintas ($k_1 \neq k_2$), os vetores principais $t_1$ e $t_2$ são necessariamente ortogonais. Mesmo que sejam iguais, podemos sempre encontrar uma base ortonormal de vetores principais.
+
+\begin{prop}
+As curvaturas Gaussianas $K$ e média $H$ estão diretamente relacionadas às curvaturas principais $k_1$ e $k_2$ da seguinte forma:
+\begin{equation*}
+K = k_1 k_2 \quad \text{ e } \quad H = \frac{1}{2}(k_1 + k_2).
+\end{equation*}
+\end{prop}
+\begin{proof}
+Basta notar que, ao escolhermos a base ortonormal de vetores principais $\{t_1, t_2\}$, a matriz de $\mathcal W$ nesta base é diagonal. A curvatura Gaussiana é dada por:
+$$ K = \det(W) = k_1 k_2.$$
+A curvatura Média é dada por:
+\begin{equation*}
+H = \frac{1}{2}\mathrm{tr}(W) = \frac{1}{2}(k_1 + k_2). \qedhere
+\end{equation*}
+\end{proof}
+
+O Teorema de Euler estabelece como a curvatura normal em qualquer direção está relacionada às curvaturas principais.
+
+\begin{teo}[Teorema de Euler]\index{Teorema!de Euler}
+Seja $S$ uma superfície orientada e $k_1, k_2$ suas curvaturas principais nos vetores principais ortogonais $t_1$ e $t_2$. A curvatura normal $k_n(\gammap)$ de uma curva $\gamma$ p.p.c.a que passa por $p$ é dada por:
+$$ k_n = k_1 \cos^2 \theta + k_2 \sen^2 \theta,$$
+onde $\theta$ é o ângulo (orientado) entre o vetor principal $t_1$ e $\gammap$.
+\end{teo}
+\begin{proof}
+Podemos assumir que $\{t_1, t_2\}$ é uma base ortonormal de $T_pS$. Seja $\gammap$ o vetor tangente unitário na direção desejada. Ele pode ser escrito como uma combinação linear da base:
+$$ \gammap = \cos \theta \cdot t_1 + \sen \theta \cdot t_2. $$
+A curvatura normal $k_n(\gammap)$ é dada pela Segunda Forma Fundamental avaliada em $\gammap$:
+$$ k_n = \II_p(\gammap) = \langle \mathcal W(\gammap), \gammap \rangle.$$
+Substituindo $\gammap$:
+\begin{align*} k_n &= \langle \mathcal W(\cos (\theta\cdot t_1 + \sen \theta\cdot t_2), \cos \theta\cdot t_1 + \sen \theta\cdot t_2 \rangle \\ &= \langle \cos \theta\cdot \mathcal W(t_1) + \sen \theta \cdot \mathcal W(t_2), \cos \theta \cdot t_1 + \sen \theta \cdot t_2 \rangle \end{align*}
+Como $t_1$ e $t_2$ são autovetores, temos $W(t_1) = k_1 t_1$ e $W(t_2) = k_2 t_2$:
+$$ k_n = \langle k_1 \cos \theta \cdot t_1 + k_2\sen \theta \cdot t_2, \cos \theta\cdot t_1 + \sen \theta\cdot t_2 \rangle $$
+Usando as propriedades de ortonormalidade da base:
+$$ k_n = k_1 \cos^2 \theta + k_2 \sen^2 \theta.$$
+\end{proof}
+
+O Teorema de Euler nos permite determinar os valores extremos da curvatura normal.
+
+\begin{prop}
+As curvaturas principais $k_1$ e $k_2$ em um ponto $p \in S$ são os valores máximo e mínimo da curvatura normal $k_n$. Os vetores principais $t_1$ e $t_2$ são os vetores tangentes unitários (direções) onde esses extremos são atingidos.
+\end{prop}
+\begin{proof}
+Seja $k_n = k_1 \cos^2 \theta + k_2 \sen^2 \theta$. Podemos reescrever a expressão usando a identidade $\cos^2 \theta = 1 - \sen^2 \theta$:
+$$ k_n = k_1 (1 - \sen^2 \theta) + k_2 \sen^2 \theta = k_1 + (k_2 - k_1) \sen^2 \theta.$$
+
+Se $k_1 = k_2$, então $k_n(\theta) = k_1$ para todo $\theta$, e a curvatura normal é constante em todas as direções.
+
+Suponha, sem perda de generalidade, que $k_1 < k_2$. Como $0 \le \sen^2 \theta \le 1$:
+\begin{itemize}
+    \item O mínimo ocorre quando $\sen^2 \theta = 0$, ou seja, $\theta = 0$ ou $\theta = \pi$. O valor mínimo é $k_n = k_1$. Esta direção corresponde ao vetor principal $t_1$.
+    \item O máximo ocorre quando $\sen^2 \theta = 1$, ou seja, $\theta = \frac{\pi}{2}$ ou $\theta = \frac{3\pi}{2}$. O valor máximo é $k_n = k_1 + (k_2 - k_1) = k_2$. Esta direção corresponde ao vetor principal $t_2$.\qedhere
+\end{itemize}
+\end{proof}
+
+Para calcular as curvaturas principais $k_1$ e $k_2$, determinamos os autovalores da aplicação de Weingarten $\mathcal{W}$. Seja $\sigma(u, v)$ uma parametrização local. Vimos que a matriz de $\mathcal W$ em relação à base $\{ \sigma_u, \sigma_v \}$ é $\mathcal{W} = A_\I^{-1} A_{\II}$, onde $A_\I$ e $A_{\II}$ são as matrizes das Formas Fundamentais:
+
+$$ A_\I = \begin{pmatrix} E & F \\ F & G \end{pmatrix}, \quad A_{\II} = \begin{pmatrix} e & f \\ f & g \end{pmatrix}.$$
+onde utilizamos $E, F, G$ e $e, f, g$ como coeficientes das Primeira e Segunda Formas Fundamentais, respectivamente.
+Os autovalores $k$ satisfazem a equação característica:
+$$ \det(\mathcal W - k \Id) = 0.$$
+
+Multiplicando por $\det(A_\I)$, obtemos uma expressão mais conveniente:
+$$ \det(A_\I) \det(\mathcal W - k \Id) = \det(A_\I(\mathcal W - k \Id)) = \det(A_{\II} - k A_\I) = 0.$$
+
+As curvaturas principais $k_1$ e $k_2$ são, portanto, as raízes da seguinte equação em $k$:
+$$ \det \begin{pmatrix} e - k E & f - k F \\ f - k F & g - k G \end{pmatrix} = 0.$$
+
+Expandindo o determinante, obtemos:
+$$ (EG - F^2) k^2 - 2(eG - 2fF + gE)k + (eg - f^2) = 0.$$
+
+Usando as fórmulas da curvatura gaussiana e média do Corolário \ref{coro:gaussianamedia} temos
+$$
+k^2-2Hk+K=0
+$$
+e, portanto,
+$$
+k = H \pm\sqrt{H^2-K}.
+$$
+
+\begin{exem}[Cilindro Circular]
+Considere o cilindro unitário $S$ parametrizado por $\sigma(u, v) = (\cos v, \sen v, u)$, onde $u$ é a altura e $v$ o ângulo.
+Os coeficientes da Primeira Forma Fundamental são:
+$$ E = 1, \quad F = 0, \quad G = 1.$$
+Tome o vetor normal unitário $N(u,v) = (-\cos v, -\sen v, 0)$. As segundas derivadas parciais são $\sigma_{uu} = (0, 0, 0)$, $\sigma_{uv} = (0, 0, 0)$ e $\sigma_{vv} = (-\cos v, -\sen v, 0)$.
+Assim,
+% os coeficientes da Segunda Forma Fundamental são
+% $$ e = 0, \quad f = 0, \quad g = \cos^2 v + \sen^2 v = 1.$$
+% e
+$$A_\I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}\quad \text{ e } \quad A_{\II} = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}.$$
+A equação característica $\det(A_{\II} - k A_\I) = 0$ se torna:
+%$$ \det \begin{pmatrix} 0 - k & 0 \\ 0 & 1 - k \end{pmatrix} = 0 $$
+$$ -k(1 - k) = 0 $$
+As raízes e, portanto, as curvaturas principais são $k_1 = 0$ e $k_2 = 1$. Desta forma, $K=0$ e $H=\frac{1}{2}$.
+% \begin{align*}
+%     K &= k_1 k_2 = 0 \cdot 1 = 0, \\
+%     H &= \frac{1}{2}(0 + 1) = \frac{1}{2}.
+% \end{align*}
+\end{exem}
+
+\section{Classificação de pontos na superfície}
+
+A curvatura Gaussiana $K$ nos permite classificar os pontos de uma superfície.
+
+\begin{defic}[Classificação de pontos]\index{Classificação de pontos na superfície}
+    Um ponto $p$ de uma superfície $S$ é chamado:
+    \begin{enumerate}
+    \item \textbf{Elíptico}\index{Ponto!elíptico}, se $K(p) = k_1\cdot k_2 > 0$;
+    \item \textbf{Hiperbólico}\index{Ponto!hiperbólico}, se $K(p) = k_1\cdot k_2 < 0$;
+    \item \textbf{Parabólico}\index{Ponto!parabólico}, se $K(p) = 0$, com $k_1\neq 0$ ou $k_2\neq 0$;
+    \item \textbf{Planar}\index{Ponto!planar}, se $k_1= 0$ e $k_2 = 0$.
+\end{enumerate}
+\end{defic}
+
+É claro que a classificação acima não depende da orientação escolhida para $S$.
+
+\begin{obs}
+\textbf{Interpretação Geométrica:}
+Podemos entender esta classificação de forma mais intuitiva. Para simplificar, suponha que $p$ é a origem $(0,0,0)$, o plano tangente $T_pS$ é o plano $xy$, e as direções principais $t_1, t_2$ são os vetores $(1,0,0)$ e $(0,1,0)$.
+
+Pela expansão de Taylor, a altura $z$ da superfície próxima à origem pode ser aproximada pela Segunda Forma Fundamental:
+$$ z \cong \frac{1}{2}(e x^2 + 2f xy + g y^2) = \frac{1}{2}\langle\mathcal{W}(x,y,0),(x,y,0)\rangle.$$
+
+Como escolhemos as direções principais como $(1,0,0)$ e $(0,1,0)$, temos que $\mathcal W(1,0,0) = k_1 (1,0,0)$ e $\mathcal W(0,1,0) = k_2 (0,1,0)$. A equação simplifica-se para:
+$$z \cong  \frac{1}{2}\langle (k_1x,k_2y,0),(x,y,0)\rangle \frac{1}{2}(k_1 x^2 + k_2 y^2).$$
+
+A forma geométrica desta aproximação (um paraboloide) depende do sinal de $k_1$ e $k_2$, e como $K = k_1 k_2$, temos:
+\begin{itemize}
+    \item \textbf{Ponto Elíptico:} $k_1$ e $k_2$ têm o mesmo sinal. A superfície localmente se assemelha a um {paraboloide elíptico} e fica inteiramente de um lado do plano tangente;
+    \item \textbf{Ponto Hiperbólico:} $k_1$ e $k_2$ têm sinais opostos. A superfície localmente se assemelha a um {paraboloide hiperbólico} (uma sela) e atravessa o plano tangente;
+    \item \textbf{Ponto Parabólico:} Exatamente uma curvatura principal é nula. A superfície se assemelha a um {cilindro parabólico};
+    \item \textbf{Ponto Planar:} Ambas as curvaturas principais são nulas ($k_1 = k_2 = 0$). A aproximação quadrática é $z=0$ .
+\end{itemize}
+\end{obs}
+
+% \begin{exem} Os seguintes exemplos são diretos:
+% \begin{enumerate}
+%     \item \textbf{Plano:} Possui apenas pontos planares ($k_1 = k_2 = 0$).
+%     \item \textbf{Esfera $S_R$:} Como $K = 1/R^2 > 0$, todo ponto é elíptico.
+%     \item \textbf{Cilindro Circular:} Como $K=0$ e $k_1 \neq 0, k_2 = 0$, todo ponto é parabólico.
+%     % \item \textbf{Toro $T^2$:} Possui pontos dos três tipos: elípticos (na parte externa, $K>0$), hiperbólicos (na parte interna, $K<0$) e parabólicos (nos círculos superior e inferior, $K=0$).
+%     % \item \textbf{Sela de Macaco ($z = x^3 - 3xy^2$):} Na origem $(0,0,0)$, $k_1 = k_2 = 0$. É um ponto planar.
+% \end{enumerate}
+% \end{exem}
+
+\begin{exem}[Toro $T^2$]
+O toro é um exemplo clássico de superfície de revolução que exibe pontos de todos os tipos (elíptico, hiperbólico e parabólico). Ele é gerado pela rotação de uma circunferência no plano $xz$ que não intersecta o eixo $z$. A parametrização do toro, com raios $a$ e $b$ ($a > b > 0$), é dada por:
+\begin{equation*}
+\sigma(u,v) = ((a+b\cos u)\cos v,(a+b\cos u)\sen v, b\sen u).
+\end{equation*}
+
+%Para a realização de cálculos práticos, podemos simplificar assumindo $b=1$ e $a=2$.
+A classificação dos pontos no toro depende da distância ao eixo de revolução:
+\begin{itemize}
+    \item Na face externa, onde a superfície é convexa em todas as direções, os pontos são \textbf{elípticos} ($K > 0$).
+    \item Na face interna, onde a superfície tem formato de sela, os pontos são \textbf{hiperbólicos} ($K < 0$).
+    \item Nas duas circunferências que separam as regiões interna e externa, os pontos são \textbf{parabólicos} ($K = 0$).
+\end{itemize}
+\end{exem}
+
+\begin{exem}[Sela de Macaco]\index{Sela de macaco}
+A Sela de Macaco é a superfície cujo gráfico é dado pela equação cartesiana $z = x^3 - 3xy^2$.
+
+\begin{center}
+\begin{tikzpicture}[scale=.7]
+    \begin{axis}[
+        hide axis, % Center the axes at the origin
+        view={40}{30},     % Adjust the viewing angle (azimuth, elevation)
+        width=10cm,
+        height=8cm,
+    ]
+    % Plot the monkey saddle surface
+    \addplot3[
+        surf,            % Surface plot type
+        gray, % Color scheme (requires pgfplots >= 1.11)
+        faceted color=gray,    % FORÇA a cor das linhas da malha para 
+        fill opacity=0.5,
+        domain=-2:2,     % Range for x
+        y domain=-2:2,   % Range for y
+        samples=30,      % Number of samples for a smooth surface
+        z buffer=sort    % Ensures correct rendering of overlapping parts
+    ] 
+    % The function for the z-coordinate
+    {x^3 - 3*x*y^2}; 
+    \end{axis}
+\end{tikzpicture}
+\end{center}
+
+Para esta superfície, o ponto de origem $p=(0,0,0)$ é o foco de interesse na classificação.
+O cálculo das curvaturas principais $k_1$ e $k_2$ no ponto $p=(0,0,0)$ revela que ambas são nulas. Portanto, o ponto $(0,0,0)$ é classificado como um ponto \textbf{planar}.
+\end{exem}
+
+Quando $k_1 = k_2 = 0$, a superfície é localmente aproximada por um plano ($z \cong 0$) para os termos de ordem 2, mas não quer dizer que ela é plana.
+
+\newpage
+\section{Exercícios}
+
+\begin{exer}
+    Calcule as curvaturas normais de qualquer círculo na esfera (não necessariamente grandes círculos).
+\end{exer}
+
+\begin{exer}
+    Descrever os pontos elípticos, hiperbólicos, parabólicos e planos das seguintes superfícies:
+\begin{enumerate}[a)]
+\item Esfera;
+\item Parabolóide hiperbólico;
+\item Cilindro sobre $y=x^{3}$.
+\end{enumerate}
+\end{exer}

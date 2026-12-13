@@ -1,0 +1,345 @@
+\appendix
+
+% \chapter{Um breve estudo de Análise no \texorpdfstring{$\R^n$}{Rn}}
+% \label{sec:analise_rn}
+
+% Nesta seção, agrupamos os conceitos de Análise em duas categorias. Primeiro, revisamos as noções puramente topológicas, que dependem apenas do conceito de conjuntos abertos. Em seguida, adicionamos a estrutura de cálculo para discutir a diferenciabilidade.
+
+% %-------------------------------------------------------------------
+% \section{Conceitos Topológicos Fundamentais}
+% %-------------------------------------------------------------------
+
+% A base da topologia é a noção de ``proximidade'', formalizada através dos conjuntos abertos, que por sua vez nos permitem definir propriedades de conjuntos e de funções.
+
+% \begin{defic}[Conjunto Aberto]
+% Um subconjunto $U \subset \R^n$ é dito \textbf{aberto} se, para todo ponto $p \in U$, existe um número real $\varepsilon > 0$ tal que a bola aberta de centro $p$ e raio $\varepsilon$,
+% \[ B_{\varepsilon}(p) = \{q \in \R^n \mid \|q-p\| < \varepsilon\}, \]
+% está inteiramente contida em $U$.
+% \end{defic}
+
+% \begin{defic}[Conjunto Fechado]
+% Um subconjunto $F \subset \R^n$ é dito \textbf{fechado} se seu complementar, $\R^n - F$, é um conjunto aberto.
+% \end{defic}
+
+% \begin{defic}[Conjunto Limitado]
+% Um subconjunto $A \subset \R^n$ é dito \textbf{limitado} se pode ser inteiramente contido em alguma bola de raio finito. Formalmente, se existem $p \in \R^n$ e $r > 0$ tais que $A \subset B_r(p)$.
+% \end{defic}
+
+% Estas duas últimas propriedades sintetizam de maneira prática a noção de compacidade em $\R^n$.
+
+% \begin{defic}[Conjunto Compacto]
+% Um subconjunto $K \subset \R^n$ é dito \textbf{compacto} se for fechado e limitado.
+% \end{defic}
+
+% \begin{defic}[Conexidade por Caminhos]
+% Um subconjunto $A \subset \R^n$ é \textbf{conexo por caminhos} se, para quaisquer dois pontos $p, q \in A$, existe um caminho contínuo $\gamma: [a, b] \to A$ tal que $\gamma(a) = p$ e $\gamma(b) = q$.
+% \end{defic}
+
+% \begin{defic}[Conexidade]
+% Um subconjunto $A \subset \R^n$ é \textbf{conexo} se dados conjuntos abertos $U, V \subset \R^n$ tais que $A \subset U \cup V$ e $A \cap U \cap V = \emptyset$ então $A \cap U = \emptyset$ ou $A \cap V = \emptyset$ e .
+% \end{defic}
+
+% Todo conjunto conexo por caminhos é conexo. O recíproco não é verdadeiro em geral.
+
+% %Com as propriedades dos conjuntos estabelecidas, definimos a propriedade fundamental das funções entre eles.
+
+% \begin{defic}[Continuidade]
+% Seja $F: A \subset \R^m \to \R^n$ uma função.
+% \begin{enumerate}
+%     \item $F$ é \textbf{contínua em um ponto} $p \in A$ se, para todo $\varepsilon > 0$, existe um $\delta > 0$ tal que, para todo $x \in A$ com $\|x-p\| < \delta$, temos $\|F(x)-F(p)\| < \varepsilon$.
+%     \item $F$ é \textbf{contínua} em $A$ se for contínua em todos os pontos de $A$.
+% \end{enumerate}
+% Uma definição topológica equivalente é que $F$ é contínua se, dado qualquer conjunto aberto $V\subset\R^n$, então sua pré-imagem $F^{-1}(V)$ é um conjunto aberto em $A$.
+% \end{defic}
+
+% As funções contínuas preservam algumas propriedades topológicas.
+% \begin{prop}
+% Seja $F: A \subset \R^m \to \R^n$ uma aplicação contínua.
+% \begin{enumerate}[a)]
+%     \item Se $A$ é compacto, então sua imagem $F(A)$ é compacta.
+%     \item Se $A$ é conexo por caminhos, então sua imagem $F(A)$ é conexa por caminhos.
+% \end{enumerate}
+% \end{prop}
+
+% \begin{defic}[Homeomorfismo]
+% Sejam $A \subset \R^m$ e $B \subset \R^n$ subconjuntos. Uma aplicação $F: A \to B$ é um \textbf{homeomorfismo} se for uma bijeção contínua e sua inversa $F^{-1}: B \to A$ também for contínua.
+% \end{defic}
+
+%-------------------------------------------------------------------
+
+% \section{Um breve estudo de Análise no \texorpdfstring{$\mathbb{R}^n$}{Rn}}
+% Antes de entrarmos no estudo das superfícies, é útil estudar alguns conceitos e resultados fundamentais de Análise no espaço $\mathbb{R}^n$. Em particular, o Teorema da Função Inversa será uma ferramenta importante em várias demonstrações que virão a seguir.
+% Comecemos com a noção de conjunto aberto, que é a base para definirmos continuidade e diferenciabilidade.
+% \begin{defic}[Conjunto Aberto] Um subconjunto $U \subset \mathbb{R}^n$ é dito aberto se, para todo ponto $p \in U$, existe um número real $\varepsilon > 0$ tal que a bola aberta de centro $p$ e raio $\varepsilon$,
+% \begin{equation*} B_{\varepsilon}(p) = \{q \in \mathbb{R}^n \colon |q-p| < \varepsilon\}, \end{equation*}
+% está inteiramente contida em $U$. \end{defic}
+% Intuitivamente, um conjunto é aberto se nenhum de seus pontos está em sua ``fronteira''.
+
+% \begin{defic}[Conexidade por Caminhos] Dizemos que um subconjunto $U \subset \mathbb{R}^n$ é conexo por caminhos se, para quaisquer dois pontos $p, q \in S$, existe um caminho contínuo (uma curva parametrizada) $\gamma: [a, b] \to S$ tal que $\gamma(a) = p$ e $\gamma(b) = q$. \end{defic}
+
+% No contexto de superfícies diferenciáveis, podemos eventualmente exigir que o caminho $\gamma$ seja suave, sem perda de generalidade.
+
+% \begin{prop}
+%     Sejam $U \subset \mathbb{R}^m$ conjunto, e seja $F: U \to \R^n$ uma aplicação contínua. Se $U$ é um conjunto conexo por caminhos, então sua imagem $f(U)$ também é conexa por caminhos.
+% \end{prop}
+
+% \begin{defic}[Função suave] Seja $U$ um subconjunto aberto de $\mathbb{R}^m$. Dizemos que uma aplicação $F: U \to \mathbb{R}^n$ é suave (ou de classe $C^\infty$) se todas as suas derivadas parciais de todas as ordens existem e são funções contínuas em $U$.
+% \end{defic}
+
+
+% \begin{defic}[Difeomorfismo]
+%     Seja $U$ um subconjunto aberto de $\mathbb{R}^m$. Dizemos que uma aplicação invertível $F: U \to \mathbb{R}^n$ é um difeomorfismo suave se $F$ e sua inversa $F^{-1}$ são aplicações suaves.
+% \end{defic}
+
+
+% Para uma função suave $F: U \subset \mathbb{R}^m \to \mathbb{R}^n$, com $F(x_1, \dots, x_m) = ({f}_1(x_1, \dots, x_m), \dots, f_n(x_1, \dots, x_m))$, a matriz Jacobiana de $F$ em um ponto $p \in U$ é a matriz $n \times m$ cujas entradas são as derivadas parciais de $F$ calculadas em $p$:
+% \begin{equation*} J(F)(p) = \begin{pmatrix} \frac{\partial f_1}{\partial x_1}(p) & \cdots & \frac{\partial f_1}{\partial x_m}(p) \\ \vdots & \ddots & \vdots \\ \frac{\partial f_n}{\partial x_1}(p) & \cdots & \frac{\partial f_n}{\partial x_m}(p) \end{pmatrix} \end{equation*}
+
+% A matriz Jacobiana generaliza o conceito de derivada para funções de várias variáveis. Ela nos informa como a função se comporta localmente e é a peça central do Teorema da Função Inversa.
+
+% \begin{teo}[Teorema da Função Inversa] Seja $F: U \to \mathbb{R}^n$ uma função suave, onde $U$ é um aberto de $\mathbb{R}^n$. Suponha que, para um ponto $p \in U$, a matriz Jacobiana $J(F)(p)$ é invertível. Então, existem abertos $V \subset U$ contendo $p$ e $W \subset \mathbb{R}^n$ contendo $F(p)$ tais que a restrição de $F$ a $V$, $F|_V: V \to W$, é difeomorfismo suave.
+% \end{teo}
+% Em outras palavras, se a matriz Jacobiana for invertível em um ponto, então $F$ se comporta localmente como um difeomorfismo,. É precisamente este resultado que usaremos para garantir que os mapas de mudança de coordenadas em uma superfície diferenciável são suaves.
+
+
+\chapter{Demonstrações Omitidas}
+
+\section{Aula 3: Existência e unicidade do índice de rotação}\label{ap:indice_de_rotacao}
+
+\begin{prop}[Prop. 3.2]
+    Considere $\gamma:I\to\R^2$ uma curva p.p.c.a, $s_0\in I$ e $\varphi_0$ tal que $\gamma'(s_0)=(\cos\varphi_0,\sen\varphi_0)$. Então, existe única função $\varphi:I\to\R$ suave que satisfaz $$\gamma'(s)=(\cos\varphi(s),\sen\varphi(s)),$$
+    com  $\varphi(s_0)=\varphi_0$.
+\end{prop}
+\begin{proof}
+Seja $\gamma(s) = (x(s), y(s))$ uma curva parametrizada por comprimento de arco em um intervalo $I$. O seu vetor tangente é $T(s) = \gamma'(s) = (x'(s), y'(s))$. Como $\|T(s)\| = 1$, temos:
+\begin{equation*} \label{eq:norma_T}
+x'(s)^2 + y'(s)^2 = 1, \quad \forall s \in I.
+\end{equation*}
+
+Derivando a equação em relação a $s$, obtemos 
+$$x'(s)x''(s) + y'(s)y''(s) = 0.$$ 
+
+%Fixemos um ponto arbitrário $s_0 \in I$. Como $x'(s_0)^2 + y'(s_0)^2 = 1$, existe um ângulo $\varphi_0 \in \R$ tal que $x'(s_0) = \cos \varphi_0$ e $y'(s_0) = \sen \varphi_0$. 
+Definimos a função $\varphi: I \to \R$ através da integração direta:
+$$ \varphi(s) = \varphi_0 + \int_{s_0}^s \Big( x'(u)y''(u) - x''(u)y'(u) \Big) \, du. $$
+
+Claramente, $\varphi(s_0)=\varphi_0$. 
+Pelo Teorema Fundamental do Cálculo, sua derivada é:
+$$ \varphi'(s) = x'(s)y''(s) - x''(s)y'(s).$$
+
+Assim, $\varphi$ é suave. Pretendemos demonstrar que as funções $X(s) = \cos \varphi(s)$ e $Y(s) = \sen \varphi(s)$ coincidem identicamente com $x'(s)$ e $y'(s)$ em todo o intervalo $I$. Para tal, definimos a função auxiliar de erro global:
+$$ F(s) = (x'(s) - \cos \varphi(s))^2 + (y'(s) - \sen \varphi(s))^2. $$
+
+Avaliando $F$ em $s_0$, temos $F(s_0) = (\cos \varphi_0 - \cos \varphi_0)^2 + (\sen \varphi_0 - \sen \varphi_0)^2 = 0$. 
+Derivamos $F(s)$ para verificar o seu crescimento:
+\begin{align*}
+F'(s) &= 2(x' - \cos \varphi)(x'' + \varphi' \sen \varphi) + 2(y' - \sen \varphi)(y'' - \varphi' \cos \varphi) \\
+      &= 2 \Big( x'x'' + x'\varphi'\sen\varphi - x''\cos\varphi - \varphi'\sen\varphi\cos\varphi \\
+      &\quad + y'y'' - y'\varphi'\cos\varphi - y''\sen\varphi + \varphi'\sen\varphi\cos\varphi \Big)= \\
+  &= 2 \Big( (x'\varphi' - y'')\sen\varphi - (x'' + y'\varphi')\cos\varphi \Big) \\
+  &= 2 \Big( (x'(x'y'' - x''y') - y'')\sen\varphi - (x'' + y'(x'y'' - x''y'))\cos\varphi \Big) \\
+  &= 2 \Big( ((x'^2-1)y'' - x'x''y')\sen\varphi
+           - ((1-y'^2)x'' + x'y'y'')\cos\varphi \Big) \\
+  &= 2 \Big( ( -y'^2y'' - x'x''y')\sen\varphi
+           - (x'^2x'' + x'y'y'')\cos\varphi \Big) \\
+  &= 2 \Big( -y'(y'y'' + x'x'')\sen\varphi
+           - x'(x''x' + y'y'')\cos\varphi \Big) \\
+  &= 0.
+\end{align*}
+
+Portanto, a derivada $F'(s)$ é identicamente nula em todo o intervalo $I$. Como $F(s_0) = 0$ e $F'(s) = 0$ para todo $s$, conclui-se que $F(s) = 0$ para todo $s \in I$. Uma soma de quadrados de números reais só é nula se cada parcela for nula, o que implica que $x'(s) = \cos \varphi(s)$ e $y'(s) = \sen \varphi(s)$ para todo $s \in I$. Isto garante a existência.
+
+Resta provar a unicidade de $\varphi$. Suponha que exista outra função suave $\psi: I \to \R$ satisfazendo $\gamma'(s) = (\cos\psi(s), \sen\psi(s))$ para todo $s \in I$, com a mesma condição inicial $\psi(s_0) = \varphi_0$. Como as funções $\varphi$ e $\psi$ representam o mesmo vetor unitário, as suas coordenadas coincidem:
+$$\cos\psi(s) = \cos\varphi(s) \quad \text{e} \quad \sen\psi(s) = \sen\varphi(s).$$
+
+Isto implica que, para cada $s \in I$, a diferença entre os ângulos é um múltiplo inteiro de $2\pi$. Logo, existe uma função $k: I \to \Z$ tal que:
+$$\psi(s) - \varphi(s) = 2\pi k(s).$$
+
+Como $\varphi$ e $\psi$ são contínuas, a diferença $\psi - \varphi$ é uma função contínua. Sendo o intervalo $I$ um conjunto conexo e a imagem de $k(s)$ contida no conjunto discreto $\Z$, a função $k(s)$ deve ser constante. Assim, existe um inteiro $k \in \Z$ tal que $k(s) = k$ para todo $s \in I$.
+
+Avaliando a igualdade no ponto inicial $s_0$:
+$$\psi(s_0) - \varphi(s_0) = 2\pi k \implies \varphi_0 - \varphi_0 = 2\pi k \implies k = 0.$$
+
+Portanto, $\psi(s) = \varphi(s)$ para todo $s \in I$, o que demonstra a unicidade do levantamento.
+\end{proof}
+
+\section{Aula 4: O Teorema Fundamental das Curvas no Espaço}\label{ap:tfce}
+
+%Apresentamos a demonstração do Teorema Fundamental das Curvas no Espaço, modelando a construção do triedro de Frenet como um problema de valor inicial (PVI) matricial no espaço $M_{3 \times 3}(\mathbb{R})$. 
+A demonstração é antecedida pela formulação do Teorema de Existência e Unicidade Global para Sistemas Lineares.
+%, o qual garante a existência de uma solução única para o problema de valor inicial (PVI).
+
+\begin{teo}[Existência e Unicidade para Sistemas Lineares -- \emph{EDO}]
+Seja $I \subset \mathbb{R}$ um intervalo e $A: I \to M_{n \times n}(\mathbb{R})$ uma função matricial contínua. Dados $s_0 \in I$ e $y_0 \in \mathbb{R}^n$, o problema de valor inicial (PVI)
+$$ y'(s) = A(s)y(s), \quad y(s_0) = y_0 $$
+possui uma única solução $y: I \to \mathbb{R}^n$ definida em todo o intervalo $I$.
+\end{teo}
+
+
+\begin{teo}[Teorema Fundamental das Curvas no Espaço]\index{Teorema Fundamental das Curvas!no Espaço}
+\label{teo:fundamental_curvas}
+Dadas duas funções suaves $\kappa: I \to \mathbb{R}$ e $\tau: I \to \mathbb{R}$ em um intervalo $I$, com $\kappa(s) > 0$ para todo $s \in I$, existe uma curva $\gamma: I \to \mathbb{R}^3$ parametrizada por comprimento de arco, cuja curvatura e torção são, respectivamente, $\kappa(s)$ e $\tau(s)$.
+
+Além disso, se $\gamma(s)$ e $\tilde{\gamma}(s)$ são duas curvas parametrizadas por comprimento de arco em $\mathbb{R}^3$ com a mesma curvatura $\kappa(s) > 0$ e a mesma torção $\tau(s)$ para todo $s$, então existe um movimento rigido $M$ de $\mathbb{R}^3$ tal que $\tilde{\gamma}(s) = M(\gamma(s))$ para todo $s$.
+\end{teo}
+
+% \begin{teo}[Teorema Fundamental das Curvas no Espaço]
+% Sejam $I \subset \mathbb{R}$ um intervalo e $\kappa, \tau: I \to \mathbb{R}$ funções de classe $C^1$, com $\kappa(s) > 0$ para todo $s \in I$. Então, existe uma curva regular $\gamma: I \to \mathbb{R}^3$, parametrizada pelo comprimento de arco, cuja curvatura e torção são, respectivamente, $\kappa(s)$ e $\tau(s)$. Além disso, qualquer outra curva $\tilde{\gamma}$ satisfazendo as mesmas condições difere de $\gamma$ por um movimento rígido de $\mathbb{R}^3$.
+% \end{teo}
+\begin{proof}
+\textbf{Existência:}
+Fixamos $s_0 \in I$. Consideramos o sistema de equações diferenciais lineares no espaço das matrizes $M_{3 \times 3}(\mathbb{R})$ dado por $F'(s) = A(s)\,F(s)$, onde $A(s)$ é a matriz antissimétrica:
+$$ A(s) = \begin{pmatrix} 0 & \kappa(s) & 0 \\ -\kappa(s) & 0 & \tau(s) \\ 0 & -\tau(s) & 0 \end{pmatrix}. $$
+
+Identificando $M_{3 \times 3}(\mathbb{R})$ com $\mathbb{R}^9$, a operação de multiplicação à esquerda por $A(s)$ define um operador linear em $\mathbb{R}^9$. Como as funções $\kappa$ e $\tau$ são contínuas, o Teorema de Existência e Unicidade para Sistemas Lineares garante a existência de uma única matriz solução $F: I \to M_{3 \times 3}(\mathbb{R})$ para a condição inicial $F(s_0) = \Id$, definida em todo o intervalo $I$.
+
+Para verificar a ortonormalidade das colunas de $F(s)$, definimos
+$$G(s) = F(s)\, F(s)^T,$$
+onde $F(s)^T$ denota a transposta de $F(s)$. Diferenciando $G$ e usando que $A(s)^T = -A(s)$, obtemos:
+\begin{align*}
+G'(s)
+  &= F'(s)\, F(s)^T + F(s)\, F'(s)^T \\
+  &= A(s)\,F(s)\,F(s)^T + F(s)\, F(s)^T\, A(s)^T \\
+  &= A(s) G(s) - G(s) A(s)
+\end{align*}
+
+Esta é uma EDO linear para a variável $G(s)$ no espaço $M_{3 \times 3}(\mathbb{R}) \cong \mathbb{R}^9$. Notamos que a função constante $H(s) = \Id $ satisfaz a mesma EDO, pois $A(s)\Id - \Id A(s) = 0 = H'(s)$. Como $G(s_0) = \Id\,\Id^T = \Id $, a unicidade de solução do PVI linear em $\mathbb{R}^9$ impõe que $G(s) = \Id $ para todo $s \in I$. Assim, $F(s)$ é uma matriz ortogonal para todo $s\in I$ e, portanto, as colunas de $F(s)$, denotadas por $\{T(s), N(s), B(s)\}$, formam uma base ortonormal para cada $s$. Visto que $\det(F(s_0)) = 1$ e o determinante é contínuo, a base é positivamente orientada.
+
+A curva $\gamma$ é obtida por integração: $\gamma(s) = \int_{s_0}^s T(u) \, du$. Por construção, $\|\gamma'(s)\| = \|T(s)\| = 1$. As equações de Frenet-Serret são satisfeitas pela definição de $F'(s) = A(s)F(s)$, garantindo que a curvatura e a torção de $\gamma$ sejam $\kappa(s)$ e $\tau(s)$.
+
+\textbf{Unicidade:}
+Sejam $\gamma$ e $\tilde{\gamma}$ duas curvas parametrizadas pelo comprimento de arco com mesmas funções $\kappa$ e $\tau$. 
+Denote seus triedros de Frenet por $\{T(s),N(s),B(s)\}$ e $\{\tilde T(s),\tilde N(s),\tilde B(s)\}$.
+
+Fixemos $s_0 \in I$. Como $\{T(s_0), N(s_0), B(s_0)\}$ e $\{\tilde{T}(s_0), \tilde{N}(s_0), \tilde{B}(s_0)\}$ são bases ortonormais de $\mathbb{R}^3$ com orientação positiva, existe uma transformação linear ortogonal especial $\rho$ em torno da origem que leva $T(s_0), N(s_0)$ e $B(s_0)$ a $\tilde{T}(s_0), \tilde{N}(s_0)$ e $\tilde{B}(s_0)$, respectivamente. 
+Além disso, consideremos a translação por $p$ que leva o ponto $\rho(\gamma(s_0))$ em $\tilde{\gamma}(s_0)$. 
+
+Seja $M(v) = \rho(v)+p$ o movimento rígido. Provemos que $\tilde{\gamma}(s) = M(\gamma(s))$ para qualquer $s \in I$. Denotemos o triedro de Frenet da curva $M\circ \gamma$ por $\{T_{M}(s), N_{M}(s), B_{M}(s)\}$.
+Como $\rho$ é uma aplicação linear, temos que $(M \circ \gamma)'(s) = \rho(\gamma'(s))$ para cada $s \in I$. Então, avaliando em $s_0$:
+\begin{align*}
+T_{M}(s_0) &= \rho(T(s_0)) = \tilde{T}(s_0), \\ 
+N_{M}(s_0) &= \frac{\rho(\kappa(s_0)N(s_0))}{\kappa(s_0)} = \tilde{N}(s_0), \\ 
+B_{M}(s_0) &= T_{M}(s_0) \times N_{M}(s_0) = \tilde{T}(s_0) \times \tilde{N}(s_0) = \tilde{B}(s_0). 
+\end{align*}
+
+Portanto, a aplicação definida por
+$$ f(s) = \tilde{T}(s) \cdot T_{M}(s) + \tilde{N}(s) \cdot N_{M}(s) + \tilde{B}(s) \cdot B_{M}(s) $$ % [cite: 57]
+toma o valor $3$ em $s_0$. % [cite: 58] 
+Por outro lado, usando as fórmulas de Frenet-Serret e o fato de que as curvas $M \circ \gamma$ e $\gamma$ possuem as mesmas curvaturas e torções ($\kappa_{M} = \kappa$ e $\tau_{M} = \tau$), derivamos $f(s)$: % [cite: 58, 62]
+\begin{align*}
+f'(s) &= (\tilde{T}' \cdot T_{M}) + (\tilde{N}' \cdot N_{M}) + (\tilde{B}' \cdot B_{M}) + (\tilde{T} \cdot T_{M}') + (\tilde{N} \cdot N_{M}') + (\tilde{B} \cdot B_{M}') \\ % [cite: 59]
+      &= (\kappa \tilde{N} \cdot T_{M}) + ((-\kappa \tilde{T} + \tau \tilde{B}) \cdot N_{M}) + (-\tau \tilde{N} \cdot B_{M}) \\
+      &\quad + (\tilde{T} \cdot \kappa N_{M}) + (\tilde{N} \cdot (-\kappa T_{M} + \tau B_{M})) + (\tilde{B} \cdot -\tau N_{M}) \\ % [cite: 60]
+      &= \kappa(\tilde{N} \cdot T_{M} - \tilde{T} \cdot N_{M} + \tilde{T} \cdot N_{M} - \tilde{N} \cdot T_{M}) \\
+      &\quad + \tau(\tilde{B} \cdot N_{M} - \tilde{N} \cdot B_{M} + \tilde{N} \cdot B_{M} - \tilde{B} \cdot N_{M}) \\
+      &= 0. % [cite: 61]
+\end{align*}
+
+Consequentemente, $f(s)$ é constante, ou seja, $f(s) = 3$ para qualquer $s \in I$. % [cite: 62] 
+Como $\tilde{T}(s)$ e $T_{M}(s)$ são vetores unitários, seu produto escalar é $\tilde{T}(s) \cdot T_{M}(s) \le 1$, com a igualdade ocorrendo se e somente se $\tilde{T}(s) = T_{M}(s)$. O mesmo argumento se aplica aos vetores normais e binormais. % [cite: 62]
+
+Portanto, a equação $f(s) = 3$ implica necessariamente que $\tilde{T}(s) \cdot T_{M}(s) = 1$, ou seja, $\tilde{\gamma}'(s) = (M \circ \gamma)'(s)$. % [cite: 63] 
+Segue que $\tilde{\gamma}(s) - M (\gamma(s))$ é um vetor constante. Como por construção $\tilde{\gamma}(s_0) = M(\gamma(s_0))$, essa constante é nula. Portanto, concluímos que $\tilde{\gamma} = M \circ \gamma$. % [cite: 63, 64]
+\end{proof}
+
+\section{Aula 7: Continuidade da Inversa para Superfícies de Revolução}\label{ap:inversa_revolucao}
+
+Detalhamos aqui a prova da continuidade da aplicação inversa da parametrização de uma superfície de revolução, garantindo que a parametrização é um homeomorfismo.
+
+Dada a parametrização $\sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u))$, a sua inversa é da forma:
+$$\sigma^{-1}(x,y,z) = \left( u(x,y,z), v(x,y,z) \right).$$
+
+Primeiramente, a injetividade de $\gamma$ garante que $u$ é o único valor tal que $\gamma(u) = (x(u),0,z(u))= \left(\sqrt{x^2+y^2},0,z\right)$. Como $\gamma$ é regular então $x'(u)>0$ ou $z'(u)>0$. Se $x'(u)>0$ então, pelo Teorema da Função Inversa, $u(x,y,z) = f^{-1}(\sqrt{x^2+y^2})$ é contínua em $(x,y,z)$. Analogamente, se $z'(u)>0$ então $u(x,y,z) = g^{-1}(z)$ é contínua em $(x,y,z)$.
+        
+Agora, para $v\neq \pi$ temos
+\begin{align*}
+    \tg \frac{v}{2} &= \frac{\sen \frac{v}{2}}{\cos\frac{v}{2}} = \frac{2\sen \frac{v}{2}\cos \frac{v}{2}}{2\cos^2\frac{v}{2}} = \frac{\sen v}{1+\cos v} \\
+    &= \frac{\frac{y}{x(u)}}{1+\frac{x}{x(u)}} = \frac{y}{x+\sqrt{x^2+y^2}}
+\end{align*}
+implicando que
+\begin{equation*}
+    v(x,y,z) = 2\mathrm{arc}\tg\frac{y}{x+\sqrt{x^2+y^2}}
+\end{equation*}
+Assim, se $v\neq \pi$ então $v$ é contínua em $(x,y,z)$. Analogamente, se $v$ está em um pequeno intervalo em torno de $\pi$, obtemos que
+\begin{equation*}
+    v(x,y,z) = 2\mathrm{arc}\tg\frac{y}{-x+\sqrt{x^2+y^2}}
+\end{equation*}
+Logo, $v(x,y,z)$ é contínua em $(x,y,z)$.
+
+\section{Aula 8: Difeomorfismo do mapa de mudança de parâmetros}\label{ap:mudanca_parametros}
+
+\begin{prop}[Prop. \ref{prop:mudanca_parametros}]
+Seja $S$ uma superfície regular. Se $\sigma: U \to W$ e $\tilde{\sigma}: \tilde{U} \to \tilde{W}$ são duas parametrizações regulares e suaves cujas imagens se sobrepõem então o mapa de mudança de parâmetros $\Phi = \sigma^{-1} \circ \tilde{\sigma}$ é um difeomorfismo. \end{prop}
+\begin{proof} 
+Seja $p$ um ponto na interseção das imagens, ou seja, $p = \sigma(u_0, v_0) = \tilde{\sigma}(\tilde{u}_0, \tilde{v}_0)$. Denote $\sigma(u,v)=(x(u,v), y(u,v), z(u,v))$. Como $\sigma$ é regular, os vetores $\sigma_u = (x_u, y_u, z_u)$ e $\sigma_v = (x_v, y_v, z_v)$ são linearmente independentes em $(u_0, v_0)$. Isso significa que a matriz Jacobiana de $\sigma$:
+$$ J(\sigma) = \begin{pmatrix} x_u & x_v \\ y_u & y_v \\ z_u & z_v \end{pmatrix} $$
+tem posto 2. Portanto, pelo menos uma de suas submatrizes $2 \times 2$ é invertível.
+Suponhamos, sem perda de generalidade, que a submatriz 
+$$\begin{pmatrix} x_u & x_v \\ y_u & y_v \end{pmatrix}$$
+seja invertível em $(u_0, v_0)$. Considere o mapa $F: U \to \mathbb{R}^2$ dado por $$F(u,v) = (x(u,v), y(u,v)).$$
+
+
+A matriz Jacobiana de $F$ é precisamente a submatriz que supusemos invertível. Pelo Teorema da Função Inversa, existe um aberto $V \subset \mathbb{R}^2$ contendo $(x_0, y_0) = (x(u_0, v_0), y(u_0, v_0))$ e um aberto $W' \subset U$ contendo $(u_0, v_0)$ tais que $F: W' \to V$ é um difeomorfismo suave.
+O mapa $\sigma^{-1}$ pode ser localmente escrito como a composição da projeção $\pi(x,y,z) = (x,y)$ com a inversa de $F$, ou seja, $\sigma^{-1}(x,y,z) =  F^{-1}(x,y)=F^{-1}\circ \pi(x,y,z)$.
+
+Assim, a mudança de parâmetros  $\Phi = \sigma^{-1} \circ \tilde \sigma = F^{-1}\circ \pi \circ \tilde \sigma$ 
+é suave, pois $F^{-1}$, $\pi$ e $\tilde{\sigma}$ são suaves. O mesmo argumento prova que $\Phi^{-1}$ é suave, concluindo que $\Phi$ é um difeomorfismo.
+\end{proof}
+
+\section{Teorema de Gauss-Bonnet para superfícies}\label{ap:gauss-bonnet}
+
+\begin{teo}[Gauss-Bonnet Global]\index{Teorema!de Gauss-Bonnet Global}
+Seja $R \subset S$ uma região regular em uma superfície orientada $S$. Suponha que a fronteira $\partial R$ seja formada por uma união de curvas fechadas, simples e regulares por partes $\gamma_1, \dots, \gamma_p$, orientadas positivamente em relação a $R$. Se $\theta_1, \dots, \theta_m$ denotam os ângulos externos nos vértices destas curvas de fronteira, então:
+\[ \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=1}^{m} \theta_i = 2\pi \chi(R). \]
+\end{teo}
+
+\begin{proof}
+Seja $\mathcal{T} = \{T_1, \dots, T_F\}$ uma triangulação da região $R$ tal que cada triângulo geodésico $T_j$ esteja inteiramente contido em uma vizinhança coordenada onde o Teorema de Gauss-Bonnet Local seja aplicável. Denotemos por $E$ o número total de arestas e por $V$ o número total de vértices desta triangulação.
+
+Para cada triângulo $T_j$, a sua fronteira $\partial T_j$ é orientada positivamente. Aplicando o teorema local a $T_j$ ($\chi(T_j) = 1$):
+\[ \int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA + \sum_{k=1}^{3} \theta_{jk} = 2\pi, \]
+onde $\theta_{jk}$ são os ângulos externos de $T_j$. Substituindo os ângulos externos pelos internos correspondentes, $\gamma_{jk} = \pi - \theta_{jk}$, obtemos:
+\[ \int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA + 3\pi - \sum_{k=1}^{3} \gamma_{jk} = 2\pi.\]
+
+Assim,
+\[\int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA - \sum_{k=1}^{3} \gamma_{jk} = -\pi. \]
+
+Somando esta equação sobre todos os $F$ triângulos da partição:
+\[ \sum_{j=1}^{F} \int_{\partial T_j} k_g(s) \, ds + \sum_{j=1}^{F} \iint_{T_j} K \, dA - \sum_{j=1}^{F} \sum_{k=1}^{3} \gamma_{jk} = -\pi F. \]
+
+Analisemos os três termos do lado esquerdo:
+\begin{enumerate}
+    \item \textbf{Integrais de Área:} A aditividade da integral dupla garante que $\sum_{j=1}^{F} \iint_{T_j} K \, dA = \iint_{R} K \, dA$.
+    
+    \item \textbf{Integrais de Linha:} O conjunto de arestas da triangulação é particionado em arestas internas ($E_{int}$) e arestas de fronteira ($E_{ext} \subset \partial R$). Cada aresta interna é partilhada por exatamente dois triângulos adjacentes, os quais induzem orientações opostas sobre a aresta. Consequentemente, as integrais da curvatura geodésica $k_g$ ao longo das arestas internas cancelam-se na soma global. Restam apenas as integrais sobre as arestas que compõem $\partial R$:
+    \[ \sum_{j=1}^{F} \int_{\partial T_j} k_g(s) \, ds = \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds. \]
+
+    \item \textbf{Soma dos Ângulos Internos:} Particionamos os vértices em internos ($V_{int}$) e vértices na fronteira ($V_{ext}$). 
+    A soma de todos os ângulos internos convergentes num vértice interno é exatamente $2\pi$. 
+    Para um vértice $v_i \in \partial R$, a soma dos ângulos internos depende da regularidade da curva de fronteira naquele ponto. Se $v_i$ for um vértice de $\partial R$ com ângulo externo $\theta_i$, a soma dos ângulos internos dos triângulos incidentes em $v_i$ é $\pi - \theta_i$. Se $v_i$ for um ponto regular de $\partial R$ inserido apenas por conveniência da triangulação, o ângulo externo é $\theta = 0$, e a soma dos ângulos internos é $\pi$. 
+    Assim, a soma global dos ângulos é:
+    \[ \sum_{j=1}^{F} \sum_{k=1}^{3} \gamma_{jk} = 2\pi V_{int} + \pi V_{ext} - \sum_{i=1}^{m} \theta_i. \]
+\end{enumerate}
+
+Substituindo estas avaliações na soma global:
+\[ \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds + \iint_{R} K \, dA - \left( 2\pi V_{int} + \pi V_{ext} - \sum_{i=1}^{m} \theta_i \right) = -\pi F. \]
+Rearranjando os termos:
+\[ \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=1}^{m} \theta_i = 2\pi V_{int} + \pi V_{ext} - \pi F. \]
+
+Para reduzir o lado direito à Característica de Euler $\chi(R)$, evocamos as relações de Euler para a triangulação. Como cada face possui três arestas e as arestas internas são contadas duas vezes, temos $3F = 2E_{int} + E_{ext}$. Além disso, como a fronteira $\partial R$ é composta por curvas fechadas particionadas pelas arestas e vértices externos, $E_{ext} = V_{ext}$. Temos $E = E_{int} + E_{ext}$ e $V = V_{int} + V_{ext}$. Assim,
+\begin{align*}
+    2\pi V_{int} + \pi V_{ext} - \pi F &= \pi (2V_{int} + V_{ext}) - 2\pi F \\
+    &= \pi (2V - V_{ext}) - 2\pi F \\
+    &= \pi (2V - E_{ext}) - 2\pi F
+\end{align*}
+
+Substituindo $E_{ext} = 3F - 2E_{int} = 3F - 2(E - E_{ext})$, obtemos $E_{ext} = -3F + 2E$. Portanto,
+\begin{align*}
+2\pi V_{int} + \pi V_{ext} - \pi F
+  &= \pi \bigl(2V - (-3F + 2E)\bigr) - 2\pi F \\
+  &= \pi (2V + 3F - 2E - F) \\
+  &= \pi (2V - 2E + 2F) \\
+  &= 2\pi \, \chi(R).
+\end{align*}
+O teorema está demonstrado.
+\end{proof}

@@ -1,0 +1,243 @@
+\chapter{Primeira Forma Fundamental} 
+% Frequentemente buscamos propriedades que dependem apenas da métrica interna da superfície, e não de como ela está imersa no $\mathbb{R}^3$. 
+
+% A Primeira Forma Fundamental permite calcular medidas sobre a superfície, tais como, o comprimento de curva, ângulos entre vetores tangentes e áreas de regiões, sem mencionar o espaço $\R^3$ em que a superfície pertence, ou seja, com uma perspectiva intrínseca.
+
+Buscamos frequentemente propriedades que dependem apenas da métrica interna de uma superfície, sem considerar sua imersão em $\mathbb{R}^3$. A Primeira Forma Fundamental permite calcular medidas sobre a superfície, como o comprimento de curvas, ângulos entre vetores tangentes e áreas de regiões, adotando assim uma perspectiva intrínseca, sem mencionar o espaço $\mathbb{R}^3$ ao qual a superfície pertence.
+
+Seja $S$ uma superfície regular. Para cada $p\in S$ consideramos o produto interno natural de $\R^3$ restrito ao plano tangente $T_pS$, que denotaremos por 
+$$\langle w_1,w_2\rangle_p = w_1\cdot w_2,$$
+com $w_1,w_2\in T_pS$.
+
+\begin{defic}[Primeira Forma Fundamental]\label{def:primeira_forma_fundamental}\index{Forma Fundamental!Primeira}
+Seja $S$ uma superfície regular e $p \in S$. A \textbf{Primeira Forma Fundamental} de $S$ em $p$ é a forma quadrática $\I_p:T_pS\to \R$ definida por
+$$\I_p(w) = \langle w, w \rangle_{p} = \|w \|^2$$ %A função $\I_p$ é uma forma quadrática no contexto de Álgebra Linear. 
+\end{defic}
+
+%\section{A Primeira Forma em Coordenadas Locais}
+Para fins de cálculo, é essencial expressar a Primeira Forma Fundamental em termos de uma parametrização regular.
+Seja $\sigma: U \to W\subset S$ uma parametrização regular tal que $p = \sigma(u_0, v_0)$. Vimos que o plano tangente $T_p S$ é gerado por $\sigma_u$ e $\sigma_v$. Assim, qualquer vetor $w \in T_p S$ pode ser escrito de forma única como $w = a \sigma_u + b \sigma_v$.
+
+Aplicando a bilinearidade e simetria da primeira forma, temos que 
+$$\I_p(w) = \langle w, w \rangle=  a^2 \langle \sigma_u, \sigma_u \rangle + 2 ab \langle\sigma_u, \sigma_v \rangle + b^2 \langle \sigma_v, \sigma_v \rangle.$$
+\begin{defic} \label{def:coeficientes_EFG} Os \textbf{coeficientes da Primeira Forma Fundamental}\index{Coeficientes da Primeira Forma Fundamental} $E(u,v), F(u,v), G(u,v)$ para a parametrização $\sigma(u, v)$ são definidos como: \begin{itemize} \item $E = \langle \sigma_u, \sigma_u \rangle_p = \|\sigma_u\|^2$;
+\item $F = \langle \sigma_u, \sigma_v \rangle_p$;
+\item $G = \langle \sigma_v, \sigma_v \rangle_p = \|\sigma_v\|^2$.
+\end{itemize}
+\end{defic}
+
+Note que os coeficientes $E, F$ e $G$ são diferenciáveis.
+
+Agora, definimos funções $du: T_p S \to \mathbb{R}$ e $dv: T_p S \to \mathbb{R}$ de tal forma que, para $w = a \sigma_u + b \sigma_v$, temos 
+\begin{equation*}
+    du(w) = a, \quad
+    dv(w) = b.
+\end{equation*}
+
+As funções $du$ e $dv$ são lineares, e em contextos mais gerais, são chamadas de \textbf{1-formas diferenciais}. 
+Substituindo os coeficientes e utilizando a notação de diferenciais, a Primeira Forma Fundamental é escrita como
+\begin{equation} \label{eq:primeira_forma_diferencial} 
+\I_p = E du^2 + 2F du dv + G dv^2.
+\end{equation}
+
+%Embora os coeficientes $E, F, G$ dependam da escolha da parametrização $\sigma$, a Primeira Forma Fundamental $\I_p$ é uma propriedade intrínseca da superfície no ponto $p$.
+
+\begin{obs}
+    Para simplificar a notação, omitiremos o índice $p$ em $\langle\cdot,\cdot\rangle_p$ e $\I_p$ quando necessário.
+\end{obs}
+
+Os coeficientes da Primeira Forma Fundamental fornecem informações sobre os vetores $\sigma_u$ e $\sigma_v$. Aqui, $E>0$ e $G>0$ são os quadrados da velocidade das curvas coordenadas, e $F$ mede o ângulo $\theta$ entre elas, pois:
+\[ F = \langle \sigma_u, \sigma_v \rangle = \|\sigma_u\| \|\sigma_v\| \cos \theta = \sqrt{E G} \cos \theta.\]
+
+\begin{center}
+    \begin{tikzpicture}[font=\small, line width=0.6pt,>=stealth]
+        \draw[->] (0,0) -- node[midway,below] {$\sqrt{E}$} (2.5,0) node[right] {$\sigma_u$};
+        \draw[->] (0,0) -- node[midway,above left] {$\sqrt{G}$} (1,1) node[above right] {$\sigma_v$};
+        \draw[->] (.5,0) arc (0:45:.5) node[midway,right] {$\theta$};
+        \filldraw (0,0) circle (1pt) node[left] {$p$};
+    \end{tikzpicture}
+\end{center}
+
+Assim, os coeficientes $E,F$ e $G$ medem como a parametrização $\sigma$ distorce uma região do plano $\R^2$ para aplicar na superfície.
+
+\begin{obs}
+As curvas coordenadas de uma superfície $\sigma(u, v)$ são ortogonais em um ponto se, e somente se, o coeficiente $F$ da Primeira Forma Fundamental for nulo nesse ponto ($F=0$). 
+\end{obs}
+
+\begin{exem} Considere um plano parametrizado por $\sigma(u, v) = p + u a + v b$, onde $a$ e $b$ são vetores unitários e ortogonais ($a \cdot b = 0$).
+As derivadas parciais são $\sigma_u = a$ e $\sigma_v = b$.
+Calculamos os coeficientes:
+\begin{align*}
+    E &= \|a\|^2 = 1, \\
+    F &= a \cdot b = 0, \\
+    G &= \|b\|^2 = 1.
+\end{align*}
+A Primeira Forma Fundamental é:
+$$I = du^2 + dv^2.$$
+\end{exem}
+\begin{exem} Um cilindro generalizado pode ser parametrizado por $\sigma(u, v) = \gamma(u) + v a$, onde $\gamma$ é uma curva plana p.p.c.a e $a$ é um vetor unitário e constante, ortogonal a $\gamma'$.
+As derivadas são $\sigma_u = \gamma'$ e $\sigma_v = a$. Os coeficientes são:
+\begin{align*}
+    E &= \|\gamma'\|^2 = 1, \\
+    F &= \gamma' \cdot a = 0, \\
+    G &= \|a\|^2 = 1.
+\end{align*}
+A Primeira Forma Fundamental é:
+$$I = du^2 + dv^2$$
+A coincidência desta forma com a do plano tem grande significado geométrico: o plano e o cilindro são \textit{localmente isométricos}, ou seja, existe uma função suave que preserva o comprimento de curvas.
+\end{exem}
+\begin{exem} Considere uma superfície de revolução parametrizada por $$\sigma(u, v) = (x(u) \cos v, x(u) \sen v, z(u)),$$
+onde $x(u)>0$ e $(x')^2 + (z')^2 = 1$. Assim,
+\begin{align*}
+    \sigma_u &= (x' \cos v, x' \sen v, z') \\
+    \sigma_v &= (-x \sen v, x \cos v, 0)
+\end{align*}
+
+Os coeficientes da Primeira Forma Fundamental são:
+\begin{align*}
+    E &= (x')^2 + (z')^2 = 1, \\
+    F &= 0, \\
+    G &= x^2.
+\end{align*}
+Logo, a Primeira Forma Fundamental é dada por:
+$$\I = du^2 + x^2 dv^2.$$
+%Note que o coeficiente $F=0$ implica que os meridianos (curvas $v$ constante) e os paralelos (curvas $u$ constante) se interceptam ortogonalmente em qualquer ponto da superfície.
+\end{exem}
+
+% \begin{exem} A esfera unitária é um exemplo fundamental de superfície de revolução. Utilizamos a parametrização esférica padrão, onde $u$ é a latitude e $v$ é a longitude, dada por:
+% $$\sigma(u, v) = (\cos u \cos v, \cos u \sen v, \sen u).$$
+% 2. Cálculo da Primeira Forma Fundamental: Utilizando a fórmula da Primeira Forma Fundamental para superfícies de revolução, obtemos: 
+% $$\I_p = du^2 + \cos^2 u\,  dv^2.$$
+% \end{exem}
+\begin{exem} A esfera $S_r$ de raio $r>0$ é um exemplo de superfície de revolução. Utilizamos a parametrização esférica padrão, onde $u$ é a latitude e $v$ é a longitude, dada por:
+$$\sigma(u, v) = \left(r \cos \left(\frac{u}{r}\right) \cos v, r \cos \left(\frac{u}{r}\right) \sen v, r \sen \left(\frac{u}{r}\right)\right).$$
+Neste caso, temos $x(u) = r \cos \left(\frac{u}{r}\right)$ e $z(u) = r \sen \left(\frac{u}{r}\right)$. Claramente, satisfaz a condição $(x')^2 + (z')^2 = 1$. Logo, a Primeira Forma Fundamental da esfera de raio $R$ é dada por:
+$$\I = du^2 + r^2 \cos^2 \left(\frac{u}{r}\right)\, dv^2.$$
+
+Os coeficientes da Primeira Forma Fundamental são $E=1$, $F=0$, e $G=r^2 \cos^2 \left(\frac{u}{r}\right)$.
+\end{exem}
+
+% \section{Aplicações geométricas}
+% A Primeira Forma Fundamental permite calcular quantidades métricas de $S$.
+
+\section{Comprimento de arco de curvas}
+
+Dada uma curva regular $\gamma: I \to S$, o comprimento de arco é obtido pela integral: 
+$$s(t) = \int_{t_0}^{t} \|\gamma''(\tau)\| d\tau = \int_{t_0}^{t} \sqrt{\langle\gamma'(\tau), \gamma'(\tau)\rangle}\, d\tau.$$
+%Podemos interpretar o produto escalar $\gamma'(t) \cdot \gamma'(t)$ como um produto interno de vetores pertencentes ao plano tangente $T_p S$. Isso formaliza a noção da Primeira Forma Fundamental.
+Suponha que a curva é obtida a partir de uma parametrização $\gamma(t) = \sigma(u(t), v(t))$ uma curva em $S$. Seu vetor tangente é dado pela regra da cadeia: $\gamma'(t) = u'(t)\sigma_u + v'(t)\sigma_v$.
+O quadrado da norma do vetor tangente, $\langle \gamma', \gamma' \rangle$, é dado por: $$\langle \gamma', \gamma' \rangle = E(u')^2 + 2F u' v' + G (v')^2.$$
+Portanto, o comprimento de arco da curva $\gamma$ é dado por: 
+$$s(t) = \int_{t_0}^{t} \sqrt{E(u')^2 + 2F u' v' + G (v')^2}\, d\tau$$
+
+%Seja $\gamma(t)$ uma curva regular que reside na superfície $S$, dada pela parametrização $\gamma(t) = \sigma(u(t), v(t))$. O comprimento de uma curva $\gamma$ é classicamente dado pela integral da norma do seu vetor velocidade $|\gamma'(t)|$.
+%O vetor tangente $\gamma'(t)$ é encontrado pela regra da cadeia, $\gamma'(t) = \dot{u} \sigma_u + \dot{v} \sigma_v$, onde o ponto $(\dot{~})$ denota a derivada em relação a $t$.
+%O quadrado da norma de $\gamma'(t)$, que é o produto interno $\langle \gamma'(t), \gamma'(t) \rangle$, é calculado utilizando a forma quadrática associada à Primeira Forma Fundamental: [ \langle \gamma'(t), \gamma'(t) \rangle = E \dot{u}^2 + 2 F \dot{u} \dot{v} + G \dot{v}^2 ]
+%O comprimento de $\gamma$ entre os valores de parâmetro $t_1$ e $t_2$ é, portanto, dado pela integral: [ L(\gamma) = \int_{t_1}^{t_2} \sqrt{E \dot{u}^2 + 2 F \dot{u} \dot{v} + G \dot{v}^2} dt ]
+
+\begin{exem}[Hélice no cilindro] O cilindro $x^2+y^2=1$, parametrizado como $\sigma(u, v) = (\cos v, \sen v, u)$, para $u\in\R$ e $v\in(0,2\pi)$, tem Primeira Forma Fundamental $\I = du^2 + dv^2$. Neste caso, $E=1, F=0, G=1$.
+Considere uma curva helicoidal no cilindro dada por $\gamma(t) = \sigma(t, t)$, ou seja, $u(t)=t$ e $v(t)=t$. Temos $u'=1$ e $v'=1$. O comprimento de $\gamma$ entre $t=0$ e $t=T<2\pi$ é: 
+$$\int_0^T \sqrt{1 \cdot (1)^2 + 2 \cdot 0 \cdot (1)(1) + 1 \cdot (1)^2} dt = \int_0^T \sqrt{2} dt = T\sqrt{2}.$$
+\end{exem}
+
+% \subsection{Ângulos entre vetores tangentes}
+% A Primeira Forma Fundamental permite definir o ângulo $\theta$ entre dois vetores tangentes $w_1, w_2 \in T_p S$ utilizando a definição padrão do produto interno: 
+% $$\cos \theta = \frac{\langle w_1, w_2 \rangle}{\|w_1\|\|w_2\|}.$$
+
+% Se $w_1$ e $w_2$ são vetores tangentes de curvas $\gamma_1$ e $\gamma_2$ que se intersectam em $p$, então $w_1=\gamma'_1(t_0)$ e $w=\gamma'_2(t_0)$. Em termos das coordenadas locais, $w_1 = a_1 \sigma_u + b_1 \sigma_v$ e $w_2 = a_2 \sigma_u + b_2 \sigma_v$, onde $\lambda = du(v)$, $\mu = dv(v)$, etc., o produto interno $\langle v, w \rangle$ é dado por: 
+% $$\langle v, w \rangle = E \lambda \tilde{\lambda} + F (\lambda \tilde{\mu} + \tilde{\lambda} \mu) + G \mu \tilde{\mu}.$$
+
+% Se as curvas forem dadas em termos dos parâmetros $u(t), v(t)$ e $\tilde{u}(t), \tilde{v}(t)$, o ângulo $\theta$ entre elas é: 
+% $$\cos \theta = \frac{E \dot{u} \tilde{\dot{u}} + F (\dot{u} \tilde{\dot{v}} + \tilde{\dot{u}} \dot{v}) + G \dot{v} \tilde{\dot{v}}}{\sqrt{E \dot{u}^2 + 2 F \dot{u} \dot{v} + G \dot{v}^2} \sqrt{E \tilde{\dot{u}}^2 + 2 F \tilde{\dot{u}} \tilde{\dot{v}} + G \tilde{\dot{v}}^2}}$$
+
+%\subsubsection*{Ortogonalidade das Curvas Paramétricas}
+% Um caso particularmente importante é o ângulo entre as curvas coordenadas, $\gamma_u(t) = \sigma(t, v_0)$ e $\gamma_v(t) = \sigma(u_0, t)$. Os vetores tangentes a estas curvas são, respectivamente, $\sigma_u$ e $\sigma_v$. O ângulo $\theta$ entre $\sigma_u$ e $\sigma_v$ é dado por: 
+% \[ \cos \theta = \frac{\langle \sigma_u, \sigma_v \rangle}{\|\sigma_u\| \|\sigma_v\|} = \frac{F}{\sqrt{E G}}.\]
+
+%Assim, as curvas coordenadas de uma superfície $\sigma(u, v)$ são ortogonais em um ponto se, e somente se, o coeficiente $F$ da Primeira Forma Fundamental for nulo nesse ponto ($F=0$). 
+
+
+
+\section{Área de uma região na superfície}
+Para calcular a área $A$ de uma região $R$ contida numa superfície $S$, parametrizada localmente por $\sigma: U \to W \subset S$, consideramos o elemento de área infinitesimal da parametrização.
+
+Considere uma pequena sub-região retangular no domínio de parâmetros $U$, delimitada por variações infinitesimais $\Delta u$ e $\Delta v$ a partir de um ponto $(u, v) \in U$.
+No espaço ambiente $\mathbb{R}^3$, a imagem desta pequena região, $\sigma(R)$, é aproximadamente um paralelogramo no plano tangente $T_p S$. Os lados adjacentes deste paralelogramo são dados por $\sigma_u \Delta u$ e $\sigma_v \Delta v$. Sabendo que a área de um paralelogramo gerado por dois vetores é dada pela norma do produto vetorial, tem-se que:
+\[ \Delta A = \| (\sigma_u \Delta u) \times (\sigma_v \Delta v) \| = \| \sigma_u \times \sigma_v \| \Delta u \Delta v.\]
+
+Isto motiva a seguinte definição de área:
+%A área total $A_{\sigma}(R)$ da região $\sigma(R)$ é, portanto, obtida integrando esta norma sobre a região $R$ no domínio de parâmetros $U$.
+\begin{defic}\index{Area@Área} A \textbf{área} $A_{\sigma}(R)$ da parte $\sigma(R)$ de uma superfície parametrizada $\sigma: U \to W\subset S$ correspondente a uma região $R \subseteq U$ é: \[ A_{\sigma}(R) = \iint_R \| \sigma_u \times \sigma_v \| du dv.\] \end{defic}
+
+% A área $A_\sigma(R)$ de uma região $\sigma(R)$ da superfície, onde $R$ é um subconjunto do domínio de parametrização $U$, é definida através da integral do elemento de área infinitesimal, que é a norma do produto vetorial dos vetores tangentes: 
+% \[ A_\sigma(R) = \iint_R \| \sigma_u \times \sigma_v \| du dv. \]
+O termo $\| \sigma_u \times \sigma_v \|$ pode ser expresso diretamente pelos coeficientes da Primeira Forma Fundamental. Lembre que a Identidade de Lagrange diz que dados vetores $w_1$ e $w_2$, tem-se que
+$$
+\|w_1\times w_2\|^2=\|w_1\|^2 \|w_2\|^2 - (w_1\cdot w_2)^2.
+$$
+
+Assim,
+\[ \| \sigma_u \times \sigma_v \|^2 = \| \sigma_u\|^2 \|\sigma_v\|^2 - \langle \sigma_u, \sigma_v \rangle^2 = EG - F^2.\]
+
+\begin{obs} Para uma superfície regular, tem-se que $\sigma_u \times \sigma_v\neq 0$, o que garante que $EG - F^2 > 0$ em todos os pontos e sua raiz quadrada é um mapa suave. \end{obs}
+
+Assim, a fórmula para a área é dada por: 
+\[ A_\sigma(R) = \iint_R \sqrt{EG - F^2} du dv.\]
+
+Note que, embora os coeficientes $E, F, G$ mudem sob reparametrização, a área $A_\sigma(R)$ calculada é invariante por reparametrização. Isso garante que a definição de área depende apenas da geometria intrínseca da superfície, e não do sistema de coordenadas escolhido.
+
+\begin{prop} \label{prop:invariancia_area_simples} A área $A_{\sigma}(R)$ de uma região de superfície é invariante por reparametrização.
+\end{prop}
+%Se $\sigma: U \to \mathbb{R}^3$ é uma parametrização e $\tilde \sigma: \tilde{U} \to \mathbb{R}^3$ é uma reparametrização de $\sigma$ via um difeomorfismo $\Phi: \tilde{U} \to U$, a área da região $\sigma(R)$ é igual à área da região correspondente $\tilde \sigma(\tilde{R})$, onde $\tilde{R} = \Phi^{-1}(R)$.
+\begin{proof} Seja $\tilde \sigma$ uma reparametrização de $\sigma$, dada por $\tilde \sigma(\tilde{u}, \tilde{v}) = \sigma(\Phi(\tilde{u}, \tilde{v}))$.
+A relação entre os produtos vetoriais das parametrizações é dada por: 
+\[ \tilde \sigma_{\tilde u} \times \tilde \sigma_{\tilde v} = \det(J(\Phi))(\sigma_u \times \sigma_v) \]
+onde $J(\Phi)$ é a matriz Jacobiana do mapa de reparametrização $\Phi$. Logo, a área sob a parametrização $\tilde \sigma$ é dada por: 
+\begin{align*}
+  A_{\tilde \sigma}(\tilde{R}) &= \iint_{\tilde{R}} \| \tilde \sigma_{\tilde u} \times \tilde \sigma_{\tilde v} \| d\tilde{u} d\tilde{v}\\
+  &= \iint_{\tilde{R}} \| \det(J(\Phi))(\sigma_u \times \sigma_v) \| d\tilde{u} d\tilde{v} \\
+  &= \iint_{\tilde{R}}  \| \sigma_u \times \sigma_v \|\cdot |\det(J(\Phi))| d\tilde{u} d\tilde{v} \\
+  & = \iint_{R} \| \sigma_u \times \sigma_v \| du dv = A_{\sigma}(R).\qedhere
+\end{align*}
+%Assim, a área é invariante por reparametrização. 
+\end{proof}
+% \begin{obs} No contexto de superfícies orientáveis, a reparametrização deve preservar a orientação para que o sinal do determinante Jacobiano seja positivo ($\det(J(\Phi)) > 0$). Quando consideramos o módulo $|\det(J(\Phi))|$, a fórmula é válida para qualquer difeomorfismo entre as regiões, assegurando a invariância da área independentemente de o mapa preservar ou inverter a orientação local. \end{obs}
+
+\begin{exem} Dada a esfera $S_r$ de raio $r>0$, com parametrização esférica, vimos que a Primeira Forma Fundamental é $I = du^2 + r^2\cos^2\left(\frac{u}{r}\right)\, dv^2$. Portanto, $E=1, F=0, G=r^2\cos^2\left(\frac{u}{r}\right)$.
+O elemento de área é: 
+\[ \sqrt{EG - F^2} = \sqrt{1 \cdot r^2\cos^2\left(\frac{u}{r}\right) - 0^2} = r\cos\left(\frac{u}{r}\right).\]
+A área total da esfera é calculada integrando sobre o domínio $u \in (-\pi r/2, \pi r/2)$ e $v \in (0, 2\pi)$:
+\begin{align*}
+  A(S_r) &= \int_0^{2\pi} \int_{-\pi r/2}^{\pi r/2} r\cos\left(\frac{u}{r}\right) \, du \, dv 
+  = \int_0^{2\pi} \left. r^2\sen\left(\frac{u}{r}\right) \right|_{-\pi r/2}^{\pi r/2} dv \\
+  &= \int_0^{2\pi} r^2(1 - (-1)) \, dv 
+  = 2r^2\int_0^{2\pi} \, dv = 4\pi r^2.
+\end{align*}
+\end{exem}
+
+\newpage
+\section{Exercícios}
+
+\begin{exer}
+Calcule a primeira forma fundamental das superfícies:
+\begin{enumerate}[a)]
+    \item Elipsóide: $\sigma(u,v) = (a\sen u \cos v, b\sen u \sen v, c\cos u)$.
+    \item Parabolóide elíptico: $\sigma(u,v) = (au\cos v, bu \sen v, u^2)$.
+    \item Parabolóide hiperbólico: $\sigma(u,v) = (au \cosh v, bu \senh v, u^{2})$.
+    \item Hiperbóide de duas folhas: $\sigma(u,v) = (a\senh u \cos v, b\senh u \sen v, c\cosh u)$.
+\end{enumerate}
+\end{exer}
+
+\begin{exer}
+Seja o helicoide parametrizado por $\sigma(u,v) = (v\cos u, v\sen u, au)$, com $a \neq 0$. Calcule os coeficientes da Primeira Forma Fundamental e determine o comprimento do arco da curva dada por $\gamma(t) = \sigma(t, t)$, para $t \in [0, 2\pi]$.
+\end{exer}
+
+\begin{exer}
+Considere o toro de revolução parametrizado por
+$$ \sigma(u,v) = ((R + r \cos u)\cos v, (R + r \cos u)\sen v, r \sen u), $$
+onde $R > r > 0$ e $(u,v) \in [0, 2\pi] \times [0, 2\pi]$.
+\begin{enumerate}[a)]
+    \item Calcule os coeficientes $E$, $F$ e $G$ da primeira forma fundamental.
+    \item Determine a área total do toro.
+\end{enumerate}
+\end{exer}

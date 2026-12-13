@@ -1,0 +1,192 @@
+%\chapter{Alguns teoremas globais}
+
+% \begin{defic}[Ponto Umbílico]
+% Um ponto $p \in S$ é chamado de \textbf{umbílico} se suas curvaturas principais são iguais, isto é, $k_1 = k_2$.
+% \end{defic}
+% No caso de um ponto umbílico, $\mathcal W$ é um múltiplo escalar da identidade ($\mathcal W = k \cdot \mathrm{Id}$), e, consequentemente, todo vetor tangente $t \in T_pS$ é um vetor principal.
+
+\chapter{Rigidez da esfera}
+
+%Até este ponto, concentramos nosso estudo em propriedades \emph{locais} das superfícies. Ou seja, estudamos características que dependem apenas de uma pequena vizinhança de um ponto $p \in S$. Agora, exploraremos como certas hipóteses podem determinar a geometria \emph{global} de toda a superfície.
+
+Neste capítulo, faremos a transição para a geometria diferencial \emph{global}. O objetivo central é demonstrar que certas restrições locais de curvatura, quando submetidas a hipóteses topológicas de compacidade e conexidade, são suficientes para determinar univocamente a forma de toda a superfície mergulhada. Exploraremos este princípio através do fenômeno da rigidez da esfera, culminando na demonstração de resultados clássicos, como o Teorema de Liebmann, que estabelecem que a imposição de pontos umbílicos em toda a superfície ou de uma curvatura gaussiana constante e estritamente positiva força a superfície a ser, necessariamente, uma esfera geométrica.
+
+\section{Ponto Umbílico e Superfícies Totalmente Umbílicas}
+
+A hipótese mais simples sobre $\mathcal{W}_p$ é que ele atue, em todo ponto, como uma multiplicação escalar.
+
+\begin{defic}[Ponto umbílico]\index{Ponto!umbílico}
+Um ponto $p$ em uma superfície regular orientada $S \subset \mathbb{R}^3$ é dito \textbf{umbílico} se suas curvaturas principais $k_1$ e $k_2$ são iguais.
+\end{defic}
+
+Equivalentemente, $p$ é umbílico se, para qualquer vetor tangente unitário $w \in T_pS$, a curvatura normal $k_n(w)$ é constante. Neste caso, o mapa de Weingarten $\mathcal W_p: T_pS \to T_pS$ atua como uma multiplicação escalar:
+\[ \mathcal W_p(t) = k t \]
+onde $k = k_1 = k_2$ é a curvatura principal.
+
+Quando um ponto é umbílico, todas as direções tangentes são direções principais, e a curvatura normal é a mesma em todas as direções.
+
+\begin{defic}[Superfície totalmente umbílica]\index{Superfície!totalmente umbílica}
+Uma superfície $S$ é \textbf{totalmente umbílica} se todos os seus pontos $p \in S$ são umbílicos.
+\end{defic}
+
+Superfícies totalmente umbílicas são raras e altamente simétricas.
+
+\begin{prop}
+Seja $S$ uma superfície conexa e totalmente umbílica. Então $S$ tem curvatura gaussiana constante e satisfaz $K\geqslant 0$. 
+\end{prop}
+%\begin{proof}
+% Em um ponto umbílico, $\mathcal W(t) = k t$, onde $k = k_1 = k_2$ é a curvatura principal. Se todos os pontos são umbílicos, a função $k$ é suave e $\mathcal W(t) = k \cdot \mathrm{Id}$ em todos os pontos.
+
+% Se $k = 0$ em $S$, então $W = 0$, o que implica que a Segunda Forma Fundamental é nula ($A_{\II} = 0$) e, portanto, a curvatura Gaussiana $K = 0$. Neste caso, o Mapa de Gauss $N$ é constante, e $S$ é um aberto de um plano.
+
+% Se $k \neq 0$, pode-se demonstrar que $k$ é constante. O campo de vetores $\sigma - (1/k) N$ é constante, o que implica que a superfície reside a uma distância constante do centro de curvatura. Logo, $S$ é um aberto de uma esfera.
+%\end{proof}
+\begin{proof}
+Se $S$ é totalmente umbílica, então em todo ponto $p \in S$, as curvaturas principais são iguais, $k_1(p) = k_2(p) = k(p)$. O mapa de Weingarten $\mathcal W_p$ atua como uma multiplicação escalar $\mathcal W_p(w) = k(p) w$ para todo $w \in T_pS$.
+
+Como o mapa de Weingarten é suave, então a função $k: S \to \mathbb{R}$ deve ser suave. Mostraremos que $k$ é constante em $S$. Seja $\sigma: U \to S$ uma parametrização local regular de $S$, e seja $N$ o campo normal unitário compatível com a orientação. Assim, temos as seguintes relações para os vetores base do plano tangente $\sigma_u$ e $\sigma_v$:
+\begin{align*}
+-N_u &= \mathcal{W}(\sigma_u) = k(p) \sigma_u, \\
+-N_v &= \mathcal{W}(\sigma_v) = k(p) \sigma_v.
+\end{align*}
+
+Diferenciamos a primeira equação em relação a $v$ e a segunda  equação em relação a $u$:
+\begin{align*}
+-N_{uv} &= k_v \sigma_u + k \sigma_{uv}, \\
+-N_{uv} &= k_u \sigma_v + k \sigma_{vu}.
+\end{align*}
+
+Igualando as duas expressões acima, obtemos:
+$$k_v \sigma_u = k_u \sigma_v.$$
+
+Como a parametrização é regular, os vetores $\sigma_u$ e $\sigma_v$ são linearmente independentes. 
+%A única maneira de uma combinação linear de vetores LI ser nula (neste caso, $k_v \sigma_u + (-k_u) \sigma_v = 0$) é se os coeficientes forem zero.
+Logo, $k_u = 0$ e $k_v = 0$. Isso garante que $k$ é constante em toda a vizinhança da parametrização. Dado que $S$ é conexa, a curvatura $k$ deve ser constante em toda a superfície $S$.
+
+Portanto, a curvatura gaussiana é $K=k_1 k_2=k^2 \geqslant 0$ é constante.
+\end{proof}
+
+
+\begin{teo}\label{teo:total_umbilica}
+Seja $S$ uma superfície conexa e totalmente umbílica. Então $S$ é um aberto de um plano ou de uma esfera.
+\end{teo}
+%\begin{proof}
+% Em um ponto umbílico, $\mathcal W(t) = k t$, onde $k = k_1 = k_2$ é a curvatura principal. Se todos os pontos são umbílicos, a função $k$ é suave e $\mathcal W(t) = k \cdot \mathrm{Id}$ em todos os pontos.
+
+% Se $k = 0$ em $S$, então $W = 0$, o que implica que a Segunda Forma Fundamental é nula ($A_{\II} = 0$) e, portanto, a curvatura Gaussiana $K = 0$. Neste caso, o Mapa de Gauss $N$ é constante, e $S$ é um aberto de um plano.
+
+% Se $k \neq 0$, pode-se demonstrar que $k$ é constante. O campo de vetores $\sigma - (1/k) N$ é constante, o que implica que a superfície reside a uma distância constante do centro de curvatura. Logo, $S$ é um aberto de uma esfera.
+%\end{proof}
+\begin{proof}
+Pela proposição anterior, as curvaturas principais são constantes e iguais a $k=k_1=k_2$.
+
+Suponha que $k = 0$. Então $\mathcal W_p(w) = 0$ para todo $w \in T_pS$. Assim,
+$$N_u = 0 \quad \text{e} \quad N_v = 0.$$
+
+%Logo, o campo normal unitário $N$ é um vetor constante em $S$. 
+Consideramos a função escalar $f: S \to \mathbb{R}$ dada por $f(p) = p \cdot N$. Se $p = \sigma(u, v)$, derivamos $f$ em relação aos parâmetros $u$ e $v$:
+\begin{align*}
+    f_u &= \sigma_u \cdot N + \sigma\cdot N_u = 0, \\
+    f_v &= \sigma_v \cdot N +\sigma\cdot N_v = 0.
+\end{align*}
+
+Como $S$ é conexa, $f$ deve ser constante, ou seja, $p \cdot N = c$ para alguma constante $c \in \mathbb{R}$.
+Isto é a equação de um plano. Assim, $S$ é um aberto deste plano.
+
+Suponha que $k\neq 0$. Definimos um vetor auxiliar $a \in \mathbb{R}^3$:
+$$a(p) = \sigma(u, v) + \frac{1}{k} N(u, v)$$
+
+Queremos mostrar que $a$ é um vetor constante (e, portanto, $a$ é o centro da esfera). Para isso, calculamos as derivadas parciais de $a$:
+$$a_u = \sigma_u + \frac{1}{k} N_u = \sigma_u +\frac{1}{k} (-k\sigma_u) = 0.$$
+Analogamente, $a_v = 0$. Logo, $a$ é constante em $S$.
+Calculamos a norma de $\sigma(u,v) -a$:
+$$\|\sigma(u, v) - a\| = \left\| -\frac{1}{k} N(u, v) \right\| = \frac{1}{|k|}.$$
+
+A equação implica que todos os pontos $\sigma(u, v)$ de $S$ estão a uma distância constante $1/|k|$ do ponto fixo $a$.
+
+Dado que $S$ é conexa, $S$ deve ser um aberto da esfera centrada em $a$ com raio $1/|k|$.
+\end{proof}
+
+\section{Superfícies compactas}
+
+A compacidade impõe restrições sobre a curvatura de uma superfície $S$.
+
+\begin{teo}\label{teo:compacta_curvatura}
+Em toda superfície compacta $S$, existe um ponto $m \in S$ no qual a curvatura Gaussiana $K(m)$ é estritamente positiva.
+\end{teo}
+
+\begin{proof}
+Considere a função $f: S \to \mathbb{R}$ dada por
+$$f(p) = \|p\|^2.$$ Esta função é diferenciável (e, portanto, contínua) e mede o quadrado da distância de um ponto $p \in S$ até a origem.
+
+Como $S$ é compacta, $f$ deve atingir seu valor máximo em algum ponto $m \in S$. Este ponto $m$ é o ponto da superfície mais distante da origem. Seja $r = \|m\| > 0$ esta distância máxima. Intuitivamente, a superfície $S$ deve ser tangente à esfera $S_r$ de raio $r$ (centrada na origem) no ponto $m$, e $S$ deve estar dentro desta esfera. Provaremos que $K(m)\geqslant 1/r^2>0$.
+
+Seja $w$ um vetor tangente unitário arbitrário em $T_m(S)$. Considere uma curva $\gamma(t)$ parametrizada por comprimento de arco em $S$ tal que $\gamma(0) = m$ e $\gammap(0) = w$. Como $f$ tem um máximo em $m$, a função composta $f\circ\gamma(t)$ também tem um máximo em $t=0$. Pelo cálculo elementar, devemos ter:
+$$ (f\circ\gamma)'(0) = 0 \quad \text{e} \quad (f\circ\gamma)''(0) \le 0 $$
+
+Calculamos a primeira derivada: $f\circ\gamma = \gamma \cdot \gamma$, então $(f\circ\gamma)' = 2\gammap \cdot \gamma$.
+Em $t=0$, obtemos $2w \cdot m=0$ e, como $w$ é um vetor tangente arbitrário, isso prova que o vetor $m$ é ortogonal ao plano tangente $T_m(S)$. Assim, $N(m) = m/r$ é um vetor normal unitário em $m$.
+
+Calculamos a segunda derivada: $(f\circ\gamma)'' = 2\gammap' \cdot \gamma + 2\gammap \cdot \gammap$.
+Avaliando em $t=0$ e usando o fato de que $\gamma$ é p.p.c.a:
+$$ 0 \ge (f\circ\gamma)''(0) = 2(1 + \gammap'(0)\cdot m) $$
+Isso implica $1 + \gammap'(0)\cdot m \le 0$, ou seja, $\gammap'(0)\cdot m \le -1$.
+
+Agora, a curvatura normal $k_n(w)$ na direção $w$ satisfaz
+$$ k_n(w) =\gammap'(0) \cdot N(m) = \gammap'(0) \cdot \frac{m}{r} = \frac{1}{r} (\gammap'(0)\cdot m)\leqslant -\frac{1}{r}<0$$
+
+%Como $m \cdot \gammap'(0) \le -1$, concluímos que $k_n(w) \le -1/r$.
+
+Isso vale para \textit{qualquer} direção $w$. Portanto, as curvaturas principais $k_1(m)$ e $k_2(m)$ (que são os valores mínimo e máximo de $k_n$) devem ambas satisfazem a desigualdade.
+Finalmente, a curvatura Gaussiana em $m$ é:
+$$ K(m) = k_1(m) k_2(m) \ge \left(-\frac{1}{r}\right) \left(-\frac{1}{r}\right) = \frac{1}{r^2} > 0.$$
+
+Portanto, existe um ponto $m$ em $S$ com curvatura Gaussiana estritamente positiva.
+\end{proof}
+
+\begin{obs}
+Este teorema nos diz que não existem superfícies compactas em $\mathbb{R}^3$ com $K \leqslant 0$ em todos os pontos. Se uma superfície compacta tiver $K$ constante, esse $K$ deve ser positivo.
+\end{obs}
+
+
+\begin{prop}
+    Uma superfície $S$ compacta, conexa e totalmente umbílica é uma esfera.
+\end{prop}
+\begin{proof}
+    Como $S$ é compacta, pelo Teorema \ref{teo:compacta_curvatura} existe $m\in S$ tal que $K(m)>0$. Pelo fato de ser conexa e totalmente umbílica, então $K$ é constante positiva para toda supefície. Pelo Teorema \ref{teo:total_umbilica}, a superfície $S$ é um aberto de uma esfera $S_r$. Além disso, $S$ compacto implica que é fechado em $\R^3$, que por sua vez também é fechado na esfera $S_r$. Logo, $S$ conexo em $S_r$. Como $S_r$ é conexa então $S$ é toda esfera $S_r$.
+\end{proof}
+
+O próximo teorema, um resultado notável de Liebmann, afirma que a esfera é a \textit{única} superfície com essa propriedade. Para prová-lo, precisamos de um lema técnico fundamental de Hilbert.
+
+\begin{prop}[Lema de Hilbert]\index{Lema de Hilbert}
+Seja $m$ um ponto de uma superfície $S$ que não é umbílico ($k_1(m) > k_2(m)$). Se a curvatura principal $k_1$ tem um máximo local em $m$, e a curvatura principal $k_2$ tem um mínimo local em $m$, então a curvatura Gaussiana $K(m)$ deve ser menor ou igual a zero.
+\end{prop}
+
+\begin{proof}
+A demonstração deste lema requer o uso das {Equações de Codazzi-Mainardi} (que serão vistas em aulas futuras).
+\end{proof}
+
+\begin{teo}[Teorema de Liebmann]\index{Teorema!de Liebmann}
+Se $S$ é uma superfície compacta e conexa com curvatura Gaussiana $K$ constante, então $S$ é uma esfera de raio $1/\sqrt{K}$.
+\end{teo}
+
+\begin{proof}
+Pelo Teorema \ref{teo:compacta_curvatura}, se $S$ é compacta, deve existir um ponto com $K > 0$. Como $K$ é constante, $K$ deve ser uma constante positiva em toda a superfície.
+
+Como $S$ é compacta, as funções contínuas de curvatura principal, $k_1$ e $k_2$, devem atingir seus valores máximo e mínimo em $S$. Suponha, sem perda de generalidade, que $k_1(p) \ge k_2(p)$ para todo $p$.
+
+Seja $m \in S$ um ponto onde $k_1$ atinge seu máximo global.
+Como $K = k_1 k_2$ é constante e $K > 0$, no ponto $m$ onde $k_1$ é máximo, $k_2 = K/k_1$ deve ser mínimo.
+
+Temos duas possibilidades para o ponto $m$:
+\begin{enumerate}
+    \item $k_1(m) > k_2(m)$. Neste caso, $m$ satisfaz todas as hipóteses do Lema de Hilbert (máximo de $k_1$, mínimo de $k_2$, $k_1 > k_2$). O lema implicaria $K(m) \le 0$. Isso é uma contradição, pois sabemos que $K > 0$. Portanto, este caso é impossível.
+    
+    \item $k_1(m) = k_2(m)$. Como $m$ é o ponto de máximo de $k_1$, temos $k_1(p) \le k_1(m)$ para todo $p \in S$. Como $m$ é o ponto de mínimo de $k_2$, temos $k_2(p) \ge k_2(m)$ para todo $p \in S$.
+    Juntando tudo com $k_1(p) \ge k_2(p)$, temos a cadeia de desigualdades:
+    $$ k_1(p) \le k_1(m) = k_2(m) \le k_2(p) \le k_1(p) $$
+    Isso força que $k_1(p) = k_2(p)$ para \textit{todos} os pontos $p \in S$.
+\end{enumerate}
+
+A única possibilidade é que $S$ seja totalmente umbílico. Pela Proposição 15.4 (da aula anterior), uma superfície compacta e totalmente umbílica é uma esfera. Como $K = k_1 k_2 = k^2$ é constante, o raio é $r = 1/\sqrt{K}$.
+\end{proof}

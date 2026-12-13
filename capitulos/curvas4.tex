@@ -1,0 +1,393 @@
+\chapter{Curvas no espaço, curvatura e torção}
+
+Esta aula, iremos generalizar o estudo de curvatura para curvas em $R^3$. Assim como para curvas planas, a noção de curvatura $\kappa$ mede o quão rapidamente o vetor tangente unitário $T(s)$ muda de direção em relação ao comprimento de arco $s$. No entanto, para curvas no espaço, o comportamento da curva pode ser mais complexo, pois ela pode se ``torcer'' para fora de um plano.
+
+\begin{defic}[Curvatura]\index{Curvatura}
+    Seja $\gamma(s)$ uma curva parametrizada pelo comprimento de arco (p.p.c.a). A \textbf{curvatura} $\kappa(s)$ de $\gamma$ no ponto $\gamma(s)$ é a magnitude de sua aceleração:
+    \[
+        \kappa(s) = \|\gamma''(s)\|.
+    \]
+\end{defic}
+
+Diferente da curvatura com sinal para curvas planas, a curvatura é sempre não-negativa.
+
+\section{O Referencial Móvel Espacial}
+
+Dada uma curva $\gamma(s)$ parametrizada pelo comprimento de arco (p.p.c.a) em $\mathbb{R}^3$, 
+já definimos o vetor tangente unitário $T(s) = \gamma'(s)$. Assim, a curvatura é dada por $\kappa(s) = \|T'(s)\|$.
+
+%A maneira mais simples de definir a curvatura é para curvas que são parametrizadas pelo comprimento de arco (p.p.c.a).
+
+Se a curvatura $\kappa(s)$ for não nula para todo $s$, podemos definir o vetor normal principal $N(s)$ da curva $\gamma(s)$ como:
+\begin{defic}[Vetor normal principal]\index{Vetor!normal principal}
+%Seja $\gamma(s)$ uma curva p.p.c.a com $\kappa(s)>0$ para todo $s$.
+O \textbf{vetor normal principal} $N(s)$ de uma curva $\gamma(s)$ p.p.c.a é dado por
+\begin{equation*}
+N(s) = \frac{1}{\kappa(s)} T'(s).
+\end{equation*}
+\end{defic}
+
+É imediato observar que $\|T'(s)\| = \kappa(s)$ implica que $\|N(s)\| = 1$. Além disso, sabemos que $T'(s)$ é perpendicular a $T(s)$. Consequentemente, $N(s)$ é perpendicular a $T(s)$. O vetor $N(s)$ aponta na direção para a qual a curva está se curvando no plano que contém $T(s)$ e $T'(s)$.
+
+Para completar uma base ortonormal no $\mathbb{R}^3$ que se move com a curva, introduzimos o vetor binormal:
+\begin{defic}[Vetor binormal]\index{Vetor!binormal}
+O \textbf{vetor binormal} $B(s)$ é definido como o produto vetorial do vetor tangente unitário e do vetor normal principal:
+\begin{equation*}
+B(s) = T(s) \times N(s).
+\end{equation*}
+\end{defic}
+
+Com essa definição, os vetores $T(s)$, $N(s)$ e $B(s)$ formam um referencial ortonormal direto em cada ponto da curva, conhecido como \textbf{triedro de Frenet}\index{Triedro de Frenet} ou referencial de Frenet-Serre.
+\begin{center}
+    \tdplotsetmaincoords{70}{30}
+\begin{tikzpicture}[tdplot_main_coords, scale=2.5]
+    %\tkzInit[xmin=-10, xmax=10, xstep=1, ymin=-10,ymax=10]
+
+        \draw[domain=-pi/4:pi/4, curve={.3}{.3},
+    ] plot ({ 2*cos(\x r) }, { 2*sin(\x r) }, {0.2*\x });
+
+    \node[dot] at (2,0,0) {};
+    \draw[vec] (2,0,0) to (1,0,0) node[below] {$N$};
+    \draw[vec] (2,0,0) to (2,1,.2) node[right] {$T$};
+    \draw[vec] (2,0,0) to (2,-.2,1) node[right] {$B$};;
+    
+\end{tikzpicture}
+\end{center}
+
+Isso significa que:
+\begin{itemize}
+    \item $\|T(s)\| = \|N(s)\| = \|B(s)\| = 1$.
+    \item Os vetores são mutuamente ortogonais: $T(s) \cdot N(s) = N(s) \cdot B(s) = B(s) \cdot T(s) = 0$.
+    \item Pode se escrever $B = T \times N$, $N = B \times T$ e $T = N \times B$.
+\end{itemize}
+
+O plano gerado por $T(s)$ e $N(s)$ é chamado de \textbf{plano osculador}\index{Plano!osculador} da curva. Intuitivamente, este plano é aquele que ``melhor se ajusta'' à curva em um dado ponto, e a curvatura $\kappa(s)$ mede o quão rapidamente a curva se afasta de uma linha reta dentro desse plano. O vetor binormal $B(s)$ é ortogonal a este plano. A torção, que veremos a seguir, medirá o quão rapidamente o plano osculador gira.
+
+%\section{Torsão: A Medida do "Torcer"}
+
+Agora que temos o referencial de Frenet-Serret, podemos analisar as derivadas de $T(s)$, $N(s)$ e $B(s)$ em relação ao comprimento de arco $s$. Já sabemos que $T'(s) = \kappa(s)N(s)$. Vamos considerar a derivada do vetor binormal $B(s)$.
+
+Como $B(s)$ é um vetor unitário, sua derivada $B'(s)$ deve ser perpendicular a $B(s)$.
+Calculando $B'(s)$ usando a regra do produto:
+\begin{align*}
+B'(s) &= (T(s) \times N(s))' = T'(s) \times N(s) + T(s) \times N'(s)\\
+&= \kappa(s)N(s) \times N(s) + T(s) \times N'(s)\\
+&=T(s) \times N'(s).
+\end{align*}
+
+Esta última expressão nos diz que $B'(s)$ é perpendicular a $T(s)$.
+Visto que $B'(s)$ é perpendicular a $B(s)$ e a $T(s)$, e sabendo que $\{T(s), N(s), B(s)\}$ formam uma base ortonormal, $B'(s)$ deve ser paralelo a $N(s)$. %Ou seja, $B'(s) = \lambda N(s)$ para alguma função escalar $\lambda(s)$.
+
+% Por convenção, definimos a **torção** $\tau(s)$ como o escalar tal que:
+% \begin{equation*}
+% B'(s) = -\tau(s)N(s).
+% \end{equation*}
+\begin{defic}[Torção]\index{Torção}
+A \textbf{torção} $\tau(s)$ de uma curva $\gamma(s)$ p.p.c.a é definida pelo escalar que satisfaz
+$$B'(s) = -\tau(s)N(s).$$
+A torção está definida quando $\kappa(s) \neq 0$. 
+\end{defic}
+A torção mede a taxa de rotação do plano osculador e é um invariante da curva sob reparametrização pelo comprimento de arco.
+
+\begin{obs}
+    Diferente da curvatura, a torção pode ser positiva ou negativa. Observe que, mudando a orientação da curva, o vetor binormal muda de direção, assim como a torção.
+\end{obs}
+
+Uma torção nula ($\tau(s) = 0$) implica que $B'(s) = 0$, ou seja, o vetor binormal é constante. Se o vetor binormal é constante, o plano osculador também é constante, o que significa que a curva é plana. 
+
+Finalmente, podemos calcular a derivada do vetor normal $N(s)$. Derivando a equação $N(s) = B(s)\times T(s)$ obtemos
+\begin{align*}
+    N'(s) &= B'(s)\times T(s) + B(s)\times T'(s) \\
+    &= (- \tau(s) N(s))\times T(s) + B(s)\times (\kappa(s) N(s)) \\
+    & = -\kappa(s) T(s) + \tau(s) B(s)
+\end{align*}
+
+Logo, as equações são sumarizadas nas {Equações de Frenet-Serret}.
+
+\begin{prop}[Equações de Frenet-Serret]\index{Equações de Frenet-Serret}
+Seja $\gamma: I \to \mathbb{R}^3$ uma curva parametrizada pelo comprimento de arco $s$, com curvatura $\kappa(s) > 0$ para todo $s \in I$. A curva satisfaz o seguinte sistema de equações:
+\begin{align*}
+    T'(s) &= \kappa(s) N(s), \\
+    N'(s) &= -\kappa(s) T(s) + \tau(s) B(s), \\
+    B'(s) &= -\tau(s) N(s).
+\end{align*}
+Na forma matricial, o sistema é expresso como:
+\begin{equation*}
+    \begin{pmatrix} T' \\ N' \\ B' \end{pmatrix} = \begin{pmatrix} 0 & \kappa & 0 \\ -\kappa & 0 & \tau \\ 0 & -\tau & 0 \end{pmatrix} \begin{pmatrix} T \\ N \\ B \end{pmatrix}.
+\end{equation*}
+\end{prop}
+
+% \begin{equation*}
+% \begin{pmatrix} T' \\ N' \\ B' \end{pmatrix} = \begin{pmatrix} 0 & \kappa & 0 \\ -\kappa & 0 & \tau \\ 0 & -\tau & 0 \end{pmatrix} \begin{pmatrix} T \\ N \\ B \end{pmatrix}.
+% \end{equation*}
+% % Explicitamente, temos as seguintes equações:
+% % \begin{align*}
+% % T'(s) &= \kappa(s)N(s) \\
+% % N'(s) &= -\kappa(s)T(s) + \tau(s)B(s) \\
+% % B'(s) &= -\tau(s)N(s)
+% % \end{align*}
+% Essas equações mostram como o referencial $\{T, N, B\}$ muda enquanto se move ao longo da curva, com $\kappa(s)$ e $\tau(s)$ determinando completamente essa evolução.
+
+\section{Fórmulas para curvas regulares}
+
+Os resultados da seção anterior, que se aplicam a curvas parametrizadas por comprimento de arco, podem ser facilmente adaptados para uma curva regular $\gamma: I \to \mathbb{R}^3$ com velocidade arbitrária. 
+
+A estratégia é transferir o triedro de Frenet de uma reparametrização por comprimento de arco $\tilde\gamma(s)$ da curva original $\gamma(t)$. Se $s(t)$ é a função comprimento de arco, temos a relação $\gamma(t) = \tilde\gamma(s(t))$.
+
+As quantidades geométricas para $\gamma(t)$ são então definidas em termos daquelas de $\tilde\gamma(s)$:
+\begin{itemize}
+    \item \textbf{Função de curvatura:} $\kappa(t) = \tilde{\kappa}(s(t))$
+    \item \textbf{Função de torção:} $\tau(t) = \tilde{\tau}(s(t))$
+    \item \textbf{Vetor tangente:} $T(t) = \tilde{T}(s(t))$
+    \item \textbf{Vetor normal:} $N(t) = \tilde{N}(s(t))$
+    \item \textbf{Vetor binormal:} $B(t) = \tilde{B}(s(t))$
+\end{itemize}
+
+Embora as funções $\kappa$ e $\tilde{\kappa}$ sejam diferentes (pois estão definidas em intervalos diferentes), elas descrevem geometricamente a mesma curvatura no ponto correspondente $\gamma(t) = \tilde{\gamma}(s(t))$.
+
+Podemos derivar fórmulas que funcionem para curvas regulares.
+
+As Fórmulas de Frenet, que descrevem a taxa de variação do triedro $T, N, B$, devem ser ajustadas pelo fator de velocidade.
+
+Denotemos $v(t) = \|\gamma'(t)\|$ a velocidade de $\gamma(t)$.
+
+Aqui, todas as derivadas serão com respeito ao parâmetro $t$.
+
+\begin{prop}[Fórmulas de Frenet para curvas regulares]\label{prop:frenet_regulares}\index{Fórmulas de Frenet para curvas regulares}
+    Se $\gamma(t)$ é uma curva regular em $\mathbb{R}^3$ com $\kappa > 0$, então as derivadas do triedro de Frenet $\{T, N, B\}$ em relação ao parâmetro $t$ são dadas por:
+    \begin{align*}
+    T' &= \kappa v N, \\
+    N' &= - \kappa v T + \tau v B, \\
+    B' &= - \tau v N.
+\end{align*}
+
+\end{prop}
+\begin{proof}
+Seja $\tilde{\gamma}$ a reparametrização por comprimento de arco de $\gamma$. Por definição, $T(t) = \tilde{T}(s(t))$, onde $s$ é a função comprimento de arco. Usando a regra da cadeia, temos:
+$$ T'(t) = \tilde{T}'(s(t)) s'(t) $$
+Pelas fórmulas de Frenet para velocidade unitária, $\tilde{T}'(s) = \tilde{\kappa}(s)\tilde{N}(s)$. Como $s'(t) = \|\gamma'(t)\|=v(t)$, a equação se torna $T' = \kappa vN$. As outras duas fórmulas são obtidas de maneira análoga.
+\end{proof}
+
+Com o triedro de Frenet, podemos analisar a velocidade e a aceleração de uma curva de velocidade arbitrária.
+
+\begin{prop}
+Se $\gamma$ é uma curva regular, então a velocidade e a aceleração de $\gamma$ são dadas por:
+\begin{align*}
+    \gamma' &= vT, \\
+    \gamma'' &= v'T + \kappa v^2 N.
+\end{align*}
+\end{prop}
+
+\begin{proof}
+A primeira fórmula, $\gamma' = vT$, segue do fato de que $\gamma'$ e $T$ são ambos tangentes à curva, $T$ é unitário e $\|\gamma'\| = v$. Diferenciando $\gamma' = vT$ em relação a $t$, obtemos:
+\begin{equation*}
+\gamma'' = (vT)' = v'T + vT' = v'T + \kappa v^2 N. \qedhere
+\end{equation*}
+
+
+%Usando o Lema \ref{lema:frenet_regulares}, substituímos $T' = \kappa v N$ para obter o resultado desejado.
+\end{proof}
+
+A fórmula para a aceleração é particularmente informativa. A componente tangente, $v'T$, mede a taxa de variação da magnitude da velocidade. A componente normal, $\kappa v^2 N$, mede a taxa de variação da direção da velocidade.
+
+\begin{center}
+    \begin{tikzpicture}[scale=1.4]
+    \begin{scope}
+        \draw[curve={.3}{.3},
+        decoration={
+            markings,
+            mark=at position 0.5 with {
+                % Desenha o vetor tangente
+                \draw[vec] (0,0) to (1,0) node[below] {$T$};
+                \draw[vec] (0,0) to (2.3,0) node[below] {$v'T$};
+                \draw[vec] (0,0) to (3,0) node[right] {$\gamma'=vT$};
+                \draw[vec] (0,0) to (0,1) node[left] {$N$};
+                \draw[vec] (0,0) to (0,1.7) node[left] {$\kappa v^2 N$};
+                \draw[vec] (0,0) to (2.3,1.7) node[above] {$\gamma''$};
+                \draw[dashed, thin] (0,1.7) -- (2.3,1.7) -- (2.3,0);
+                \draw (0,0) node[below] {$\gamma(s)$};
+            },
+        },
+        postaction={decorate}
+    ] (0,0) .. controls (.5,0) and (2,0) .. (2.5,1.5);
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+%Para realizar cálculos práticos, precisamos de fórmulas que expressem o aparato de Frenet diretamente em termos de $\gamma$ e suas derivadas.
+
+\begin{prop}%[Fórmulas Computacionais]
+Seja $\gamma(t)$ uma curva regular em $\mathbb{R}^3$. Então,
+\begin{align*}
+    & T = \dfrac{\gamma'}{\|\gamma'\|}, & & \kappa = \dfrac{\|\gamma' \times \gamma''\|}{\|\gamma'\|^3}, \\
+    & B = \dfrac{\gamma' \times \gamma''}{\|\gamma' \times \gamma''\|}, & & \tau = \dfrac{(\gamma' \times \gamma'') \cdot \gamma'''}{\|\gamma' \times \gamma''\|^2}, \\
+    & N = B \times T. & &
+\end{align*}
+\end{prop}
+\begin{proof}
+A fórmula para $T$ segue da definição, pois $v = \|\gamma'\|$. Usando a proposição anterior, calculamos o produto vetorial:
+$$ \gamma' \times \gamma'' = (vT) \times (v'T + \kappa v^2 N) = v v'(T \times T) + \kappa v^3 (T \times N) = \kappa v^3 B $$
+Tomando a norma de ambos os lados, obtemos $\|\gamma' \times \gamma''\| = \kappa v^3$, já que $\|B\|=1$ e $\kappa, v > 0$. Isso leva diretamente às fórmulas para $\kappa$ e $B$. A fórmula para $N$ segue da definição do triedro de Frenet (um sistema ortonormal à direita).
+
+%A fórmula para $\tau$ é obtida diferenciando $\gamma''$ e calculando o produto escalar $(\gamma' \times \gamma'') \cdot \gamma'''$.
+
+Para calcular o produto misto $(\gamma' \times \gamma'') \cdot \gamma'''$, sabemos que $\gamma' \times \gamma''= \kappa v^3 B$ e que $B$ é ortogonal à $T$ e $N$. Assim, basta calcular $\gamma'''$ com respeito à componente $B$. Derivando $\gamma''$:
+\begin{align*}
+    \gamma'''&= (v'T + \kappa v^2 N)' = \cdots + \kappa v^2 N' = \cdots + \kappa v^2 (-\kappa v T + \tau v B)\\
+    & = \cdots + \kappa v^3 \tau B.
+\end{align*}
+
+Portanto,
+\begin{align*}
+    \frac{(\gamma' \times \gamma'') \cdot \gamma'''}{\|\gamma' \times \gamma''\|^2} &= \frac{(\kappa v^3 B)\cdot (\kappa v^3 \tau B + \cdots)}{\kappa^2 v^6}= \frac{\kappa^2 v^6 \tau}{\kappa^2 v^6} = \tau. \qedhere
+\end{align*}
+
+\end{proof}
+
+% Para uma curva $\gamma(t)$ não necessariamente parametrizada pelo comprimento de arco, com curvatura $\kappa(t) \neq 0$, a torção $\tau$ pode ser calculada pela seguinte proposição:
+% \begin{prop}
+% \label{prop:formula_torcao}
+% Seja $\gamma(t)$ uma curva regular em $\mathbb{R}^3$ com $\kappa(t) \neq 0$ para todo $t$. Então, a torção $\tau(t)$ é dada por:
+% \begin{equation*}
+% \tau(t) = \frac{(\gamma'(t) \times \gamma''(t)) \cdot \gamma'''(t)}{\|\gamma'(t) \times \gamma''(t)\|^2}.
+% \end{equation*}
+% \end{prop}
+% \begin{proof}
+% Exercício.
+% %A demonstração detalhada envolve manipulações de derivadas e produtos vetoriais, e é frequentemente deixada como exercício ou tratada em apêndices em livros-texto. No entanto, o ponto de partida é a relação $\tau = -B' \cdot N$. Para curvas não unitárias, as derivadas do referencial de Frenet-Serret precisam ser ajustadas.
+% \end{proof}
+
+\begin{exem}
+\label{exem:helice_torcao}
+A hélice circular é a curva em $\mathbb{R}^3$ dada por $\gamma(t) = (a \cos t, a \sen t, bt)$, onde $a > 0$ e $b$ são constantes.
+Primeiro, calculamos as derivadas:
+\begin{align*}
+\gamma'(t) &= (-a \sen t, a \cos t, b), \\
+\gamma''(t) &= (-a \cos t, -a \sen t, 0), \\
+\gamma'''(t) &= (a \sen t, -a \cos t, 0).
+\end{align*}
+
+Assim, $\|\gamma'(t)\| = \sqrt{a^2 + b^2}$. Agora, calculamos o produto vetorial $\gamma'(t) \times \gamma''(t)$:
+\begin{align*}
+\gamma'(t) \times \gamma''(t) &= \det \begin{pmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ -a \sen t & a \cos t & b \\ -a \cos t & -a \sen t & 0 \end{pmatrix} 
+%&= (0 - (-ab \sen t))\mathbf{i} - (0 - (-ab \cos t))\mathbf{j} + (a^2 \sen^2 t - (-a^2 \cos^2 t))\mathbf{k} \\
+= (ab \sen t, -ab \cos t, a^2).
+\end{align*}
+
+O quadrado da norma deste vetor é:
+\begin{align*}
+    \|\gamma'(t) \times \gamma''(t)\| &= \sqrt{(ab \sen t)^2 + (-ab \cos t)^2 + (a^2)^2} \\
+    &= \sqrt{a^2b^2 \sen^2 t + a^2b^2 \cos^2 t + a^4} \\
+    &= \sqrt{a^2b^2 + a^4} = |a|\sqrt{a^2 + b^2}.
+\end{align*}
+
+Finalmente, %calculamos o produto escalar $(\gamma'(t) \times \gamma''(t)) \cdot \gamma'''(t)$:
+\begin{align*}
+    (\gamma'(t) \times \gamma''(t)) \cdot \gamma'''(t) &= (ab \sen t, -ab \cos t, a^2) \cdot (a \sen t, -a \cos t, 0) \\
+    %&= ab \sen t (a \sen t) - ab \cos t(-a \cos t) + a^2 (0) \\
+    &= a^2b \sen^2 t + a^2b \cos^2 t = a^2b.
+\end{align*}
+Substituindo nas fórmulas:
+\begin{align*}
+\kappa(t) &= \frac{|a|\sqrt{a^2 + b^2}}{(\sqrt{a^2 + b^2})^3} = \frac{|a|}{a^2 + b^2},\\
+\tau(t) &= \frac{a^2b}{a^2(a^2 + b^2)} = \frac{b}{a^2 + b^2}.
+\end{align*}
+Este exemplo mostra que a hélice circular tem curvatura  constante e torção constante e não nula se $b \neq 0$.
+\end{exem}
+
+% \newpage
+% \section{Caracterização de Curvas Espaciais}
+
+% Um resultado importante da torção é a caracterização de curvas planas:
+
+% \begin{prop} \label{prop:curva-plana-torcao-nula}
+% Seja $\gamma(t)$ uma curva regular em $\mathbb{R}^3$ com curvatura $\kappa(t) \neq 0$ para todo $t$. Então, $\gamma$ é uma curva plana se, e somente se, sua torção $\tau(t)$ é zero para todo $t$. \end{prop}
+% \begin{proof}
+% Assumimos, sem perda de generalidade, que a curva $\gamma(s)$ é parametrizada por comprimento de arco.
+
+% Se $\gamma$ é uma curva plana, então  a imagem da curva $\gamma$ está contida em um plano e podemos escrevê-lo como $\mathbf{x} \cdot v = d$, onde $v$ é um vetor unitário normal constante ao plano e $d$ é uma constante escalar.
+% Como $\gamma(s)$ pertence a este plano, temos $\gamma(s) \cdot v = d$. Derivando esta relação:
+% \begin{align*}
+%     \gamma'(s) \cdot v &= 0 \\ T(s) \cdot v &= 0.
+% \end{align*}
+
+% Isso significa que o vetor tangente unitário $T(s)$ é sempre perpendicular a $v$. Derivando novamente (e lembrando que $v$ é constante):
+% \begin{align*}
+%   T'(s) \cdot v &= 0 \\
+%   \kappa(s)N(s) \cdot v &= 0
+% \end{align*}
+
+% Então, tanto $T(s)$ quanto $N(s)$ são vetores unitários perpendiculares a $v$. Uma vez que ${T(s), N(s), B(s)}$ formam uma base ortonormal de $\mathbb{R}^3$, o vetor binormal $B(s)$ deve ser paralelo a $v$. Como ambos são vetores unitários e $B(s)$ é uma função suave (e, portanto, contínua) de $s$, $B(s)$ deve ser um vetor constante, ou seja, $B(s) = \pm v$ para todo $s$ (para algum sinal). Consequentemente, sua derivada é
+% \begin{align*}
+%   B'(s) &= \mathbf{0},\\
+%   -\tau(s)N(s) &= \mathbf{0}.
+% \end{align*}
+ 
+% Isso implica que $\tau(s) = 0$ para todo $s$.
+
+% Suponha que $\tau = 0$. Então, pelas Fórmulas de Frenet-Serret, temos $B'(s) = -\tau(s)N(s) = \mathbf{0}$, ou seja, o vetor binormal $B$ é um vetor constante. Considere a função escalar $f(s) = \gamma(s) \cdot B$. Diferenciando $f(s)$ em relação a $s$:
+% \begin{align*}
+%   f'(s) &= \gamma'(s) \cdot B + \gamma(s) \cdot B' \\
+%   &= \gamma'(s) \cdot B = T \cdot B = 0,
+% \end{align*}
+% pois o vetor tangente $T$ é sempre perpendicular ao vetor binormal $B$. Logo, $f(s) = \gamma(s) \cdot B$ é uma constante.  Isso significa que todos os pontos da curva $\gamma$ satisfazem a equação de um plano $ \mathbf{x} \cdot B = d$. Portanto, a curva $\gamma$ está contida nesse plano.
+% \end{proof}
+
+% \begin{prop}
+% \label{cor:curva_plana}
+% Seja $\gamma(s)$ uma curva p.p.c.a em $\mathbb{R}^3$. Se sua curvatura $\kappa(s)$ é constante e sua torção $\tau(s) = 0$ para todo $s$, então $\gamma(s)$ é a parametrização de (parte de) um círculo.
+% \end{prop}
+% \begin{proof}
+% Seja $\kappa(s) = \kappa_0$ e $\tau(s) = 0$. Pela Proposição \ref{prop:curva-plana-torcao-nula}, a curva $\gamma(s)$ é plana.
+% Considere o vetor 
+% $$\gamma(s) + \frac{1}{\kappa_0} N(s).$$
+
+% Usando as equações de Frenet-Serret, sua derivada é \begin{align*}
+%  \gamma'(s) + \frac{1}{\kappa_0} N'(s)                 & = T(s) + \frac{1}{\kappa_0} (-\kappa_0 T(s) + \tau(s)B(s))\\
+%                  & = T(s) - T(s) = \mathbf{0}.
+% \end{align*}
+
+% Assim, este vetor é constante, que denotamos por $\mathbf{a}$.
+% Daí, $\gamma(s) - \mathbf{a} = -\frac{1}{\kappa_0} N(s)$. Calculando a norma, obtemos $\|\gamma(s) - \mathbf{a}\| = \frac{1}{|\kappa_0|}$, que é uma constante.
+
+% Portanto, a curva $\gamma(s)$ reside em um plano e todos os seus pontos estão a uma distância constante de um ponto fixo $\mathbf{a}$. Portanto, $\gamma(s)$ é a parametrização de (parte de) um círculo.
+% \end{proof}
+
+% %\section{O Teorema Fundamental das Curvas}
+
+% As funções de curvatura e torção desempenham um papel importante na caracterização das curvas. O teorema a seguir afirma que, a menos de uma isometria direta (movimento rígido no espaço, como translações e rotações), uma curva é unicamente determinada por sua curvatura e torção.
+
+% \begin{teo}[Teorema Fundamental das Curvas no Espaço]\index{Teorema Fundamental das Curvas!no Espaço}
+% \label{teo:fundamental_curvas}
+% Dadas duas funções suaves $\kappa: I \to \mathbb{R}$ e $\tau: I \to \mathbb{R}$ em um intervalo $I$, com $\kappa(s) > 0$ para todo $s \in I$, existe uma curva $\gamma: I \to \mathbb{R}^3$ p.p.c.a cuja curvatura é $\kappa(s)$ e cuja torção é $\tau(s)$.
+
+% Além disso, se $\gamma(s)$ e $\tilde{\gamma}(s)$ são duas curvas p.p.c.a em $\mathbb{R}^3$ com a mesma curvatura $\kappa(s) > 0$ e a mesma torção $\tau(s)$ para todo $s$, então existe uma isometria direta $M$ de $\mathbb{R}^3$ tal que $\tilde{\gamma}(s) = M(\gamma(s))$ para todo $s$.
+% \end{teo}
+% \begin{proof}
+% Ver Pressley \cite{pressley2010}, Teorema 2.3.6.
+% \end{proof}
+
+% \begin{exem}
+% Os exemplos de uma circunferência de raio 1 no plano $xy$ ($\gamma_1(s) = (\cos s, \sen s, 0)$) e uma hélice circular (como a do Exemplo~\ref{exem:helice_torcao}, digamos $\gamma_2(s) = (\frac{1}{2} \cos s, \frac{1}{2} \sen s, \frac{3}{2}s)$) podem ter a mesma curvatura mas torções distintas, ou vice-versa. Por exemplo, uma circunferência tem $\tau=0$, enquanto uma hélice com $b \neq 0$ tem $\tau \neq 0$. Se as curvaturas fossem iguais, mas as torções diferentes, elas seriam geometricamente distintas, como o teorema acima implica.
+% \end{exem}
+
+\section{Exercícios}
+\begin{exer}
+    Achar o comprimento de arco e a curvatura das seguintes curvas:
+\begin{enumerate}[a)]
+\item $\gamma(t) = (\frac{1}{3}(1+t)^{\frac{3}{2}},\frac{1}{3}(1-t)^{\frac{3}{2}}, \frac{t}{\sqrt{2}})$
+\item $\gamma(t)=(\cos t+ t\sen t, \sen t -t\cos t)$
+\end{enumerate}
+\end{exer}
+
+\begin{exer}
+    Considere a curva $\gamma: \R \to \R^{3}$ definida por
+$$
+\gamma(t) = (\dfrac{4}{5} \cos t, 1-\sen t, -\dfrac{3}{5} \cos t)
+$$
+\begin{enumerate}[a)]
+\item $\gamma$ está parametrizada por comprimento de arco?
+\item Calcule sua curvatura e torção.
+\item Mostre que $\gamma$ é uma circunferência.
+\end{enumerate}
+\end{exer}

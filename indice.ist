@@ -1,0 +1,10 @@
+% Ativa os cabeçalhos das letras
+headings_flag 1
+
+% Formatação da letra (exemplo: Negrito e centralizado)
+heading_prefix "{\\bfseries "
+heading_suffix "\\hfil}\\nopagebreak\n"
+
+% Opcional: define o que acontece com símbolos/números
+symhead_positive "Símbolos"
+numhead_positive "Números"

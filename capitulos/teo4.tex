@@ -1,0 +1,626 @@
+\chapter{O Teorema de Gauss-Bonnet}
+
+O Teorema de Gauss-Bonnet é, com frequência, reconhecido como o resultado mais elegante e profundo da geometria diferencial clássica de superfícies. A sua magnitude reside no fato de estabelecer uma conexão inesperada e extraordinária entre duas áreas da matemática que, à primeira vista, operam em escalas estritamente distintas: a \emph{Geometria} (local e dependente de métrica) e a \emph{Topologia} (global e invariante a deformações).
+
+Até o momento, estudamos a curvatura gaussiana $K$ como uma medida da forma como a superfície se afasta do seu plano tangente em uma vizinhança infinitesimal, uma propriedade que depende da Primeira e Segunda Formas Fundamentais. Por outro lado, a topologia ensina-nos que superfícies fechadas distinguem-se globalmente pela sua conectividade — por exemplo, uma esfera não pode ser deformada de forma contínua em um toro sem sofrer rupturas. 
+
+O Teorema de Gauss-Bonnet unifica estes dois mundos ao provar que a ``quantidade total de curvatura'' de uma superfície compacta (a integral de $K$ sobre toda a área) não depende da geometria específica ou da métrica imposta, mas é um invariante topológico absoluto. Ou seja,
+$$\iint_S K dA = 2\pi\chi(S)$$
+dita que as variações locais de curvatura estão globalmente aprisionadas por um número elementar, a Característica de Euler $\chi(S)$. Isto significa que qualquer deformação suave feita numa esfera resultará em um reequilíbrio automático, mantendo a integral global inalterada.
+
+Dada a densidade analítica e conceitual deste resultado, este capítulo está estruturado de forma estritamente construtiva. Iniciaremos estendendo o cálculo diferencial para fronteiras com vértices (curvas regulares por partes). Em seguida, estabeleceremos o Teorema de Gauss-Bonnet Local sobre domínios homeomorfos a um disco. Finalmente, introduziremos o conceito de triangulação  para construir a colagem destas propriedades locais, deduzindo o Teorema Global e explorando as severas restrições geométricas que ele impõe à existência de geodésicas fechadas.
+
+\section{Curvas Regulares por Partes}
+
+Para estudar o Teorema de Gauss-Bonnet, precisamos estender o cálculo diferencial em superfícies para fronteiras de regiões, que tipicamente contêm vértices.
+
+\begin{defic}[Curva Regular por Partes]\index{Curva!regular por partes}
+Dizemos que uma curva simples e fechada $\gamma: [0, l] \to S$ é \textbf{regular por partes} se existe uma partição $0 = t_0 < t_1 < \dots < t_k < t_{k+1} = l$ tal que a restrição de $\gamma$ a cada subintervalo $(t_i, t_{i+1})$ é suave e regular ($\gamma'(t) \neq 0$).
+\end{defic}
+
+Os pontos $\gamma(t_i)$ são denominados \textbf{vértices}\index{Vértice}. Pela regularidade nos subintervalos, existem os limites laterais do vetor tangente em cada vértice:
+\[ \gamma'_-(t_i) = \lim_{t \to t_i^-} \gamma'(t) \quad \text{e} \quad \gamma'_+(t_i) = \lim_{t \to t_i^+} \gamma'(t) \]
+
+Assumindo que $\gamma'_-(t_i) \neq \gamma'_+(t_i)$, definimos o \textbf{ângulo externo}\index{Angulo externo@Ângulo externo} (ou ângulo de giro) $\theta_i \in (-\pi, \pi]$ como o ângulo orientado entre estes vetores. O sinal de $\theta_i$ é determinado de modo que a base $\{\gamma'_-(t_i), \gamma'_+(t_i)\}$ possua a mesma orientação da superfície no ponto $\gamma(t_i)$, ditada pelo vetor normal $N$.
+
+% ---------------------------------------------------------
+% [FIGURA 1: Inserir aqui]
+% Descrição para a figura: Uma porção de superfície contendo um vértice de uma curva regular por partes. O vetor \gamma'_-(t_i) chegando ao vértice e o vetor \gamma'_+(t_i) partindo do vértice devem estar destacados. Ilustrar o ângulo \theta_i entre o prolongamento de \gamma'_-(t_i) e \gamma'_+(t_i), mostrando claramente a regra da mão direita em relação ao vetor normal N da superfície.
+% ---------------------------------------------------------
+
+\begin{defic}[Orientação Positiva]
+Seja $R \subset S$ uma região regular e $\{\gamma'(s), V(s), N(\gamma(s))\}$ o referencial de Darboux associado a uma componente da fronteira $\partial R$. Dizemos que $\gamma$ está \textbf{orientada positivamente} em relação a $R$ se o campo vetorial $V(s)$ aponta para o interior de $R$. 
+\end{defic}
+
+Um resultado técnico preliminar, análogo ao caso de curvas planas, é o Teorema do Índice de Rotação. 
+% Seja $\sigma$ uma parametrização ortogonal. Se $\varphi_i(t)$ é a função diferenciável que mede o ângulo positivo entre $\sigma_u$ e $\gamma'(t)$ no subintervalo $[t_i, t_{i+1}]$, a variação total do ângulo da tangente, somada aos saltos nos vértices, é um múltiplo inteiro de $2\pi$. Para uma curva simples, orientada no sentido anti-horário em relação a $N$, temos:
+% \[ \sum_{i=0}^{k} (\varphi_i(t_{i+1}) - \varphi_i(t_i)) + \sum_{i=0}^{k} \theta_i = 2\pi. \]
+
+\begin{teo}[Teorema do Índice de Rotação em Vizinhanças Coordenadas]\index{Teorema!do Índice de Rotação}
+Seja $\sigma: U \to S$ uma parametrização regular de uma superfície orientada e $R \subset \sigma(U)$ uma região simples cuja fronteira é dada por uma curva $\gamma: [0, l] \to S$ fechada, simples e regular por partes, orientada positivamente. 
+%Seja $Z$ um campo de vetores tangentes unitários e suaves definido em $R$. 
+Se $\varphi_i(s)$ é uma determinação contínua do ângulo orientado que a tangente $\gamma'(s)$ faz com $\sigma_u$ no trecho regular $(s_{i-1}, s_i)$, e $\theta_i$ são os ângulos externos nos vértices, então:
+\[ \sum_{i=1}^{k} \left( \varphi_i(s_i^-) - \varphi_i(s_{i-1}^+) \right) + \sum_{i=1}^{k} \theta_i = 2\pi. \]
+\end{teo}
+% \begin{teo}[Umlaufsatz de Hopf]\index{Teorema!Umlaufsatz de Hopf}
+% Seja $\gamma: [0, \ell] \to \mathbb{R}^2$ uma curva plana, fechada, simples e suave, parametrizada pelo comprimento de arco e orientada positivamente. Se $\theta(s)$ é uma determinação contínua do ângulo entre $\gamma'(s)$ e o eixo $x$, então:
+% \[ \theta(\ell) - \theta(0) = \int_0^\ell \theta'(s) \, ds = 2\pi. \]
+% \end{teo}
+% \begin{proof}
+% Consideremos o domínio triangular $\Delta = \{(s, t) \in \mathbb{R}^2 \mid 0 \le s \le t \le \ell \}$. Definimos a aplicação das secantes $F: \Delta \to S^1 \subset \mathbb{R}^2$ por:
+% \begin{equation*}
+%     F(s,t) = 
+%     \begin{cases}
+%         \frac{\gamma(t) - \gamma(s)}{\|\gamma(t) - \gamma(s)\|} & \text{se } 0 \le s < t \le \ell \text{ e } (s,t) \neq (0,\ell), \\
+%         \gamma'(s) & \text{se } s = t, \\
+%         -\gamma'(0) & \text{se } (s,t) = (0,\ell).
+%     \end{cases}
+% \end{equation*}
+
+% A continuidade de $F$ em $s=t$ decorre da expansão de Taylor de $\gamma$. No ponto $(0,\ell)$, a curva fecha ($\gamma(0)=\gamma(\ell)$) e o limite das secantes converge para a direção oposta à tangente inicial, $-\gamma'(0)$. 
+
+% Sendo $\Delta$ simplesmente conexo, existe um levantamento contínuo $\tilde{\theta}: \Delta \to \mathbb{R}$ tal que $F(s,t) = (\cos\tilde{\theta}(s,t), \sin\tilde{\theta}(s,t))$. A variação total do ângulo da tangente é a restrição à diagonal:
+% \[ I = \tilde{\theta}(\ell,\ell) - \tilde{\theta}(0,0). \]
+
+% Pela continuidade em $\Delta$, o cálculo de $I$ pode ser feito integrando ao longo do bordo de $\Delta$, passando pelo vértice $(0,\ell)$:
+% \[ \tilde{\theta}(\ell,\ell) - \tilde{\theta}(0,0) = [\tilde{\theta}(0,\ell) - \tilde{\theta}(0,0)] + [\tilde{\theta}(\ell,\ell) - \tilde{\theta}(0,\ell)]. \]
+
+% No primeiro segmento (de $(0,0)$ a $(0,\ell)$), o vetor $F(0,t)$ roda de $\gamma'(0)$ até $-\gamma'(0)$. Pela simplicidade e orientação da curva, o vetor varre o semiplano superior, resultando numa variação de $\pi$. No segundo segmento (de $(0,\ell)$ a $(\ell,\ell)$), o vetor $F(s,\ell)$ parte de $-\gamma'(0)$ e retorna a $\gamma'(\ell) = \gamma'(0)$, adicionando outro $\pi$. Logo, $I = 2\pi$.
+% \end{proof}
+% \begin{proof}
+% VERIFICAR DEMONSTRAÇÃO POIS TEM ERRO
+
+% O Teorema das Tangentes de Rotação de Hopf (Umlaufsatz) aplica-se exclusivamente a curvas no plano euclidiano $\mathbb{R}^2$. Para utilizá-lo na superfície $S$, devemos transportar o problema para o plano de parâmetros $U$.
+
+% Como $\gamma$ está contida em $\sigma(U)$, ela é a imagem de uma curva plana $\alpha = \sigma^{-1} \circ \gamma$ definida no domínio $U \subset \mathbb{R}^2$. Uma vez que $R$ é uma região simples (homeomorfa a um disco), a curva plana $\alpha$ é simples, fechada e delimita um domínio simplesmente conexo no plano $uv$.
+
+% Seja $\psi(t)$ o ângulo que o vetor tangente $\alpha'(t)$ faz com o vetor da base canónica $e_1 = (1,0)$ no plano $\mathbb{R}^2$. Pelo Teorema de Hopf para curvas planas regulares por partes, a variação total do ângulo de $\alpha'$, acrescida dos ângulos de salto, é identicamente $2\pi$:
+% \begin{equation}\label{eq:hopf_plano}
+%     \sum_{i=1}^{k} \int_{t_{i-1}}^{t_i} d\psi + \sum_{i=1}^{k} \theta_i = 2\pi.
+% \end{equation}
+
+% Precisamos relacionar a variação de $\psi$ em $\mathbb{R}^2$ com a variação de $\varphi$ no plano tangente $T_p S$. O referencial ortonormal $\{Z, W\}$ é um campo vetorial suave e não nulo definido globalmente no disco topológico $R$. A aplicação diferencial $d\sigma$ transporta o campo constante $e_1$ do plano para um campo de vetores $\sigma_u$ na superfície.
+
+% A diferença angular entre a direção de $\gamma'$ referenciada a $Z$ (que é $\varphi$) e a direção de $\alpha'$ referenciada a $e_1$ (que é $\psi$) depende apenas da transformação de coordenadas induzida por $d\sigma$ e da mudança de base para o referencial ortogonal $\{Z, W\}$. Como a matriz do diferencial $d\sigma$ e as matrizes de mudança de base são funções globalmente suaves no domínio simplesmente conexo delimitado por $\alpha$, a diferença $\beta(t) = \varphi(t) - \psi(t)$ é uma função contínua e globalmente unívoca na curva fechada.
+
+% Consequentemente, a variação total de uma função unívoca ao longo de um percurso fechado é nula:
+% \[ \oint d\beta = 0 \implies \sum_{i=1}^{k} \int_{s_{i-1}}^{s_i} d\varphi = \sum_{i=1}^{k} \int_{t_{i-1}}^{t_i} d\psi. \]
+
+% Substituindo esta igualdade na equação \eqref{eq:hopf_plano}, obtemos a tese do lema. O cálculo do índice de rotação no plano tangente da superfície coincide exatamente com o cálculo no plano cartesiano da vizinhança coordenada.
+% \end{proof}
+
+% \begin{lema}[Teorema do Índice de Rotação para Polígonos]\index{Teorema!do Índice de Rotação}
+% Seja $\gamma: [0, l] \to \mathbb{R}^2$ uma curva plana, simples, fechada e regular por partes, orientada positivamente (sentido anti-horário). Seja $0 = t_0 < t_1 < \dots < t_k = l$ a partição que define os vértices de $\gamma$, e $\theta_i \in (-\pi, \pi]$ o ângulo externo no vértice $\gamma(t_i)$. Se $\varphi_i(t)$ é uma determinação contínua do ângulo que a tangente $\gamma'(t)$ faz com uma direção fixa no trecho $(t_{i-1}, t_i)$, então a variação total do ângulo somada aos saltos nos vértices é:
+% \[ \sum_{i=1}^{k} \left( \varphi_i(t_i^-) - \varphi_i(t_{i-1}^+) \right) + \sum_{i=1}^{k} \theta_i = 2\pi. \]
+% \end{lema}
+
+% \begin{proof}
+% Para uma curva plana simples, fechada e globalmente regular (sem vértices), o Teorema de Hopf garante que o índice de rotação é $1$, ou seja, a variação total do ângulo da tangente é exatamente $2\pi$. 
+
+% Para estender este resultado à nossa curva regular por partes $\gamma$, procedemos com a suavização local de cada vértice. Em cada vértice $\gamma(t_i)$, tomamos uma vizinhança suficientemente pequena e substituímos a "quina" por um arco de curva suave que tangencie os segmentos $\gamma(t_{i-1}, t_i)$ e $\gamma(t_i, t_{i+1})$, mantendo a curva simples.
+
+% Seja $\tilde{\gamma}$ a nova curva simples, fechada e regular resultante da suavização de todos os vértices de $\gamma$. Pelo Teorema de Hopf para curvas regulares, a variação total do ângulo da tangente de $\tilde{\gamma}$ é $2\pi$.
+
+% A variação total de $\tilde{\gamma}$ pode ser decomposta em duas partes:
+% \begin{enumerate}
+%     \item A variação do ângulo nos trechos regulares originais de $\gamma$, que permanecem inalterados fora das vizinhanças de suavização. À medida que as vizinhanças de suavização se tornam arbitrariamente pequenas, esta soma aproxima-se da soma das variações $\sum (\varphi_i(t_i^-) - \varphi_i(t_{i-1}^+))$.
+%     \item A variação do ângulo ao longo de cada arco de suavização. Por construção, o vetor tangente ao longo do arco de suavização gira monotonicamente da direção limite à esquerda, $\gamma'_-(t_i)$, para a direção limite à direita, $\gamma'_+(t_i)$. A variação angular neste arco é exatamente igual ao ângulo externo $\theta_i$.
+% \end{enumerate}
+
+% Como a soma total destas variações para a curva suavizada $\tilde{\gamma}$ é identicamente $2\pi$, e esta igualdade é independente do tamanho da vizinhança de suavização, a passagem ao limite restitui a equação do enunciado:
+% \[ \sum_{i=1}^{k} \int_{t_{i-1}}^{t_i} d\varphi_i + \sum_{i=1}^{k} \theta_i = 2\pi. \]
+% \end{proof}
+
+\section{O Teorema de Gauss-Bonnet Local}
+
+Seja $R \subset S$ uma região regular simples (homeomorfa a um disco aberto de $\R^2$) cuja fronteira $\partial R$ é o traço de uma curva $\gamma(s)$ parametrizada pelo comprimento de arco, simples, fechada, regular por partes, orientada positivamente.
+
+% Seja $V(s)$ é o vetor conormal 
+
+% que aponta para o interior de $R$
+% Dizemos que $\partial R$ está orientada positivamente se, para cada ponto regular de $\gamma$, o referencial $\{\gamma'(s), V(s)\}$ é uma base ortonormal com orientação positiva, onde $V$ é o conormal que aponta para o interior de $R$).
+
+Antes de enunciar o teorema, formalizamos a integração sobre regiões da superfície.
+\begin{defic}[Integral sobre uma Região da superfície]
+Se $R \subset \sigma(U)$, a integral de uma função diferenciável $f: S \to \mathbb{R}$ sobre $R$ é definida pela parametrização:
+\[ \iint_{R} f \, dA = \iint_{\sigma^{-1}(R)} f(u,v) \sqrt{EG - F^2} \, du \, dv. \]
+\end{defic}
+
+% ---------------------------------------------------------
+% [FIGURA 2: Inserir aqui]
+% Descrição para a figura: Uma região R na superfície (homeomorfa a um disco) parametrizada por \sigma(U). Destacar a curva fronteira \gamma percorrida no sentido anti-horário. Em um ponto regular da curva, desenhar o vetor tangente \gamma', o vetor normal N e o vetor conormal \eta apontando rigidamente para dentro da região R.
+% ---------------------------------------------------------
+
+% \begin{teo}[Gauss-Bonnet Local]\index{Teorema!de Gauss-Bonnet Local}
+% Seja $\sigma: U \to S$ uma parametrização ortogonal ($F=0$) compatível com a orientação de $S$. Seja $R \subset \sigma(U)$ uma região simples com $\partial R = \gamma(s)$ orientada positivamente e de comprimento $l$. Se $\theta_0, \dots, \theta_k$ são os ângulos externos nos vértices de $\gamma$, então:
+% \[ \sum_{i=0}^{k} \int_{s_i}^{s_{i+1}} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=0}^{k} \theta_i = 2\pi. \]
+% \end{teo}
+% \begin{proof}
+% Consideremos os Símbolos de Christoffel para a métrica ortogonal. Ao decompor a aceleração $\gamma''(s)$ no referencial de Darboux, a curvatura geodésica $k_g(s)$ ao longo de cada trecho regular pode ser expressa em função dos coeficientes da métrica e da variação angular do vetor tangente. Especificamente:
+% \[ k_g(s) = \frac{1}{2\sqrt{EG}} \left( G_u v' - E_v u' \right) + \frac{d\varphi_i}{ds}. \]
+
+% Integrando $k_g(s)$ em relação ao comprimento de arco sobre todos os trechos regulares da fronteira $\partial R$, obtemos:
+% \[ \sum_{i=0}^{k} \int_{s_i}^{s_{i+1}} k_g(s) \, ds = \sum_{i=0}^{k} \int_{s_i}^{s_{i+1}} \left( \frac{G_u}{2\sqrt{EG}} v' - \frac{E_v}{2\sqrt{EG}} u' \right) ds + \sum_{i=0}^{k} \int_{s_i}^{s_{i+1}} \frac{d\varphi_i}{ds} \, ds. \]
+
+% A primeira soma do lado direito é a integral de linha no plano $uv$ de um campo vetorial $P = -\frac{E_v}{2\sqrt{EG}}$ e $Q = \frac{G_u}{2\sqrt{EG}}$. Como $\gamma$ é uma curva fechada simples, podemos aplicar o Teorema de Green no plano de parâmetros:
+% \[ \int_{\sigma^{-1}(\partial R)} P du + Q dv = \iint_{\sigma^{-1}(R)} \left( \frac{\partial Q}{\partial u} - \frac{\partial P}{\partial v} \right) du \, dv. \]
+% Calculando o integrando e substituindo $P$ e $Q$:
+% \[ \frac{\partial Q}{\partial u} - \frac{\partial P}{\partial v} = \left( \frac{G_u}{2\sqrt{EG}} \right)_u + \left( \frac{E_v}{2\sqrt{EG}} \right)_v. \] 
+% Substituindo a expressão da Curvatura Gaussiana $K$ para parametrizações ortogonais, esta quantidade é igual a $-K \sqrt{EG}$. Logo, a integral de linha converte-se em:
+% \[ - \iint_{\sigma^{-1}(R)} K \sqrt{EG} \, du \, dv = - \iint_{R} K \, dA. \] 
+
+% A segunda soma é a variação total da função ângulo. Pelo Teorema do Índice de Rotação, sabemos que:
+% \[ \sum_{i=0}^{k} \int_{s_i}^{s_{i+1}} \frac{d\varphi_i}{ds} \, ds = \sum_{i=0}^{k} (\varphi_i(s_{i+1}) - \varphi_i(s_i)) = 2\pi - \sum_{i=0}^{k} \theta_i. \]
+% O sinal de $2\pi$ é positivo visto que a curva foi orientada positivamente em relação ao interior de $R$.
+
+% Substituindo ambos os resultados na equação original da integral de $k_g$, concluímos a demonstração:
+% \[ \sum_{i=0}^{k} \int_{s_i}^{s_{i+1}} k_g(s) \, ds = - \iint_{R} K \, dA + 2\pi - \sum_{i=0}^{k} \theta_i, \]
+% que é algebricamente equivalente à tese do teorema.
+% \end{proof}
+
+% \section{O Teorema de Gauss-Bonnet Local}
+
+% Seja $R \subset S$ uma região regular simples (homeomorfa a um disco topológico) contida inteiramente na imagem de uma parametrização $\sigma: U \to S$, onde $U$ é bola aberta. Suponha que a fronteira $\partial R$ seja o traço de uma curva $\gamma(s)$ parametrizada pelo comprimento de arco, simples, fechada, regular por partes e orientada positivamente.
+
+
+\begin{teo}[Gauss-Bonnet Local]\index{Teorema!de Gauss-Bonnet Local}
+Seja $\sigma: U \to S$ uma parametrização ortogonal ($F=0$) compatível com a orientação de $S$. Seja $R \subset \sigma(U)$ uma região simples com $\partial R = \gamma(s)$ orientada positivamente e de comprimento $l$. Se $\theta_0, \dots, \theta_k$ são os ângulos externos nos vértices de $\gamma$, então:
+\[ \sum_{i=1}^{n} \int_{s_{i-1}}^{s_{i}} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=1}^{n} \theta_i = 2\pi. \]
+\end{teo}
+
+\begin{proof}
+Para avaliar a curvatura geodésica, iremos construir um novo referencial ortonormal $\{Z, W\}$ no plano tangente em cada ponto de $\sigma(U)$. Aplicando o processo de Gram-Schmidt à base natural $\{\sigma_u, \sigma_v\}$, obtemos:
+\[ Z(u,v) = \frac{\sigma_u}{\sqrt{E}}, \quad W(u,v) = \frac{\sigma_v - \langle \sigma_v, Z \rangle Z}{\|\sigma_v - \langle \sigma_v, Z \rangle Z\|}. \]
+
+A base $\{Z, W, N\}$ forma um referencial ortonormal positivamente orientado em $\mathbb{R}^3$.
+
+Ao longo dos arcos regulares de $\gamma$, denote $Z(s)=Z(\gamma(s))$ e $W(s)=W(\gamma(s))$. O vetor tangente unitário $\gamma'(s)$ pode ser expresso em termos deste referencial local:
+\[ \gamma'(s) = \cos\varphi(s) Z(s) + \sen\varphi(s) W(s), \]
+onde $\varphi(s)$ é uma função diferenciável que mede o ângulo entre $Z$ e $\gamma'$.
+O vetor conormal $V(s)$, que aponta para o interior de $R$, é dado pelo produto vetorial $N \times \gamma'(s)$:
+\[ V(s) = N \times (\cos\varphi Z + \sen\varphi W) = \cos\varphi W - \sen\varphi Z. \]
+
+Derivando $\gamma'(s)$ em relação a $s$, obtemos o vetor aceleração:
+\begin{align*}
+\gamma''(s)
+&= \varphi'(s)\bigl(-\sen\varphi\, Z + \cos\varphi\, W\bigr) + \cos\varphi\, Z' + \sen\varphi\, W' \\
+&= \varphi'(s) V + \cos\varphi\, Z' + \sen\varphi\, W'
+\end{align*}
+
+A curvatura geodésica $k_g$ é a projeção da aceleração na direção do conormal $V$:
+\begin{align*}
+    k_g &= \gamma''\cdot V \\
+        &= (\varphi V + \cos\varphi Z' + \sen\varphi W')\cdot V \\
+        &= \varphi' + (\cos\varphi Z + \sen\varphi W')\cdot( cos\varphi W - \sen\varphi Z) \\
+        &= \varphi' + \cos^2\varphi (Z'\cdot W) - \sen^2\varphi (W'\cdot Z).
+\end{align*}
+
+Devido à ortogonalidade do referencial, temos $Z \cdot  W = 0 $, ou seja, $ Z' \cdot W  = - Z\cdot W' $. Portanto, a expressão simplifica-se para:
+\[ k_g = \varphi' - Z\cdot W'. \]
+
+Integrando a curvatura geodésica ao longo dos arcos regulares da fronteira $\partial R$, obtemos:
+\[ \sum_{i=1}^{n} \int_{s_{i-1}}^{s_{i}} k_g(s) \, ds = \sum_{i=1}^{n} \int_{s_{i-1}}^{s_{i}} \varphi'(s) \, ds - \int_{\partial R}  Z(s)\cdot W'(s) \, ds. \]
+
+Pelo Teorema do Índice de Rotação para curvas poligonais, a variação total do ângulo do vetor tangente em relação ao referencial (somada aos ângulos de salto nos vértices) ao longo de uma volta completa é $2\pi$:
+\[ \sum_{i=1}^{n} \int_{s_{i-1}}^{s_{i}} \varphi'(s) \, ds + \sum_{i=1}^{n} \theta_i = 2\pi \implies \sum_{i=1}^{n} \int_{s_{i-1}}^{s_{i}} \varphi'(s) \, ds = 2\pi - \sum_{i=1}^{n} \theta_i. \]
+
+Para processar o segundo termo, aplicamos a regra da cadeia para a derivada de $W$ via a curva $\gamma(s) = (u(s), v(s))$ no domínio $U$ e o Teorema de Green:
+\begin{align*}
+\int_{\partial R} Z \cdot W' \, ds 
+&= \int_{\gamma} Z \cdot (W_u u' + W_v v') \, ds \\
+&= \int_{\gamma} Z \cdot W_u \, du + Z \cdot W_v \, dv \\
+&= \iint_{\sigma^{-1}(R)} \left( \frac{\partial}{\partial u}(Z \cdot W_v) - \frac{\partial}{\partial v}(Z \cdot W_u) \right) du \, dv\\
+&= \iint_{\sigma^{-1}(R)} \left( Z_u \cdot W_v + Z \cdot W_{vu} - Z_v \cdot W_u - Z\cdot W_{uv} \right) du \, dv\\
+&= \iint_{\sigma^{-1}(R)} \left( Z_u \cdot W_v - Z_v \cdot W_u \right) du \, dv
+\end{align*}
+
+Para o referencial ortonormal construído a partir de $\sigma$, iremos verificar a identidade:
+\[ Z_u \cdot W_v - Z_v \cdot W_u = K \sqrt{EG-F^2}. \]
+
+Como $\{Z, W, N\}$ forma uma base ortonormal do $\mathbb{R}^3$, podemos decompor as derivadas parciais de $Z(u,v)$ e $W(u,v)$. Como $Z$ e $W$ são unitários, temos $Z_u \cdot Z = Z_v \cdot Z = W_u \cdot W = W_v \cdot W = 0$. Assim:
+\begin{align*}
+    Z_u &= (Z_u \cdot W)W + (Z_u \cdot N)N, \\
+    W_v &= (W_v \cdot Z)Z + (W_v \cdot N)N, \\
+    Z_v &= (Z_v \cdot W)W + (Z_v \cdot N)N, \\
+    W_u &= (W_u \cdot Z)Z + (W_u \cdot N)N.
+\end{align*}
+
+Calculamos agora os produtos escalares cruzados usando a ortogonalidade da base:
+\begin{align*}
+    Z_u \cdot W_v &= \left( (Z_u \cdot W)W + (Z_u \cdot N)N \right) \cdot \left( (W_v \cdot Z)Z + (W_v \cdot N)N \right) = (Z_u \cdot N)(W_v \cdot N), \\
+    Z_v \cdot W_u &= \left( (Z_v \cdot W)W + (Z_v \cdot N)N \right) \cdot \left( (W_u \cdot Z)Z + (W_u \cdot N)N \right) = (Z_v \cdot N)(W_u \cdot N).
+\end{align*}
+
+Subtraindo as duas equações:
+\[ Z_u \cdot W_v - Z_v \cdot W_u = (Z_u \cdot N)(W_v \cdot N) - (Z_v \cdot N)(W_u \cdot N). \]
+
+Derivando as relações de ortogonalidade $Z \cdot N = 0$ e $W \cdot N = 0$, obtemos:
+\[ Z_u \cdot N = -Z \cdot N_u, \quad Z_v \cdot N = -Z \cdot N_v, \]
+\[ W_u \cdot N = -W \cdot N_u, \quad W_v \cdot N = -W \cdot N_v. \]
+
+Substituindo estas identidades na expressão subtraída, os sinais negativos cancelam-se:
+\[ Z_u \cdot W_v - Z_v \cdot W_u = (Z \cdot N_u)(W \cdot N_v) - (Z \cdot N_v)(W \cdot N_u). \]
+
+O lado direito é exatamente a expansão algébrica do produto triplo entre os vetores $Z \times W$ e $N_u \times N_v$:
+\[ (Z \cdot N_u)(W \cdot N_v) - (Z \cdot N_v)(W \cdot N_u) = (Z \times W) \cdot (N_u \times N_v). \]
+
+Como o referencial é positivamente orientado, $Z \times W = N$temos:
+\[ Z_u \cdot W_v - Z_v \cdot W_u = N \cdot (N_u \times N_v) = K 
+\|\sigma_u\times\sigma_v\|= K \sqrt{EG-F^2}. \]
+
+Finalmente, substituindo este resultado na integral dupla, convertemos a área do domínio para a área na superfície:
+\[ \int_{\partial R} Z \cdot W' \, ds =\iint_{\sigma^{-1}(R)} K \sqrt{EG-F^2} \, du \, dv = \iint_{R} K \, dA. \]
+
+Reagrupando os resultados parciais, concluímos a demonstração:
+\[ \sum_{i=1}^{n} \int_{s_{i-1}}^{s_{i}} k_g(s) \, ds = 2\pi - \sum_{i=1}^{n} \theta_i - \iint_{R} K \, dA, \qedhere\]
+\end{proof}
+
+% \begin{lema}[Teorema do Índice de Rotação para Polígonos]\index{Teorema!do Índice de Rotação}
+% Seja $\gamma: [0, l] \to \mathbb{R}^2$ uma curva plana, simples, fechada e regular por partes, orientada positivamente (sentido anti-horário). Seja $0 = t_0 < t_1 < \dots < t_k = l$ a partição que define os vértices de $\gamma$, e $\theta_i \in (-\pi, \pi]$ o ângulo externo no vértice $\gamma(t_i)$. Se $\varphi_i(t)$ é uma determinação contínua do ângulo que a tangente $\gamma'(t)$ faz com uma direção fixa no trecho $(t_{i-1}, t_i)$, então a variação total do ângulo somada aos saltos nos vértices é:
+% \[ \sum_{i=1}^{k} \left( \varphi_i(t_i^-) - \varphi_i(t_{i-1}^+) \right) + \sum_{i=1}^{k} \theta_i = 2\pi. \]
+% \end{lema}
+
+% \begin{proof}
+% Para uma curva plana simples, fechada e globalmente regular (sem vértices), o Teorema de Hopf garante que o índice de rotação é $1$, ou seja, a variação total do ângulo da tangente é exatamente $2\pi$. 
+
+% Para estender este resultado à nossa curva regular por partes $\gamma$, procedemos com a suavização local de cada vértice. Em cada vértice $\gamma(t_i)$, tomamos uma vizinhança suficientemente pequena e substituímos o vértice por um arco de curva suave que tangencia os segmentos $\gamma(t_{i-1}, t_i)$ e $\gamma(t_i, t_{i+1})$, mantendo a curva simples.
+
+% Seja $\tilde{\gamma}$ a nova curva simples, fechada e regular resultante da suavização de todos os vértices de $\gamma$. Pelo Teorema de Hopf para curvas regulares, a variação total do ângulo da tangente de $\tilde{\gamma}$ é $2\pi$.
+
+% A variação total de $\tilde{\gamma}$ pode ser decomposta em duas partes:
+% 1. A variação do ângulo nos trechos regulares originais de $\gamma$, que permanecem inalterados fora das vizinhanças de suavização. À medida que as vizinhanças de suavização se tornam arbitrariamente pequenas, esta soma aproxima-se da soma das variações $\sum (\varphi_i(t_i^-) - \varphi_i(t_{i-1}^+))$.
+% 2. A variação do ângulo ao longo de cada arco de suavização. Por construção, o vetor tangente ao longo do arco de suavização gira monotonicamente da direção limite à esquerda, $\gamma'_-(t_i)$, para a direção limite à direita, $\gamma'_+(t_i)$. A variação angular neste arco é exatamente igual ao ângulo externo $\theta_i$.
+
+% Como a soma total destas variações para a curva suavizada $\tilde{\gamma}$ é identicamente $2\pi$, e esta igualdade é independente do tamanho da vizinhança de suavização, a passagem ao limite restitui a equação do enunciado:
+% \[ \sum_{i=1}^{k} \int_{t_{i-1}}^{t_i} d\varphi_i + \sum_{i=1}^{k} \theta_i = 2\pi. \]
+% \end{proof}
+
+% \begin{prop}[Identidade Fundamental do Referencial]
+% Seja $\sigma(u,v)$ uma parametrização regular e $\{Z, W, N\}$ o referencial ortonormal positivamente orientado adaptado a $\sigma$, onde $Z$ e $W$ geram o plano tangente e $N$ é o vetor normal. Então, as derivadas parciais dos campos tangentes satisfazem a identidade:
+% \[ Z_u \cdot W_v - Z_v \cdot W_u = K \sqrt{EG-F^2}, \]
+% onde $K$ é a curvatura gaussiana e $E, F, G$ são os coeficientes da primeira forma fundamental.
+% \end{prop}
+
+% \begin{proof}
+% Sabemos que
+% \[ N_u \times N_v = K (\sigma_u \times \sigma_v) = K \sqrt{EG-F^2} N. \]
+
+% Tomando o produto escalar com $N$:
+% \begin{equation}\label{eq:produto_misto}
+%     (N_u \times N_v) \cdot N = K \sqrt{EG-F^2}.
+% \end{equation}
+
+% Por outro lado, como $\{Z, W, N\}$ forma uma base ortonormal do $\mathbb{R}^3$, podemos decompor as derivadas parciais de $Z$ e $W$. Como $Z$ e $W$ são unitários, temos $Z_u \cdot Z = Z_v \cdot Z = W_u \cdot W = W_v \cdot W = 0$. Assim:
+% \begin{align*}
+%     Z_u &= (Z_u \cdot W)W + (Z_u \cdot N)N, \\
+%     W_v &= (W_v \cdot Z)Z + (W_v \cdot N)N, \\
+%     Z_v &= (Z_v \cdot W)W + (Z_v \cdot N)N, \\
+%     W_u &= (W_u \cdot Z)Z + (W_u \cdot N)N.
+% \end{align*}
+
+% Calculamos agora os produtos escalares cruzados usando a ortogonalidade da base:
+% \begin{align*}
+%     Z_u \cdot W_v &= \left( (Z_u \cdot W)W + (Z_u \cdot N)N \right) \cdot \left( (W_v \cdot Z)Z + (W_v \cdot N)N \right) = (Z_u \cdot N)(W_v \cdot N), \\
+%     Z_v \cdot W_u &= \left( (Z_v \cdot W)W + (Z_v \cdot N)N \right) \cdot \left( (W_u \cdot Z)Z + (W_u \cdot N)N \right) = (Z_v \cdot N)(W_u \cdot N).
+% \end{align*}
+
+% Subtraindo as duas equações:
+% \[ Z_u \cdot W_v - Z_v \cdot W_u = (Z_u \cdot N)(W_v \cdot N) - (Z_v \cdot N)(W_u \cdot N). \]
+
+% Derivando as relações de ortogonalidade $Z \cdot N = 0$ e $W \cdot N = 0$, obtemos:
+% \[ Z_u \cdot N = -Z \cdot N_u, \quad Z_v \cdot N = -Z \cdot N_v, \]
+% \[ W_u \cdot N = -W \cdot N_u, \quad W_v \cdot N = -W \cdot N_v. \]
+
+% Substituindo estas identidades na expressão subtraída, os sinais negativos cancelam-se:
+% \[ Z_u \cdot W_v - Z_v \cdot W_u = (Z \cdot N_u)(W \cdot N_v) - (Z \cdot N_v)(W \cdot N_u). \]
+
+% O lado direito é exatamente a expansão algébrica do produto triplo entre os vetores $Z \times W$ e $N_u \times N_v$:
+% \[ (Z \cdot N_u)(W \cdot N_v) - (Z \cdot N_v)(W \cdot N_u) = (Z \times W) \cdot (N_u \times N_v). \]
+
+% Como o referencial é positivamente orientado, $Z \times W = N$. Substituindo em \eqref{eq:produto_misto}, concluímos:
+% \[ Z_u \cdot W_v - Z_v \cdot W_u = N \cdot (N_u \times N_v) = K \sqrt{EG-F^2}. \]
+% \end{proof}
+
+\section{Triangulação e Característica de Euler}
+
+O Teorema de Gauss-Bonnet Local exige que a região considerada esteja contida inteiramente no traço de uma única parametrização ortogonal. Para estender este resultado a regiões arbitrárias (ou a toda a superfície), devemos particionar o domínio em sub-regiões simples que satisfaçam esta condição topológica e geométrica. 
+
+Começamos definindo rigorosamente o escopo das regiões admissíveis.
+
+\begin{defic}[Região Regular]
+Um subconjunto $R \subset S$ é chamado de \textbf{região regular} se for compacto e a sua fronteira $\partial R$ for constituída por uma união finita de curvas regulares por partes, simples e fechadas, que não se intersectam. Caso $R = S$ seja uma superfície compacta sem fronteira, assumimos que $\partial R = \emptyset$.
+\end{defic}
+
+A ferramenta geométrica para particionar $R$ é a triangulação. Um ``triângulo geodésico'' ou simplesmente ``triângulo'' em $S$ é uma região simples cuja fronteira é formada por três arcos de curva regular (as arestas) e três vértices.
+
+\begin{defic}[Triangulação]\index{Triangulação}
+Uma \textbf{triangulação} de uma região regular $R \subset S$ é uma família finita de triângulos $\mathcal{T} = \{T_1, T_2, \dots, T_n\}$ tais que:
+\begin{enumerate}
+    \item A união de todos os triângulos cobre a região: $\bigcup_{i=1}^n T_i = R$.
+    \item Se $T_i \cap T_j \neq \emptyset$ para $i \neq j$, então a interseção é exatamente um vértice comum ou uma aresta comum completa.
+\end{enumerate}
+\end{defic}
+
+É um teorema clássico da topologia de superfícies que toda região regular admite uma triangulação. Dada uma triangulação $\mathcal{T}$ de $R$, denotemos por $V$ o número total de vértices, por $A$ o número total de arestas e por $F$ o número total de faces (triângulos).
+
+\begin{defic}[Característica de Euler]\index{Característica de Euler}
+A \textbf{Característica de Euler} da região $R$, denotada por $\chi(R)$, é o número inteiro definido por:
+\[ \chi(R) = V - A + F.\]
+\end{defic}
+
+A propriedade mais notável da Característica de Euler, que sustenta o Teorema de Gauss-Bonnet Global, é a sua natureza de invariante topológico. 
+
+\begin{prop}
+A Característica de Euler $\chi(R)$ independe da triangulação escolhida para a região regular $R$. Ademais, é um invariante por homeomorfismos: se $R_1 \cong R_2$, então $\chi(R_1) = \chi(R_2)$.
+\end{prop}
+
+Para superfícies compactas orientáveis, a Característica de Euler é completamente determinada pelo número de ``buracos'' ou ``alças'' da superfície, um valor conhecido como \textbf{gênero} $g$. 
+%A relação algébrica é dada por:
+%\[ \chi(S) = 2 - 2g.\]
+
+\begin{teo}[Classificação das Superfícies Compactas Orientáveis]\index{Teorema!da Classificação das Superfícies Compactas Orientáveis}
+Seja $S \subset \mathbb{R}^3$ uma superfície regular, compacta, conexa e orientável. Então, a sua característica de Euler assume valores no conjunto $\chi(S) \in \{2, 0, -2, -4, \dots\}$.
+
+Mais ainda, vale que:
+\begin{enumerate}
+    \item $S$ é homeomorfa a uma esfera com $g$ alças, onde $g \ge 0$ é um número inteiro denominado gênero da superfície, relacionando-se com a característica de Euler pela fórmula $\chi(S) = 2 - 2g$.
+    \item Se $S'$ é outra superfície regular, compacta, conexa e orientável, então $S$ e $S'$ são homeomorfas se, e somente se, $\chi(S) = \chi(S')$.
+\end{enumerate}
+\end{teo}
+
+\begin{exem}%[Característica de Euler de Superfícies Clássicas]
+\begin{itemize}Característica de Euler de Superfícies Clássicas:
+    \item \textbf{Esfera ($S^2$):} Possui gênero $g=0$. Projetando um tetraedro na esfera, obtemos $V=4, A=6, F=4$, o que resulta em $\chi(S^2) = 4 - 6 + 4 = 2$. Um cubo projetado resulta em $V=8, A=12, F=6$, confirmando $\chi = 8 - 12 + 6 = 2$.
+    \item \textbf{Toro ($T^2$):} Possui gênero $g=1$ (uma alça). Uma triangulação do toro planificado (um retângulo com arestas opostas identificadas) pode ser feita com um único vértice $V=1$ e três arestas $A=3$ que dividem a superfície em $F=2$ faces. Logo, $\chi(T^2) = 1 - 3 + 2 = 0$.
+    \item \textbf{Bitoro:} Superfície de gênero $g=2$ (duas alças). Consequentemente, $\chi = 2 - 2(2) = -2$.
+\end{itemize}
+\end{exem}
+
+\section{O Teorema de Gauss-Bonnet Global}
+
+A transição da geometria local para a topologia global exige a extensão do Teorema de Gauss-Bonnet Local para regiões arbitrárias através de partições (triangulações).
+
+\begin{teo}[Gauss-Bonnet para Superfícies Compactas]\index{Teorema!de Gauss-Bonnet Global}
+Seja $S$ uma superfície regular, compacta e orientável. Então:
+$$ \iint_{S} K \, dA = 2\pi \chi(S). $$
+\end{teo}
+
+\begin{proof}
+Seja $\mathcal{T} = \{T_1, \dots, T_F\}$ uma triangulação da superfície $S$ tal que cada triângulo geodésico $T_j$ esteja inteiramente contido em uma vizinhança coordenada onde o Teorema de Gauss-Bonnet Local seja aplicável. Denotemos por $E$ o número total de arestas e por $V$ o número total de vértices desta triangulação.
+
+Para cada triângulo $T_j$, aplicamos o Teorema de Gauss-Bonnet Local ($\chi(T_j) = 1$):
+$$ \int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA + \sum_{k=1}^{3} \theta_{jk} = 2\pi, $$
+onde $\theta_{jk}$ são os ângulos externos de $T_j$. Substituindo os ângulos externos pelos internos correspondentes, $\gamma_{jk} = \pi - \theta_{jk}$, obtemos:
+$$ \int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA + 3\pi - \sum_{k=1}^{3} \gamma_{jk} = 2\pi. $$
+Rearranjando os termos:
+$$ \iint_{T_j} K \, dA + \int_{\partial T_j} k_g(s) \, ds - \sum_{k=1}^{3} \gamma_{jk} = -\pi. $$
+
+Somando esta equação sobre todos os $F$ triângulos da partição, obtemos:
+$$ \sum_{j=1}^{F} \iint_{T_j} K \, dA + \sum_{j=1}^{F} \int_{\partial T_j} k_g(s) \, ds - \sum_{j=1}^{F} \sum_{k=1}^{3} \gamma_{jk} = -\pi F. $$
+
+Analisemos os três termos do lado esquerdo para o caso em que a superfície $S$ não possui fronteira ($\partial S = \emptyset$):
+\begin{enumerate}
+    \item \textbf{Integrais de Área:} A aditividade da integral dupla garante que $\sum_{j=1}^{F} \iint_{T_j} K \, dA = \iint_{S} K \, dA$.
+    
+    \item \textbf{Integrais de Linha:} Como $S$ é compacta e sem fronteira, toda aresta da triangulação é uma aresta interna partilhada por exatamente dois triângulos adjacentes. Como as orientações induzidas nestas arestas pelos triângulos vizinhos são opostas, as integrais da curvatura geodésica $k_g$ cancelam-se mutuamente em toda a malha. Logo, $\sum_{j=1}^{F} \int_{\partial T_j} k_g(s) \, ds = 0$.
+
+    \item \textbf{Soma dos Ângulos Internos:} Sem fronteira, todos os vértices da triangulação são vértices internos. A soma de todos os ângulos internos convergentes num mesmo vértice é exatamente $2\pi$. Logo, a soma global de todos os ângulos internos em todos os $V$ vértices é $\sum_{j=1}^{F} \sum_{k=1}^{3} \gamma_{jk} = 2\pi V$.
+\end{enumerate}
+
+Substituindo estas avaliações na soma global, temos:
+$$ \iint_{S} K \, dA + 0 - 2\pi V = -\pi F \implies \iint_{S} K \, dA = 2\pi V - \pi F. $$
+
+Para fazer surgir a Característica de Euler $\chi(S) = V - E + F$, evocamos as relações de incidência da triangulação. Como cada face possui três arestas e cada aresta é partilhada por exatamente duas faces, temos $3F = 2E$. 
+
+Manipulamos algebricamente o lado direito da equação:
+\begin{align*}
+    2\pi V - \pi F &= 2\pi V - 3\pi F + 2\pi F \\
+    &= 2\pi V - \pi(3F) + 2\pi F \\
+    &= 2\pi V - \pi(2E) + 2\pi F \\
+    &= 2\pi (V - E + F) \\
+    &= 2\pi \chi(S).
+\end{align*}
+
+Concluímos, portanto, que:
+\[ \iint_{S} K \, dA = 2\pi \chi(S). \qedhere\]
+\end{proof}
+
+O teorema estabelece que a \textbf{curvatura total} de uma superfície compacta independe da métrica imposta a ela. Qualquer deformação suave que não altere a topologia da superfície (não crie nem destrua buracos) manterá a integral da curvatura inalterada.
+
+\begin{teo}[Gauss-Bonnet Global]\index{Teorema!de Gauss-Bonnet Global}
+Seja $R \subset S$ uma região regular em uma superfície orientada $S$. Suponha que a fronteira $\partial R$ seja formada por uma união de curvas fechadas, simples e regulares por partes $\gamma_1, \dots, \gamma_p$, orientadas positivamente em relação a $R$. Se $\theta_1, \dots, \theta_m$ denotam os ângulos externos nos vértices destas curvas de fronteira, então:
+\[ \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=1}^{m} \theta_i = 2\pi \chi(R). \]
+\end{teo}
+\begin{proof}
+    A demonstração é uma generalização do caso anterior e está disponível no Apêndica \ref{ap:gauss-bonnet}.
+\end{proof}
+
+% \begin{proof}
+% Seja $\mathcal{T} = \{T_1, \dots, T_F\}$ uma triangulação da região $R$ tal que cada triângulo geodésico $T_j$ esteja inteiramente contido em uma vizinhança coordenada onde o Teorema de Gauss-Bonnet Local seja aplicável. Denotemos por $E$ o número total de arestas e por $V$ o número total de vértices desta triangulação.
+
+% Para cada triângulo $T_j$, a sua fronteira $\partial T_j$ é orientada positivamente. Aplicando o teorema local a $T_j$ ($\chi(T_j) = 1$):
+% \[ \int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA + \sum_{k=1}^{3} \theta_{jk} = 2\pi, \]
+% onde $\theta_{jk}$ são os ângulos externos de $T_j$. Substituindo os ângulos externos pelos internos correspondentes, $\gamma_{jk} = \pi - \theta_{jk}$, obtemos:
+% \[ \int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA + 3\pi - \sum_{k=1}^{3} \gamma_{jk} = 2\pi.\]
+
+% Assim,
+% \[\int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA - \sum_{k=1}^{3} \gamma_{jk} = -\pi. \]
+
+% Somando esta equação sobre todos os $F$ triângulos da partição:
+% \[ \sum_{j=1}^{F} \int_{\partial T_j} k_g(s) \, ds + \sum_{j=1}^{F} \iint_{T_j} K \, dA - \sum_{j=1}^{F} \sum_{k=1}^{3} \gamma_{jk} = -\pi F. \]
+
+% Analisemos os três termos do lado esquerdo:
+% \begin{enumerate}
+%     \item \textbf{Integrais de Área:} A aditividade da integral dupla garante que $\sum_{j=1}^{F} \iint_{T_j} K \, dA = \iint_{R} K \, dA$.
+    
+%     \item \textbf{Integrais de Linha:} O conjunto de arestas da triangulação é particionado em arestas internas ($E_{int}$) e arestas de fronteira ($E_{ext} \subset \partial R$). Cada aresta interna é partilhada por exatamente dois triângulos adjacentes, os quais induzem orientações opostas sobre a aresta. Consequentemente, as integrais da curvatura geodésica $k_g$ ao longo das arestas internas cancelam-se na soma global. Restam apenas as integrais sobre as arestas que compõem $\partial R$:
+%     \[ \sum_{j=1}^{F} \int_{\partial T_j} k_g(s) \, ds = \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds. \]
+
+%     \item \textbf{Soma dos Ângulos Internos:} Particionamos os vértices em internos ($V_{int}$) e vértices na fronteira ($V_{ext}$). 
+%     A soma de todos os ângulos internos convergentes num vértice interno é exatamente $2\pi$. 
+%     Para um vértice $v_i \in \partial R$, a soma dos ângulos internos depende da regularidade da curva de fronteira naquele ponto. Se $v_i$ for um vértice de $\partial R$ com ângulo externo $\theta_i$, a soma dos ângulos internos dos triângulos incidentes em $v_i$ é $\pi - \theta_i$. Se $v_i$ for um ponto regular de $\partial R$ inserido apenas por conveniência da triangulação, o ângulo externo é $\theta = 0$, e a soma dos ângulos internos é $\pi$. 
+%     Assim, a soma global dos ângulos é:
+%     \[ \sum_{j=1}^{F} \sum_{k=1}^{3} \gamma_{jk} = 2\pi V_{int} + \pi V_{ext} - \sum_{i=1}^{m} \theta_i. \]
+% \end{enumerate}
+
+% Substituindo estas avaliações na soma global:
+% \[ \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds + \iint_{R} K \, dA - \left( 2\pi V_{int} + \pi V_{ext} - \sum_{i=1}^{m} \theta_i \right) = -\pi F. \]
+% Rearranjando os termos:
+% \[ \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=1}^{m} \theta_i = 2\pi V_{int} + \pi V_{ext} - \pi F. \]
+
+% Para reduzir o lado direito à Característica de Euler $\chi(R)$, evocamos as relações de Euler para a triangulação. Como cada face possui três arestas e as arestas internas são contadas duas vezes, temos $3F = 2E_{int} + E_{ext}$. Além disso, como a fronteira $\partial R$ é composta por curvas fechadas particionadas pelas arestas e vértices externos, $E_{ext} = V_{ext}$. Temos $E = E_{int} + E_{ext}$ e $V = V_{int} + V_{ext}$. Assim,
+% \begin{align*}
+%     2\pi V_{int} + \pi V_{ext} - \pi F &= \pi (2V_{int} + V_{ext}) - 2\pi F \\
+%     &= \pi (2V - V_{ext}) - 2\pi F \\
+%     &= \pi (2V - E_{ext}) - 2\pi F
+% \end{align*}
+
+% Substituindo $E_{ext} = 3F - 2E_{int} = 3F - 2(E - E_{ext})$, obtemos $E_{ext} = -3F + 2E$. Portanto,
+% \begin{align*}
+% 2\pi V_{int} + \pi V_{ext} - \pi F
+%   &= \pi \bigl(2V - (-3F + 2E)\bigr) - 2\pi F \\
+%   &= \pi (2V + 3F - 2E - F) \\
+%   &= \pi (2V - 2E + 2F) \\
+%   &= 2\pi \, \chi(R).
+% \end{align*}
+% O teorema está demonstrado.
+% \end{proof}
+
+% ---------------------------------------------------------
+% [FIGURA 4: Inserir aqui]
+% Descrição para a figura: Uma região R subdividida numa malha de triângulos, focando no cancelamento de orientações em arestas partilhadas e na soma de ângulos num vértice interno (totalizando 2\pi) e num vértice de fronteira (totalizando \pi - \theta_i).
+% ---------------------------------------------------------
+
+
+% Quando $S$ é uma superfície compacta sem fronteira, a formulação reduz-se ao seu caso mais célebre.
+
+% \begin{coro}[Superfícies Compactas]\index{Superfície Compacta!Curvatura Total}
+% Se $S$ é uma superfície regular, orientável e compacta sem fronteira ($\partial S = \emptyset$), a curvatura total é dada por:
+% \[ \iint_{S} K \, dA = 2\pi \chi(S). \]
+% \end{coro}
+
+Sendo o lado direito um invariante topológico (dado por $2-2g$, onde $g$ é o género da superfície), deformações isométricas ou não-isométricas na métrica da superfície não alteram a integral da curvatura gaussiana. 
+
+\begin{coro}[Triângulos Geodésicos]\index{Triângulo Geodésico}
+Seja $T \subset S$ um triângulo geodésico (uma região simples, $\chi=1$, limitada por três arcos de geodésicas, $k_g=0$). Se $\gamma_1, \gamma_2, \gamma_3$ são os ângulos internos de $T$, então:
+\[ \sum_{i=1}^{3} \gamma_i = \pi + \iint_{T} K \, dA. \]
+\end{coro}
+
+\begin{proof}
+Pelo Teorema de Gauss-Bonnet, sendo $k_g \equiv 0$ e $\chi(T)=1$, temos $\iint_T K \, dA + \sum_{i=1}^3 \theta_i = 2\pi$. Como os ângulos externos relacionam-se aos internos por $\theta_i = \pi - \gamma_i$, a substituição imediata gera $\iint_T K \, dA + 3\pi - \sum \gamma_i = 2\pi$, resultando na tese.
+\end{proof}
+
+Este corolário estabelece uma ponte quantitativa direta entre curvatura e o comportamento dos triângulos nas três geometrias canónicas de curvatura constante:
+
+\begin{exem}[As Três Geometrias Clássicas]
+\begin{itemize} Considere os seguintes casos:
+    \item \textbf{Plano ($K \equiv 0$):} A integral de $K$ anula-se. A relação reduz-se ao axioma clássico $\sum \gamma_i = \pi$.
+    \item \textbf{Esfera de Raio $r$ ($K \equiv 1/r^2 > 0$):} A integral é estritamente positiva, resultando na geometria elíptica onde a soma dos ângulos excede $\pi$:
+    \[ \sum_{i=1}^{3} \gamma_i = \pi + \frac{A(T)}{r^2} > \pi. \]
+    \item \textbf{Plano Hiperbólico/Pseudo-Esfera ($K \equiv -1/r^2 < 0$):} A integral é estritamente negativa, gerando a geometria de Lobachevsky-Bolyai onde a soma dos ângulos é estritamente menor que $\pi$:
+    \[ \sum_{i=1}^{3} \gamma_i = \pi - \frac{A(T)}{r^2} < \pi. \]
+    Note-se que, neste caso, a área de qualquer triângulo geodésico é superiormente limitada, uma vez que $A(T) = r^2 (\pi - \sum \gamma_i) < \pi r^2$.
+\end{itemize}
+\end{exem}
+
+% ---------------------------------------------------------
+% [FIGURA 5: Inserir aqui]
+% Descrição para a figura: Três triângulos geodésicos desenhados, da esquerda para a direita, numa sela (K<0), num plano (K=0) e numa esfera (K>0), ilustrando o "inchamento" ou "emagrecimento" das arestas e o reflexo direto na soma dos ângulos internos.
+% ---------------------------------------------------------
+
+% \section{O Teorema de Gauss-Bonnet Global}
+
+% Munidos do Teorema de Gauss-Bonnet Local e do conceito de Característica de Euler, estamos em posição de generalizar o resultado para uma região regular arbitrária $R \subset S$. 
+
+% A fronteira $\partial R$ é formada por uma união de curvas regulares por partes, simples e fechadas, denotadas por $C_1, \dots, C_p$. Orientamos cada $C_l$ positivamente em relação a $R$ (o vetor normal tangente aponta para o interior da região).
+
+% % ---------------------------------------------------------
+% % [FIGURA 4: Inserir aqui]
+% % Descrição para a figura: Uma região regular R subdividida em uma malha de triângulos geodésicos. Destacar dois triângulos adjacentes T_j e T_k. Desenhar o vetor tangente na aresta comum E_{jk}, mostrando que a orientação induzida por T_j aponta num sentido e a induzida por T_k aponta no sentido estritamente oposto. 
+% % ---------------------------------------------------------
+
+% \begin{teo}[Gauss-Bonnet Global]\index{Teorema!de Gauss-Bonnet Global}
+% Seja $R \subset S$ uma região regular e orientada, com $\partial R = C_1 \cup \dots \cup C_p$. Sejam $\theta_1, \dots, \theta_m$ o conjunto de todos os ângulos externos dos vértices em $\partial R$. Então:
+% \[ \sum_{l=1}^{p} \int_{C_l} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=1}^{m} \theta_i = 2\pi \chi(R). \]
+% \end{teo}
+
+% \begin{proof}
+% Consideremos uma triangulação $\mathcal{T}$ de $R$ suficientemente refinada para que cada triângulo $T_j \in \mathcal{T}$ esteja inteiramente contido no domínio de uma única parametrização ortogonal. Sejam $F$ o número de faces, $E$ o número de arestas e $V$ o número de vértices desta triangulação. Sabemos que $\chi(R) = F - E + V$.
+
+% Aplicamos o Teorema de Gauss-Bonnet Local a cada triângulo $T_j$ (que é uma região simples, $\chi(T_j)=1$):
+% \[ \int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA + \sum_{k=1}^{3} \theta_{jk} = 2\pi, \]
+% onde $\theta_{jk}$ são os ângulos externos do triângulo $T_j$. Somando esta equação sobre todos os $F$ triângulos, obtemos:
+% \[ \sum_{j=1}^{F} \int_{\partial T_j} k_g(s) \, ds + \sum_{j=1}^{F} \iint_{T_j} K \, dA + \sum_{j=1}^{F}\sum_{k=1}^{3} \theta_{jk} = 2\pi F. \]
+
+% Analisemos os três termos da soma global:
+% \begin{enumerate}
+%     \item \textbf{Curvatura Gaussiana:} A soma das integrais de área sobre cada face $T_j$ reconstitui exatamente a integral sobre toda a região $R$:
+%     \[ \sum_{j=1}^{F} \iint_{T_j} K \, dA = \iint_{R} K \, dA. \]
+    
+%     \item \textbf{Curvatura Geodésica:} As arestas da triangulação dividem-se em internas ($E_i$) e externas ($E_e \subset \partial R$). Cada aresta interna é compartilhada por exatamente dois triângulos adjacentes. Como a orientação positiva de cada triângulo induz orientações opostas na aresta comum, as integrais de linha da curvatura geodésica $k_g$ ao longo das arestas internas cancelam-se mutuamente. Sobram apenas as integrais sobre as arestas externas, que compõem $\partial R$:
+%     \[ \sum_{j=1}^{F} \int_{\partial T_j} k_g(s) \, ds = \sum_{l=1}^{p} \int_{C_l} k_g(s) \, ds. \]
+
+%     \item \textbf{Soma dos Ângulos:} Em vez de trabalhar com os ângulos externos $\theta_{jk}$, utilizaremos os ângulos internos $\phi_{jk} = \pi - \theta_{jk}$. A soma para todos os triângulos é:
+%     \[ \sum_{j=1}^{F}\sum_{k=1}^{3} \theta_{jk} = 3\pi F - \sum_{j=1}^{F}\sum_{k=1}^{3} \phi_{jk}. \]
+%     Os vértices dividem-se em internos ($V_i$) e externos ($V_e$). A soma de todos os ângulos internos incidentes em um vértice interno forma um círculo completo ($2\pi$). Num vértice externo (pertencente a $\partial R$), a soma dos ângulos internos forma o ângulo interno total da região naquele ponto, que é $\pi - \theta_m$. Assim:
+%     \[ \sum_{j=1}^{F}\sum_{k=1}^{3} \phi_{jk} = 2\pi V_i + \pi V_e - \sum_{m} \theta_m. \]
+% \end{enumerate}
+
+% Substituindo estas três relações na soma global, obtemos:
+% \[ \sum_{l=1}^{p} \int_{C_l} k_g(s) \, ds + \iint_{R} K \, dA + 3\pi F - \left( 2\pi V_i + \pi V_e - \sum \theta_m \right) = 2\pi F. \]
+% Rearranjando os termos:
+% \[ \sum_{l=1}^{p} \int_{C_l} k_g(s) \, ds + \iint_{R} K \, dA + \sum \theta_m = \pi (2 V_i + V_e) - \pi F. \]
+
+% Para concluir, evocamos as relações combinatórias da triangulação: $3F = 2E_i + E_e$ (cada face tem 3 arestas, as internas são contadas duas vezes) e $E_e = V_e$ (a fronteira é um conjunto de curvas fechadas). Substituindo com cuidado algébrico, demonstramos que o lado direito simplifica para $2\pi(F - E + V)$, o que estabelece o resultado de que a integral totalimenta a topologia $2\pi\chi(R)$.
+% \end{proof}
+
+
+% %\section{Aplicações e Consequências Geométricas}
+
+% %A genialidade da fórmula de Gauss-Bonnet reside no fato de que o lado direito é um número puramente topológico, enquanto o lado esquerdo é estritamente geométrico. 
+
+% \begin{coro}[Superfícies Compactas]
+% Se $S$ é uma superfície regular e compacta (sem fronteira), então $\partial S = \emptyset$. A fórmula reduz-se a:
+% \[ \iint_{S} K \, dA = 2\pi \chi(S). \]
+% \end{coro}
+
+
+% Outra aplicação notável diz respeito aos polígonos geodésicos.
+
+% \begin{coro}[Triângulos Geodésicos]\index{Triângulo Geodésico}
+% Seja $T$ um triângulo simples em $S$ cujas três arestas são geodésicas. Sejam $\phi_1, \phi_2, \phi_3$ os ângulos internos de $T$. Então:
+% \[ \sum_{i=1}^{3} \phi_i = \pi + \iint_{T} K \, dA. \]
+% \end{coro}
+% \begin{proof}
+% Como as arestas são geodésicas, a curvatura geodésica $k_g \equiv 0$ em toda a fronteira. A Característica de Euler de um triângulo simples é $\chi(T) = 1$. Pelo Teorema de Gauss-Bonnet, temos $\iint_T K \, dA + \theta_1 + \theta_2 + \theta_3 = 2\pi$. Substituindo $\theta_i = \pi - \phi_i$, o resultado segue de forma imediata.
+% \end{proof}
+
+% ---------------------------------------------------------
+% [FIGURA 5: Inserir aqui]
+% Descrição para a figura: Três ilustrações de triângulos geodésicos lado a lado para contrastar com a geometria euclidiana. 
+% 1. Numa superfície de curvatura K > 0 (esfera), mostrando que a soma dos ângulos internos é estritamente maior que \pi.
+% 2. No plano (K = 0), a soma é exatamente \pi.
+% 3. Numa superfície de curvatura K < 0 (pseudo-esfera ou selim), mostrando os lados curvados "para dentro", onde a soma dos ângulos internos é estritamente menor que \pi.
+% ---------------------------------------------------------
+
+Por fim, a imposição de restrições de sinal à curvatura Gaussiana fornece informações da topologia da superfície e o comportamento de suas geodésicas.
+
+\begin{teo}[Restrições por Curvatura Negativa]
+Seja $S$ uma superfície regular tal que $K \le 0$ em toda a sua extensão. Então:
+\begin{enumerate}
+    \item Não existem geodésicas fechadas simples que formem a fronteira de uma região $R \subset S$ homeomorfa a um disco.
+    \item Se duas geodésicas distintas $\gamma_1$ e $\gamma_2$ se intersectam num ponto $p \in S$, elas não podem intersectar-se novamente para formar a fronteira de uma região $R$ homeomorfa a um disco.
+\end{enumerate}
+\end{teo}
+\begin{proof}
+\textbf{Parte 1:} Suponha, por absurdo, que exista tal geodésica $\gamma$ formando a fronteira de um disco topológico $R$ ($\chi(R)=1$). Como a fronteira é uma curva regular (sem vértices), $\sum \theta_i = 0$. Como $\gamma$ é geodésica, $\int_{\partial R} k_g ds = 0$. Pelo Teorema de Gauss-Bonnet, teríamos $\iint_R K dA = 2\pi(1) = 2\pi$. Contudo, a hipótese $K \le 0$ implica rigorosamente $\iint_R K dA \le 0$, o que é uma contradição.
+
+\textbf{Parte 2:} Suponha que duas geodésicas se intersectem em $p$ e $q$, delimitando uma região simples $R$ ("biângulo"). Nesta região, $\chi(R) = 1$. Os vértices são apenas $p$ e $q$, formando ângulos externos $\theta_1, \theta_2$. Como as arestas são geodésicas, a integral de $k_g$ anula-se. Gauss-Bonnet dita que $\iint_R K dA + \theta_1 + \theta_2 = 2\pi$. Como $K \le 0$, deduzimos que $\theta_1 + \theta_2 \ge 2\pi$. No entanto, em vértices regulares formados pela interseção de curvas distintas, os ângulos internos $\phi_1, \phi_2$ são estritamente positivos, implicando que os ângulos externos $\theta_i = \pi - \phi_i$ são estritamente menores que $\pi$. A soma de dois números estritamente menores que $\pi$ não pode ser maior ou igual a $2\pi$. Chegamos novamente a uma contradição.
+\end{proof}
+
+% ---------------------------------------------------------
+% [FIGURA 3: Inserir aqui]
+% Descrição para a figura: Uma composição com duas imagens lado a lado. 
+% Na esquerda: A projeção central de um poliedro convexo simples (como um cubo) sobre a esfera S^2, evidenciando as faces, arestas e vértices curvos resultantes, com a anotação V=8, A=12, F=6 e \chi=2. 
+% Na direita: O esquema de planificação do Toro (um retângulo) dividido por uma diagonal em dois triângulos. As setas nos bordos do retângulo devem indicar a identificação (orientação para colagem). Mostrar como os 4 cantos do retângulo colapsam num único vértice (V=1) e as arestas do contorno e a diagonal colapsam em A=3, resultando em F=2 e \chi=0.
+% ---------------------------------------------------------

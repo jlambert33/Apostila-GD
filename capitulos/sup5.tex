@@ -1,0 +1,276 @@
+\chapter{Superfícies orientáveis}
+
+Esta aula é dedicada ao estudo da orientação de superfícies, um conceito que permite estabelecer uma coerência na escolha do vetor normal unitário $N$ ao longo de toda a superfície. Esta escolha, quando possível, será importante para o estudo das curvaturas.
+
+O plano tangente $T_p S$ de uma superfície em um ponto $p \in S$ é completamente determinado se for conhecido um vetor normal unitário.
+
+% \begin{defic}[Campo de vetores]\index{Campo de vetores}
+%     Dado uma superfície regular $S\subset \R^3$, um \textbf{campo de vetores} em $S$ é uma aplicação diferenciável $X:S\to \R^3$. Dizemos que $X$ é:
+%     \begin{itemize}
+%         \item \textbf{Tangente} a $S$ se $X(p)\in T_pS$ para todo $p\in S$;
+%         \item \textbf{Normal} a $S$ se $X(p)\cdot w = 0$ para todo $w\in T_p S$ e $p\in S$;
+%         \item \textbf{Unitário} se $\|X(p)\| = 1$ para todo $p\in S$.
+%     \end{itemize}
+% \end{defic}
+
+\begin{defic}[Campo de vetores]\index{Campo de vetores}
+    Dada uma superfície regular $S\subset \mathbb{R}^3$, um \textbf{campo de vetores} em $S$ é uma aplicação $X:S\to \mathbb{R}^3$ que associa a cada ponto $p \in S$ um vetor $X(p) \in \mathbb{R}^3$. Dizemos que $X$ é \textbf{diferenciável}\index{Campo de vetores!diferenciável} se as suas funções coordenadas em relação à base canônica de $\mathbb{R}^3$, digamos $X(p) = (x_1(p), x_2(p), x_3(p))$, forem funções diferenciáveis $x_i:S\to \R$.
+    
+    Além disso, dizemos que $X$ é:
+    \begin{itemize}
+        \item \textbf{Tangente}\index{Campo de vetores!tangente} a $S$ se $X(p)\in T_pS$ para todo $p\in S$;
+        \item \textbf{Normal}\index{Campo de vetores!normais} a $S$ se $X(p)\cdot w = 0$ para todo $w\in T_p S$ e $p\in S$;
+        \item \textbf{Unitário}\index{Campo de vetores!unitário} se $\|X(p)\| = 1$ para todo $p\in S$.
+    \end{itemize}
+\end{defic}
+
+% \begin{obs}
+%     Salvo menção explícita em contrário, assumiremos daqui em diante que todos os campos de vetores tratados neste texto são diferenciáveis.
+%     %Assim, a omissão do adjetivo não relaxa a regularidade dos objetos: as expressões "campo de vetores" e "superfície" significam estritamente "campo de vetores diferenciável" e "superfície regular".
+% \end{obs}
+
+%A definição acima possui natureza extrínseca, avaliando o campo em relação ao espaço ambiente. Para o desenvolvimento do cálculo intrínseco sobre a superfície, precisamos garantir que a diferenciabilidade de um campo tangente possa ser lida estritamente nas cartas locais.
+
+Dada uma parametrização regular $\sigma: U \rightarrow W$ ao redor de $p \in S$, definimos o campo de vetores  normal unitário associado à $\sigma$, $N_{\sigma}: U \rightarrow \mathbb{R}^3$, por:
+$$N_{\sigma} = \frac{\sigma_u \times \sigma_v}{\|\sigma_u \times \sigma_v\|}.$$
+
+Sempre que for conveniente, podemos escrever $N_{\sigma}: \sigma(U) \rightarrow \mathbb{R}^3$ e $N_\sigma(p)=N_\sigma(u,v)$, com $p=\sigma(u,v)$.
+
+Como os vetores $\sigma_u$ e $\sigma_v$ são linearmente independentes (LI), o produto vetorial $\sigma_u \times \sigma_v$ é não nulo. Embora o plano tangente $T_p S$ seja independente da escolha de parametrização regular, o campo de vetores normal unitário $N_{\sigma}$ depende deste.
+Se $\tilde{\sigma}: \tilde{U} \rightarrow \mathbb{R}^3$ é uma outra parametrização regular para a superfície, e $\Phi = \sigma^{-1} \circ \tilde{\sigma}$ é a mudança de parâmetros, o produto vetorial está relacionado ao determinante Jacobiano de $\Phi$ pela relação: $$\tilde{\sigma}_{\tilde{u}} \times \tilde{\sigma}_{\tilde{v}} = \det(J(\Phi))\sigma_u \times \sigma_v.$$
+
+Portanto, o campo de vetores normal associado a $\tilde{\sigma}$ é 
+\begin{align*}
+N_{\tilde{\sigma}} &= \frac{\det(J(\Phi))}{|\det(J(\Phi))|}  N_{\sigma} = \pm N_{\sigma}.
+\end{align*}
+
+\begin{defic}[Superfície orientável]\index{Superfície!orientável} Uma superfície $S$ é dita \textbf{orientável} se existe um atlas $\mathcal{A}$ para $S$ tal que todos as aplicações de mudança de parâmetros $\Phi$ entre quaisquer duas parametrizações regulares neste atlas têm determinante jacobiano positivo, ou seja, $\det(J(\Phi)) > 0$. %A escolha de tal atlas é chamada de \textbf{orientação} e 
+Neste caso, a superfície se diz \textbf{orientada}.
+
+Se não existe um atlas com esta propriedade, dizemos que a superfície é \textbf{não-orientável}\index{Superfície!não-orientável}.
+\end{defic}
+
+\begin{exem}
+Uma superfície definida como o gráfico de uma função diferenciável é uma superfície orientável, pois seu atlas contém apenas uma parametrização.
+\end{exem}
+
+\begin{prop} Uma superfície regular $S$ é orientável se, e somente se, existe um campo de vetores diferenciável normal unitário $N: S \rightarrow \mathbb{R}^3$ em $S$. %Isto é, é possível fazer uma escolha suave do vetor normal unitário em cada ponto de $S$.
+\end{prop}
+\begin{proof} 
+Suponha que $S$ seja orientável. Tomamos um atlas $\mathcal{A}$ que satisfaz a condição de orientabilidade, ou seja, $\det(J(\Phi)) > 0$ para todas as aplicações de mudança de parâmetros $\Phi$. Isso garante que $N_{\tilde{\sigma}} = N_{\sigma}$ na interseção. Para cada $p\in S$, tome $\sigma$ uma parametrização regular ao redor de $p=\sigma(u,v)$. Defina o campo de vetores $N:S\to \R^3$ por $N(p)=N_\sigma(u,v)$. Este campo de vetores é diferenciável, normal, unitário e está bem definido na interseção de duas parametrizações.
+
+Suponha que $N:S\to \R^3$ seja um campo de vetores diferenciável normal unitário, e seja $\mathcal{A}$ um atlas com vizinhanças coordenadas conexas cobrindo $S$. Dada uma parametrização $\sigma:U\to W\subset S$, com $W$ conexo, temos que no ponto $p=\sigma(u,v)$,
+$$
+N_\sigma(u,v) = \pm N(p).
+$$
+
+Defina $f:W\to \R$ por $f(p)=N(p)\cdot N_\sigma(u,v)=\pm 1$. Como $f$ é continua e $W$ conexo, a função $f$ é constante. Se $f\equiv -1$, substituímos $\sigma$ no atlas $\mathcal{A}$ pela parametrização $\tilde{\sigma}(u,v)=\sigma(v,u)$ onde os parâmetros $u$ e $v$ são trocados.
+
+Fazendo isso para todas as parametrizações, teremos que a mudança de parâmetros entre duas parametrizações quaisquer tem determinante jacobiano positivo.
+% A prova desta proposição envolve tomar um atlas cujos mapas de transição têm determinante Jacobiano positivo. Assim, o campo normal $N_{\sigma}$ definido por um patch será igual ao campo normal $N_{\tilde{\sigma}}$ na intersecção, garantindo que a escolha do normal seja suave em toda a superfície.
+\end{proof}
+
+\begin{defic}[Orientação]\index{Orientação} Dada uma superfície regular $S$, uma \textbf{orientação} de $S$ é a escolha de um campo de vetores normal unitário $N: S \rightarrow \mathbb{R}^3$.
+\end{defic} 
+
+\begin{exem} A esfera $S$ de raio $r>0$ centrada na origem é orientável. Dado $p\in S$, o vetor posição $p$ é normal ao plano tangente $T_p S_r$ e podemos definir o campo de vetores normal unitário $N:S\to \R^3$ por
+\begin{equation*}
+    N(p) = \frac{1}{r}p.
+\end{equation*}
+A outra orientação da esfera é a aplicação $\tilde{N}:S\to \R^3$ da forma
+\begin{equation*}
+    \tilde N(p) = -\frac{1}{r}p.
+\end{equation*}
+\end{exem}
+
+A não orientabilidade é comprovada pela impossibilidade de se definir um campo de vetores normal unitário $N$ contínuo (ou diferenciável) em toda a superfície.
+
+\begin{exem}[Faixa de Möbius]\index{Faixa de Möbius}
+% A Faixa de Möbius é construída ao considerarmos um segmento de reta $l$ de comprimento 1, que gira ao redor de seu ponto médio $p$ enquanto $p$ se move em um círculo $C$. O segmento $l$ executa uma rotação de $180^\circ$ (meia-volta) sobre seu ponto médio no momento em que $p$ completa uma volta em $C$.
+A Faixa de Möbius é um exemplo de uma superfície não-orientável. Geometricamente, a Faixa de Möbius é obtida pela rotação de um segmento de reta de comprimento 1 em torno de seu ponto médio $p$, enquanto $p$ se move ao longo de um círculo. O segmento faz uma meia-volta ($180^\circ$) sobre seu ponto médio quando $p$ completa uma volta no círculo.
+
+\begin{center}
+    \begin{tikzpicture}
+\begin{axis}[
+    hide axis,
+    view={40}{40}
+]
+\addplot3 [
+    surf,
+    % --- REMOVA AS OPÇÕES DE GRADIENTE ---
+    % shader=faceted interp,
+    % point meta=x,
+    % colormap/greenyellow,
+    % --- OPÇÕES CORRIGIDAS PARA COR SÓLIDA ---
+    fill=gray,              % Define a cor de preenchimento
+    faceted color=gray,    % FORÇA a cor das linhas da malha para 
+    fill opacity=0.5, % Opacidade para um visual melhor (opcional)preto
+    % -----------------------------------------
+    samples=40,
+    samples y=5,
+    z buffer=sort,
+    domain=0:360,
+    y domain=-0.5:0.5
+] (
+    {(1+0.5*y*cos(x/2)))*cos(x)},
+    {(1+0.5*y*cos(x/2)))*sin(x)},
+    {0.5*y*sin(x/2)});
+
+\addplot3 [
+    samples=50,
+    domain=-145:180, % The domain needs to be adjusted manually, depending on the camera angle, unfortunately
+    samples y=0,
+    thick
+] (
+    {cos(x)},
+    {sin(x)},
+    {0});
+\addplot3 [
+    samples=10,
+    domain=180:215, % The domain needs to be adjusted manually, depending on the camera angle, unfortunately
+    samples y=0,
+    thick, dashed
+] (
+    {cos(x)},
+    {sin(x)},
+    {0});
+\addplot3 [
+    samples=2,
+    domain=0:0.25, % The domain needs to be adjusted manually, depending on the camera angle, unfortunately
+    samples y=0,
+    thick, red
+] (
+    {-1},
+    {0},
+    {x});
+\addplot3 [
+    samples=2,
+    domain=-0.25:0, % The domain needs to be adjusted manually, depending on the camera angle, unfortunately
+    samples y=0,
+    thick, red, dashed
+] (
+    {-1},
+    {0},
+    {x});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Para construir a parametrização, assumimos a seguinte configuração inicial:
+\begin{itemize} \item O círculo $C$ está contido no plano $xy$ e é dado por $x^2 + y^2 = 1$. \item O segmento de reta $l$ tem comprimento 1 e é, inicialmente, paralelo ao eixo $z$. \item O ponto médio $p$ do segmento $l$ começa na posição $(1, 0, 0)$. \end{itemize}
+
+O parâmetro $\theta$ representa a rotação angular do ponto médio $p$ ao redor do eixo $z$. O parâmetro $t$ representa a posição ao longo do segmento $l$, com $t \in (-1/2, 1/2)$, onde $t=0$ corresponde ao ponto médio $p$.
+Quando $p$ rotaciona por um ângulo $\theta$ no plano $xy$, ele se move para a posição $(\cos \theta, \sen \theta, 0)$. O segmento de reta $l$ sofre, simultaneamente, uma rotação de $\theta/2$ sobre $p$, no plano que contém $p$ e é perpendicular ao plano $xy$ (ou seja, paralelo ao eixo $z$).
+Um ponto no segmento de reta, que estaria na posição $(1, 0, t)$ se não houvesse rotação, é mapeado para $\sigma(t, \theta)$. As coordenadas deste ponto são dadas por:
+$$ \sigma(t, \theta) = \left(\left(1 - t \sen \frac{\theta}{2}\right) \cos \theta, \left(1 - t \sen \frac{\theta}{2}\right) \sen \theta, t \cos \frac{\theta}{2}\right) $$
+O domínio $U$ para esta parametrização é: 
+$$
+U=(-1/2, 1/2)\times(0, 2\pi).
+$$
+%$$U = \left\{(t, \theta) \in \mathbb{R}^2 \mid -\frac{1}{2} < t < \frac{1}{2}, 0 < \theta < 2\pi\right\}$$
+
+
+% Uma parametrização possível é dada por:
+% $$\sigma(t, \theta) = \left(\left(1-t \sen \frac{\theta}{2}\right) \cos \theta, \left(1-t \sen \frac{\theta}{2}\right) \sen \theta, t \cos \frac{\theta}{2}\right),$$
+% onde $t \in (-1/2, 1/2)$ e $\theta \in (0, 2\pi)$.
+
+%A não orientabilidade é evidenciada pela impossibilidade de se definir um campo normal unitário $N$ suave em toda a superfície. Se tentarmos seguir o vetor normal ao longo de um caminho fechado no círculo mediano ($t=0$), ele retorna ao ponto de partida com o sinal oposto, ou seja, $N(\theta)$ e $N(\theta + 2\pi)$ seriam opostos. Como o limite do vetor normal $N_{\sigma}$ quando $\theta \downarrow 0$ é $(-1, 0, 0)$ e o limite quando $\theta \uparrow 2\pi$ é $(1, 0, 0)$ (no ponto $\sigma(0, 0)$), e estes são diferentes, o mapa normal $N$ não pode ser contínuo globalmente. 
+
+Calculando o campo normal $N_\sigma$ nos pontos onde $t=0$, ou seja, $\sigma(0, \theta) = (\cos \theta, \sen \theta, 0)$, temos: 
+$$\sigma_t \times \sigma_\theta = \left( -\cos \theta \cos \frac{\theta}{2}, -\sen \theta \cos \frac{\theta}{2}, -\sen \frac{\theta}{2} \right).$$
+
+O vetor normal unitário $N_\sigma$ é suave no domínio $(0, 2\pi)$. Se a superfície fosse orientável, $N$ deveria ser suave e bem definido no ponto $\sigma(0, 0) = \sigma(0, 2\pi)$.
+Tomando o limite de $\theta$ para $0$ pela direita: 
+$$\lim_{\theta \to 0^+} N_{\sigma} = (-1, 0, 0).$$
+
+Por outro lado, o limite de $\theta$ para $2\pi$ pela esquerda: 
+$$\lim_{\theta \to 2\pi^-} N_{\sigma} = (1, 0, 0).$$
+
+Como o limite do vetor normal difere no ponto de junção, a aplicação normal $N$ não pode ser contínua globalmente em $S$.
+
+Clique no link abaixo para visualizar o vetor normal da faixa de Möbius ao longo de sua curva central. Note que, ao percorrer a faixa, o vetor retorna ao ponto inicial apontando na direção oposta.
+
+\geogebra{https://www.geogebra.org/m/ecqhub97}{Faixa de Möbius.}
+
+\end{exem}
+% \subsection{Orientação e Ângulos Orientados}
+% Se $S$ é uma superfície orientada (com uma escolha suave de vetor normal $N$), podemos determinar o sentido positivo de rotação no plano tangente $T_p S$. A escolha de $N$ nos permite distinguir os dois ``lados'' de $T_p S$.
+
+% A orientação positiva (ou sentido anti-horário) em $T_p S$ é definida pela regra da mão direita: uma rotação nesse sentido faria um parafuso de rosca direita avançar na direção do vetor normal $N$ escolhido. Se observarmos $T_p S$ a partir do lado positivo (a direção para onde $N$ aponta), a rotação positiva será vista como anti-horária no sentido usual.
+
+% \begin{defic} Seja $S$ uma superfície orientada com normal $N$. Dados vetores não nulos $v, w \in T_p S$, o ângulo orientado (denotado $\widehat{vw}$) entre $v$ e $w$ é o ângulo pelo qual $v$ deve ser rotacionado no sentido positivo para que o vetor resultante seja um múltiplo escalar positivo de $w$. \end{defic}
+% \noindent Note que o ângulo orientado é determinado a menos de um múltiplo inteiro de $2\pi$. Além disso, a troca do vetor normal $N$ por $-N$ altera o sinal do ângulo orientado, ou seja, $\widehat{wv} = -\widehat{vw}$.
+
+\begin{prop}
+    Dada função $f:V\subset\R^3\to \R$ suave e $c$ valor regular, a superfície de nível $S=f^{-1}(c)$ é orientável\index{Superfície!de nível}.
+\end{prop}
+\begin{proof}
+    Vejamos que $\nabla f:S\to \R^3$ é um campo de vetores normal de $S$.
+    Seja $p\in S$ e $w\in T_pS$. Considere $\gamma$ uma curva em $S$ tal que $\gamma(0)=p$ e $\gamma'(0)=w$. Como $f\circ\gamma(t) = c$, temos que a derivada desta equação é
+    \begin{equation*}
+        \nabla f(p) \cdot w = \nabla f(\gamma(0)) \cdot \gamma'(0) = (f\circ \gamma)'(0) = 0.
+    \end{equation*}
+    
+    Isso implica que $\nabla f(p)$ é ortogonal ao plano tangente $T_pS$.
+    Definimos o campo de vetores diferenciável normal unitário $N: S \to \mathbb{R}^3$ como:
+    $$N(p) = \frac{\nabla f(p)}{\|\nabla f(p)\|}.$$
+    
+    Como $c$ é um valor regular, $\|\nabla f(p)\| > 0$ em todos os pontos $p \in S$. Portanto, a divisão é bem definida e $N$ é um campo normal unitário diferenciável, provando que $S$ é orientável.
+\end{proof}
+
+\begin{prop}
+Seja $S$ uma superfície conexa e orientável. Então, $S$ possui exatamente duas orientações.
+\end{prop}
+\begin{proof}
+Suponhamos que $N_1: S \to \mathbb{R}^3$ e $N_2: S \to \mathbb{R}^3$ sejam duas escolhas de campos de vetores normais unitários para $S$.
+Em qualquer ponto $p \in S$, tanto $N_1(p)$ quanto $N_2(p)$ são vetores unitários ortogonais ao plano tangente $T_p S$. O vetor normal unitário em um ponto é definido de forma única, a menos do sinal. Portanto, para cada $p \in S$, devemos ter: 
+$$N_2(p) = \lambda(p) N_1(p),$$
+onde $\lambda(p) = N_2(p) \cdot N_1(p) = \pm 1$ é uma função contínua em $S$.
+Como a superfície $S$ é {conexa}, a função $\lambda$ é constante.
+
+Se $\lambda(p) = 1$ para todo $p \in S$, então $N_2(p) = N_1(p)$. As duas orientações são idênticas. 
+
+Se $\lambda(p) = -1$ para todo $p \in S$, então $N_2(p) = -N_1(p)$. As duas orientações são opostas.
+
+Assim, $S$ possui a orientação $N$ e a orientação $-N$.
+\end{proof}
+
+O seguinte teorema é o análogo ao Teorema da Curva de Jordan para Superfícies regulares.
+
+\begin{teo}[\emph{Topologia}]%[Análogo ao Teorema da Curva de Jordan para Superfícies]
+\label{thm:separacao_espaco}
+Seja $S \subset \mathbb{R}^3$ uma superfície regular compacta e conexa. Então, o seu complementar, $\mathbb{R}^3 - S$, decompõe-se em exatamente dois conjuntos abertos e conexos:
+\begin{enumerate}
+    \item Uma componente limitada, chamada de \textbf{interior} de $S$.
+    \item Uma componente não limitada, chamada de \textbf{exterior} de $S$.
+\end{enumerate}
+\end{teo}
+
+Este é um resultado topológico profundo e não trivial, cuja demonstração está além do escopo de nosso texto. 
+%Ele generaliza a ideia de que uma curva fechada simples no plano o divide em uma parte ``de dentro'' e uma parte ``de fora''.
+
+\begin{coro}
+\label{cor:orientabilidade}
+Toda superfície regular compacta\index{Superfície!compacta} em $\mathbb{R}^3$ é orientável.
+\end{coro}
+
+\begin{proof}
+A orientabilidade de uma superfície $S$ equivale à existência de um campo de vetores normal unitário sobre $S$.
+
+Pelo Teorema~\ref{thm:separacao_espaco}, uma componente conexa da superfície compacta $S$ separa o $\mathbb{R}^3$ em um interior e um exterior. Isso nos permite fazer uma escolha  para a direção do campo de vetores normal unitário nesta componente conexa. Para cada ponto ${p} \in S$, podemos definir o vetor normal unitário ${N}({p})$ como aquele que aponta para o exterior de $S$.
+
+%Esta escolha define um campo ${N}: S \to \mathbb{R}^3$ que é contínuo e nunca se anula. Portanto, a superfície $S$ é orientável.
+%De fato, é essa construção que fundamenta a noção de "vetor normal exterior" utilizada em cursos de cálculo para a aplicação de teoremas como o de Gauss.
+
+Esta escolha define um campo de vetores normal unitário $N: S \to \mathbb{R}^3$ que é contínuo. Como em uma superfície regular qualquer campo normal unitário contínuo é localmente um múltiplo constante de $\pm \frac{\sigma_u \times \sigma_v}{\|\sigma_u \times \sigma_v\|}$, o campo $N$ é necessariamente diferenciável. Portanto, a superfície $S$ é orientável.
+\end{proof}
+
+\section{Exercícios}
+
+\begin{exer}
+Seja $S$ uma superfície regular descrita como o gráfico de uma função suave $f(x,y)$ definida em um aberto $U \subset \R^2$. Escreva explicitamente um campo de vetores normal unitário $N$ para $S$.
+\end{exer}
+
+\begin{exer}
+Prove que o hiperboloide de uma folha $x^2+y^2-z^2=1$ é uma superfície orientável, exibindo a expressão do campo de vetores normal unitário $N: S \to \R^3$.
+\end{exer}

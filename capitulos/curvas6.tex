@@ -1,0 +1,243 @@
+\chapter{Laboratório de Geometria Computacional de Curvas}
+
+Este laboratório aborda a transição da teoria analítica local e global de curvas para o ambiente de computação algébrica. A ferramenta adotada é o SageMath, um Sistema de Álgebra Computacional (CAS) que preserva a exatidão estrutural dos objetos matemáticos, contrastando com a aritmética de ponto flutuante de linguagens de programação puras. 
+
+
+\section{Introdução ao SageMath}
+
+O SageMath é um Sistema de Álgebra Computacional (CAS - \textit{Computer Algebra System}) de código aberto, fundamentado na linguagem de programação Python. O seu desenvolvimento tem como objetivo central fornecer uma alternativa livre, viável e rigorosa aos sistemas proprietários de computação matemática, como Magma, Maple, Mathematica e MATLAB.
+
+\subsection{Arquitetura e Vantagens}
+A arquitetura do SageMath diferencia-se pela integração de dezenas de pacotes matemáticos especializados (incluindo Maxima para cálculo simbólico, PARI/GP para teoria dos números e SciPy para métodos numéricos) sob uma interface unificada. Em vez de reescrever algoritmos já consolidados, o sistema atua como uma camada superior que orquestra essas ferramentas usando a sintaxe do Python.
+
+Para a Geometria Diferencial, a principal vantagem do SageMath reside na sua capacidade de operar nativamente no Anel Simbólico (\textit{Symbolic Ring} - SR). Diferentemente do cálculo numérico padrão sujeito a erros de truncamento em ponto flutuante, a computação simbólica permite a derivação e integração exatas de campos vetoriais, a extração analítica do triedro de Frenet-Serret e a simplificação de tensores métricos, preservando a exatidão estrutural dos objetos matemáticos.
+
+\subsection{Ambientes de Execução: Online, Offline e Jupyter}
+
+O SageMath oferece grande flexibilidade nos seus métodos de implantação, permitindo que o discente escolha a interface mais adequada à complexidade do projeto.
+
+\begin{itemize}
+    \item \textbf{Execução Local (Offline):} O sistema pode ser instalado nativamente em distribuições Linux, ou via gerenciadores de pacotes como o \texttt{conda} (miniforge) em sistemas Windows e macOS. A execução local oferece máxima performance computacional, ideal para integrações numéricas extensas.
+    
+    \item \textbf{Jupyter Notebook:} Seja na instalação local ou em servidores remotos, a interface primária de interação com o SageMath é o Jupyter Notebook. Este ambiente permite a mescla de células de código executável com células de texto formatadas em Markdown e \LaTeX. É a ferramenta padrão para a entrega dos relatórios deste laboratório, pois permite justificar as passagens analíticas imediatamente antes da sua execução algorítmica.
+    
+    \item \textbf{Execução em Nuvem (Online):}
+    \begin{itemize}
+        \item \textbf{CoCalc (Collaborative Calculation):} Plataforma web completa desenvolvida pelos criadores do SageMath. Oferece terminais, Jupyter Notebooks e edição colaborativa em tempo real sem necessidade de instalação.
+        \item \textbf{SageMathCell:} Uma interface web leve e de execução única (\url{https://sagecell.sagemath.org/}), ideal para testar rotinas curtas, calcular derivadas específicas ou gerar visualizações rápidas diretamente do navegador.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Bibliografia Recomendada para Computação Matemática}
+
+Para discentes que desejem aprofundar-se nos fundamentos da linguagem Python e nas capacidades algébricas do SageMath, recomenda-se a seguinte literatura estrutural:
+
+\begin{itemize}
+    \item \textbf{Leon, Marcelo e Ricardo, \textit{Elementos de Computação Matemática com SageMath} \cite{leon_sage}.} Uma excelente referência em português que aborda a sintaxe do SageMath com foco direto em aplicações matemáticas e algoritmos algébricos.
+    \item \textbf{Zimmermann, P., et al., \textit{Computational Mathematics with SageMath} \cite{zimmermann2018}.} Uma referência completa e gratuita desenvolvida pelos mantenedores do sistema. Cobre desde a sintaxe elementar até aplicações avançadas em álgebra linear, cálculo diferencial e combinatória.
+    \item \textbf{Langtangen, H. P., \textit{A Primer on Scientific Programming with Python} \cite{langtangen2016}.} Essencial para compreender a transição entre o raciocínio matemático puro e a implementação de algoritmos de integração e visualização numérica em Python.
+    \item \textbf{Documentação Oficial do SageMath \cite{sagedoc}.} O manual de referência do sistema. Para a disciplina, as seções \textit{"Symbolic Calculus"} e \textit{"3D Graphics"} contêm os descritores completos das classes e métodos empregados ao longo dos projetos computacionais.
+\end{itemize}
+
+\section{Sintaxe Essencial e Métodos Computacionais}
+
+O SageMath é orientado a objetos, o que significa que as operações algébricas e geométricas são frequentemente invocadas como métodos atrelados aos próprios objetos (vetores, matrizes, expressões), utilizando a notação de ponto (\texttt{objeto.metodo()}). A seguir, detalham-se as estruturas funcionais necessárias para a modelagem geométrica, organizadas da base algébrica até à integração numérica.
+
+\subsection{O Anel Simbólico e a Computação Simbólica}
+A diferença fundamental entre uma linguagem de programação de uso geral e um Sistema de Álgebra Computacional reside na manipulação de expressões exatas. O Anel Simbólico (\textit{Symbolic Ring} - SR) permite a declaração de variáveis independentes através da função \texttt{var()}. Após a criação de uma expressão algébrica, a redução canônica (como a aplicação de identidades trigonométricas) é forçada pelo método \texttt{full\_simplify()}.
+
+\begin{lstlisting}[language=Python]
+sage: var('t, a, b')
+(t, a, b)
+sage: expr = (a*cos(t))^2 + (a*sin(t))^2
+sage: expr
+a^2*cos(t)^2 + a^2*sin(t)^2
+sage: expr.full_simplify()
+a^2
+\end{lstlisting}
+
+\subsection{Álgebra Linear Vetorial}
+Para curvas em $\R^n$, a classe \texttt{vector} é a estrutura basal. As operações de produto interno, produto vetorial (restrito ao $\R^3$) e a norma euclidiana são processadas, respectivamente, pelos métodos \texttt{dot\_product()}, \texttt{cross\_product()} e \texttt{norm()}.
+
+\begin{lstlisting}[language=Python]
+sage: var('t')
+sage: v = vector([1, t, t^2])
+sage: w = vector([-t, 1, 0])
+sage: v.dot_product(w)
+0
+sage: v.cross_product(w)
+(-t^2, -t^3, t^2 + 1)
+sage: v.norm()
+sqrt(t^4 + t^2 + 1)
+\end{lstlisting}
+
+\subsection{Quadratura e Integração}
+O cálculo de grandezas globais, como o comprimento de arco e a curvatura total, exige ferramentas de integração. O SageMath diferencia a integração simbólica exata da quadratura numérica aproximada. A função \texttt{integral()} busca uma primitiva analítica, enquanto \texttt{numerical\_integral()} aplica métodos numéricos de quadratura para integrais definidas.
+
+No exemplo abaixo, calcula-se o comprimento de arco da parábola $\gamma(t) = (t, t^2)$, cuja norma da velocidade é $\|\gamma'(t)\| = \sqrt{1+4t^2}$. A integração simbólica retorna a expressão exata contendo a função arco-seno hiperbólico, e a integração numérica fornece o valor do comprimento no intervalo $[0, 1]$.
+
+\begin{lstlisting}[language=Python]
+sage: var('t')
+(t)
+sage: f = sqrt(1 + 4*t^2)
+sage: integral(f, t)
+t*sqrt(t^2 + 1/4) + 1/4*arcsinh(2*t)
+sage: numerical_integral(f, 0, 1)
+(1.4789428575445974, 1.6419519106979402e-14)
+sage: valor = numerical_integral(f, 0, 1)[0]
+\end{lstlisting}
+
+\subsection{Integração de Sistemas de EDOs}
+A reconstrução de curvas a partir de suas equações intrínsecas exige a integração de sistemas de Equações Diferenciais Ordinárias. Como sistemas geométricos (como as Equações de Frenet-Serret) muitas vezes não possuem solução analítica fechada, utiliza-se o integrador numérico nativo do SageMath baseado no método de Runge-Kutta de quarta ordem, a função \texttt{desolve\_system\_rk4()}.
+
+O método recebe a lista de equações diferenciais, a lista de funções incógnitas, as condições iniciais (\texttt{ics} no formato $[t_0, x_0, y_0, \dots]$), a variável independente e o passo de integração.
+
+\begin{lstlisting}[language=Python]
+sage: var('t, x, y')
+(t, x, y)
+sage: dx = -y
+sage: dy = x
+sage: solucao = desolve_system_rk4([dx, dy], [x, y], ics=[0, 1, 0], ivar=t, end_points=2*pi, step=0.1)
+\end{lstlisting}
+
+\subsection{Renderização Gráfica, Superposição e Exportação}
+A validação geométrica em $\R^3$ processa-se através de instâncias gráficas independentes, como curvas paramétricas (\texttt{parametric\_plot3d}) e vetores (\texttt{arrow3d}). Estes objetos são somados algebricamente para compor uma cena unificada. 
+
+Para transpor os resultados computacionais para o relatório em \LaTeX, o objeto gráfico resultante deve ser exportado diretamente para um formato vetorial (como PDF ou EPS) ou matricial de alta resolução (PNG) utilizando o método \texttt{.save()}.
+
+\begin{lstlisting}[language=Python]
+sage: curva_plot = parametric_plot3d((cos(t), sin(t), t), (t, 0, 2*pi), color='blue')
+sage: vetor_plot = arrow3d((1,0,0), (1,1,1), color='red')
+sage: cena_final = curva_plot + vetor_plot
+sage: cena_final.save('figura_laboratorio1.pdf')
+\end{lstlisting}
+
+Após a execução do código e a geração do arquivo \texttt{figura\_laboratorio1.pdf} no mesmo diretório de trabalho, a imagem é anexada ao documento \LaTeX\ através do ambiente \texttt{figure} aliado ao comando \texttt{\textbackslash includegraphics}, gerido pelo pacote \texttt{graphicx}.
+
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=0.7\textwidth]{figura_laboratorio1.pdf}
+%     \caption{Superposição do traço da hélice circular e vetor diretor exportados do SageMath.}
+%     \label{fig:helice_sage}
+% \end{figure}
+
+\section{Exemplo: A Cúbica Reversa}
+
+Para ilustrar a articulação prática entre as ferramentas abordadas, este estudo de caso extrai o aparato analítico completo (Triedro de Frenet, Curvatura e Torção) para a Cúbica Reversa $\gamma(t) = (t, t^2, t^3)$. Após o cálculo simbólico exato das derivadas e dos escalares $\kappa$ e $\tau$, a instrução \texttt{subs()} opera a transição para a avaliação numérica flutuante no instante $t_0=1$, possibilitando a imersão espacial da estrutura de Frenet.
+
+
+
+\begin{lstlisting}[language=Python]
+var('t')
+
+gamma = vector([t, t^2, t^3])
+v = diff(gamma, t)
+a = diff(v, t)
+j = diff(a, t) 
+
+v_cross_a = v.cross_product(a)
+kappa = (v_cross_a.norm() / v.norm()^3).full_simplify()
+tau = (v_cross_a.dot_product(j) / v_cross_a.norm()^2).full_simplify()
+
+T = v / v.norm()
+B = v_cross_a / v_cross_a.norm()
+N = B.cross_product(T)
+
+print(f"Curvatura kappa(t): {kappa}")
+print(f"Torcao tau(t): {tau}")
+
+t0 = 1
+gamma_1 = gamma.subs(t=t0)
+T_1 = T.subs(t=t0)
+N_1 = N.subs(t=t0)
+B_1 = B.subs(t=t0)
+
+plot_curva = parametric_plot3d(gamma, (t, 0, 2), thickness=3, color='black')
+plot_ponto = point3d(gamma_1, size=15, color='red')
+
+plot_T = arrow3d(gamma_1, gamma_1 + T_1, color='blue', width=2)
+plot_N = arrow3d(gamma_1, gamma_1 + N_1, color='green', width=2)
+plot_B = arrow3d(gamma_1, gamma_1 + B_1, color='red', width=2)
+
+show(plot_curva + plot_ponto + plot_T + plot_N + plot_B, frame=False)
+\end{lstlisting}
+
+Este \textit{script} processa a teoria algébrica sem aproximações. A invocação do método \texttt{.full\_simplify()} na extração de $\kappa$ e $\tau$ força o ambiente simbólico a realizar expansões binomiais complexas e agrupamentos de radiciais, entregando imediatamente a formulação analítica ótima que exigiria considerável esforço manual. Na etapa subsequente, a instrução \texttt{.subs(t=t0)} opera a transição rigorosa do domínio simbólico para a avaliação numérica flutuante, possibilitando a imersão espacial correta da estrutura de Frenet.
+
+\section{Projetos Computacionais}
+
+Os projetos subsequentes exigem a implementação em código, a renderização dos resultados geométricos e a demonstração da consistência estrutural através dos teoremas da disciplina.
+
+\begin{exer} O Problema Inverso de Frenet.
+
+\textbf{Objetivo:} Reconstruir o traço de uma curva espacial $\gamma(s)$ a partir de suas funções intrínsecas $\kappa(s)$ e $\tau(s)$ via integração numérica das Equações de Frenet-Serret.
+
+\textbf{Fundamentação:} O Teorema Fundamental das Curvas garante a unicidade (a menos de isometrias em $\R^3$) da parametrização por comprimento de arco $\gamma(s)$. A determinação geométrica exige a resolução de um sistema de EDOs acopladas:
+\begin{equation}
+\begin{cases}
+T' = \kappa(s) N \\
+N' = -\kappa(s) T + \tau(s) B \\
+B' = -\tau(s) N \\
+\gamma' = T
+\end{cases}
+\end{equation}
+
+\textbf{Procedimentos:}
+\begin{enumerate}
+    \item \textbf{Integração Numérica:} Utilize um integrador de EDOs (e.g., \texttt{scipy.integrate.odeint}) para o sistema de 12 coordenadas atreladas aos vetores $T, N, B, \gamma$. Assuma condições iniciais ortonormais $\{T_0, N_0, B_0\}$.
+    \item \textbf{Validação Paramétrica:} 
+    \begin{itemize}
+        \item Simule $\kappa(s) = 1, \tau(s) = 1$ e verifique a convergência para a hélice circular.
+        \item Simule $\kappa(s) = s, \tau(s) = 0$ para a obtenção do traço plano da Espiral de Cornu (Clotoide).
+    \end{itemize}
+    \item \textbf{Fechamento Periódico:} Condições de contorno periódicas na curvatura não implicam necessariamente no fechamento global do traço. Fixe $\kappa(s) = A + B\cos(ns)$ e $\tau(s) = C + D\sen(ns)$ e perturbe os coeficientes para mitigar numericamente o resíduo métrico $\|\gamma(L) - \gamma(0)\|$.
+\end{enumerate}
+\end{exer}
+
+\begin{exer} Isoperimetria e Quadratura Estocástica.
+
+\textbf{Objetivo:} Analisar a Desigualdade Isoperimétrica e contrastar a quadratura determinística baseada no Teorema de Green com o método de integração de Monte Carlo para a família das superelipses.
+
+\textbf{Procedimentos:}
+\begin{enumerate}
+    \item \textbf{Família Paramétrica:} Defina a curva $\gamma_n: [0, 2\pi] \to \R^2$ por:
+    $$ \gamma_n(t) = \left( |\cos t|^{2/n}\text{sgn}(\cos t), |\sen t|^{2/n}\text{sgn}(\sen t) \right). $$
+    \item \textbf{Método Simbólico Exato:} Obtenha a área da região delimitada para $n=4$ com a formulação $A = \frac{1}{2} \oint_C (x dy - y dx)$.
+    \item \textbf{Aproximação Estocástica:} Implemente o algoritmo de pertinência analítica \textit{Ray Casting}. Determine a área com a geração de conjuntos de pontos aleatórios uniformemente distribuídos em $[-1,1] \times [-1,1]$. Obtenha a ordem de convergência do erro relativo variando a amostra de $10^2$ a $10^5$.
+    \item \textbf{Déficit Isoperimétrico:} Calcule o quociente $Q = \frac{L^2}{4\pi A}$ em função da variável discreta $n$. Prove analiticamente a existência e o valor do limite $\lim_{n \to \infty} Q$.
+\end{enumerate}
+\end{exer}
+
+\begin{exer} Singularidades, Vértices e Evolutas.
+
+\textbf{Objetivo:} Mapear os extremos da função curvatura e caracterizar a Evoluta como a envoltória das retas normais de uma curva plana.
+
+\textbf{Fundamentação:} A Evoluta $\beta(t)$ de uma curva plana regular $\gamma(t)$ descreve o lugar geométrico dos centros dos círculos osculadores:
+\begin{equation}
+\beta(t) = \gamma(t) + \frac{1}{\ksinal(t)} N(t)
+\end{equation}
+Os vértices de $\gamma$ (onde $\ksinal'(t) = 0$) mapeiam-se estritamente em pontos singulares de $\beta$.
+
+\textbf{Procedimentos:}
+\begin{enumerate}
+    \item Construa o operador simbólico diferencial \texttt{evoluta(gamma)} para extrair a equação algébrica de $\beta(t)$.
+    \item Avalie $\gamma(t) = (2\cos t, \sen t)$. Determine as quatro raízes da equação transcendental $\ksinal'(t) = 0$ e as correlacione às respectivas cúspides do traço astroide de $\beta$.
+    \item Estenda a análise de vértices para as superelipses em $n=4$ e $n=6$.
+\end{enumerate}
+\end{exer}
+
+\begin{exer} O Teorema de Fáry-Milnor.
+
+\textbf{Objetivo:} Contrastar a invariante métrica global (Curvatura Total) com a classificação topológica em teoria de nós.
+
+\textbf{Fundamentação:} O Teorema de Fenchel fixa o limitante inferior global $K_{tot} \geq 2\pi$, ao passo que o Teorema de Fáry-Milnor estabelece a barreira rigorosa $K_{tot} \geq 4\pi$ para nós não-isotópicos ao círculo no $\R^3$, onde a curvatura total é $K_{tot} = \oint |\kappa(s)| ds$.
+
+\textbf{Procedimentos:}
+\begin{enumerate}
+    \item \textbf{O Nó Trifólio (\textit{Trefoil Knot}):} Processe a imersão toroidal:
+    $$ \gamma(t) = (\sen t + 2\sen 2t, \cos t - 2\cos 2t, -\sen 3t). $$
+    Calcule a quadratura de $\kappa(t) \|\gamma'(t)\| dt$ no período fundamental e ateste a condição $K_{tot} > 4\pi$.
+    \item \textbf{O Não-Nó Oscilante:} Avalie a deformação $\eta(t) = (\cos t, \sen t, 2\cos(5t))$. Sendo topologicamente trivial e desatada, proceda à confirmação de que $K_{tot} > 4\pi$.
+    \item Demonstre a assimetria das implicações lógicas dos teoremas, estabelecendo formalmente as condições necessárias e suficientes na transição entre a estrutura métrica e o invariante topológico do nó.
+\end{enumerate}
+\end{exer}

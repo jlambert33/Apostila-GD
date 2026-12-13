@@ -1,0 +1,454 @@
+\chapter{Teoremas Globais sobre Curvas}
+
+Até agora, discutimos as propriedades locais das curvas, isto é, aquelas que dependem da vizinhança de um ponto. Nesta aula, descrevemos alguns resultados globais sobre as curvas, que são importantes para o conhecimento geral do estudante.
+
+\section{Caracterização de Curvas Espaciais}
+
+Um resultado importante da torção é a caracterização de curvas planas:
+
+\begin{prop} \label{prop:curva-plana-torcao-nula}
+Seja $\gamma(t)$ uma curva regular em $\mathbb{R}^3$ com curvatura $\kappa(t) \neq 0$ para todo $t$. Então, $\gamma$ é uma curva plana se, e somente se, sua torção $\tau(t)$ é zero para todo $t$. \end{prop}
+\begin{proof}
+Assumimos, sem perda de generalidade, que a curva $\gamma(s)$ é parametrizada por comprimento de arco.
+
+Se $\gamma$ é uma curva plana, então  a imagem da curva $\gamma$ está contida em um plano e podemos escrevê-lo como $\mathbf{x} \cdot v = d$, onde $v$ é um vetor unitário normal constante ao plano e $d$ é uma constante escalar.
+Como $\gamma(s)$ pertence a este plano, temos $\gamma(s) \cdot v = d$. Derivando esta relação:
+\begin{align*}
+    %\gamma'(s) \cdot v &= 0 \\ 
+    T(s) \cdot v &= 0.
+\end{align*}
+
+Isso significa que o vetor tangente unitário $T(s)$ é sempre perpendicular a $v$. Derivando novamente (e lembrando que $v$ é constante):
+\begin{align*}
+  %T'(s) \cdot v &= 0 \\
+  \kappa(s)N(s) \cdot v &= 0
+\end{align*}
+
+Então, tanto $T(s)$ quanto $N(s)$ são vetores unitários perpendiculares a $v$. Uma vez que ${T(s), N(s), B(s)}$ formam uma base ortonormal de $\mathbb{R}^3$, o vetor binormal $B(s)$ deve ser paralelo a $v$. Como ambos são vetores unitários e $B(s)$ é uma função suave (e, portanto, contínua) de $s$, $B(s)$ deve ser um vetor constante, ou seja, $B(s) = \pm v$ para todo $s$ (para algum sinal). Consequentemente, sua derivada é
+\begin{align*}
+  %B'(s) &= \mathbf{0},\\
+  -\tau(s)N(s) &= 0.
+\end{align*}
+ 
+Isso implica que $\tau(s) = 0$ para todo $s$.
+
+Suponha que $\tau = 0$. Então, pelas Fórmulas de Frenet-Serret, temos $B'(s) = -\tau(s)N(s) = 0$, ou seja, o vetor binormal $B$ é um vetor constante. Considere a função escalar $f(s) = \gamma(s) \cdot B$. Diferenciando $f(s)$ em relação a $s$:
+\begin{align*}
+  f'(s) &= \gamma'(s) \cdot B + \gamma(s) \cdot B' \\
+  &= \gamma'(s) \cdot B = T \cdot B = 0,
+\end{align*}
+pois o vetor tangente $T$ é sempre perpendicular ao vetor binormal $B$. Logo, $f(s) = \gamma(s) \cdot B$ é uma constante.  Isso significa que todos os pontos da curva $\gamma$ satisfazem a equação de um plano $ \mathbf{x} \cdot B = d$. Portanto, a curva $\gamma$ está contida nesse plano.
+\end{proof}
+
+\begin{prop}
+\label{cor:curva_plana}
+Seja $\gamma(s)$ uma curva p.p.c.a em $\mathbb{R}^3$. Se sua curvatura $\kappa(s)$ é constante não nula e sua torção $\tau(s) = 0$ para todo $s$, então $\gamma(s)$ é a parametrização de (parte de) um círculo.
+\end{prop}
+\begin{proof}
+Seja $\kappa(s) = \kappa_0>0$ e $\tau(s) = 0$. Pela Proposição \ref{prop:curva-plana-torcao-nula}, a curva $\gamma(s)$ é plana.
+Considere a função vetorial 
+$$a(s) = \gamma(s) + \frac{1}{\kappa_0} N(s).$$
+
+Usando as equações de Frenet-Serret, sua derivada é \begin{align*}
+ a'(s) = \gamma'(s) + \frac{1}{\kappa_0} N'(s)                 & = T(s) + \frac{1}{\kappa_0} (-\kappa_0 T(s) + \tau(s)B(s))\\
+                 & = T(s) - T(s) = 0.
+\end{align*}
+
+Assim, este vetor é constante, que denotamos por $a$.
+Daí, $\gamma(s) - a = -\frac{1}{\kappa_0} N(s)$. Calculando a norma, obtemos $\|\gamma(s) - a\| = \frac{1}{\kappa_0}$, que é uma constante.
+
+Portanto, a curva $\gamma(s)$ reside em um plano e todos os seus pontos estão a uma distância constante de um ponto fixo $\mathbf{a}$. Portanto, $\gamma(s)$ é a parametrização de (parte de) um círculo.
+\end{proof}
+
+%\section{O Teorema Fundamental das Curvas}
+
+As funções de curvatura e torção desempenham um papel importante na caracterização das curvas. O teorema a seguir afirma que, a menos de um movimento rígido no espaço (como translações e rotações), uma curva é unicamente determinada por sua curvatura e torção.
+
+\begin{teo}[Teorema Fundamental das Curvas no Espaço]\index{Teorema Fundamental das Curvas!no Espaço}
+\label{teo:fundamental_curvas}
+Dadas duas funções suaves $\kappa: I \to \mathbb{R}$ e $\tau: I \to \mathbb{R}$ em um intervalo $I$, com $\kappa(s) > 0$ para todo $s \in I$, existe uma curva $\gamma: I \to \mathbb{R}^3$ parametrizada por comprimento de arco, cuja curvatura e torção são, respectivamente, $\kappa(s)$ e $\tau(s)$.
+
+Além disso, se $\gamma(s)$ e $\tilde{\gamma}(s)$ são duas curvas parametrizadas por comprimento de arco em $\mathbb{R}^3$ com a mesma curvatura $\kappa(s) > 0$ e a mesma torção $\tau(s)$ para todo $s$, então existe um movimento rígido $M$ de $\mathbb{R}^3$ tal que $\tilde{\gamma}(s) = M(\gamma(s))$ para todo $s$.
+\end{teo}
+\begin{proof}
+Ver Apêndice \ref{ap:tfce}.
+%Ver Pressley \cite{pressley2010}, Teorema 2.3.6.
+\end{proof}
+
+\newpage
+\section{Curvas fechadas}
+
+\begin{defic}[Curva Fechada]\index{Curva!fechada} Uma curva parametrizada $\gamma: [a, b] \to \mathbb{R}^n$ é dita \textbf{fechada} se os pontos inicial e final coincidem, ou seja, $\gamma(a) = \gamma(b)$, e todas as suas derivadas também coincidem nesses pontos, $\gamma^{(k)}(a) = \gamma^{(k)}(b)$ para todo $k \ge 1$. Esta condição garante que a curva se une de forma suave em suas extremidades. \end{defic}
+% \begin{exem} A curva $\gamma(t) = (\cos t, \sen t)$ para $t \in [0, 2\pi]$ é um exemplo fundamental de curva fechada em $\mathbb{R}^2$. \end{exem}
+
+Se $\gamma: [a, b] \to \mathbb{R}^n$ é uma curva fechada parametrizada por comprimento de arco (p.p.c.a), então o seu comprimento é $\ell=b-a$.
+
+\begin{obs}
+    Por simplicidade, podemos definir a curva fechada p.p.c.a como $\gamma:[0,\ell]\to\R^2$.
+\end{obs}
+
+
+\begin{exem} Considere uma circunferência de raio $r$ com parametrização dada por $\gamma(s) = (r \cos(s/r), r \sen(s/r))$ para $s \in [0, 2\pi r]$. Temos $\gamma(0) = (r, 0)$ e $\gamma(2\pi r) = (r, 0)$. Suas primeiras derivadas são $\gamma'(s) = (-\sen s/r, \cos s/r)$, o que nos dá $\gamma'(0) = (0, 1)$ e $\gamma'(2\pi r) = (0, 1)$. Todas as derivadas de ordem superior também coincidem nos pontos $0$ e $2\pi r$. Esta é uma curva fechada p.p.c.a cujo comprimento é $\ell = 2\pi r$. \end{exem}
+
+\begin{defic}[Curvatura Total com Sinal]\index{Curvatura!total com sinal} Seja $\gamma: [0, \ell] \to \mathbb{R}^2$ uma curva plana fechada p.p.c.a com comprimento $\ell$. A \textbf{curvatura total com sinal} de $\gamma$ é definida por: 
+$$ K_s = \int_0^\ell \ksinal(s) ds.$$ \end{defic}
+
+\begin{prop} A curvatura total com sinal de uma curva plana fechada p.p.c.a $\gamma: [0, \ell] \to \mathbb{R}^2$ é um múltiplo inteiro de $2\pi$. Ou seja, $$ K_s = 2n\pi, \quad n \in \mathbb{Z}.$$ %Este resultado expressa que a mudança líquida no ângulo do vetor tangente após percorrer a curva uma vez completa é um múltiplo de $2\pi$. 
+\end{prop}
+\begin{proof} Seja $\gamma$ uma curva p.p.c.a em $\mathbb{R}^2$ com comprimento $\ell$. Conforme visto na Proposição \ref{prop:curvatura_com_sinal}, a curvatura com sinal $\ksinal(s)$ de uma curva p.p.c.a é dada pela derivada do índice de rotação $\varphi(s)$, ou seja, $\ksinal(s) = \varphi'(s)$.
+Assim, a curvatura total $K_s$ pode ser expressa como a integral da derivada do ângulo $\varphi(s)$:
+$$ K_s = \int_0^\ell \ksinal(s) ds = \int_0^\ell \varphi'(s) ds = \varphi(\ell) - \varphi(0).$$
+
+Agora, consideremos a propriedade de ser uma curva fechada. Uma curva fechada significa que o ponto final coincide com o ponto inicial, e suas derivadas também coincidem. Lembrem-se de que o vetor tangente unitário $\gamma'(s)$ pode ser expresso em termos do ângulo $\varphi(s)$ como $\gamma'(s) = (\cos \varphi(s), \sen \varphi(s))$. Assim, a condição $\gamma'(0) = \gamma'(\ell)$ implica que:
+$$ (\cos \varphi(0), \sen \varphi(0)) = (\cos \varphi(\ell), \sen \varphi(\ell)).$$
+
+Isso significa que o ângulo $\varphi(0)$ deve diferir de $\varphi(\ell)$ por um múltiplo inteiro de $2\pi$, isto é,
+\begin{equation*}
+    \varphi(\ell) - \varphi(0) = 2n\pi, \quad n \in \mathbb{Z}.\qedhere
+\end{equation*}
+\end{proof}
+
+A curvatura total de uma curva fechada pode ser vista como o número de voltas completas que ela efetua ao redor de si mesma.
+
+\begin{center}
+\begin{tikzpicture}[scale=.9, x=0.75pt,y=0.75pt,yscale=-1.5,xscale=1.5]
+%uncomment if require: \path (0,300); %set diagram left start at 0, and has height of 300
+
+\draw[curve={.4}{.4}]   (11.5,56.25) .. controls (-10.5,25.25) and (121.5,43.75) .. (86.5,15.75) .. controls (51.5,-12.25) and (33.5,87.25) .. (11.5,56.25) -- cycle ;
+%Shape: Polygon Curved [id:ds5430926250278642] 
+\draw[curve={.4}{.4}]   (126.5,28.75) .. controls (97,36.75) and (116,70.25) .. (139.5,52.75) .. controls (163,35.25) and (159.5,76.25) .. (184,60.75) .. controls (208.5,45.25) and (180,13.25) .. (166.5,13.75) .. controls (153,14.25) and (156,20.75) .. (126.5,28.75) -- cycle ;
+%Shape: Polygon Curved [id:ds9796127719147246] 
+\draw[curve={.9}{.9}]   (294,44.75) .. controls (298.5,8.75) and (256,2.75) .. (232.5,13.25) .. controls (209,23.75) and (253,60.75) .. (263,39.25) .. controls (265.6,33.66) and (263.23,29.93) .. (258.34,27.93) .. controls (244.41,22.22) and (210.02,30.51) .. (211.5,49.75) .. controls (213.5,75.75) and (289.5,80.75) .. (294,44.75) -- cycle ;
+
+% Text Node
+\draw (31,72.4) node [anchor=north west][inner sep=0.75pt] {$k=0$};
+% Text Node
+\draw (128,72.4) node [anchor=north west][inner sep=0.75pt]  {$k=+2\pi $};
+% Text Node
+\draw (228,72.4) node [anchor=north west][inner sep=0.75pt] {$k=+4\pi $};
+
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section{Curvas de Jordan}
+
+Uma curva  em $\mathbb{R}^2$ é dita \textbf{simples}\index{Curva!simples} se ela não possui autointerseções.
+
+\begin{defic}[Curvas de Jordan] Uma curva contínua, simples e fechada em $\mathbb{R}^2$ é dita \textbf{curva de Jordan}\index{Curva!de Jordan}. \end{defic}
+
+O próximo resultado é um teorema importante da topologia que afirma que curvas simples fechadas (contínuas) demarcam uma região interna e externa a curva.
+
+\begin{teo}[Teorema das curvas de Jordan -- \emph{Topologia}]\index{Teorema!das curvas de Jordan} Toda curva simples fechada no plano $\mathbb{R}^2$ divide o plano em duas regiões disjuntas: uma região interior limitada e uma região exterior ilimitada. \end{teo}
+
+A intuição por trás do Teorema da Curva de Jordan é clara, mas a sua demonstração formal é não trivial e requer um tratamento rigoroso da topologia do $\mathbb{R}^2$. 
+
+Embora o Teorema da Curva de Jordan garanta a existência de um interior e um exterior para qualquer curva simples fechada no plano, a identificação prática dessas regiões nem sempre é trivial. Curvas com complexidades visuais, como laços e emaranhados, desafiam a intuição direta.
+
+\begin{teo}[de Hopf's Umlaufsatz - Teorema de Rotação]\index{Teorema!do índice de rotação} A curvatura com sinal total de uma curva suave, simples fechada em $\mathbb{R}^2$ é $\pm 2\pi$. \end{teo}
+
+%O sinal da curvatura total indica se a curva rotaciona positivamente na direção anti-horária ou negativamente na direção horária.
+
+A profundidade do teorema reside na conexão estrita entre uma restrição puramente topológica (a curva não possuir autointerseções) e um invariante global (o índice de rotação). O fato de a integral da curvatura ao longo do período resultar em um múltiplo inteiro de $2\pi$ é uma propriedade de qualquer curva fechada regular. O desafio analítico do teorema é provar que a ausência de autointerseções restringe esse inteiro estritamente a $\pm 1$. A clássica demonstração de Heinz Hopf (1935) soluciona o problema envolve técnicas mais avançadas de topologia.
+
+\begin{obs}
+É possível, em computação gráfica e geometria computacional, utilizar abordagens algorítmicas para verificar se um dado ponto está no interior ou exterior de uma curva simples fechada. Um dos métodos simples é o \textit{Ray Casting Algorithm}\index{Ray Casting@\textit{Ray Casting Algorithm}}. A ideia básica do algoritmo é a seguinte:
+\begin{enumerate}
+\item Seja $p\in\R^2-Im(\gamma)$ o ponto para o qual queremos determinar se está no interior ou exterior da curva;
+\item A partir de $p$, trace uma semirreta (um ``raio'') em qualquer direção arbitrária;
+\item Conte o número de vezes que esse raio intersecta a curva simples fechada. No caso de cruzar tangencialmente, isto é, quando o raio toca a curva em um único ponto sem cruzá-la, o ponto de tangência não é considerado um cruzamento válido.
+
+\item O Teorema das curvas de Jordan garante que $p$ é um ponto interior da curva se, e somente se, o número de interseções for ímpar.
+\end{enumerate}
+
+\begin{center}
+    \begin{tikzpicture}[x=0.75pt,y=0.75pt,yscale=-1,xscale=1]
+%uncomment if require: 
+%\path (-100,100); %set diagram left start at 0, and has height of 300
+\clip (0, 0) rectangle (250,130);
+%Shape: Polygon Curved [id:ds7402916052875205] 
+\draw[curve={.35}{.66}]  (92.33,48.64) .. controls (108.33,47.72) and (146.5,113.86) .. (145.5,79.06) .. controls (144.5,44.27) and (88,55.33) .. (113,32.28) .. controls (138,9.24) and (149.83,57.56) .. (170.33,43.73) .. controls (190.83,29.9) and (162.5,91.74) .. (187.5,68.69) .. controls (212.5,45.65) and (183.33,1.02) .. (55.33,28.98) .. controls (-72.67,56.94) and (99.33,128.84) .. (150.67,119.01) .. controls (202,109.18) and (255.83,62.86) .. (221.33,26.21) .. controls (186.83,-10.43) and (156.33,20.68) .. (170,21.3) .. controls (183.67,21.91) and (229.5,43.8) .. (210.5,76.53) .. controls (191.5,109.25) and (140,116.63) .. (165,93.58) .. controls (190,70.54) and (127.67,35.58) .. (133,46.11) .. controls (138.33,56.63) and (168,82.14) .. (149.67,102.73) .. controls (131.33,123.31) and (109.67,111.94) .. (122.67,101.5) .. controls (135.67,91.05) and (130.67,104.26) .. (133,105.49) .. controls (135.33,106.72) and (145.33,100.57) .. (143.67,94.12) .. controls (142,87.67) and (29.17,89.36) .. (41.67,77.84) .. controls (54.17,66.31) and (106.33,96.27) .. (111.67,79.68) .. controls (117,63.09) and (0.67,73.23) .. (25.67,50.18) .. controls (50.67,27.13) and (101,28.67) .. (98.67,34.82) .. controls (96.33,40.96) and (49.67,42.19) .. (51.33,50.18) .. controls (53,58.17) and (55.5,59.32) .. (63.33,60.01) .. controls (71.17,60.7) and (76.33,49.57) .. (92.33,48.64) -- cycle ;
+
+%Straight Lines [id:da38960425636961316] 
+\draw [gray]   (88.58,58.71) -- (119.33,129.5) ;
+
+%Straight Lines [id:da8196350665707849] 
+\draw [gray]   (152.58,62.39) -- (151.67,0.17) ;
+
+\node[dot, blue] at (152.58,62.39) {};
+
+\node[dot, red] at (88.58,58.71) {};
+\end{tikzpicture}
+\end{center}
+
+\end{obs}
+
+\section{Desigualdade Isoperimétrica} 
+
+O problema de determinar a curva fechada que delimita a maior área possível para um perímetro fixado é um dos tópicos mais clássicos da matemática. Embora a resposta geométrica (o círculo) seja intuitiva e permeie a literatura desde a antiguidade clássica, a construção de uma prova rigorosa impulsionou o desenvolvimento de ferramentas profundas na análise e na geometria.
+
+No escopo da geometria diferencial, o problema isoperimétrico é formulado como uma relação algébrica entre invariantes globais. O teorema central estabelece que, para qualquer curva plana $\gamma$, simples e fechada, com comprimento $\ell$ e que delimita uma região de área $A(\gamma)$, vale a desigualdade:$$4\pi A \leq L^2.$$
+
+A estrutura da geometria garante, ainda, que o caso de igualdade $4\pi A = \ell^2$ é satisfeito se, e somente se, o traço de $\gamma$ for um círculo. Apresentaremos a demonstração analítica devida a Erhard Schmidt (1939). 
+%A escolha por esta abordagem justifica-se por sua notável economia de pré-requisitos e seu apelo geométrico direto: através de uma curva de comparação adequada, a prova reduz a desigualdade global a uma aplicação pontual da desigualdade de Cauchy-Schwarz acoplada ao Teorema de Green, contornando a necessidade de expandir a curva em séries de Fourier.
+
+Para curvas suaves e simples, o Teorema de Green fornece uma ferramenta para se calcular a área de uma curva simples fechada.
+
+\begin{teo}[Teorema de Green -- \emph{Cálculo}]\index{Teorema! de Green} Seja $\gamma$ uma curva simples, fechada em $\mathbb{R}^2$ orientada positivamente e $f(x,y)$, $g(x,y)$ funções suaves. Então, $$ \iint_{\text{int}(\gamma)} \left(\frac{\partial g}{\partial x} - \frac{\partial f}{\partial y}\right) dxdy = \oint_{\gamma} f(x,y)dx + g(x,y)dy $$ \end{teo}
+
+% Se uma curva p.p.c.a é dada por $\gamma(s) = (x(s), y(s))$, podemos tomar as funções $f(x,y) = -\frac{1}{2}y$ e $g(x,y) = \frac{1}{2}x$. Assim, a área $A(\gamma)$ da região interior de $\gamma$ é dada por:
+% \begin{align*}
+% A(\gamma)
+%   &=  \iint_{\text{int}(\gamma)} dx\,dy  = \oint_{\gamma} -\frac{1}{2}y \, dx + \frac{1}{2}x \, dy = \frac{1}{2} \int_0^\ell \bigl(xy' - yx'\bigr) \, ds \\
+%   &= \frac{1}{2} \int_0^\ell \det(\gamma,\gamma') \, ds.
+% \end{align*}
+
+Para obter a área $A(\gamma) = \iint_{\text{int}(\gamma)} dxdy$, basta escolher funções $f$ e $g$ que satisfaçam a relação $\frac{\partial g}{\partial x} - \frac{\partial f}{\partial y} = 1$. Assumindo que a curva seja parametrizada pelo comprimento de arco, com $\gamma(s) = (x(s), y(s))$ para $s \in [0, \ell]$, diferentes escolhas do campo geram formulações distintas para a área.
+
+A escolha mais simétrica é tomar $f(x,y) = -\frac{1}{2}y$ e $g(x,y) = \frac{1}{2}x$. Assim, a área $A(\gamma)$ é dada por:
+\begin{align*}
+A(\gamma)
+  &= \oint_{\gamma} -\frac{1}{2}y \, dx + \frac{1}{2}x \, dy \\
+  &= \frac{1}{2} \int_0^\ell \bigl(x(s)y'(s) - y(s)x'(s)\bigr) \, ds \\
+  &= \frac{1}{2} \int_0^\ell \det(\gamma(s),\gamma'(s)) \, ds.
+\end{align*}
+
+Alternativamente, escolhas assimétricas quebram a invariância por rotações da fórmula, mas produzem integrandos mais convenientes para a Desigualdade Isoperimétrica. Fixando $f(x,y) = 0$ e $g(x,y) = x$, obtemos:
+$$ A(\gamma) = \oint_{\gamma} x \, dy = \int_0^\ell x(s)y'(s) \, ds. $$
+
+De modo análogo, fixando $f(x,y) = -y$ e $g(x,y) = 0$, temos:
+$$ A(\gamma) = \oint_{\gamma} -y \, dx = -\int_0^\ell y(s)x'(s) \, ds. $$
+
+\begin{teo}[Desigualdade Isoperimétrica]\index{Desigualdade Isoperimétrica} Seja $\gamma:[0,\ell]\to \R^2$ uma curva plana, simples e fechada, parametrizada pelo comprimento de arco $s$ com $A(\gamma)$ a área da região interior. Então, vale a desigualdade
+\begin{equation*}
+  A(\gamma) \leq \frac{1}{4\pi} \ell^2.
+\end{equation*}
+A igualdade ocorre se, e somente se, $\gamma$ é uma circunferência. \end{teo} 
+\begin{proof}
+%Ver Pressley \cite{pressley2010}, Teorema 3.2.2.    
+Seja $\gamma(s) = (x(s), y(s))$ a curva p.p.c.a orientada positivamente. Como o traço da curva é um conjunto compacto, a função coordenada $x(s)$ atinge máximo e mínimo. A menos de uma translação e reparametrização, podemos assumir que o mínimo ocorre em $s = 0$, com $x(0) = -R$, e o máximo em $s = s_1$, com $x(s_1) = R$, de modo que a origem do sistema de coordenadas seja o ponto médio do segmento que une esses extremos no eixo $x$. 
+
+Defina uma curva auxiliar $\tilde{\gamma}(s) = (\tilde{x}(s), \tilde{y}(s))$ tal que $\tilde{x}(s) = x(s)$ e $\tilde{x}(s)^2 + \tilde{y}(s)^2 = R^2$ para todo $s \in [0, \ell]$. A curva $\tilde{\gamma}$ descreve uma circunferência de raio $R$ centrado na origem, percorrido de tal forma que sua coordenada $x$ permanece sincronizada com a de $\gamma$. Pelo Teorema de Green, a área $A(\gamma)$ da região delimitada por $\gamma$ e a área $A(\tilde\gamma)=\pi R^2$ da circunferência auxiliar são dadas por:
+\begin{align*}
+A(\gamma) &= \int_0^\ell x(s) y'(s) \, ds, \\
+A(\tilde\gamma) &= -\int_0^\ell \tilde{y}(s) \tilde{x}'(s) \, ds = -\int_0^\ell \tilde{y}(s) x'(s) \, ds.
+\end{align*}
+
+Somando as duas equações, obtemos:
+$$A(\gamma) + \pi R^2 = \int_0^\ell \left[ x(s) y'(s) - \tilde{y}(s) x'(s) \right] \, ds.$$
+
+Aplicamos a desigualdade de Cauchy-Schwarz $|w_1\cdot w_2|\leq \|w_1\|\|w_2\|$ aos vetores $(x(s), \tilde{y}(s))$ e $(y'(s), -x'(s))$ no $\mathbb{R}^2$ e obtemos:
+$$x(s) y'(s) - \tilde{y}(s) x'(s) \leq \sqrt{x(s)^2 + \tilde{y}(s)^2} \sqrt{y'(s)^2 + x'(s)^2} = R.$$
+
+Substituindo esses valores na integral:
+$$A(\gamma) + \pi R^2 \leq \int_0^\ell R\, ds = \ell R.$$
+
+Agora, aplicamos a desigualdade entre as médias aritmética e geométrica para os números reais positivos $A(\gamma)$ e $\pi R^2$:
+$$2 \sqrt{A(\gamma) \pi R^2} \leq A(\gamma) + \pi R^2 \leq \ell R.$$
+
+Elevando a desigualdade aos extremos ao quadrado e simplificando:
+$$4 A(\gamma) \pi R^2 \leq \ell^2 R^2 \implies A(\gamma) \leq \frac{\ell^2}{4\pi}.$$
+
+Para analisar o caso de igualdade $A(\gamma) = \frac{\ell^2}{4\pi}$, é necessário que a igualdade seja satisfeita tanto na desigualdade das médias quanto na desigualdade de Cauchy-Schwarz. A igualdade nas médias implica $A(\gamma) = \pi R^2$ e, consequentemente, $\ell = 2\pi R$.
+
+%A igualdade em Cauchy-Schwarz exige que os vetores $(x(s), \tilde{y}(s))$ e $(y'(s), -x'(s))$ sejam linearmente dependentes para todo $s$. Como ambos possuem normas constantes $R$ e $1$, respectivamente, concluímos que $(x(s), \tilde{y}(s)) = \pm R (y'(s), -x'(s))$. 
+
+A igualdade na desigualdade de Cauchy-Schwarz exige que os vetores $(x(s), \tilde{y}(s))$ e $(y'(s), -x'(s))$ sejam linearmente dependentes para todo $s$. Como suas normas são $R$ e $1$, respectivamente, concluímos que $(x(s), \tilde{y}(s)) = R (y'(s), -x'(s))$. Em particular, comparando a primeira coordenada, obtemos a relação:
+$$ y'(s) = \frac{1}{R} x(s). $$
+
+Podemos efetuar a mesma construção geométrica para o máximo e o mínimo da coordenada $y(s)$, considerando que $y$ varia de $-r$ a $r$. Refazendo o argumento de para esta escolha, a condição de igualdade exigirá que a mesma área satisfaça $A(\gamma) = \pi r^2$. Como a área da curva é um invariante geométrico, temos $r = R$. Assim, aplicando a igualdade de Cauchy-Schwarz nesta nova direção, obtemos de forma análoga a relação:
+$$ x'(s) = -\frac{1}{R} y(s). $$
+
+% Podemos efetuar a mesma construção geométrica para o máximo e o mínimo de $y(s)$, com $y$ variando de $-r$ a $r$. Refazendo o argumento para esta escolha, temos que $\pi r^2=\piR^2$, isto é, $r=R$. Assim, obtemos de forma análoga a relação:
+% $$ x'(s) = -\frac{1}{R} y(s). $$
+
+Lembrando que $\gamma$ está parametrizada pelo comprimento de arco, a norma do seu vetor tangente é unitária, isto é, $x'(s)^2 + y'(s)^2 = 1$. Substituindo as duas relações obtidas nesta identidade, temos:
+$$ 1 = (x')^2 + (y')^2 = \left(-\frac{1}{R}y\right)^2 + \left(\frac{1}{R}x\right)^2 = \frac{1}{R^2} (x^2 + y^2). $$
+
+Multiplicando ambos os lados por $R^2$, concluímos que:
+$$ x(s)^2 + y(s)^2 = R^2, $$
+o que estabelece que o traço de $\gamma$ é um círculo de raio $R$ centrado na origem.
+\end{proof}
+
+%Este teorema é um resultado clássico que estabelece que, entre todas as curvas com um dado comprimento, o círculo é a que possui a maior área interior.
+
+%\begin{exem} Para uma circunferência de raio $r$, $A = \pi r^2$ e $L = 2\pi r$. Substituindo na desigualdade, $\pi r^2 = \frac{1}{4\pi} (2\pi r)^2 = \frac{1}{4\pi} (4\pi^2 r^2) = \pi r^2$, mostrando que a igualdade é atingida. \end{exem}
+
+\section{Teorema dos quatro vértices}
+
+O Teorema dos Quatro Vértices é um dos resultados globais mais célebres da geometria diferencial clássica. Ele estabelece uma restrição topológica sobre o comportamento da curvatura de curvas planas fechadas, garantindo que a variação da curvatura não pode oscilar de maneira arbitrária.
+
+\begin{defic}[Vértice]\index{Vértice} Um vértice de uma curva plana $\gamma$ é um ponto onde a derivada da curvatura com sinal, $\ksinal'(t)$, é zero.  \end{defic}
+
+Intuitivamente, os vértices são pontos onde a curvatura com sinal atinge um máximo ou um mínimo local.
+
+Para formular o escopo clássico do teorema e construir sua demonstração, precisamos da noção de convexidade para curvas parametrizadas.
+
+\begin{defic}[Curva convexa]\index{Curva!convexa}
+Uma curva plana $\gamma$ regular é dita \textbf{convexa} se, para todo ponto $p$ pertencente a $\gamma$, o traço da curva está inteiramente contido em um único semiplano fechado determinado pela reta tangente a $\gamma$ em $p$.
+\end{defic}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+
+% 1. Desenho da curva convexa assimétrica e alongada
+% A curva é construída unindo 4 quadrantes de elipses com semi-eixos diferentes
+% Q1 (x>0, y>0): raios 5 e 2
+% Q2 (x<0, y>0): raios 3 e 2
+% Q3 (x<0, y<0): raios 3 e 1.5
+% Q4 (x>0, y<0): raios 5 e 1.5
+\draw[curve={.1}{.7}] 
+    (5,0) arc (0:90:5 and 2) 
+          arc (90:180:3 and 2) 
+          arc (180:270:3 and 1.5) 
+          arc (270:360:5 and 1.5) -- cycle;
+
+% ==========================================
+% PONTO 1 (Segundo Quadrante)
+% Ângulo de 135 graus. Coordenadas e reta tangente calculadas analiticamente.
+% ==========================================
+\coordinate (P1) at (-2.121, 1.414);
+\coordinate (T1A) at (-3.92, 0.21);
+\coordinate (T1B) at (-0.32, 2.61);
+
+\draw (T1A) -- (T1B);
+\filldraw[black] (P1) circle (1.5pt);
+
+
+% ==========================================
+% PONTO 2 (Primeiro Quadrante)
+% Ângulo de 45 graus.
+% ==========================================
+\coordinate (P2) at (3.535, 1.414);
+\coordinate (T2A) at (1.535, 2.214);
+\coordinate (T2B) at (5.535, 0.614);
+
+\draw (T2A) -- (T2B);
+\filldraw[black] (P2) circle (1.5pt);
+
+
+% ==========================================
+% PONTO 3 (Quarto Quadrante)
+% Ângulo de 315 graus (-45 graus).
+% ==========================================
+\coordinate (P3) at (3.535, -1.060);
+\coordinate (T3A) at (1.535, -1.660);
+\coordinate (T3B) at (5.535, -0.460);
+
+\draw (T3A) -- (T3B);
+\filldraw[black] (P3) circle (1.5pt);
+
+
+\end{tikzpicture}
+\end{center}
+
+Note que, se uma curva é convexa, então sua curvatura com sinal preserva o mesmo sinal ($\ksinal \geq 0$ ou $\ksinal \leq 0$) ao longo de todo o seu domínio.
+
+%Na geometria diferencial plana, uma curva simples e fechada $\gamma: [0, L] \to \mathbb{R}^2$ é definida como convexa se a sua curvatura não muda de sinal e nunca se anula, isto é, $\kappa(s) > 0$ (ou $\kappa(s) < 0$) para todo $s \in [0,L]$.
+
+A convexidade de uma curva está relacionada com a convexidade topológica da região delimitada pela curva: se $\gamma$ é uma curva simples, fechada e convexa então a região fechada delimitada pela curva é convexa, isto é, o segmento de reta ligando dois pontos quaisquer da região está inteiramente contida na região. De fato, basta observar que a região fechada delimitada pela curva coincide com a interseção de todos os semiplanos que contém a curva. Como todo semiplano é um conjunto convexo, e a interseção arbitrária de conjuntos convexos é um conjunto convexo, segue imediatamente que a região é um conjunto convexo.
+
+\begin{teo}[Teorema dos Quatro Vértices]\index{Teorema!dos Quatro Vértices}
+Toda curva plana, simples, fechada e convexa possui pelo menos quatro vértices.
+\end{teo}
+\begin{proof}
+Seja $\gamma: [0, \ell] \to \mathbb{R}^2$ uma curva plana, simples, fechada, convexa e parametrizada pelo comprimento de arco $s$. A curvatura com sinal $\ksinal(s)$ é contínua no intervalo $[0, \ell]$ e deve atingir seus valores máximo e mínimo globais. Como a curva não pode ter curvatura constante (a menos que seja um círculo, o qual possui infinitos vértices), esses extremos ocorrem em pelo menos dois pontos distintos, digamos $p = \gamma(s_1)$ e $q = \gamma(s_2)$. Nesses pontos, $\ksinal'(s) = 0$, o que garante a existência de pelo menos dois vértices.
+
+Suponha, por absurdo, que a curva possua \textit{exatamente} estes dois vértices. Neste caso, a derivada $\ksinal'(s)$ muda de sinal apenas em $p$ e $q$. 
+
+%Seja $K \subset \mathbb{R}^2$ a região compacta e convexa cujo bordo é a curva $\gamma$. Sejam $p$ e $q$ dois pontos distintos em $\gamma$. Pela proposição anterior, o segmento de reta $[p,q]$ está inteiramente contido no interior de $K$.
+
+Considere a reta $R$ que passa por $p$ e $q$ divide o plano em dois semiplanos. Pela convexidade, a o segmento de reta $[p,q]$ deve estar contido na região fechada delimitada por $\gamma$. Note que $R$ não pode intersectar o bordo $\gamma$ em nenhum outro ponto $r$ além de $p$ e $q$. Caso contrário, na vizinhança de $r$, não teríamos convexidade da região.
+
+Logo, os pontos $p$ e $q$ dividem $\gamma$ em exatamente dois arcos, $C_1$ e $C_2$ e cada um deve estar inteiramente contido em um dos semiplanos.
+
+Podemos representar a reta $R$ por uma equação da forma $v \cdot (x, y) = c$, onde $v \in \mathbb{R}^2$ é um vetor normal a $R$ e $c \in \mathbb{R}$ é uma constante. Definimos:
+$$ f(s) = v \cdot \gamma(s) - c, $$
+que mede a ``distância orientada'' (a menos da norma de $v$) do ponto $\gamma(s)$ à reta $r$. 
+
+%Pela separação espacial dos arcos estipulada pela convexidade, 
+
+Assim, $f(s)$ possui sinais opostos no interior de $C_1$ e no interior de $C_2$.
+
+Como $\ksinal'(s)$ e $f(s)$ mudam de sinal exatamente nos mesmos pontos ($p$ e $q$), o produto $\ksinal'(s) f(s)$ preserva o mesmo sinal em todos os pontos de $\gamma$, sendo estritamente positivo (ou estritamente negativo) exceto nos pontos onde se anula. Consequentemente, a integral deste produto ao longo de todo o período deve ser estritamente não nula:
+$$ \int_0^\ell \ksinal'(s) \left( v \cdot \gamma(s) - c \right) \, ds \neq 0. $$
+
+Por outro lado, podemos expandir essa integral utilizando a linearidade do produto interno:
+$$ \int_0^\ell \ksinal'(s) \left( v \cdot \gamma(s) - c \right) \, ds = v \cdot \left( \int_0^\ell \ksinal'(s) \gamma(s) \, ds \right) - c \int_0^\ell \ksinal'(s) \, ds. $$
+
+Como $\ksinal(s)$ é uma função contínua e periódica em $[0, \ell]$, a integral de sua derivada exata no período fechado é nula: 
+$$ \int_0^\ell \ksinal'(s) \, ds = \ksinal(\ell) - \ksinal(0) = 0. $$
+
+Para calcular o termo vetorial restante, aplicamos integração por partes:
+$$ \int_0^\ell \ksinal'(s) \gamma(s) \, ds = \Big[ \ksinal(s) \gamma(s) \Big]_0^\ell - \int_0^\ell \ksinal(s) \gamma'(s) \, ds = - \int_0^\ell \ksinal(s) T(s) \, ds, $$
+onde $T(s)$ é o vetor tangente unitário. Sabendo que $T(s) = (\cos \varphi(s), \sen \varphi(s))$, onde $\varphi(s)$ é o índice de rotação, e lembrando que $\ksinal(s) = \varphi'(s)$, podemos integrar o campo diretamente:
+\begin{align*}
+\int_0^\ell \ksinal(s) T(s) \, ds 
+&= \int_0^\ell \varphi'(s) (\cos \varphi(s), \sen \varphi(s)) \, ds \\
+&= \Big( \sen \varphi(s), -\cos \varphi(s) \Big)\Big|_0^\ell = (0,0).
+\end{align*}
+
+Substituindo esses resultados na expansão original, obtemos:
+$$ \int_0^\ell \ksinal'(s) \left( v \cdot \gamma(s) - c \right) \, ds = v \cdot (0,0) - c(0) = 0. $$
+
+Chegamos a uma contradição. Logo, a curva deve possuir mais do que dois vértices. Como o número de mudanças de sinal de uma função periódica e contínua em seu domínio fechado deve ser necessariamente par, concluímos que $\gamma$ deve possuir pelo menos quatro vértices.
+\end{proof}
+
+%Historicamente, a formulação original do teorema, elaborada independentemente por S. Mukhopadhyay em 1909 e aprimorada de forma analítica por Gustav Herglotz, foi estabelecida especificamente para curvas convexas (frequentemente denominadas ``ovais'' na literatura clássica).
+
+Embora a hipótese de convexidade limite a geometria inicial do problema, o resultado é válido para curvas fechadas simples. Em 1912, Adolf Kneser estendeu o teorema, demonstrando sua validade para qualquer curva plana, simples e fechada arbitrária.
+
+
+% \begin{defic}[Vértice de uma Curva] Um vértice de uma curva é um ponto onde a derivada da curvatura com sinal, $\ksinal'(t)$, é zero. \end{defic}
+% \begin{teo}{Teorema dos quatro Vértices} Toda curva simples fechada em $\mathbb{R}^2$ possui pelo menos 4 vértices. \end{teo}
+
+% \begin{defic}[Vértice de uma Curva Plana]\index{Vértice de uma curva} Um vértice de uma curva plana é um ponto onde a derivada da curvatura com sinal, $\ksinal'(t)$, é zero.  \end{defic}
+
+% Intuitivamente, os vértices são pontos onde a curvatura atinge um máximo ou um mínimo local.
+
+% \begin{exem} Para uma elipse, os vértices são os quatro pontos nas extremidades dos seus eixos maior e menor. Nesses pontos, a taxa de variação da curvatura é nula. \end{exem}
+% \begin{teo}[dos Quatro Vértices]\index{Teorema dos quatro vértices} Toda curva simples fechada em $\mathbb{R}^2$ possui pelo menos 4 vértices. \end{teo}
+% \begin{proof}
+%     Ver Pressley \cite{pressley2010} Teorema 3.3.3.
+% \end{proof}
+
+% Para simplificar, o teorema dos quatro vértices costuma ser demonstrado para curvatura convexa, ou seja, para curva simples fechada cujo traço (sua imagem) está contido em um lado do semiplano dividido pela reta tangente de cada ponto da curva. 
+
+% \section{Nós no espaço}
+% \begin{defic}[Isotopia para Curvas em $\mathbb{R}^3$]\index{Isotopia de curvas} Uma curva fechada e simples em $\mathbb{R}^3$ é dita isotópica a $S^1$ (a circunferência unitária) se pudermos deformá-la continuamente em $S^1$, de tal forma que em cada etapa da deformação ela seja homeomorfa a $S^1$. 
+% %Essencialmente, são curvas que podem ser "desatadas".
+% \end{defic}
+% \begin{defic}[Nós Não-Triviais]\index{Nó} Um nó não-trivial é uma curva fechada e simples em $\mathbb{R}^3$ que não é isotópica a $S^1$. Isso significa que ele não pode ser desatado para formar uma simples circunferência. \end{defic}
+
+% Um exemplo importante é o nó trifólio.
+% \begin{center}
+%     \begin{tikzpicture}[use Hobby shortcut, rotate=180]
+%     \path[spath/save=trefoil]
+%     ([closed]0,0) .. (-1.9,1.9) .. (0,1.7) .. (1,0).. 
+%     (0,-1.6) .. (-1,0) .. (0,1.7) .. (1.9,1.9)  .. (0,0);
+%     \tikzset{
+%         every spath component/.style={draw, thick},
+%         spath/knot={trefoil}{6pt}{1,3,5}
+%     }   
+% \end{tikzpicture}
+% \end{center}
+
+% \begin{defic}[Curvatura Total]\index{Curvatura!total} A curvatura total de uma curva fechada $\gamma$ de comprimento $\ell$ é definida pela integral de sua curvatura escalar ao longo do comprimento de arco: $$ k = \int_0^\ell \kappa(s) ds $$ \end{defic}
+% \begin{teo}[de Fary-Milnor]\index{Teorema!de Fáry-Milnor} Se $\gamma$ é um nó não-trivial, então sua curvatura total satisfaz a seguinte desigualdade: $$ k > 4\pi.$$\end{teo}
+% Este teorema estabelece um limite inferior para a curvatura total de qualquer nó não-trivial, conectando uma propriedade geométrica (curvatura) com uma propriedade topológica (ser um nó). 
+
+\section{Exercícios}
+\begin{exer}
+    Existe uma curva simples fechada no plano com comprimento igual a 6 metros e limitando uma área de 3 metros quadrados?
+\end{exer}
+
+\begin{exer}
+    Calcule a curvatura com sinal da elipse
+    $$x = a \cos t, \quad y = b \sen t, \quad t \in [0, 2\pi], \quad a \neq b,$$
+    e mostre que ela possui exatamente quatro vértices, que são os pontos:
+    $$(a, 0), (-a, 0), (b, 0) \text{ e } (-b, 0).$$
+\end{exer}
+
+\begin{exer}
+    Mostre que o limaçon $\gamma(t) = (((1+2\cos t)\cos t), (1+2\cos t)\sen t)$, para $t\in\R$, tem apenas dois vértices. Por que isto não contradiz o Teorema dos Quatro Vértices?
+\end{exer}

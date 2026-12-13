@@ -1,0 +1,359 @@
+% \chapter{Teorema Egregium de Gauss}
+
+% Até este ponto, nossa definição da curvatura Gaussiana $K = \det(\mathcal{W})$ é fundamentalmente \emph{extrínseca}, pois ela depende da Segunda Forma Fundamental ($e, f, g$) e do Mapa de Gauss $N$. Uma das questões mais profundas da geometria de superfícies, respondida por Carl Friedrich Gauss, é: $K$ pode ser calculada por um habitante bidimensional da superfície, que só pode medir distâncias sobre a superfície (ou seja, usando apenas a Primeira Forma Fundamental)?
+
+% A resposta, surpreendentemente, é sim. Para provar isso, Gauss desenvolveu uma análise sistemática das derivadas parciais da parametrização $\sigma(u,v)$.
+
+% \section{Os Símbolos de Christoffel}
+
+% Nosso primeiro passo é analisar as segundas derivadas parciais da parametrização, $\sigma_{uu}$, $\sigma_{uv}$ e $\sigma_{vv}$. Em cada ponto $p = \sigma(u,v)$, estes são vetores no $\mathbb{R}^3$. Como tal, cada um deles pode ser decomposto de forma única em sua componente tangencial (uma combinação linear de $\sigma_u$ e $\sigma_v$) e sua componente normal (um múltiplo de $N$).
+
+% \begin{prop}[Equações de Gauss-Weingarten]
+% Seja $\sigma(u,v)$ uma parametrização de uma vizinhança orientada de $p \in S$. Considere $E$, $F$ e $G$ como os coeficientes da Primeira Forma Fundamental, enquanto $e$, $f$ e $g$ são os coeficientes da Segunda Forma Fundamental. As segundas derivadas parciais de $\sigma$ satisfazem as seguintes equações:
+% \begin{align*}
+%     \sigma_{uu} &= \Gamma_{11}^1 \sigma_u + \Gamma_{11}^2 \sigma_v + e N \\
+%     \sigma_{uv} &= \Gamma_{12}^1 \sigma_u + \Gamma_{12}^2 \sigma_v + f N \\
+%     \sigma_{vv} &= \Gamma_{22}^1 \sigma_u + \Gamma_{22}^2 \sigma_v + g N
+% \end{align*}
+% onde,
+
+% \end{prop}
+
+% Os coeficientes $\Gamma_{ij}^k$ (para $i, j, k \in \{1, 2\}$) são chamados \textbf{Símbolos de Christoffel} da parametrização.
+
+% A parte mais importante desta proposição, como visto na demonstração, é que os Símbolos de Christoffel \textbf{dependem apenas da Primeira Forma Fundamental}.
+
+% \begin{proof}[Esboço da Demonstração]
+% Tomemos a equação para $\sigma_{uu} = \Gamma_{11}^1 \sigma_u + \Gamma_{11}^2 \sigma_v + e N$.
+% Para encontrar $\Gamma_{11}^1$ e $\Gamma_{11}^2$, fazemos o produto escalar com $\sigma_u$ e $\sigma_v$.
+% \begin{align*}
+%     \langle \sigma_{uu}, \sigma_u \rangle &= \Gamma_{11}^1 \langle \sigma_u, \sigma_u \rangle + \Gamma_{11}^2 \langle \sigma_v, \sigma_u \rangle + e \langle N, \sigma_u \rangle \\
+%     \langle \sigma_{uu}, \sigma_v \rangle &= \Gamma_{11}^1 \langle \sigma_u, \sigma_v \rangle + \Gamma_{11}^2 \langle \sigma_v, \sigma_v \rangle + e \langle N, \sigma_v \rangle
+% \end{align*}
+% Usando os coeficientes $E, F, G$, e o fato de que $\langle N, \sigma_u \rangle = \langle N, \sigma_v \rangle = 0$, obtemos um sistema linear $2 \times 2$ para $(\Gamma_{11}^1, \Gamma_{11}^2)$: 
+% \begin{align*}
+%     E \, \Gamma_{11}^1 + F \, \Gamma_{11}^2 &= \langle \sigma_{uu}, \sigma_u \rangle \\
+%     F \, \Gamma_{11}^1 + G \, \Gamma_{11}^2 &= \langle \sigma_{uu}, \sigma_v \rangle
+% \end{align*}
+% O truque de Gauss foi notar que os termos da direita podem ser escritos puramente em termos de $E, F, G$ e suas derivadas. Por exemplo[cite: 4579]:
+% \begin{itemize}
+%     \item $\langle \sigma_{uu}, \sigma_u \rangle = \frac{1}{2} E_u$
+%     \item $\langle \sigma_{uu}, \sigma_v \rangle = F_u - \frac{1}{2} E_v$ [cite: 4583]
+% \end{itemize}
+% Substituindo estes valores no sistema e resolvendo para $\Gamma_{11}^1$ e $\Gamma_{11}^2$ (usando a Regra de Cramer, por exemplo [cite: 4590-4592]), obtemos fórmulas explícitas para os Símbolos de Christoffel que dependem apenas de $E, F, G$ e suas derivadas parciais.
+
+% \end{proof}
+
+% \section{O Teorema Egregium}
+
+% Uma vez que decompomos as segundas derivadas de $\sigma$, o próximo passo é impor a condição de compatibilidade do Cálculo: as derivadas mistas de terceira ordem devem ser iguais. Especificamente, $(\sigma_{uu})_v = (\sigma_{uv})_u$.
+
+% Se calcularmos $(\sigma_{uu})_v$ (derivando a primeira equação de Gauss-Weingarten em $v$) e $(\sigma_{uv})_u$ (derivando a segunda em $u$) e depois igualarmos os resultados, obteremos uma expressão vetorial muito complexa.
+
+% O brilhantismo de Gauss (e posteriormente de Codazzi e Mainardi) foi decompor esta expressão complexa em suas componentes tangenciais (na direção $\sigma_u$ e $\sigma_v$) e sua componente normal (na direção $N$).
+
+% Ao fazer isso, obtemos dois conjuntos de equações:
+
+% \begin{prop}[Equações de Codazzi-Mainardi]
+% A componente normal da equação $(\sigma_{uu})_v = (\sigma_{uv})_u$ (e de $(\sigma_{uv})_v = (\sigma_{vv})_u$) resulta em duas equações que relacionam os coeficientes das duas formas fundamentais: [cite: 8243, 8253-8254]
+% \begin{align*}
+%     e_v - f_u &= e \Gamma_{12}^1 + f(\Gamma_{12}^2 - \Gamma_{11}^1) - g \Gamma_{11}^2 \\
+%     f_v - g_u &= e \Gamma_{22}^1 + f(\Gamma_{22}^2 - \Gamma_{12}^1) - g \Gamma_{12}^2
+% \end{align*}
+% \end{prop}
+
+% Estas equações são as \emph{condições de compatibilidade} extrínsecas. Elas garantem que $e, f, g$ mudam de forma compatível com $E, F, G$.
+
+% Mais importante para nós é a componente tangencial:
+
+% \begin{prop}[Equação de Gauss]
+% A componente tangencial da equação $(\sigma_{uu})_v = (\sigma_{uv})_u$ (e de $(\sigma_{uv})v = (\sigma_{vv})_u$) resulta em uma única equação que relaciona $K$ aos Símbolos de Christoffel. Por exemplo, a fórmula de Gauss é: [cite: 8255-8260]
+% $$ GK = (\Gamma_{22}^1)_u - (\Gamma_{12}^1)_v + \Gamma_{22}^1 \Gamma_{11}^1 + \Gamma_{22}^2 \Gamma_{12}^1 - \Gamma_{12}^1 \Gamma_{12}^1 - \Gamma_{12}^2 \Gamma_{22}^1 $$
+% (Existem fórmulas semelhantes para $FK$ e $EK$).
+% \end{prop}
+
+% A fórmula exata acima não é o ponto principal. O ponto crucial é que a curvatura Gaussiana $K$ pode ser expressa \textbf{apenas} em termos dos Símbolos de Christoffel $\Gamma_{ij}^k$ e suas derivadas parciais.
+
+% Isso nos leva ao teorema mais importante do curso.
+
+% \begin{teo}[Theorema Egregium de Gauss]
+% A curvatura Gaussiana $K$ de uma superfície é um invariante intrínseco. Ou seja, $K$ depende apenas da Primeira Forma Fundamental ($E, F, G$) e suas derivadas.
+% \end{teo}
+% \begin{proof}
+% A demonstração é uma consequência direta das duas proposições anteriores:
+% \begin{enumerate}
+%     \item A \textbf{Equação de Gauss} (Proposição 17.2) nos diz que $K$ é determinada pelos Símbolos de Christoffel $\Gamma_{ij}^k$ e suas derivadas. [cite: 8272, 8255]
+%     \item As fórmulas para os \textbf{Símbolos de Christoffel} (Proposição 17.1) nos dizem que os $\Gamma_{ij}^k$ são determinados apenas por $E, F, G$ e suas derivadas. [cite: 8271, 4563-4566]
+% \end{enumerate}
+% Portanto, a curvatura Gaussiana $K$ depende apenas da Primeira Forma Fundamental.
+% \end{proof}
+
+% \begin{coro}
+% Se duas superfícies $S_1$ e $S_2$ são localmente isométricas (Capítulo 11), então elas possuem a mesma curvatura Gaussiana em pontos correspondentes. [cite: 8264, 8269, 8274-8277]
+% \end{coro}
+
+% \begin{exem}[O Problema dos Mapas]
+% É impossível criar um mapa plano de uma região da Terra (uma esfera) sem distorcer distâncias. [cite: 8284]
+% Se tal mapa existisse, ele seria uma isometria local entre um pedaço da esfera $S_r$ (com $K = 1/r^2 > 0$) e um pedaço do plano $\mathbb{R}^2$ (com $K = 0$). [cite: 8286-8290] Pelo Teorema Egregium, isso é impossível, pois suas curvaturas Gaussianas diferem.
+% \end{exem}
+
+% \begin{exem}[Cilindro e Plano]
+% No Exemplo 11.1, vimos que o cilindro é localmente isométrico a um plano[cite: 3629]. O Teorema Egregium confirma isso: ambos têm $K=0$. A isometria local (o "desenrolar" do cilindro) é possível precisamente porque suas curvaturas Gaussianas intrínsecas são idênticas.
+% \end{exem}
+
+% \subsection*{O Teorema Fundamental das Superfícies}
+
+% As Equações de Gauss e Codazzi-Mainardi não são apenas curiosidades. Elas são as \emph{condições de integrabilidade} que garantem que um conjunto de coeficientes $E,F,G,e,f,g$ possa, de fato, definir uma superfície.
+
+% \begin{teo}[Teorema de Bonnet - Existência e Unicidade]
+% \begin{itemize}
+%     \item \textbf{(Unicidade)} Se duas superfícies $S_1$ e $S_2$ possuem as mesmas Primeira e Segunda Formas Fundamentais (com $E,F,G,e,f,g$ idênticos), então $S_1$ e $S_2$ são congruentes, ou seja, existe um movimento rígido (isometria direta) $M: \mathbb{R}^3 \to \mathbb{R}^3$ tal que $S_1 = M(S_2)$. [cite: 8299-8302]
+    
+%     \item \textbf{(Existência)} Sejam $E, F, G$ e $e, f, g$ seis funções suaves definidas em um aberto $U \subset \mathbb{R}^2$, satisfazendo $E>0, G>0, EG-F^2>0$. Se estas funções satisfazem as \textbf{Equações de Gauss} e as \textbf{Equações de Codazzi-Mainardi}, então existe (localmente) uma superfície $\sigma(u,v)$ cujas formas fundamentais têm exatamente esses coeficientes. [cite: 8303-8315]
+% \end{itemize}
+% \end{teo}
+
+
+% ---------------------
+
+
+\chapter{Teorema Egregium de Gauss}
+\label{ch:teorema_egregium}
+
+
+Definimos a curvatura Gaussiana $K$ através do Mapa de Weingarten $\mathcal{W}$, que por sua vez é calculado usando os coeficientes das Primeira ($E,F,G$) e Segunda ($e,f,g$) Formas Fundamentais. A Segunda Forma Fundamental, por sua definição, depende do vetor normal $N$ e, portanto, de como a superfície está mergulhada no espaço ambiente $\mathbb{R}^3$. Logo, $K$ é, por esta definição, uma medida \emph{extrínseca}.
+
+A questão mais profunda da geometria de superfícies, respondida por Gauss é: $K$ pode ser calculada por um ``habitante'' bidimensional da superfície, que só pode medir distâncias \emph{sobre} a superfície (ou seja, usando apenas a Primeira Forma Fundamental)?
+Para provar a resposta afirmativa de Gauss, precisamos primeiro decompor as segundas derivadas da parametrização $\sigma(u,v)$, o que nos leva aos Símbolos de Christoffel.
+
+%\section{Os Símbolos de Christoffel}
+
+Seja $\sigma: U\to W\subset S$ uma parametrização regular de uma vizinhança em $S$ e $N$ o campo de vetores normais unitários compatível com $\sigma$. Em qualquer ponto $p = \sigma(u,v)$, temos que $\{\sigma_u, \sigma_v, N\}$ forma uma base do $\mathbb{R}^3$ e podemos, portanto, decompor as segundas derivadas $\sigma_{uu}, \sigma_{uv} $ e $\sigma_{vv}$ em suas componentes tangenciais e sua componente normal.
+
+\newpage
+\begin{defic}[Símbolos de Christoffel]
+As segundas derivadas parciais de $\sigma$ são escritas como
+\begin{align*}
+    \sigma_{uu} &= \Gamma_{11}^1 \sigma_u + \Gamma_{11}^2 \sigma_v + e N, \\
+    \sigma_{uv} &= \Gamma_{12}^1 \sigma_u + \Gamma_{12}^2 \sigma_v + f N, \\
+    \sigma_{vu} &= \Gamma_{21}^1 \sigma_u + \Gamma_{21}^2 \sigma_v + f N, \\
+    \sigma_{vv} &= \Gamma_{22}^1 \sigma_u + \Gamma_{22}^2 \sigma_v + g N,
+\end{align*}
+onde $e, f, g$ são os coeficientes da Segunda Forma Fundamental. Os coeficientes $\Gamma_{ij}^k$ (para $i, j, k \in \{1, 2\}$) são chamados \textbf{Símbolos de Christoffel} da parametrização.
+\end{defic}
+
+Note que a componente normal corresponde aos coeficientes da Segunda Forma Fundamental, diretamente da definição destes.
+
+Além disso, como $\sigma_{uv}=\sigma_{vu}$, então os símbolos de Christoffel são simétricos em relação aos índices inferiores, i.e.,
+$$
+\Gamma_{12}^1=\Gamma_{21}^1 \quad \text{ e } \quad \Gamma_{12}^2=\Gamma_{21}^2.
+$$
+
+Para calcular $\Gamma_{ij}^k$, aplicamos o produto escalar das equações acima com os vetores $\sigma_u$ e $\sigma_v$ e obtemos os seguintes sistemas:
+\[
+\begin{cases}
+\Gamma_{11}^1 E + \Gamma_{11}^2 F = \sigma_{uu}\cdot \sigma_u  = \frac{1}{2} E_u \\
+\Gamma_{11}^1 F + \Gamma_{11}^2 G =  \sigma_{uu} \cdot \sigma_v = F_u - \frac{1}{2} E_v
+\end{cases}
+\]
+
+\[
+\begin{cases}
+\Gamma_{12}^1 E + \Gamma_{12}^2 F =  \sigma_{uv}\cdot \sigma_u = \frac{1}{2} E_v \\
+\Gamma_{12}^1 F + \Gamma_{12}^2 G =  \sigma_{uv}\cdot \sigma_v = \frac{1}{2} G_u
+\end{cases}
+\]
+
+\[
+\begin{cases}
+\Gamma_{22}^1 E + \Gamma_{22}^2 F =  \sigma_{vv}\cdot \sigma_u  = F_v - \frac{1}{2} G_u \\
+\Gamma_{22}^1 F + \Gamma_{22}^2 G =  \sigma_{vv}\cdot \sigma_v  = \frac{1}{2} G_v
+\end{cases}
+\]
+
+As equações foram agrupadas de modo que podemos resolver os três sistemas e calcular os símbolos de Christoffel em temos dos coeficiente $E$, $F$ e $G$ da Primeira Forma Fundamental.
+
+\begin{prop}
+\label{prop:christoffel_intrinseco}
+Os Símbolos de Christoffel $\Gamma_{ij}^k$ são valores intrínsecos da superfície, ou seja, eles dependem apenas dos coeficientes da Primeira Forma Fundamental $E, F, G$ e suas derivadas parciais.
+
+Além disso, todos os conceitos que são expressos em termos dos símbolos de Christoffel são invariantes por isometria.
+\end{prop}
+
+\section{As Equações de Compatibilidade e o Teorema Egregium}
+
+O próximo passo é usar a condição de compatibilidade do Cálculo: as derivadas mistas de terceira ordem devem ser iguais. Especificamente, analisamos a identidade vetorial:
+$$ (\sigma_{uu})_v = (\sigma_{uv})_u $$
+Derivamos as Equações de Gauss e substituímos $\sigma_{uu}, \sigma_{uv}, \sigma_{vv}$ e as derivadas de $N$ sempre que aparecem. O resultado é um vetor que, ao decompor este na base $\{\sigma_u, \sigma_v, N\}$ e igualar as componentes, obtemos as seguintes equações:
+
+\begin{prop}[Equações de Codazzi-Mainardi]
+\begin{align*}
+    e_v - f_u &= e \Gamma_{12}^1 + f(\Gamma_{12}^2 - \Gamma_{11}^1) - g \Gamma_{11}^2 \\
+    f_v - g_u &= e \Gamma_{22}^1 + f(\Gamma_{22}^2 - \Gamma_{12}^1) - g \Gamma_{12}^2
+\end{align*}
+\end{prop}
+
+\begin{prop}[Equações de Gauss]
+\begin{align*}
+EK &= (\Gamma_{11}^{2})_v - (\Gamma_{12}^{2})_u + \Gamma_{11}^{1} \Gamma_{12}^{2} + \Gamma_{11}^{2} \Gamma_{22}^{2} - \Gamma_{12}^{1} \Gamma_{11}^{2} - (\Gamma_{12}^{2})^2 \\
+FK &= (\Gamma_{12}^{1})_u - (\Gamma_{11}^{1})_v + \Gamma_{12}^{2} \Gamma_{12}^{1} - \Gamma_{11}^{2} \Gamma_{22}^{1} \\
+FK &= (\Gamma_{12}^{2})_v - (\Gamma_{22}^{2})_u + \Gamma_{12}^{1} \Gamma_{12}^{2} - \Gamma_{22}^{1} \Gamma_{11}^{2} \\
+GK &= (\Gamma_{22}^{1})_u - (\Gamma_{12}^{1})_v + \Gamma_{22}^{1} \Gamma_{11}^{1} + \Gamma_{22}^{2} \Gamma_{12}^{1} - (\Gamma_{12}^{1})^2 - \Gamma_{12}^{2} \Gamma_{12}^{1}.
+\end{align*}
+\end{prop}
+
+As fórmulas acima não precisam ser memorizadas. O ponto crucial é que a curvatura Gaussiana $K$ (que foi definida usando $e, f, g$) pode ser escrita \emph{inteiramente} em termos dos $\Gamma_{ij}^k$.
+
+Isso nos leva ao Teorema ``Notável'' (Egregium) de Gauss.
+
+\begin{teo}[Teorema Egregium de Gauss]\index{Teorema!Egregium de Gauss}
+A curvatura Gaussiana $K$ de uma superfície é um \textit{invariante intrínseco}. Ou seja, $K$ depende apenas da Primeira Forma Fundamental ($E, F, G$) e suas derivadas.
+\end{teo}
+\begin{proof}
+A prova é uma consequência direta da lógica que construímos:
+\begin{enumerate}
+    \item A \textbf{Equação de Gauss} mostra que $K$ é uma função dos Símbolos de Christoffel $\Gamma_{ij}^k$ e suas derivadas. 
+    \item Os \textbf{Símbolos de Christoffel}  são funções de $E, F, G$ e suas derivadas.
+\end{enumerate}
+Portanto, $K$ é uma função apenas de $E, F, G$ e suas derivadas.
+\end{proof}
+
+\begin{coro}
+Se duas superfícies $S_1$ e $S_2$ são localmente isométricas, então elas possuem a mesma curvatura Gaussiana em pontos correspondentes. 
+\end{coro}
+
+
+\begin{exem}[O Problema dos Mapas]
+É impossível criar um mapa plano de uma região da Terra (uma esfera) sem distorcer distâncias.
+Se tal mapa existisse, ele seria uma isometria local entre um aberto da esfera $S_r$ (onde $K = 1/r^2 > 0$)  e um aberto do plano $\mathbb{R}^2$ (onde $K = 0$). Pelo Teorema Egregium, isso é impossível, pois suas curvaturas Gaussianas intrínsecas diferem.
+\end{exem}
+
+\begin{exem}[Cilindro e Plano]
+Sabemos que o cilindro é localmente isométrico a um plano. Logo, o Teorema Egregium confirma que ambos têm $K=0$.%A isometria local (o ``desenrolar'' do cilindro) é possível precisamente porque suas curvaturas Gaussianas são idênticas.
+\end{exem}
+
+\begin{exem}[Superfícies de Revolução]
+Para uma superfície de revolução parametrizada por $\sigma(u,v) = (x(u) \cos v, x(u) \sin v, z(u))$, onde $u$ é o comprimento do arco da curva geratriz (ou seja, $(x')^2 + (z')^2 = 1$), calculamos $K = -x''(u) / x(u)$ (Exemplo ??). Como $x(u)$ é o raio do paralelo, uma propriedade intrínseca, e $x''(u)$ pode ser calculado a partir de $x$ e $x'$ (que são intrínsecos), a curvatura $K$ é intrínseca.
+\end{exem}
+
+
+É importante notar que a igualdade das curvaturas Gaussianas é uma condição \textit{necessária}, mas não \textit{suficiente} para a existência de uma isometria local. 
+
+\begin{exem}
+Considere o helicoide $\sigma(u,v) = (u \cos v, u \sen v, v)$ e a superfície de revolução $\tilde{\sigma}(u,v) = (u \cos v, u \sen v, \ln u)$. Ambas possuem a mesma curvatura Gaussiana:
+\[ K = \tilde{K} = -\frac{1}{(1+u^2)^2}. \]
+No entanto, as suas Primeiras Formas Fundamentais são:
+\[ \I = du^2 + (1+u^2)dv^2, \quad \tilde{\I} = \left(1 + \frac{1}{u^2}\right)du^2 + u^2 dv^2. \]
+Como não existe uma reparametrização que iguale as duas (pois $E=1$ e $\tilde{E}=1+1/u^2$), as superfícies possuem a mesma ``forma intrínseca'' no ponto de vista da curvatura gaussiana, mas não são localmente isométricas.
+\end{exem}
+
+\section{Teoremas Fundamentais da Teoria de Superfícies}
+
+As Equações de Gauss e Codazzi-Mainardi não são apenas identidades que toda a superfície deve obedecer; elas são as \emph{condições de integrabilidade} que garantem que um conjunto abstrato de coeficientes possa, de facto, definir uma superfície no $\mathbb{R}^3$. Elas culminam no Teorema Fundamental da Teoria de Superfícies.
+
+\begin{teo}[Teorema de Bonnet (Existência e Unicidade)]\index{Teorema!de Bonnet}\ \\
+%\begin{itemize}
+%\item \textbf{(Unicidade)} 
+Sejam $E, F, G$ e $e, f, g$ seis funções suaves definidas num aberto $U \subset \mathbb{R}^2$, satisfazendo $E>0, G>0, EG-F^2>0$. Se estas funções satisfazem as \textbf{Equações de Gauss} e as \textbf{Equações de Codazzi-Mainardi}, então existe (localmente) uma superfície $\sigma(u,v)$ cujas formas fundamentais têm exatamente esses coeficientes.
+
+Além disso, se duas superfícies conexas $S_1$ e $S_2$ possuem as mesmas Primeira e Segunda Formas Fundamentais (relativas a parametrizações $\sigma_1, \sigma_2$), então $S_1$ e $S_2$ são congruentes. Ou seja, existe um movimento rígido $M: \mathbb{R}^3 \to \mathbb{R}^3$  tal que $S_1 = M(S_2)$.
+%\item \textbf{(Existência)}    
+%\end{itemize}
+\end{teo}
+
+A demonstração analítica da parte da existência baseia-se no teorema de existência e unicidade para sistemas de equações diferenciais parciais. O exemplo a seguir ilustra este processo de construção \emph{na prática}, mostrando como encontrar a parametrização $X(u,v)$ resolvendo as EDPs associadas.
+
+\begin{exem}
+Suponha que nos sejam dadas as seguintes formas fundamentais num aberto $U \subset \mathbb{R}^2$:
+\begin{itemize}
+    \item 1ª Forma: $du^2 + dv^2$ (logo, $E = 1$, $F = 0$, $G = 1$);
+    \item 2ª Forma: $dv^2$ (logo, $e = 0$, $f = 0$, $g = 1$).
+\end{itemize}
+Existe alguma parametrização $X(u,v)$ com estas formas?
+
+\noindent\textbf{1. Verificação das Condições de Compatibilidade:}
+Primeiro, notamos que $E=1>0$ e $EG-F^2=1>0$. Como $E,F,G$ são constantes, todas as suas derivadas são nulas, implicando que todos os Símbolos de Christoffel se anulam ($\Gamma_{ij}^k = 0$).
+A curvatura Gaussiana é:
+\[ K = \frac{eg - f^2}{EG - F^2} = 0. \]
+
+Verificamos a Equação de Gauss: $EK = 0$ iguala o lado direito da equação, que é composto por derivadas de constantes e produtos nulos.
+Para as Equações de Codazzi-Mainardi:
+\begin{align*}
+    e_v - f_u &= 0  \\
+    f_v - g_u &= 0.
+\end{align*}
+
+Como as equações de compatibilidade são válidas, o Teorema de Bonnet assegura que existe uma parametrização $\sigma(u,v)$. Vamos determiná-la.
+
+\noindent\textbf{2. Integração das Equações da Superfície:}
+Das equações de definição de Christoffel, como os $\Gamma_{ij}^k$ e $f, g$ são zero, obtemos:
+\[ \sigma_{uu} = 0, \quad \sigma_{uv} = 0, \quad \sigma_{vv} = N. \]
+
+Integrando $\sigma_{uu} = 0$ em ordem a $u$, resulta $\sigma_u = a(v)$. Como $\sigma_{uv} = 0$, a derivada de $a(v)$ tem de ser zero, logo $\sigma_a = a$ constante. 
+Integrando novamente em ordem a $u$, obtemos a forma da superfície:
+\begin{equation} \label{eq:cilindro_forma}
+    \sigma(u,v) = au + b(v), 
+\end{equation}
+onde $b(v)$ é uma função vetorial que depende apenas de $v$. Sabendo que $\sigma_{vv} = N$, deduzimos que $N = b''(v)$.
+
+\noindent\textbf{3. Equações de Weingarten e Determinação da Geratriz:}
+Vamos analisar as derivadas de $N$. A matriz de Weingarten na base $\{\sigma_u,\sigma_v\}$ é:
+\[
+\mathcal{W} = A_\I^{-1} A_\II= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}.
+\]
+Assim, $-N_u = 0$ e $-N_v = 0 \cdot \sigma_u + 1 \cdot \sigma_v = \sigma_v$.
+Substituindo $N = b''(v)$ em $N_v = -\sigma_v$, obtemos:
+\[ b'''(v) = -b'(v). \]
+
+Integrando em ordem a $v$, vem $b''(v) + b(v) = c$ (vetor constante). Definindo uma nova curva $B(v) = b(v) - c$ (uma translação geométrica pura), a equação simplifica-se para a EDO de 2a ordem vetorial:
+\[ B''(v) + B(v) = 0, \]
+cuja solução geral é $B(v) = c_1\cos v  + d_1\sen v$, com $c_1, d_1 \in \mathbb{R}^3$ vetores constantes. 
+
+Note que $N = b''(v) = B''(v) = B(v)$. Como $\|N\| = 1$, temos $\|B(v)\| = 1$ para todo $v$:
+\[ 1 = B\cdot B = \|c_1\|^2 \cos^2 v  + 2(c_1\cdot d_1)\cos v\sen v  + \|d_1\|^2\sen^2 v.\]
+
+Avaliando em $v=0$ e $v=\pi/2$, verificamos que $\|c_1\|=1$ e $\|d_1\|=1$. Assim, $c_1 \cdot d_1 = 0$ e os vetores $c_1$ e $d_1$ são ortonormais. A menos de um movimento rígido do espaço ambiente, podemos fixar $c_1 = (1,0,0)$ e $d_1 = (0,1,0)$. Logo, a translação $B(v)$ gera a curva plana $B(v) = (\cos v, \sen v, 0)$. O seu vetor tangente é $B'(v) = b'(v) = (-\sen v, \cos v, 0)$.
+
+\noindent\textbf{4. Conclusão:}
+Para descobrir o vetor $a$, usamos a relação 
+$\sigma_u \times \sigma_v = \|\sigma_u \times \sigma_v\| N$. Sabemos que $\sigma_u = a$ e $\sigma_v = -b'$, e o fator escalar é $\|\sigma_u \times \sigma_v\| = \sqrt{EG-F^2} = 1$. Portanto, $a \times (-b') = B$.
+Escrevendo $a = (a_1, a_2, a_3)$, o produto vetorial resulta em:
+\[ \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ a_1 & a_2 & a_3\\ \sen v & -\cos v & 0 \end{vmatrix} = (a_3 \cos v, a_3 \sen v, -a_1 \cos v - a_2 \sen v). \]
+
+Igualando isto a $B = (\cos v, \sen v, 0)$, deduzimos imediatamente que $a_3 = 1$ e $a_1 = a_2 = 0$, ou seja, $a = (0,0,1)$.
+
+Substituindo $a$ e $B(v)$ na equação inicial, a menos de um movimento rígido, encontramos a parametrização final:
+\[ \sigma(u,v) = (\cos u, \sen u, v). \]
+Construímos rigorosamente o cilindro circular reto partindo apenas das suas propriedades métricas intrínsecas e extrínsecas.
+\end{exem}
+
+Finalmente, o Lema de Hilbert (Proposição 16.5), que usamos para provar o Teorema de Liebmann, é ele próprio uma consequência direta das Equações de Codazzi-Mainardi.
+
+\begin{prop}[Lema de Hilbert]
+Seja $m$ um ponto de uma superfície $S$ que não é umbílico $(k_{1}(m)>k_{2}(m))$. Se a curvatura principal $k_{1}$ tem um máximo local em $m$, e a curvatura principal $k_{2}$ tem um mínimo local em $m$, então a curvatura Gaussiana $K(m)$ deve ser menor ou igual a zero.
+\end{prop}
+\begin{proof}
+(Esboço) A demonstração formal requer o uso de uma parametrização por linhas de curvatura (onde $F=f=0$). As hipóteses de máximo/mínimo implicam que $(k_1)_v = 0$ e $(k_2)_u = 0$ em $m$.
+As Equações de Codazzi forçam então relações diretas entre as derivadas segundas $(k_1)_{vv}$, $(k_2)_{uu}$ e a curvatura $K$. Analisando os sinais dessas derivadas no ponto extremo, conclui-se obrigatoriamente que $K(m) \le 0$. 
+\end{proof}
+
+% \section{Teoremas Fundamentais da Teoria de Superfícies}
+
+% As Equações de Gauss e Codazzi-Mainardi são as condições de integrabilidade que garantem que um conjunto de coeficientes possa, de fato, definir uma superfície. Elas culminam no Teorema Fundamental da Teoria de Superfícies.
+
+% \begin{teo}[Teorema de Bonnet (Existência e Unicidade)]\ \\
+% \begin{itemize}
+%     \item \textbf{(Unicidade)} Se duas superfícies conexas $S_1$ e $S_2$ possuem as mesmas Primeira e Segunda Formas Fundamentais (relativas a parametrizações $\sigma_1, \sigma_2$), então $S_1$ e $S_2$ são congruentes, ou seja, existe um movimento rígido $M: \mathbb{R}^3 \to \mathbb{R}^3$ tal que $S_1 = M(S_2)$.
+    
+%     \item \textbf{(Existência)} Sejam $E, F, G$ e $e, f, g$ seis funções suaves definidas em um aberto $U \subset \mathbb{R}^2$, satisfazendo $E>0, G>0, EG-F^2>0$. Se estas funções satisfazem as \textbf{Equações de Gauss} e as \textbf{Equações de Codazzi-Mainardi}, então existe (localmente) uma superfície $\sigma(u,v)$ cujas formas fundamentais têm exatamente esses coeficientes.
+% \end{itemize}
+% \end{teo}
+
+% Finalmente, o Lema de Hilbert (Proposição 16.5), que usamos para provar o Teorema de Liebmann, é ele próprio uma consequência direta das Equações de Codazzi-Mainardi.
+
+% \begin{prop}[Lema de Hilbert]
+% Seja $m$ um ponto de uma superfície $S$ que não é umbílico $(k_{1}(m)>k_{2}(m))$. Se a curvatura principal $k_{1}$ tem um máximo local em $m$, e a curvatura principal $k_{2}$ tem um mínimo local em $m$, então a curvatura Gaussiana $K(m)$ deve ser menor ou igual a zero.
+% \end{prop}
+% \begin{proof}
+% (Esboço) A demonstração formal requer o uso de uma parametrização por linhas de curvatura (onde $F=f=0$). As hipóteses de máximo/mínimo implicam que $(k_1)_v = 0$ e $(k_2)_u = 0$ em $m$. As Equações de Codazzi (Prop. 17.2) forçam então relações entre as derivadas segundas $(k_1)_{vv}$, $(k_2)_{uu}$ e a curvatura $K$. Analisando os sinais dessas derivadas (devido ao max/min), conclui-se que $K(m) \le 0$. 
+% \end{proof}

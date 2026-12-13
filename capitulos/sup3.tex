@@ -1,0 +1,326 @@
+\chapter{Funções e aplicações sobre superfícies}
+%Até o momento, nosso estudo focou na definição e na construção das superfícies regulares, entendendo como parametrizá-las e descrevê-las localmente através de cartas. No entanto, a verdadeira riqueza da geometria diferencial surge quando deixamos de olhar para a superfície apenas como um objeto estático no espaço e passamos a fazer cálculo \textit{sobre} ela. 
+
+Nesta aula, buscamos estender a noção de diferenciabilidade, já bem estabelecida no cálculo de várias variáveis, para o ambiente das superfícies. Como podemos afirmar rigorosamente que uma grandeza escalar, como a temperatura ou o potencial elétrico distribuído sobre uma esfera, varia de forma diferenciável?
+
+Iniciaremos com o estudo de funções reais definidas sobre uma superfície e, em seguida, generalizaremos a teoria para aplicações entre superfícies. Esse caminho nos levará ao conceito de \textit{difeomorfismo}, a ferramenta que nos permite decidir quando duas superfícies são essencialmente idênticas do ponto de vista diferencial.
+
+\section{Funções diferenciáveis sobre Superfícies}
+Um passo natural e essencial é considerarmos funções que mapeiam uma superfície para o conjunto dos números reais. Tais funções são fundamentais para descrever propriedades intrínsecas e extrínsecas das superfícies, como altura, temperatura, potencial ou mesmo para definir curvas especiais sobre a superfície.
+
+
+\begin{defic}[Função diferenciável]
+Seja $S \subset \mathbb{R}^3$ uma superfície regular. Uma função $f: S \to \mathbb{R}$ é dita \textbf{diferenciável em um ponto}\index{Função!diferenciável} $p \in S$ se existir uma parametrização regular $\sigma: U \to W$ de $S$, com $p \in W$, tal que a função composta $f \circ \sigma: U \to \mathbb{R}$ seja diferenciável no ponto $\sigma^{-1}(p)$ (no sentido do cálculo diferencial em $\mathbb{R}^2$). 
+
+Dizemos que $f$ é \textbf{diferenciável em $S$} se for diferenciável em todos os pontos $p \in S$.
+\end{defic}
+
+A definição acima exige apenas a existência de \textit{uma} parametrização regular. Para que essa definição seja consistente e bem definida, ela não pode depender da escolha da carta. O fato da mudança de parâmetros ser um difeomorfismo garante isso: se $\sigma_1: U_1 \to W_1$ e $\sigma_2: U_2 \to W_2$ são parametrizações contendo $p$, na interseção de suas imagens temos
+\[ f \circ \sigma_2 = (f \circ \sigma_1) \circ (\sigma_1^{-1} \circ \sigma_2) = (f \circ \sigma_1) \circ \Phi \]
+Como a transição $\Phi$ é suave (Proposição \ref{prop:mudanca_parametros}), se $f \circ \sigma_1$ for suave em $\mathbb{R}^2$, a composição de funções diferenciáveis garante que $f \circ \sigma_2$ também o será.
+
+\begin{prop}
+Seja $S$ uma superfície regular e $V \subset \mathbb{R}^3$ um aberto tal que $S \subset V$. Se $F: V \to \mathbb{R}$ é uma função diferenciável no espaço ambiente, então a sua restrição $f = F|_S : S \to \mathbb{R}$ é uma função diferenciável na superfície $S$.
+\end{prop}
+\begin{proof}
+Dado qualquer ponto $p \in S$ e uma parametrização regular $\sigma: U \to W$ contendo $p$, a função em coordenadas locais é dada pela composição $f \circ \sigma = F \circ \sigma$. Como as funções $F$ e $\sigma$ são suaves, a sua composição $F \circ \sigma: U \to \mathbb{R}$ também é suave.
+\end{proof}
+
+Esta proposição é uma ferramenta prática para demonstrar a diferenciabilidade de funções elementares, pois permite herdar diretamente do $\mathbb{R}^3$.
+
+\begin{exem}[Função altura]\index{Função!altura}
+Dada uma superfície regular $S$, definimos a função altura $f: S \to \mathbb{R}$ em relação ao plano $xy$ como $f(x,y,z) = z$. Esta função é a restrição à superfície da função projeção linear $F: \mathbb{R}^3 \to \mathbb{R}$ dada por $F(x,y,z) = z$. Como $F$ é diferenciável em $\mathbb{R}^3$, $f$ é diferenciável em $S$.
+\end{exem}
+
+\begin{exem}[Função quadrado da distância]\index{Função!quadrado da distância} 
+Seja $S$ uma superfície e fixe um ponto $p_0 = (x_0, y_0, z_0) \in \mathbb{R}^3$. Definimos a função $f: S \to \mathbb{R}$ que mede o quadrado da distância de um ponto em $S$ ao ponto $p_0$ por $f(p) = \|p - p_0\|^2$. Precisamos tomar o quadrado da distância pois a função distância padrão $\|p - p_0\|$ não é diferenciável no próprio ponto $p_0$. No entanto, o quadrado da distância é a restrição da função $F: \mathbb{R}^3 \to \mathbb{R}$ dada por
+\[ F(x,y,z) = (x-x_0)^2 + (y-y_0)^2 + (z-z_0)^2 \]
+que é um polinômio nas variáveis $x,y,z$ e, portanto, diferenciável em todo o $\mathbb{R}^3$. Logo, $f$ é diferenciável em $S$.
+\end{exem}
+
+\begin{obs}
+Pode-se demonstrar que a recíproca da proposição anterior é válida. Especificamente, uma função $f: S \to \mathbb{R}$ é diferenciável em um ponto $p \in S$ se, e somente se, existir um conjunto aberto $V \subset \mathbb{R}^3$ contendo $p$ e uma função diferenciável $F: V \to \mathbb{R}$ tal que a restrição local satisfaça $f = F|_{S \cap V}$.
+\end{obs}
+
+% A definição de diferenciabilidade de $f:S\to \R$ não depende da escolha de parametrização. De fato, se $\sigma_1:U_1\to W_1$ e $\sigma_2:U_2\to W_2$ são parametrizações de $p\in S$ e $\Phi=\sigma_1^{-1}\circ \sigma_2$ é a mudança de parâmetros, então $f\circ \sigma_2=f\circ \sigma_1\circ \Phi$ também é diferenciável.
+
+% \begin{prop}
+%     Seja $S$ uma superfície regular e $V\subset \R^3$ um aberto tal que $S\subset V$. Seja $f:V\to \R$ uma função diferenciável. Então a restrição $f|_S$ é uma função diferenciável em $S$.
+% \end{prop}
+% \begin{proof}
+%     Dado qualquer $p\in S$ e parametrização $\sigma:U\to W$ em $p$, a função $f\circ\sigma:U\to \R$ é suave por composição.
+% \end{proof}
+
+% \begin{exem}[Função altura] Considere $S$ uma superfície regular e definimos uma função altura $f: S \to \mathbb{R}$ por $f(x,y,z) = z$. Esta função é a restrição por $S$ da função $F(x,y,z)=z$ de $\mathbb{R}^3$, que é diferenciável.
+% \end{exem}
+% \begin{exem}[Função quadrado da distância] Considere uma superfície $S$ e um ponto fixo $p_0 \in \R^3$. Definimos a função $f: S \to \mathbb{R}$ do quadrado da distância à $p_0$ como a função  dada por $f(p) = \|p - p_0\|^2$. Precisamos tomar o quadrado da distância pois $\|p_0- p\|$ não é diferenciável em $p_0$.
+% \end{exem}
+
+% \begin{obs}
+% Pode-se demonstrar que a definição de diferenciabilidade é equivalente a uma condição de extensão. Especificamente, uma função $f: S \to \mathbb{R}$ é diferenciável em um ponto $p \in S$ se, e somente se, existir um conjunto aberto $V \subset \mathbb{R}^3$ contendo $S$ e uma função diferenciável $F: U \to \mathbb{R}$ tal que $f = F|_S$.
+% \end{obs}
+
+\section{Aplicações diferenciáveis entre Superfícies}
+
+Tendo estabelecido o cálculo para funções reais $f: S \to \mathbb{R}$, o passo seguinte é generalizar o conceito de diferenciabilidade para aplicações entre duas superfícies.
+
+\begin{defic}[Aplicação diferenciável]\label{def:mapa_diferenciavel}\index{Aplicação!diferenciável}
+Sejam $S_1$ e $S_2$ superfícies regulares. Uma aplicação $f: S_1 \to S_2$ é \textbf{diferenciável em um ponto } $p \in S_1$ se existirem parametrizações regulares $\sigma_1: U_1 \to W_1$ contendo $p$, e $\sigma_2: U_2 \to W_2$ contendo $f(p)$, com $f(W_1) \subset W_2$, tais que a composição
+\[ \sigma_2^{-1} \circ f \circ \sigma_1 : U_1 \to U_2 \]
+seja uma aplicação diferenciável no ponto $\sigma_1^{-1}(p)$ (no sentido do cálculo em $\mathbb{R}^2$).
+
+Dizemos que $f$ é \textbf{diferenciável em $S_1$} se for diferenciável em todos os seus pontos.
+\end{defic}
+
+\begin{center}
+    \begin{tikzpicture}[scale=0.8]
+    \begin{scope}
+    \begin{scope}[->,line width=0.6pt,>=stealth]
+        \draw (0,-0.4) to (0,1.5) node[right] {$v$} ;
+        \draw (-0.4,0) to  (2.5,0) node[above] {$u$} ;
+
+        \draw[->] (1,1.7) to node[midway,left] {$\sigma_1$}(1,3);
+        \draw[->] (3,.7) to node[midway,above] {$\sigma_2^{-1}\circ f\circ\sigma_1$} (6,.7);
+        \draw[->] (3.5,3.7) to node[midway,above] {$f$} (5.5,3.7);
+    \end{scope}
+
+    \draw [fill=gray,opacity=1,fill opacity=0.5]
+    (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle;
+    %\filldraw (1,1) circle (1pt) node[right] {$(u_0,v_0)$};
+    \node at (1.8,1.5) {$U_1$};
+    \end{scope}
+    
+    \begin{scope}[shift={(6.5,0)}]
+    \begin{scope}[->,line width=0.6pt,>=stealth]
+        \draw (0,-0.4) to (0,1.5) node[right] {$\tilde v$} ;
+        \draw (-0.4,0) to  (2.5,0) node[above] {$\tilde u$} ;
+
+        \draw[->] (1,1.7) to node[midway,left] {$\tilde\sigma$}(1,3);
+    \end{scope}
+
+
+    \begin{scope}[shift={(1,1.5)}, rotate=230]
+        \draw [fill=gray,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+    \end{scope}
+
+    \node at (1.4,1.5) {$U_2$};
+    %\filldraw (1,1) circle (1pt) node[right] {$(u_0,v_0)$};
+    
+    \end{scope}
+
+\begin{scope}[shift={(1,4)}, scale=.8, tdplot_main_coords]
+    \draw[thick,looseness=.6] (2,-2,-0.3)
+  to[bend left] (2,2,-0.3) node[right] {$S_1$}
+  to[bend left] coordinate (mp) (-2,2,-0.3)
+  to[bend right] (-2,-2,-0.3)
+  to[bend right] coordinate (mm) (2,-2,-0.3)
+  -- cycle;
+  %\draw [fill=gray,opacity=1,fill opacity=0.5] (0,0,0) circle (1);
+  \begin{scope}[shift={(1.2,.7)}, scale=1.3, rotate=200]
+      \draw [fill=gray,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+  \end{scope}
+
+  %\draw [fill=black!30] plot [smooth cycle] coordinates {  (-1,-.6)(-.6,.5)(1,1)(.5,-.4)};
+  \filldraw (0,0,0) circle (1pt) node[left] {$p$};
+  \node at (1.2,-.4) {\small$W_1$};
+\end{scope}
+
+\tdplotsetmaincoords{70}{100}
+
+\begin{scope}[shift={(7.5,4)}, scale=.8, tdplot_main_coords]
+    \draw[thick,looseness=.6] (2,-2,-0.3)
+  to[bend left] (2,2,-0.3) node[below] {$S_2$}
+  to[bend left] coordinate (mp) (-2,2,-0.3)
+  to[bend right] (-2,-2,-0.3)
+  to[bend right] coordinate (mm) (2,-2,-0.3)
+  -- cycle;
+  %\draw [fill=gray,opacity=1,fill opacity=0.5] (0,0,0) circle (1);
+  \begin{scope}[shift={(-1.2,-.2)}, scale=1.3, rotate=0]
+      \draw [fill=gray,opacity=1,fill opacity=0.5]  (0.59,0.79) .. controls (0.86,0.96) and (0.91,1.39) .. (1.27,1.31) .. controls (1.63,1.24) and (1.66,0.73) .. (1.42,0.24) .. controls (1.17,-0.25) and (0.29,-0.21) .. (0.15,0.13) .. controls (0.02,0.47) and (0.32,0.62) .. (0.59,0.79) -- cycle ;
+  \end{scope}
+  %\draw [fill=black!30] plot [smooth cycle] coordinates {  (-1,-.6)(-.6,.5)(1,1)(.5,-.4)};
+  \filldraw (0,0,0) circle (1pt) node[right] {$f(p)$};
+  \node at (-1,1.3) {\small$W_2$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+Assim como no caso de funções reais, a Proposição \ref{prop:mudanca_parametros} garante que esta definição independe da escolha das parametrizações $\sigma_1$ e $\sigma_2$. Consequentemente, a composição de aplicações diferenciáveis entre superfícies resulta em uma nova aplicação diferenciável.
+
+A composição de aplicações diferenciáveis entre superfícies é, por sua vez, uma aplicação diferenciável. Esta propriedade fundamental é um análogo direto do cálculo.
+
+\begin{exem} 
+Consideremos a aplicação $f: S_1 \to S_2$ do plano $yz$ para o cilindro unitário dada por $f(0,y,z) = (\cos y, \operatorname{sen} y, z)$. 
+
+Para mostrar que $f$ é diferenciável, escolhemos parametrizações regulares adequadas que cubram os pontos em questão:
+\begin{itemize} 
+    \item Para $S_1$ (o plano $yz$), usamos $\sigma_1(u,v) = (0,u,v)$, com $(u,v) \in \mathbb{R}^2$.
+    \item Para $S_2$ (o cilindro), usamos $\sigma_2(u,v) = (\cos u, \operatorname{sen} u, v)$, com $(u,v) \in U_2 \subset \mathbb{R}^2$.
+\end{itemize}
+
+Analisando a aplicação em coordenadas locais, obtemos a composição:
+\[ (f \circ \sigma_1)(u,v) = f(0,u,v) = (\cos u, \operatorname{sen} u, v). \]
+Note que a imagem de $(f \circ \sigma_1)$ é precisamente a parametrização $\sigma_2(u,v)$. Portanto, a aplicação expressa nos domínios planos, $\sigma_2^{-1} \circ f \circ \sigma_1: \mathbb{R}^2 \to U_2$, atua simplesmente como a aplicação identidade: $(u,v) \mapsto (u,v)$.
+
+Como a aplicação identidade é estritamente diferenciável em $\mathbb{R}^2$, concluímos que $f$ é uma aplicação diferenciável. 
+
+No entanto, note que $f$ \textit{não} é injetiva. Por exemplo, os pontos $(0, y, z)$ e $(0, y+2\pi, z)$ pertencem ao plano e são mapeados para o exato mesmo ponto no cilindro, uma vez que o plano se enrola infinitas vezes sobre $S_2$. Se restringirmos o domínio a uma faixa vertical de largura menor que $2\pi$, a aplicação passa a ser bijetiva sobre a sua imagem.
+\end{exem}
+
+Para facilitar a verificação de diferenciabilidade sem precisarmos recorrer constantemente à definição via cartas locais, temos o resultado a seguir.
+
+\begin{prop}
+Sejam $S_1$ e $S_2$ superfícies regulares. Suponha que $S_1 \subset V \subset \mathbb{R}^3$, com $V$ aberto, e que $F: V \to \mathbb{R}^3$ seja uma aplicação diferenciável no espaço ambiente tal que $F(S_1) \subset S_2$. Então, a restrição $f = F|_{S_1}: S_1 \to S_2$ é uma aplicação diferenciável.
+\end{prop}
+\begin{proof}
+Dado $p\in S_1$ e parametrizações $\sigma_1:U_1\to W_1$, $\sigma_2:U_2\to W_2$ em $p$ e $f(p)$, respectivamente, a composição $\sigma_2^{-1}\circ F\circ \sigma_1:U_2\to U_1$ atua localmente entre abertos de $\mathbb{R}^2$ e $\mathbb{R}^3$. Como $F$, $\sigma_1$ e $\sigma_2^{-1}$ são diferenciáveis, a regra da cadeia garante a diferenciabilidade de $f$.
+\end{proof}
+
+\begin{exem}[Simetria]\index{Aplicação!simétrica}
+Seja uma superfície $S$ simétrica em relação ao plano $xy$. A aplicação $f: S \to S$, que leva um ponto $(x,y,z) \in S$ ao seu simétrico $(x,y,-z)$, é diferenciável. De fato, $f$ é a restrição à superfície $S$ da transformação linear $F(x, y, z) = (x, y, -z)$, que é suave em todo o $\mathbb{R}^3$.
+\end{exem}
+
+\begin{exem}[Escala]\index{Aplicação!escala}
+A transformação linear $F: \mathbb{R}^3 \to \mathbb{R}^3$ dada por $F(x, y, z) = (ax, by, cz)$, com constantes não nulas, é suave. A restrição de $F$ à esfera unitária $S^2$ define uma aplicação diferenciável $f: S^2 \to S$ que a mapeia de forma bijetiva sobre o elipsoide $S$ de equação $\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} = 1$. 
+%Como a inversa $F^{-1}$ também é suave, concluímos que a esfera e o elipsoide são superfícies difeomorfas.
+\end{exem}
+
+\begin{prop}
+Se $\sigma:U\to W$ é uma parametrização regular de uma superfície $S$, então a sua inversa $\sigma^{-1}:W\to U$ é uma aplicação diferenciável (onde $U$ é interpretado como uma superfície plana).
+\end{prop}
+\begin{proof}
+Dado $p\in W$, escolha uma parametrização $\tilde\sigma:\tilde{U}\to S\cap \tilde W$ contendo $p$. Pela Proposição \ref{prop:mudanca_parametros}, a mudança de parâmetros $\sigma^{-1}\circ \tilde{\sigma}$ é diferenciável. Logo, $\sigma^{-1}$ satisfaz a definição de aplicação diferenciável.
+\end{proof}
+
+%Esta proposição mostra que o domínio $U$ e a vizinhança $W$ são difeomorfos, ou seja, toda superfície regular é localmente difeomorfa a um plano aberto.
+
+
+\begin{defic}[Difeomorfismo]\index{Difeomorfismo} 
+Uma aplicação diferenciável $f: S_1 \to S_2$ é um \textbf{difeomorfismo} se for bijetiva e a sua inversa $f^{-1}: S_2 \to S_1$ também for diferenciável. Quando existe um difeomorfismo entre $S_1$ e $S_2$, dizemos que as superfícies são \textbf{difeomorfas}.
+\end{defic}
+
+% \begin{exem} Consideremos o mapa $f$ do plano $yz$ para o cilindro unitário. Defina
+% \begin{align*}
+%   S_1 &= \{(x,y,z) \in \mathbb{R}^3 \mid x=0\}, \\
+%   S_2 &= \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=1\}.
+% \end{align*}
+
+% O mapa $f: S_1 \to S_2$ é definido por $f(0,y,z) = (\cos y, \sen y, z)$.
+
+% Para mostrar que $f$ é diferenciável, vamos escolher parametrizações regulares adequadas para o plano $yz$ e para o cilindro unitário: \begin{itemize} \item Para $S_1$ (o plano $yz$), podemos usar $\sigma_1(u,v) = (0,u,v)$, onde $(u,v) \in U_1 \subset \mathbb{R}^2$. A imagem de $\sigma_1$ cobre todo o plano $yz$. \item Para $S_2$ (o cilindro), podemos usar $\sigma_2(u,v) = (\cos u, \sen u, v)$, onde $(u,v) \in U_2 \subset \mathbb{R}^2$. Esta parametrização cobre o cilindro (exceto possivelmente uma geratriz, mas podemos usar múltiplas parametrizações para cobrir tudo). \end{itemize}
+% Agora, vamos analisar a composição $f \circ \sigma_1$: $$ (f \circ \sigma_1)(u,v) = f(0,u,v) = (\cos u, \sen u, v) $$ Note que a imagem de $(f \circ \sigma_1)(u,v)$ é precisamente a parametrização $\sigma_2(u,v)$. Portanto, o mapa composto $\sigma_2^{-1} \circ f \circ \sigma_1: U_1 \to U_2$ é simplesmente o mapa identidade, $(u,v) \mapsto (u,v)$. O mapa identidade é, de fato, um mapa suave (diferenciável) entre abertos de $\mathbb{R}^2$. Logo, $f$ é um mapa diferenciável.
+
+% No entanto, $f$ \textit{não} é um difeomorfismo porque não é injetivo. Por exemplo, $f(0,y,z)$ e $f(0, y+2\pi, z)$ mapeiam para o mesmo ponto no cilindro, uma vez que o plano $yz$ se enrola infinitas vezes no cilindro.
+% %Apesar de não ser um difeomorfismo global, $f$ é um \textit{difeomorfismo local}.
+
+% Embora $f$ não seja um difeomorfismo global, ele é um difeomorfismo local. Para cada ponto $p \in S_1$, precisamos encontrar uma vizinhança $O$ de $p$ em $S_1$ tal que a restrição $f|_O: O \to f(O)$ seja um difeomorfismo.
+% % \begin{itemize} \item Tome um ponto arbitrário $p = (0, y_0, z_0) \in S_1$. \item Escolha um intervalo aberto $I = (y_0 - \delta, y_0 + \delta)$ para $y$, onde $0 < \delta < \pi$. \item Defina a vizinhança aberta $O$ em $S_1$ como a faixa infinita no plano $yz$:
+% % $$ O = \{(0,y,z) \in S_1 \mid y \in I, z \in \mathbb{R}\} $$
+% % \item A restrição $f|_O: O \to f(O)$ é claramente injetiva.
+% % \item Além disso, $f|_O$ é diferenciável (sendo uma restrição de um mapa diferenciável). A imagem $f(O)$ é uma faixa aberta no cilindro. \item A inversa $(f|_O)^{-1}: f(O) \to O$ pode ser definida e é diferenciável.
+% % \end{itemize} 
+% %Para mostrar que $f$ é um difeomorfismo local, 
+% Tomamos um ponto arbitrário $p = (0, y_0, z_0)$ em $S_1$. Escolhemos um intervalo aberto $I = (y_0 - \pi, y_0 + \pi)$ para $y$, e definimos a vizinhança aberta $O$ em $S_1$ como a faixa infinita no plano $yz$:
+% $$ O = \{(0,y,z) \in S_1 \mid y \in I, z \in \mathbb{R}\} $$
+
+% A restrição $f|_O: O \to f(O)$ é claramente injetiva. Além disso, $f|_O$ é diferenciável, sendo uma restrição de um mapa diferenciável. A imagem $f(O)$ é uma faixa aberta no cilindro, e a inversa $(f|_O)^{-1}: f(O) \to O$ é diferenciável.
+
+% Portanto, para cada ponto $p$, encontramos uma vizinhança $O$ onde $f$ se comporta como um difeomorfismo para sua imagem, confirmando que $f$ é um difeomorfismo local.
+% \end{exem}
+
+% \begin{prop}
+%     Se $\sigma:U\to W$ é uma parametrização regular, então $\sigma^{-1}:W\to U$ é diferenciável.
+% \end{prop}
+% \begin{proof}
+%     Dado $p\in W$, escolha uma parametrização $\tilde\sigma:\tilde{U}\subset\R^2\to S\cap \tilde W$ em $p$. Assim, pela Proposição \ref{prop:mudanca_parametros}, o mapa $\sigma^{-1}\circ \tilde{\sigma}$ é suave.
+% \end{proof}
+
+% Esta proposição mostra que $U$ e $W$ são difeomorfos, ou seja, toda superfície regular é localmente difeomorfa a um plano.
+
+% \begin{prop}
+%     Sejam $S_1$ e $S_2$ superfícies regulares. Suponha que $S_1\subset V\subset \R^3$, com $V$ aberto, e que $f:V\to \R^3$ seja diferenciável tal que $f(S_1)\subset S_2$. Então, a restrição $f|_{S_1}:S_1\to S_2$ é um mapa diferenciável.
+% \end{prop}
+% \begin{proof}
+%     Dado $p\in S_1$ e parametrizações $\sigma_1:U_1\to W_1$, $\sigma_2:U_2\to W_2$ em $p$ e $f(p)$, respectivamente, então $\sigma_2^{-1}\circ f\circ \sigma_1:U_2\to U_1$ é suave.
+% \end{proof}
+
+% Esta proposição é útil para verificar diferenciabilidade de algumas funções.
+% \begin{exem}
+% Seja uma superfície $S$ simétrica em relação ao plano $xy$. Isto significa que, se um ponto $(x, y, z) \in S$, então o seu ponto simétrico, $(x, y, -z)$, também pertence a $S$.
+
+% A aplicação $f: S \to S$, que leva um ponto em $S$ ao seu simétrico, é diferenciável. De fato, $f$ é a restrição à superfície $S$ da aplicação mais geral $F: \mathbb{R}^3 \to \mathbb{R}^3$, definida por:
+% $$
+% F(x, y, z) = (x, y, -z).
+% $$
+% Como $F$ é uma aplicação diferenciável em todo o espaço $\mathbb{R}^3$, sua restrição $f$ a $S$ também é. Este fato pode ser generalizado para a simetria em relação a qualquer plano em $\mathbb{R}^3$.
+% \end{exem}
+
+% % \begin{exem}
+% % Considere uma superfície de revolução $S \subset \mathbb{R}^3$ em torno do eixo $z$. A restrição da aplicação de rotação em torno do eixo $z$ à superfície, denotada por $R_{z,\theta}: S \to S$, é uma aplicação diferenciável. A justificativa é que a rotação $R_{z,\theta}$ é uma transformação diferenciável em todo o espaço $\mathbb{R}^3$, e, portanto, sua restrição a uma superfície regular que é invariante sob ela também será diferenciável.
+% % \end{exem}
+
+% \begin{exem}
+% Seja um mapa $f: \mathbb{R}^3 \to \mathbb{R}^3$ dado por $f(x, y, z) = (ax, by, cz)$, onde $a, b, c$ são números reais não nulos. Esta é uma transformação linear que escala o espaço ao longo de cada eixo. Claramente, $f$ é uma aplicação diferenciável.
+
+% Consideremos a restrição de $f$ à esfera unitária $S^2$, definida por:
+% $$
+% S^2 = \{ (x, y, z) \in \mathbb{R}^3 \mid x^2 + y^2 + z^2 = 1 \}
+% $$
+% Esta restrição, $f|_{S^2}$, é uma aplicação diferenciável que mapeia a esfera $S^2$ sobre o elipsoide $S$, cuja equação é:
+% $$
+% S = \left\{ (x, y, z) \in \mathbb{R}^3 \mid \frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} = 1 \right\}
+% $$
+% Assim, a transformação de uma esfera em um elipsoide através desta aplicação de escala é diferenciável.
+% \end{exem}
+
+
+%Entre os mapas diferenciáveis, algumas classes são de particular interesse devido às suas propriedades de preservação da estrutura.
+% \begin{defic}[Difeomorfismo] Um mapa diferenciável $f: S_1 \to S_2$ é um \textbf{difeomorfismo} se ele é bijetivo e sua inversa $f^{-1}: S_2 \to S_1$ também é diferenciável. Se existe um difeomorfismo entre $S_1$ e $S_2$, dizemos que $S_1$ e $S_2$ são \textbf{difeomorfas}. \end{defic}
+
+Superfícies difeomorfas possuem as mesmas propriedades intrínsecas, ou seja, aquelas que dependem apenas da sua estrutura suave.
+Um conceito ligeiramente mais flexível, mas igualmente importante, é o de difeomorfismo local.
+
+\begin{defic}[Difeomorfismo local]\index{Difeomorfismo!local} 
+Uma aplicação diferenciável $f: S_1 \to S_2$ é um \textbf{difeomorfismo local} em $p \in S_1$ se existir uma vizinhança $O \subset S_1$ contendo $p$ tal que a restrição $f|_O: O \to f(O)$ seja um difeomorfismo.
+\end{defic}
+
+Fica claro que a aplicação do plano no cilindro do exemplo anterior é um difeomorfismo local, embora não seja um difeomorfismo global. 
+%Todo difeomorfismo é trivialmente um difeomorfismo local.
+
+% \begin{defic}[Difeomorfismo local] Uma aplicação diferenciável $f: S_1 \to S_2$ entre superfícies suaves é chamado de \textbf{difeomorfismo local} se, para cada ponto $p \in S_1$, existe uma vizinhança $O\subset S_1$ em $p$, tal que $f(O)\subset S_2$ é uma vizinhança de $f(p)$ e a restrição $f|_O: O \to f(O)$ é um difeomorfismo. \end{defic}
+
+Note que todo difeomorfismo é trivialmente um difeomorfismo local (basta considerar $O = S_1$ para todo $p$). A relevância dos difeomorfismos locais reside no fato de que muitas transformações interessantes na geometria mantêm a estrutura suave apenas em pequenas vizinhanças.
+
+Finalmente, os difeomorfismos nos fornecem um método para transportar parametrizaçÕes regulares de uma superfície para outra.
+
+\begin{prop}\label{prop:difeomorfismo_patch_prop}
+Seja $f: S_1 \to S_2$ um difeomorfismo. Se $\sigma: U \to W$ é uma parametrização regular de $S_1$, então $f \circ \sigma: U \to f(W)$ é uma parametrização regular de $S_2$. 
+\end{prop}
+\begin{proof}
+Sejam $\sigma: U \to W$ e $\tilde\sigma: \tilde U \to \tilde W$ parametrizações regulares ao redor de $p\in S_1$ e $f(p)\in S_2$, respectivamente. Como $f$ é um difeomorfismo, temos que $F:U_1\to U_2$ tal que
+\begin{equation*}
+    F = \sigma_2^{-1}\circ f\circ\sigma_1
+\end{equation*}
+é um difeomorfismo.
+
+Assim, pela Proposição \ref{prop:reparametrizacao_regular}, $f\circ\sigma_1 = \sigma_2\circ F$ é uma parametrização regular de $S_2$.
+\end{proof}
+
+\begin{coro}\label{coro:difeomorfismo_local_patch_prop}
+Seja $f: S_1 \to S_2$ um difeomorfismo local. Se $\sigma: U \to W$ é uma parametrização regular de $S_1$ tal que a restrição $f|_W:W\to f(W)$ seja injetiva, então $f \circ \sigma: U \to f(W)$ é uma parametrização regular de $S_2$.
+\end{coro}
+
+\newpage
+\section{Exercícios}
+
+\begin{exer}
+Seja $S^{2} = \{(x,y,z) \in \R^{3} \mid x^{2}+y^{2}+z^{2}=1\}$ a esfera unitária e defina $A:S^{2}\to S^{2}$ como a aplicação antípoda $A(x,y,z)=(-x,-y,-z)$. Prove que a aplicação $A$ é um difeomorfismo.
+\end{exer}
+
+\begin{exer}
+    Defina explicitamente uma função diferenciável do toro $T^{2}$ na esfera $S^{2}$ que seja sobrejetiva.
+\end{exer}
+
+% \begin{exer}
+% Prove que o paraboloide elíptico de equação $z=x^{2}+y^{2}$ é difeomorfo ao plano $\R^{2}$.
+% \end{exer}

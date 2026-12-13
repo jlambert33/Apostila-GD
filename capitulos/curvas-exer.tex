@@ -1,0 +1,267 @@
+\chapterimage{}
+\chapterspaceabove{2.5cm} % Whitespace from the top of the page to the chapter title on chapter pages
+\chapterspacebelow{2cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
+\chapter*{Exercícios suplementares}
+\addcontentsline{toc}{chapter}{Exercícios suplementares}
+
+\markboth{\sffamily\normalsize\bfseries Exercícios suplementares}{\sffamily\normalsize\bfseries Exercícios suplementares}
+
+\chapterimage{cabecalho/img.pdf}
+\chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
+\chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
+% Zera o contador e remove o prefixo do capítulo
+\setcounter{exerciseT}{0}
+\renewcommand{\theexerciseT}{\thepart.\arabic{exerciseT}}
+
+%\begin{multicols*}{2}
+% \begin{exer}
+%     Mostrar que as retas tangentes à curva parametrizada regular $\gamma(t)=(3t,3t^{2},2t^{3})$ fazem um ângulo constante com a reta $y=0$, $z=x$.
+% \end{exer}
+
+\begin{exer}
+    A \textbf{cicloide}\index{Ciclóide} é um caminho traçado por um ponto na borda de uma roda de raio 1 que gira sem escorregar ao longo do eixo $x$.
+    \begin{center}
+    \begin{tikzpicture}[scale=0.7]
+        \tkzInit[xmin=-.5, xmax=10, xstep=1, ymin=0,ymax=2.5]
+        %\tkzDrawXY[black!60]
+        %\tkzAxeXY[fill=black!5]
+        
+        \tkzFctPar[domain=0:8, thick, samples=300, postaction={decorate},
+        decoration={
+            markings,
+            mark=at position .115 with{\node[dot] at (0,0) {};},
+            mark=at position .25 with {\arrow{Stealth}},
+            mark=at position .8 with {\arrow{Stealth}}
+        }]{t-sin(t)}{1-cos(t)}
+
+        \draw[gray,-{Stealth[length=3mm]}] (0,0) to (7,0);
+        \draw[gray,-{Stealth[length=3mm]}] (0,0) to (0,2.5);
+
+        \draw[blue] (1.5,1) circle (1);
+    \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}[a)]
+        \item Descreva uma curva parametrizada $\gamma:\R\to\R^2$ cujo traço seja uma cicloide e determine seus pontos singulares.
+
+        \item Calcule o comprimento de arco da cicloide correspondente a uma rotação completa do disco.
+    \end{enumerate}
+\end{exer}
+
+\begin{exer}
+    O \textbf{Folium de Descartes}\index{Folium de Descartes} é a curva parametrizada $\gamma: (-1, +\infty) \to \R^{2}$ dada por
+$$
+\gamma(t) = \left(\dfrac{3at}{1+t^3}, \dfrac{3at^{2}}{1+t^3} \right),
+$$
+com $a$ real.
+\begin{center}
+    \begin{tikzpicture}[scale=.7]
+        \tkzInit[xmin=-3, xmax=2, xstep=1, ymin=-1.5,ymax=2]
+        %\tkzDrawXY[black!60]
+        %\tkzAxeXY[fill=black!5]
+        
+        \tkzFctPar[domain=-1:20, thick, samples=300, postaction={decorate},
+        decoration={
+            markings, 
+            mark=at position .75 with {\arrow{Stealth}},
+            mark=at position .95 with {\arrow{Stealth}}
+        }]{3*t/(1+t**3)}{3*t**2/(1+t**3)}
+
+        \draw[blue] (-3, 2) to (.5,-1.5);
+
+        \draw[gray,-{Stealth[length=3mm]}] (-3,0) to (2,0);
+        \draw[gray,-{Stealth[length=3mm]}] (0,-1.5) to (0,2);
+    \end{tikzpicture}
+    \end{center}
+Prove que:
+\begin{enumerate}[a)]
+\item Para $t=0$, $\gamma$ é tangente ao eixo $x$.
+\item Quando $t\to +\infty$, tem-se que $\gamma(t) \to (0,0)$ e $\gamma'(t) \to (0,0)$.
+\item Quando $t\to -1$, a curva e a sua tangente se aproximam da reta $x+y+a=0$.
+\end{enumerate}
+\end{exer}
+
+\begin{exer}
+    A \textbf{tractriz}\index{Tractriz} é a curva parametrizada $\gamma:(0,\pi) \to \R^2$ dada por
+    $$
+    \gamma(t)=\left(\sen t, \cos t+\ln \tg\frac{t}{2}\right),
+    $$
+    onde $t$ é o ângulo que o vetor $\gamma'(t)$ faz com o eixo $y$.
+    \begin{center}
+        \begin{tikzpicture}[scale=1.5]
+        \tkzInit[xmin=-1, xmax=2, xstep=1, ymin=-1,ymax=3]
+        %\tkzDrawXY[black!60]
+        %\tkzAxeXY[fill=black!5]
+        
+        \tkzFctPar[domain=0.01:3.1, thick, samples=300, postaction={decorate},
+        decoration={
+            markings, 
+            mark=at position .65 with {
+                \node[dot] at (0,0) {};
+                \draw[blue] (0,0) to (1.5,0);
+                \node[blue] at (.6,.3) {$1$};
+            }
+            mark=at position .8 with {\arrow{Stealth}},
+            mark=at position .4 with {\arrow{Stealth}}
+        }]{sin(t)}{cos(t)+log(tan(t/2))}
+
+        %\draw (-3, 2) to (.5,-1.5);
+
+        \draw[gray,-{Stealth[length=3mm]}] (-.5,0) to (2,0);
+        \draw[gray,-{Stealth[length=3mm]}] (0,-1) to (0,3);
+    \end{tikzpicture}
+    \end{center}
+    Mostre que
+    \begin{enumerate}[a)]
+        \item $\gamma$ é uma curva parametrizada regular, exceto em $t=\frac{\pi}{2}$.
+        \item  O comprimento do segmento da tangente da tractriz entre o ponto de tangência e o eixo $y$ é constante igual a 1.
+    \end{enumerate}
+\end{exer}
+
+\begin{exer}
+    A \textbf{espiral logarítmica}\index{Espiral!logarítmica} é a curva $\gamma:\R\to \R^2$ dada por
+    $$\gamma(t)=(ae^{bt} \cos t, ae^{bt} \sen t),$$
+    com $a>0$ e $b<0$ constantes.
+    \begin{center}
+        \begin{tikzpicture}[scale=1]
+        \tkzInit[xmin=-2, xmax=2, xstep=1, ymin=-2,ymax=2]
+        %\tkzDrawXY[black!60]
+        %\tkzAxeXY[fill=black!5]
+        
+        \tkzFctPar[domain=-20:20, thick, samples=300, postaction={decorate},
+        decoration={
+            markings,
+            mark=at position .15 with {\coordinate(p);},
+            %mark=at position .2 with {\arrow{Stealth};},
+            %mark=at position .95 with {\arrow{Stealth}}
+        }]{.4*exp(-.075*t)*cos(t)}{.4*exp(-.075*t)*sin(t)}
+
+        \draw (0,0) to (p);
+
+        \node[dot, label=above:{$\gamma(t)$}] at (p) {};
+
+        \draw[gray,-{Stealth[length=3mm]}] (-2,0) to (2,0);
+        \draw[gray,-{Stealth[length=3mm]}] (0,-2) to (0,2);
+    \end{tikzpicture}
+    \end{center}
+\begin{enumerate}[a)]
+    \item Verifique que $\gamma$ é uma curva regular.
+    %\item Calcule o comprimento de arco de $\gamma$ em $[0,2\pi]$;
+    \item Mostre que quando $t\to +\infty$, a curva se aproxima da origem, espiralando em torno dela.
+
+    \item Mostre que $\lim_{t\to \infty} \gamma'(t) = (0,0)$ e que $\gamma(t)$ tem comprimento de arco finito em $[t_0,\infty)$.
+    %\item Determine uma reparametrização de $\gamma$ por comprimento de arco.
+\end{enumerate}
+\end{exer}
+
+% \begin{exer}
+%     Calcule o comprimento de arco da caternária $\gamma(t) = (t, \cosh(t))$ a partir de $t_0=0$.
+% \end{exer}
+
+% \begin{exer}
+%     Achar o comprimento de arco e a curvatura das seguintes curvas:
+% \begin{enumerate}[a)]
+% \item $\gamma(t) = (\frac{1}{3}(1+t)^{\frac{3}{2}},\frac{1}{3}(1-t)^{\frac{3}{2}}, \frac{t}{\sqrt{2}})$
+% \item $\gamma(t)=(\cos t+ t\sen t, \sen t -t\cos t)$
+% \end{enumerate}
+% \end{exer}
+
+
+% \begin{exer}
+%     Considere a curva $\gamma: \R \to \R^{3}$ definida por
+% $$
+% \gamma(t) = (\dfrac{4}{5} \cos t, 1-\sen t, -\dfrac{3}{5} \cos t)
+% $$
+% \begin{enumerate}[a)]
+% \item $\gamma$ está parametrizada por comprimento de arco?
+% \item Calcule sua curvatura e torção.
+% \item Mostre que $\gamma$ é uma circunferência.
+% \end{enumerate}
+% \end{exer}
+
+\begin{exer}
+    Seja $\gamma: I\to\R^3$ uma curva regular tal que todas suas retas tangentes passam por um ponto fixo. Provar que $\gamma$ é um segmento de reta.
+\end{exer}
+
+\begin{exer}
+    Suponha que todas as retas normais a uma curva parametrizada em $\R^3$ passem por um ponto fixo. Mostre que o traço da curva está contido em um círculo.
+\end{exer}
+
+\begin{exer}
+    Seja $\gamma(s)$ uma curva parametrizada por comprimento de arco com $\kappa(s)>0$ e $\tau \neq 0$, para todo $s$. Mostre que se $\gamma$ é esférica, isto é, se ela está contida na superfície de uma esfera então
+    $$
+    \frac{\tau}{\kappa} = \dfrac{d}{ds}\left( \frac{\kappa'}{\tau \kappa^{2}} \right).
+    $$
+    
+    Reciprocamente, mostre que se a equação acima é válida, então
+    $$
+    r^{2}+(r')^{2}t^{2} = a^{2},
+    $$
+    para alguma constante positiva $a$, onde $r(s)= \frac{1}{\kappa(s)}$, $t(s) = \frac{1}{\tau(s)}$. Deduza que $\gamma$ deve estar contida na superfície de uma esfera de raio $r$.
+\end{exer}
+
+\begin{exer}
+    Seja $\gamma : I \to \mathbb{R}^2$ uma curva plana p.p.c.a. Prove que se $k(s_0) > 0$, $s_0 \in I$, então existe uma vizinhança $I_0 = (s_0 - \epsilon, s_0 + \epsilon)$ de $s_0$ em $I$ tal que $\gamma(I_0)$ está contido no semi-plano determinado pela reta tangente a $\gamma$ em $s_0$ no qual aponta o vetor $N(s_0)$. É verdade o recíproco?
+\end{exer}
+
+\begin{exer}
+Seja $\gamma: I \to \mathbb{R}^2$ uma curva parametrizada regular plana com parâmetro $t$
+arbitrário, e seja $\Nsinal(t)$ e $\ksinal(t)$ a curvatura com sinal. Suponha que $\ksinal(t) \neq 0, t \in I$. Definimos a \textbf{evoluta}\index{Evoluta} de $\gamma$ como a curva
+$$\beta(t) = \gamma(t) + \frac{1}{k(t)} \Nsinal(t), \quad t \in I,$$
+Mostre que a tangente em $t$ da evoluta de $\gamma$ é normal a $\gamma$ em $t$.
+% \begin{enumerate}[a.]
+%     \item 
+%     \item Considere as retas normais de $\gamma$ em dois pontos vizinhos $t_1, t_2, t_1 \neq t_2$. Faça $t_1$ tender a $t_2$ e mostre que o ponto de interseção entre as respectivas normais converge para um ponto do traço da evoluta de $\gamma$.
+% \end{enumerate}
+\end{exer}
+
+\begin{exer}
+    Seja $\gamma(s), s \in [0,l]$, uma curva plana simples e fechada. Suponha que a curvatura $k(s)$ satisfaça $0 < k(s) \leq c$, onde $c$ é uma constante (assim, $\gamma$ ``curva menos'' do que um círculo de raio $1/c$). Prove que
+        $$\text{comprimento de } \gamma \geq \frac{2\pi}{c}.$$
+\end{exer}
+\begin{exer}
+    Uma curva $\gamma$ é dita uma \textbf{hélice}\index{Hélice} (generalizada) se as retas tangentes de $\gamma$ fazem um ângulo constante $\theta$ com uma direção fixa. Suponha que $\gamma:I \to \R^{3}$ é uma curva regular parametrizada por comprimento de arco e $\tau(s) \neq 0$, para todo $s\in I$. 
+\begin{enumerate}[a)]
+\item Mostre que se $\gamma$ é uma hélice e $v$ é um vetor unitário que forma um ângulo constante $\theta$ com as retas tangentes de $\gamma$, então
+$$
+v = T(s) \cos \theta + B(s) \sen \theta
+$$
+para todo $s\in I$, onde $\{T(s), N(s), B(s)\}$ é o Triedro de Frenet de $\gamma$ em $s$.\\ (\textit{Dica: Inicie derivando o produto $v\cdot T(s)$.})
+\item Prove que se $\gamma$ é uma hélice então $$\dfrac{\kappa}{\tau}= -tg\ \theta = constante$$
+\end{enumerate}
+\end{exer}
+
+\begin{exer}
+Seja $\gamma: [0, \ell] \to \mathbb{R}^2$ uma curva plana simples, fechada e convexa, parametrizada pelo comprimento de arco $s$, possuindo orientação positiva (sentido anti-horário). Seja $\Nsinal(s)$ o vetor normal unitário definido de modo que a base $\{\gamma'(s), \Nsinal(s)\}$ possua orientação positiva. 
+A \textbf{curva paralela}\index{Curva!paralela} de $\gamma$ a uma distância constante $r > 0$ é definida pela parametrização:
+\[ \gamma_r(s) = \gamma(s) - r \Nsinal(s), \quad s \in [0, \ell]. \]
+Mostre que:
+
+\begin{enumerate}
+    \item[\textbf{a)}] O comprimento da curva $\gamma_r$ é dada por $\ell + 2\pi r$.
+    %\textit{Dica: Para curvas planas, verifique que $\Nsinal'=-\ksinal T$.}
+    \item[\textbf{b)}] A área limitada por $\gamma_r$ é dada por $A(\gamma) + r \ell + \pi r^2$, onde $A(\gamma)$ é a área limitada por $\gamma$.
+    \textit{Dica: Prove que $\frac{d}{ds}\det(\gamma, \Nsinal)=1-\ksinal \det(\gamma, T)$.}
+    \item[\textbf{c)}] A curvatura com sinal de $\gamma_r$ é dada por:
+    \[\frac{\ksinal(s)}{1 + r \ksinal(s)}, \]
+    onde $\ksinal$ é a curvatura com sinal de $\gamma$.
+\end{enumerate}
+\end{exer}
+
+% \begin{exer}
+%     Existe uma curva simples fechada no plano com comprimento igual a 6 metros e limitando uma área de 3 metros quadrados?
+% \end{exer}
+
+% \begin{exer}
+%     Calcule a curvatura da elipse
+%     $$x = a \cos t, \quad y = b \sen t, \quad t \in [0, 2\pi], \quad a \neq b,$$
+%     e mostre que ela possui exatamente quatro vértices, que são os pontos:
+%     $$(a, 0), (-a, 0), (b, 0) \text{ e } (-b, 0).$$
+% \end{exer}
+
+% \begin{exer}
+%     Mostre que o limaçon tem apenas dois vértices.
+% \end{exer}
+
+%\end{multicols*}
+% Restaura a formatação atrelada ao capítulo para as aulas seguintes
+\renewcommand{\theexerciseT}{\thechapter.\arabic{exerciseT}}

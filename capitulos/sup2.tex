@@ -1,0 +1,392 @@
+\chapter{Construção de superfícies regulares}
+
+Nesta aula, descreveremos algumas construções importantes de superfícies regulares.
+
+\section{Gráfico de uma Função}
+
+Uma maneira direta de definir uma superfície é através do gráfico de uma função suave de duas variáveis. Este método é frequentemente o primeiro contato que temos com a ideia de uma superfície em cursos de Cálculo.
+
+\begin{defic}[Gráfico]\index{Gráfico} Dada uma função $f:U\subset \R^2\to \R$, o \textbf{gráfico de $f$} é o conjunto de pontos em $\mathbb{R}^3$ dado por
+$$\mathrm{graf}(f) = \{ (x, y, z) \in \mathbb{R}^3 \mid z = f(x, y), \text{ para } (x, y) \in U \}. $$
+\end{defic}
+
+\begin{prop}\label{prop:grafico_funcao}
+Seja $f:U\to \R$ uma função suave definida em um aberto $U\subset \R^2$. O gráfico $S=\mathrm{graf}(f)$ é uma superfície regular.
+\end{prop}
+\begin{proof} Podemos parametrizar a superfície $S$ de forma natural utilizando as próprias coordenadas $(x, y)$ do domínio $U$. Seja $\sigma: U \to \mathbb{R}^3$ a aplicação definida por $$ \sigma(u, v) = (u, v, f(u, v)). $$
+
+Vamos verificar as três condições para que $\sigma$ seja uma parametrização regular:
+\begin{enumerate}
+    \item \textit{$\sigma$ é suave}: como $f$ é suave por hipótese, suas funções coordenadas são suaves e, portanto, $\sigma$ é uma aplicação suave.
+    \item \textit{$\sigma$ é um homeomorfismo}: Claramente, $\sigma$ é bijetora. Sua inversa, dada pela projeção $\sigma^{-1}(x, y, z) = (x, y)$, é contínua e, portanto, um homeomorfismo.
+    
+    \item \textit{$\sigma$ é regular}: As derivadas parciais de $\sigma$ são:
+    \begin{align*} \sigma_u  &= \left(1, 0, f_u\right), \\ \sigma_v &= \left(0, 1, f_v\right). \end{align*} O produto vetorial desses dois vetores é
+    $$ \sigma_u \times \sigma_v = \left(-f_u, -f_v, 1\right) \neq 0. $$
+    Portanto, $\sigma_u \times \sigma_v$ nunca é o vetor nulo, o que implica que $\sigma_u$ e $\sigma_v$ são linearmente independentes para todo $(u, v) \in U$.
+\end{enumerate}
+Logo, o gráfico de $f$ é uma superfície regular. 
+
+\end{proof}
+\begin{exem} O paraboloide elíptico é a superfície dada pela equação $z = x^2 + y^2$. Este é o gráfico da função suave $f(x, y) = x^2 + y^2$ definida para todo $(x, y) \in \mathbb{R}^2$. Sua parametrização é $\sigma(u, v) = (u, v, u^2+v^2)$. As derivadas parciais são $\sigma_u = (1, 0, 2u)$ e $\sigma_v = (0, 1, 2v)$. O produto vetorial é $\sigma_u \times \sigma_v = (-2u, -2v, 1)$, que nunca é nulo. Portanto, a parametrização é regular para todo $(u, v) \in \mathbb{R}^2$. \end{exem}
+
+\section{Superfícies de nível}
+
+Uma maneira comum de descrever uma superfície, que já conhecemos de Cálculo, é através da equação de uma superfície de nível.
+
+\begin{defic}[Superfície de Nível]\index{Superfície!de nível}
+Dada uma função $f: V \subset \mathbb{R}^3 \to \mathbb{R}$ e uma constante $c\in \R$, um \textbf{superfície de nível $c$} é o conjunto de pontos $(x, y, z) \in \mathbb{R}^3$ tais que
+\[
+f^{-1}(c) = \{(x,y,z)\in \R^3 \mid f(x, y, z) = c \}.
+\]
+\end{defic}
+
+A questão natural que surge é: quando uma superfície de nível define uma superfície regular? Isto acontecerá quando $c$ for um valor regular de $f$.
+
+\begin{defic}[Valor regular]\index{Valor regular}
+    Seja $f: V\to \R$ uma função suave definida no aberto $V\subset \R^3$. Dizemos que $c$ é \textbf{valor regular de $f$} se para cada $p\in f^{-1}(c)$ tem-se que o gradiente $\nabla f(p)\neq \mathbf{0}$.
+\end{defic}
+
+Para mostrar que uma superfície de nível é regular, precisaremos do Teorema da Função Inversa.
+%, e é um resultado mais importante para a fundação da teoria das superfícies.
+
+\begin{teo}[Teorema da Função Inversa -- \emph{Análise no $\R^n$}]
+Seja $F: U \to \R^n$ uma função suave, onde $U$ é um aberto de $\R^n$. Suponha que, para um ponto $p \in U$, a matriz Jacobiana $J(F)(p)$ é invertível. Então, existem abertos $V \subset U$ contendo $p$ e $W \subset \R^n$ contendo $F(p)$ tais que a restrição de $F$ a $V$, $F|_V: V \to W$, é um difeomorfismo suave.
+\end{teo}
+
+Em outras palavras, o teorema diz que se a matriz Jacobiana for invertível em um ponto, então $F$ se comporta localmente como um difeomorfismo. 
+
+\begin{teo}
+    Seja $f: V\subset \R^3\to \R$ uma função suave definida no aberto $V\subset \R^3$. Se $c\in f(V)$ é valor de $f$, então a superfície de nível $S=f^{-1}(c)\subset V$ é uma superfície regular.
+\end{teo}
+\begin{proof} A demonstração deste teorema é uma aplicação do Teorema da Função Inversa. A ideia é mostrar que, localmente, a condição $\nabla f \neq 0$ nos permite expressar uma das coordenadas em função das outras duas, o que nos fornece uma parametrização local regular, como exigido na definição de superfície diferenciável.
+Seja $p=(x_0, y_0, z_0) \in S$, ou seja, $f(p)=c$. Como $c$ é valor regular, então o vetor gradiente é $\nabla f(p) = \left(f_x(p), f_y(p), f_z(p)\right)\neq 0$. Isso significa que pelo menos uma de suas componentes é diferente de zero. Sem perda de generalidade, suponha que $f_z(p) \neq 0$.
+Vamos definir uma nova função $F: V \to \mathbb{R}^3$ por
+$$F(x,y,z) = (x, y, f(x,y,z)).$$
+
+Esta função é suave, pois suas componentes o são. A matriz Jacobiana de $F$ é
+$$ J(F)(x,y,z) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ f_x & f_y & f_z \end{pmatrix}. $$
+
+No ponto $p$, o determinante da Jacobiana é 
+$$\det(J(F)(p)) = f_z(p) \neq 0.$$
+
+Como a Jacobiana é invertível em $p$, o Teorema da Função Inversa nos garante a existência de abertos $W \subset V$ contendo $p$ e $\tilde U \subset \mathbb{R}^3$ contendo $F(p) = (x_0,y_0,c)$, tais que $F|_{W}: W \to \tilde U$ é um difeomorfismo. Seja $G = F|_{\tilde U}^{-1}: \tilde U \to W$ a sua inversa, que também é suave.
+Como $F(x,y,z)=(x,y,f(x,y,z))$, a sua inversa $G$ deve ter a forma 
+$$G(x,y,z) = (x, y, g(x,y,z))$$
+para alguma função suave $g:\tilde U\to \R$. Podemos supor, sem perda de generalidade, que $\tilde U = U\times I$, com $U\subset \R^2$ aberto contendo $(x_0,y_0)$ e $I\subset\R$ intervalo aberto contendo $c$.
+
+Como a imagem de $S \cap W$ por $F$ é o conjunto de pontos $(x,y,c)$ em $\tilde U$, podemos então definir uma parametrização $\sigma: U\to S\cap W$ em torno de $p$  definindo:
+$$ \sigma(x,y) = G(x,y,c) = (x, y, g(x,y,c)).$$
+
+Assim, pela Proposição \ref{prop:grafico_funcao}, $\sigma$ é uma parametrização regular de $S\cap W$ pois é o gráfico da função suave $g(x,y,c)$.
+
+Como pudemos construir uma parametrização regular em torno de um ponto arbitrário $p \in S$, concluímos que $S$ é uma superfície regular.
+\end{proof}
+
+Esta proposição garante uma maneira simples de verificar se um conjunto é uma superfície regular. Vamos analisar alguns exemplos.
+
+\begin{exem}
+Considere a esfera $S_r = \{(x,y,z) \in \mathbb{R}^3 \,|\, x^2+y^2+z^2 = r^2\}$, com $r>0$. Podemos defini-la como a superfície de nível $0$ da função $f(x,y,z) = x^2+y^2+z^2-r^2$, ou seja, $S_r = f^{-1}(0)$.
+Para verificar que $0$ é valor regular, calculamos o gradiente $\nabla f(x,y,z) = (2x, 2y, 2z).$ Este vetor só se anula na origem $(0,0,0)$, que não pertence à esfera de raio $r>0$. Portanto, para todo ponto $p \in S_r$, $\nabla f(p) \neq (0,0,0)$, e concluímos que a esfera é uma superfície regular.
+\end{exem}
+
+\begin{obs}
+    Se $c$ não é valor regular de uma função $f$, nada podemos afirmar sobre o conjunto $f^{-1}(c)$ ser ou não uma superfície regular. 
+\end{obs}
+
+\begin{exem}
+O cone $S = \{(x,y,z) \in \mathbb{R}^3 \,|\, x^2+y^2-z^2 = 0\}$ é a superfície de nível $f^{-1}(0)$ de $f(x,y,z) = x^2+y^2-z^2$. O gradiente é
+$$ \nabla f(x,y,z) = (2x, 2y, -2z).$$
+Este vetor se anula em $(0,0,0)$, que é um ponto do cone (o vértice) e, portanto, $0$ não é valor regular. No entanto, já sabemos que este conjunto não é uma superfície regular.
+\end{exem}
+
+\begin{exem}
+    O conjunto $S=\{(x,y,z)\in\R^3\mid z^2 = 0\}$ é a superfície de nível $f^{-1}(0)$ de $f(x,y,z) = z^2$. Seu gradiente $ \nabla f(x,y,z) = (0, 0, 2z)$ se anula em todo $S$ e, assim, não podemos aplicar o corolário. No entanto, $S$ corresponde ao plano $xy$, que é uma superfície regular. 
+\end{exem}
+
+\section{Superfícies de Revolução}
+\label{sec:superficies_revolucao}
+
+Uma importante construção geométrica de superfícies é a rotação de uma curva plana em torno de um eixo.
+
+\begin{defic}[Superfície de Revolução]\index{Superfície!de revolução}
+Uma \textbf{superfície de revolução} é a superfície obtida pela rotação de uma curva plana, chamada de \textbf{curva geratriz}, em torno de uma reta contida no mesmo plano, chamada de \textbf{eixo de rotação}.
+\end{defic}
+
+Os círculos gerados pela rotação dos pontos da curva geratriz são chamados de \textbf{paralelos}, enquanto cada posição da curva geratriz rotacionada é chamada de \textbf{meridiano}.
+
+Para construir uma parametrização, vamos supor que o eixo de rotação é o eixo $z$ e que a curva geratriz $\gamma$ está no plano $xz$. A parametrização da curva geratriz é $\gamma(u) = (x(u), 0, z(u))$. Ao rotacionar um ponto $\gamma(u)$ por um ângulo $v$ em torno do eixo $z$, obtemos o ponto de coordenadas $(x(u)\cos v, x(u)\sen v, z(u))$. Assim, a parametrização da superfície é:
+$$ \sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u)).$$
+
+\begin{center}
+    \begin{tikzpicture}[scale=1.2]
+    \tdplotsetmaincoords{75}{135}
+    \begin{scope}[shift={(0,0)}, tdplot_main_coords, line width=0.6pt,>=stealth]
+        % Eixos do R^3
+        \draw[->] (-1.5,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+        \draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+        \draw[->] (0,0,-2) -- (0,0,2) node[anchor=south]{$z$};
+
+        \draw[domain=-2:.8, samples=50, red, thick] plot ({(.2*\x*\x+0.5)*cos(0)}, {(.2*\x*\x+0.5)*sin(0)}, {\x+.7});
+        \draw[domain=-2:.8, samples=50, thick] plot ({(.2*\x*\x+0.5)*cos(-45)}, {(.2*\x*\x+0.5)*sin(-45)  }, {\x+.7});
+        \draw[domain=-2:.8, samples=50, thick] plot ({(.2*\x*\x+0.5)*cos(135)}, {(.2*\x*\x+0.5)*sin(135)  }, {\x+.7});
+        \draw[domain=-2:.8, samples=50, thick] plot ({(.2*\x*\x+0.5)*cos(70)}, {(.2*\x*\x+0.5)*sin(70)  }, {\x+.7});
+
+        % O cone S
+        % Desenhamos elipses para as bordas superior e inferior da interseção
+        \draw[thick] (0,0,1.5) circle (.628);
+        \draw[thick] ({-.707*1.3}, {.707*1.3},-1.3) arc (135:-45:1.3); %1.468
+        \draw[dashed, thick] ({-.707*1.3}, {.707*1.3},-1.35) arc (135:315:1.3);
+        % Linhas laterais do cone
+        %\draw[thick] (-1, 0, 1.414) -- (1, 0, -1.414);
+        
+        %\node[below] at (1,0,-1.5) {$\gamma$};
+        \fill ({(0.5)*cos(70)}, {(0.5)*sin(70)  }, {.7}) circle (1.5pt) node[right] {\small$\sigma(u,v)$};
+        \fill[red] ({(0.5)*cos(0)}, {(0.5)*sin(0)  }, {.7}) circle (1.5pt) node[left,black] {\small$\gamma(u)$};
+        \draw (0,0,0) to (.5, .886, 0);
+        \draw (.4,0,0) node[below] {$v$} arc (0:60:.4) ;
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+A seguir, estabelecemos as condições para que uma superfície de revolução seja regular.
+
+\begin{prop}
+Seja $S$ uma superfície de revolução gerada pela rotação de uma curva geratriz suave $\gamma$, contida no plano $xz$ , em torno do eixo $z$. Suponha que $\gamma$ é parametrizada por $\gamma(t) = (x(t), 0, z(t))$ para $t \in I \subset \mathbb{R}$. Então $S$ é superfície regular se a curva geratriz $\gamma(t)$ satisfaz as seguintes condições: % para todo $u \in I$:
+\begin{enumerate}
+    \item $\gamma$ é injetiva, ou seja, não possui autointerseções em $I$;
+    \item $\gamma$ não intercepta o eixo de rotação, i.e., $x(t) \neq 0$ para todo $t \in I$;
+    \item $\gamma$ é regular, ou seja, $(x'(t))^2 + (z'(t))^2 \neq 0$, para todo $t\in I$.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+Basta provar que a parametrização
+$$ \sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u))$$
+forma um atlas quando se restringe aos abertos, digamos, $U = I\times(0, 2\pi)$ e $\tilde U = I\times(-\pi, \pi)$.
+
+Vamos verificar as três condições para que $\sigma$ seja uma parametrização regular:
+\begin{enumerate}
+\item \textit{$\sigma$ é suave}: A suavidade de $\sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u))$ segue diretamente da suavidade da curva $\gamma(u)=(x(u),z(u))$ (ou seja, $f$ e $g$ são suaves) e da suavidade das funções trigonométricas $\cos v$ e $\sen v$.
+
+\item \textit{$\sigma$ é um homeomorfismo}: A parametrização $\sigma$ é injetiva pois a curva geratriz $\gamma$ é injetiva e o domínio do ângulo $v$ tem comprimento menor que $2\pi$. A demonstração de que a aplicação inversa $\sigma^{-1}$ é contínua encontra-se detalhada no Apêndice \ref{ap:inversa_revolucao}.
+    
+\item \textit{$\sigma$ é regular}: Calculando as derivadas parciais de $\sigma$: 
+    \begin{align*}
+    \sigma_u(u,v) &= (x'(u)\cos v, x'(u)\sen v, z'(u)) \\
+    \sigma_v(u,v) &= (-x(u)\sen v, x(u)\cos v, 0)
+    \end{align*}
+    A independência linear é verificada analisando a norma do produto vetorial:
+    $$ \sigma_u \times \sigma_v = (-x(u)z'(u)\cos v, -x(u)z'(u)\sen v, x(u)x'(u)). $$
+    O módulo ao quadrado deste vetor é:
+    \begin{align*}
+    \|\sigma_u \times \sigma_v\|^2 &= (-x(u)z'(u)\cos v)^2 + (-x(u)z'(u)\sen v)^2 + (x(u)x'(u))^2 \\
+    &= x(u)^2 z'(u)^2 (\cos^2 v + \sen^2 v) + x(u)^2 x'(u)^2 \\
+    &= x(u)^2 (z'(u)^2 + x'(u)^2).
+    \end{align*}
+    A parametrização $\sigma$ é regular se, e somente se, $\|\sigma_u \times \sigma_v\| \neq 0$. Isso ocorre precisamente quando $x(u)^2 (x'(u)^2 + z'(u)^2) \neq 0$, o que exige que ambos os fatores sejam diferentes de zero. \qedhere
+\end{enumerate}
+\end{proof}
+
+Vamos agora explorar alguns exemplos.
+\begin{exem} Seja a reta $\gamma(u)=(a, 0, u)$, com $a>0$ constante, no plano $xz$. A rotação desta reta em torno do eixo $z$ gera um cilindro circular de raio $a$. A parametrização é: $$ \sigma(u, v) = (a \cos v, a \sen v, u). $$
+A geratriz é $\gamma(v) = (a, 0, v)$ e o eixo de rotação é o eixo $z$.
+\begin{center} 
+\begin{tikzpicture}[scale=1]
+    \tdplotsetmaincoords{75}{135}
+    \begin{scope}[shift={(0,0)}, tdplot_main_coords, line width=0.6pt,>=stealth]
+        % Eixos do R^3
+        \draw[->] (-2,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+        \draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+        \draw[->] (0,0,-2) -- (0,0,2) node[anchor=south]{$z$};
+
+        % O cone S
+        % Desenhamos elipses para as bordas superior e inferior da interseção
+        \draw[thick] (0,0,1.414) circle (1);
+        \draw[thick] (-.707, .707,-1.414) arc (135:-45:1);
+        \draw[dashed, thick] (-.707, .707,-1.414) arc (135:315:1);
+        % Linhas laterais do cone
+        %\draw[thick] (-1, 0, 1.414) -- (1, 0, -1.414);
+        \draw[thick] (.707, -.707, 1.414) -- (.707, -.707, -1.414);
+        \draw[thick] (-.707, .707, -1.414) -- (-.707, .707, 1.414);
+        \draw[red, thick] (1, 0, -1.414) -- (1, 0, 1.414);
+        \draw[] (.5, .886,  -1.414) -- (.5, .886, 1.414);
+        %\node[below] at (1,0,-1.5) {$\gamma$};
+        \fill (.5, .886, 1) circle (1.5pt);% node[right] {\small$\sigma(u,v)$};
+        \fill[red] (1,0, 1) circle (1.5pt);% node[right,black] {\small$\gamma(u)$};
+        \draw (0,0,0) to (.5, .886, 0);
+        \draw (.4,0,0) node[below] {$v$} arc (0:60:.4) ;
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+\end{exem}
+
+\begin{exem} A esfera de raio $r$ pode ser gerada pela rotação de uma semicircunferência no plano $xz$ em torno do eixo $z$. A geratriz é $\gamma(u) = (r \cos u, 0, r \sen u)$, com $-\pi/2 < u < \pi/2$. A parametrização resultante é: $$ \sigma(u, v) = (r \cos u \cos v, r \cos u \sen v, r \sen u) $$ Esta é a parametrização por latitude ($u$) e longitude ($v$).
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+    \tdplotsetmaincoords{75}{135}
+    \begin{scope}[shift={(0,0)}, tdplot_main_coords, line width=0.6pt,>=stealth]
+        % Eixos do R^3
+        \draw[->] (-1.5,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+        \draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+        \draw[->] (0,0,-1.5) -- (0,0,1.5) node[anchor=south]{$z$};
+
+        \draw[domain=0:2*pi, samples=50, thick] plot ({(1*cos(\x r)*cos(-45)}, {(1*cos(\x r)*sin(-45)}, {sin(\x r)});
+        
+        \draw[domain=-pi/2:pi/2, samples=50, red, thick] plot ({(1*cos(\x r)*cos(0)}, {(1*cos(\x r)*sin(0)}, {sin(\x r)});
+
+        \draw[domain=-pi/2:pi/2, samples=50, thick] plot ({(1*cos(\x r)*cos(70)}, {(1*cos(\x r)*sin(70)}, {sin(\x r)});
+    
+
+        % O cone S
+        % Desenhamos elipses para as bordas superior e inferior da interseção
+        \draw[thick] ({-.707*1}, {.707*1},0) arc (135:-45:1); %1.468
+        \draw[dashed, thick] ({-.707*1}, {.707*1},0) arc (135:315:1);
+        % Linhas laterais do cone
+        %\draw[thick] (-1, 0, 1.414) -- (1, 0, -1.414);
+        
+        %\node[below] at (1,0,-1.5) {$\gamma$};
+        \fill ({(1*cos(45)*cos(70)}, {(1*cos(45)*sin(70)}, {sin(45)}) circle (1.5pt);; % node[right] {\small$\sigma(u,v)$};
+        \fill[red] ({(1*cos(45)*cos(0)}, {(1*cos(45)*sin(0)}, {sin(45)}) circle (1.5pt);% node[left,black] {\small$\gamma(u)$};
+        \draw (0,0,0) to ({(1*cos(0)*cos(70)}, {(1*cos(0)*sin(70)}, {sin(0)});
+        \draw (.4,0,0) node[below] {$v$} arc (0:70:.4) ;
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+\end{exem}
+
+\begin{exem} O \textbf{toro}\index{Toro} é gerado pela rotação de uma circunferência que não cruza o eixo de rotação. Tomemos uma circunferência de raio $b$ no plano $xz$ com centro em $(a, 0, 0)$, onde $a > b > 0$. A geratriz é $\gamma(u) = (a+b\cos u, 0, b\sen u)$. A sua rotação em torno do eixo $z$ nos dá a parametrização do toro: $$ \sigma(u, v) = ((a+b\cos u)\cos v, (a+b\cos u)\sen v, b\sen u) $$
+\begin{center} 
+\usetikzlibrary{calc,3d}
+\tikzset{
+  % ------ define the torus pic
+  pics/torus/.style n args={3}{
+    code = {
+      \begin{scope}
+        \edef\shorten{\the\dimexpr-.5\pgflinewidth\relax}
+        \providecolor{pgffillcolor}{rgb}{.95,.95,.95}
+        \tikzstyle{torus} = [
+          line join=round,draw,line width/.expanded={\the\dimexpr2\pgflinewidth+#2*2\relax},
+          postaction={draw=pgffillcolor,line width={#2*2},shorten <=\shorten,shorten >=\shorten},
+          yscale=cos(#3)
+        ]
+        \draw[torus] circle(#1);
+        \draw[torus] (180:#1) arc (180:360:#1);
+      \end{scope}
+    }
+  },
+  % ------ define the circle pic
+  pics/circle on torus/.style n args={4}{
+    code = {
+      \begin{scope}[
+        plane x={({cos(#4)},{-cos(#3)*sin(#4)})},
+        plane y={(0,{sin(#3)})},
+        canvas is plane]
+        \draw[xshift=#1, rotate=sign(-#4)*#3] (0:#2) arc(0:180:#2);
+        \draw[xshift=#1, rotate=sign(-#4)*#3-180, densely dashed,draw opacity=.5] (0:#2) arc(0:180:#2);
+      \end{scope}
+    }
+  }
+}
+  \def\R{2cm} % <-- the big radius
+  \def\r{5mm} % <-- the small radius
+  \def\a{70} % <-- the view perspective angle
+  \begin{tikzpicture}[transform shape, line width=0.6pt,>=stealth]
+
+  \begin{scope}[shift={(-3.5,0)}, scale=1.1]
+        \draw[->] (-.5,0,0) -- (2.5,0,0) node[anchor=north east]{\small$x$};
+        \draw[->] (0,-1,0) -- (0,1,0) node[anchor=west]{\small$z$};
+        %\draw (2,0) circle (1):
+        \draw[red, thick] (1.5,0) circle (.5) node[above] {};
+        \fill (1.5,0) circle (1pt) node[below] {\small$a$};
+        \draw (1.5,0) to (1.85,0.35) node[left] {\small$b$};
+    \end{scope}
+    % \draw[->] (-2,0,0) -- (2,0,0) node[anchor=north east]{$x$};
+    % \draw[->] (0,-2,0) -- (0,2,0) node[anchor=west]{$y$};
+    % \draw[->] (0,0,-2) -- (0,0,2) node[anchor=south]{$z$};
+    % draw the torus
+    \begin{scope}[shift={(3.5,0)}]
+    \pic[very thick]{torus={\R}{\r}{\a}};
+    % draw the circles
+    \pic[thick, red]{circle on torus={\R}{\r}{\a}{135}};
+    
+    \end{scope}
+  \end{tikzpicture}
+  \end{center}
+\end{exem}
+
+Como podemos ver, a construção de superfícies de revolução nos permite gerar uma vasta gama de exemplos, desde os mais simples como planos e cilindros, até superfícies com propriedades muito específicas que serão vistas nas próximas aulas.
+
+\section{Superfícies Regradas}
+
+Esta classe de superfícies é construída a partir de uma ideia geométrica bastante simples: a união de uma família de retas.
+
+\begin{defic}[Superfície Regrada]
+Uma \textbf{superfície regrada}\index{Superfície!regrada} é uma superfície formada pela união de uma família de retas, chamadas de geratrizes.
+\end{defic}
+
+Para construir uma parametrização para uma superfície regrada, tomamos uma curva $\gamma(u)$, chamada de curva diretriz, que intercepta todas as geratrizes. Para cada ponto $\gamma(u)$, associamos um vetor diretor $\delta(u)$ que indica a direção da geratriz que passa por aquele ponto. Um ponto qualquer $p$ na superfície pode ser escrito como $p = \gamma(u) + v\delta(u)$ para algum escalar $v$. Isso nos leva à seguinte parametrização:
+$$ \sigma(u,v) = \gamma(u) + v\delta(u) $$
+Sabendo que $\sigma_u = \gamma'(u) + v\delta'(u)$ e $\sigma_v = \delta(u)$, para que a parametrização seja regular, os vetores $\gamma'(u) + v\delta'(u)$ e $\delta(u)$ devem ser linearmente independentes.
+
+Vamos ver alguns casos particulares importantes.
+
+\begin{exem}
+Um cilindro generalizado é uma superfície regrada onde todas as geratrizes são paralelas. Neste caso, o vetor diretor $\delta(u)$ é um vetor constante, digamos $\delta(u) = a$. A parametrização se torna:
+$$ \sigma(u,v) = \gamma(u) + va $$
+Os vetores tangentes são $\sigma_u = \gamma'(u)$ e $\sigma_v = a$. A condição de regularidade é que $\gamma'(u)$ e $a$ sejam linearmente independentes, o que significa que a curva diretriz $\gamma$ nunca deve ser tangente às geratrizes. A condição para a injetividade da parametrização é que cada reta paralela a $a$ cruze a curva $\gamma$ no máximo uma vez.
+\end{exem}
+
+\begin{exem}
+Um cone generalizado é uma superfície regrada onde todas as geratrizes passam por um ponto fixo $p$, o vértice. Podemos tomar a curva diretriz $\gamma(u)$ e definir o vetor diretor como $\delta(u) = \gamma(u) - p$. A parametrização é:
+$$ \sigma(u,v) = \gamma(u) + v(\gamma(u) - p) = (1+v)\gamma(u) - vp.$$
+Neste caso, temos $\sigma_u = (1+v)\gamma'(u)$ e $\sigma_v = \gamma(u)-p$. A parametrização é regular se estes vetores forem linearmente independentes, o que ocorre se $v \neq -1$ (i.e., o vértice não pertence ao cone) e nenhuma reta do cone é tangente à $\gamma$. Para injetividade, a condição é que os pontos $\gamma(u)$ e $\gamma(u')$ não sejam colineares com o vértice $p$ para $u \neq u'$.
+\end{exem}
+
+\newpage
+\section{Exercícios}
+
+% \begin{exer}
+% Seja a função suave $f(x,y,z) = xyz^{2}$. Determine para quais valores $c \in \R$ o conjunto de nível $f^{-1}(c)$ é uma superfície regular.
+% \end{exer}
+
+\begin{exer}
+Mostre que o elipsoide
+$$\frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}=1,$$ com constantes reais $a,b,c \neq 0$, é uma superfície regular.
+\end{exer}
+
+
+% ==========================================
+% EXERCÍCIOS - AULA 7: Construindo Superfícies Regulares
+% ==========================================
+
+\begin{exer}
+Considere a \textbf{catenária}\index{Caternária} parametrizada por $\gamma(u) = (\cosh u, 0, u)$, com $u \in \R$. 
+\begin{enumerate}[a)]
+    \item Obtenha a parametrização $\sigma(u,v)$ do catenoide, a superfície de revolução gerada pela rotação de $\gamma$ em torno do eixo $z$.
+    \item Verifique que o catenoide é uma superfície regular.
+\end{enumerate}
+\end{exer}
+
+% \begin{exer}
+% O hiperboloide de uma folha é a superfície de nível $$S = \{(x,y,z) \in \R^3 \mid x^2+y^2-z^2=1\}.$$
+% Mostre que $S$ é uma superfície regrada. Para isso, exiba uma parametrização da forma $\sigma(u,v) = \gamma(u) + v\delta(u)$ cujo traço esteja inteiramente contido em $S$. 
+% (Dica: Utilize a fatoração da forma $(x-z)(x+z) = (1-y)(1+y)$ para parametrizar uma família de retas na superfície).
+% \end{exer}
+
+\begin{exer}
+Considere a aplicação $\sigma: \mathbb{R}^2 \to \mathbb{R}^3$ dada por:
+$$\sigma(u,v) = (\cos u - v \sen u, \sen u + v \cos u, v)$$
+\begin{enumerate}[a)]
+    \item Mostre que o traço de $\sigma$ está inteiramente contido no hiperboloide de uma folha $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2-z^2=1\}$.
+    \item Identifique a curva diretriz $\gamma(u)$ e o campo de vetores diretores $\delta(u)$, concluindo que a imagem de $\sigma$ descreve uma superfície regrada.
+    \item Mostre que $\sigma$ é uma parametrização regular de $S$ em todo o domínio $\mathbb{R}^2$.
+\end{enumerate}
+\end{exer}
+
+% \begin{exer}
+% Seja $S$ o conjunto dos pontos $(x,y,z) \in \R^3$ que satisfazem a equação cartesiana $(x^2+y^2+z^2+a^2-b^2)^2 = 4a^2(x^2+y^2)$, com as constantes $a > b > 0$.
+% \begin{enumerate}[a)]
+%     \item Mostre que $S$ coincide com a superfície de revolução gerada pela rotação da circunferência de equação $(x-a)^2 + z^2 = b^2$, contida no plano $xz$, em torno do eixo $z$.
+%     \item Aplique a Proposição 7.3 sobre a curva geratriz para demonstrar que $S$ (o toro) é uma superfície regular.
+% \end{enumerate}
+% \end{exer}

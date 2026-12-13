@@ -1,0 +1,174 @@
+\chapterimage{}
+\chapterspaceabove{2.5cm} % Whitespace from the top of the page to the chapter title on chapter pages
+\chapterspacebelow{2cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
+\chapter*{Exercícios suplementares}
+\addcontentsline{toc}{chapter}{Exercícios suplementares}
+\markboth{\sffamily\normalsize\bfseries Exercícios suplementares}{\sffamily\normalsize\bfseries Exercícios suplementares}
+
+\chapterimage{cabecalho/img.pdf}
+\chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
+\chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
+
+\setcounter{exerciseT}{0}
+\renewcommand{\theexerciseT}{\thepart.\arabic{exerciseT}}
+
+\begin{exer}
+    Mostre que o cilindro $x^2+y^2=1$ pode ser coberto utilizando uma única parametrização e verifique que esta parametrização é regular.
+\end{exer}
+
+% \begin{exer}
+%     Seja $S^{2}= \{(x,y,z) \in \mathbb{R}^{3}: x^{2}+y^{2}+z^{2}=1\}$ a esfera unitária centrada na origem. A projeção estereográfica a partir do polo Norte $N=(0,0,1)$ é a aplicação $\pi_{N}:S^{2} \setminus \{N\} \to \mathbb{R}^{2}$ que leva um ponto $p \in S^2$ ao ponto de interseção $(u,v,0)$ da reta que une $N$ e $p$ com o plano do equador $z=0$.
+%     Mostre que a aplicação inversa $\pi_{N}^{-1}: \mathbb{R}^{2} \to S^{2}\setminus\{N\}$ é dada por:
+%     {\footnotesize
+%         $$
+%         \pi_{N}^{-1}(u,v)=\left(\frac{2u}{u^{2}+v^{2}+1}, \frac{2v}{u^{2}+v^{2}+1}, \frac{u^{2}+v^{2}-1}{u^{2}+v^{2}+1} \right)
+%         $$
+%     }
+%     e que $\pi_{N}^{-1}$ define um parametrização regular para a esfera.
+% \end{exer}
+
+% \begin{exer}
+%     Seja $S = \{(x,y,z)\in\R^{3} \ |\ x^{2}+y-z^{2}=1\}$. Mostre que $\sigma: \R^{2} \to S$ dado por
+% $$
+% \sigma(u,v) = (u+v, 1-4uv, u-v)
+% $$
+% é uma parametrização regular de toda $S$. (Dica: verifique que $\sigma^{-1}(x,y,z)=(\frac{x+z}{2},\frac{x-z}{2})$).
+% \end{exer}
+
+\begin{exer}
+    Seja $f(x,y,z) = xyz^{2}$. Para quais valores $c\in\R$ o conjunto $f^{-1}(c)$ é uma superfície regular? Justifique.
+\end{exer}
+
+% \begin{exer}
+%     Mostre que o elipsoide
+%     \begin{equation*}
+%         \frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}=1,
+%     \end{equation*}
+%     com $a,b,c\in \R$ não nulos, é uma superfície regular.
+% \end{exer}
+
+\begin{exer}
+    Considere o conjunto dado por
+    $$
+    (x^2+y^2+z^2+a^2-b^2)^2 = 4a^2(x^2+y^2)
+    $$
+    com $a>b>0$ constantes.
+    \begin{enumerate}[a)]
+        \item Mostre que é uma superfície regular.
+        \item Verifique que esta superfície é o toro, isto é, coincide com a superfície de revolução gerada pela rotação da circunferência de equação $(x-a)^2 + z^2 = b^2$, contida no plano $xz$, em torno do eixo $z$.
+    \end{enumerate}
+\end{exer}
+
+\begin{exer}
+    O conjunto $S= \{ (x,y,z) \in \mathbb{R}^{3} \ |\ x^2 - y^2 = 0\}$ é uma superfície regular? Justifique.
+\end{exer}
+
+
+\begin{exer}
+O \textbf{helicoide}\index{Helicoide} é a superfície dada pela parametrização
+$$\sigma(u,v) = (v \cos u, v \sen u, au),$$ com $a \neq 0$ constante e $(u,v) \in \R^2$.
+\begin{enumerate}[a)]
+    \item Mostre que o helicoide é uma superfície regrada, identificando explicitamente a sua curva diretriz $\gamma(u)$ e o seu campo de vetores diretores $\delta(u)$.
+    \item Mostre que a parametrização é regular em todo o $\R^2$.
+\end{enumerate}
+\end{exer}
+
+\begin{exer}
+    Seja $S\subset \R^{3}$ uma superfície regular, e seja $f:S \to \R$ dada por $f(p)=\|p-p_{0}\|$, onde $p\in S$ e $p_{0}\not\in S$, isto é, $d$ é a distância de $p$ a um ponto fixo $p_{0}$ que não está em $S$. Prove que $d$ é diferenciável.
+\end{exer}
+
+% \begin{exer}
+% Seja $S^{2}= \{x,y,z \in \R^{3}: x^{2}+y^{2}+z^{2}=1\}$ a esfera unitária e $A:S^{2}\to S^{2}$ a aplicação antípoda $A(x,y,z)=(-x,-y,-z)$. Prove que $A$ é um difeomorfismo.
+% \end{exer}
+
+\begin{exer}
+    Prove que o paraboloide elíptico $z=x^{2}+y^{2}$ é difeomorfo a um plano.
+\end{exer}
+
+% \begin{exer}
+%     Defina explicitamente uma função diferenciável do toro $T^{2}$ na esfera $S^{2}$ que seja sobrejetiva.
+% \end{exer}
+
+\begin{exer}
+    Prove que as rotações de uma superfície de revolução $S$ em torno de seu eixo são difeomorfismos de $S$.
+\end{exer}
+
+\begin{exer}
+    Seja $f: S_1\to S_2$ um difeomorfismo local entre superfícies regulares e $\gamma$ uma curva regular em $S_1$. Mostre que $f\circ \gamma$ é regular em $S_2$.
+\end{exer}
+
+\begin{exer}
+    Considere o semi-cone $S=\{(x,y,z)\in \R^3\mid x^2+y^2=z^2, z>0\}$ e defina a aplicação do semiplano $P=\{(0,y,z)\in\R^3\mid y>0\}$ em $S$ da forma
+    $$
+    f(0,y,z)= (y\cos z, y\sen z, y).
+    $$
+    Mostre que $f$ é um difeomorfismo local, mas não é um difeomorfismo.
+\end{exer}
+
+% \begin{exer}
+%     Encontre uma equação do plano tangente da parametrização no ponto indicado:
+%     \begin{enumerate}[a)]
+%         \item $\sigma(u,v)=(u,v,u^2-v^2)$ em $p=(1,1,0)$;
+%         \item $\sigma(u,v)=(u \cosh,v,u^2-v^2)$ em $p=(1,1,0)$;
+%     \end{enumerate}
+% \end{exer}
+
+% \begin{exer}
+%     Determine os planos tangentes a $x^2+y^2-z^2=1$ nos pontos$(x,y,0)$ e mostre que ele são todos paralelos ao eixo $z$.
+% \end{exer}
+
+\begin{exer}
+    Seja $S$ uma superfície regular conexa e $f:S\to \R$ uma função diferenciável tal que $df_p=0$ para todo $p\in S$. Provar que $f$ é uma função constante.
+\end{exer}
+
+\begin{exer}
+    Seja $S$ uma superfície regular e $v\in \R^3$. A altura relativa a $v$ é a função $h:S\to \R$ dada por $h(p)=p\cdot v$ (onde $\cdot$ é o produto interno usual em $\R^3$). Mostre que $h$ é diferenciável e que $dh_p(w)=w\cdot v$.
+\end{exer}
+
+% \begin{exer}
+%     Seja $S$ uma superfície regular em $\R^{3}$ e $f: S \to \R$ dada por $f(p) = |p-p_{0}|^2$, onde $p\in S$ e $p_{0} \in \R^{3}$. Prove que o diferencial de $f$ em $p$ é $\mathrm{D}_p f (w) = 2(p-p_0)\cdot w$ para todo $w\in T_p S$.
+% \end{exer}
+
+\begin{exer}
+Dizemos que $p \in S$ é um \textbf{ponto crítico}\index{Ponto!crítico} de uma função diferenciável $f: S \to \R$, definida sobre uma superfície regular $S$, quando a sua diferencial se anula neste ponto, isto é, $df_p = 0$.
+\begin{enumerate}
+    \item[a)] Fixado um ponto $p_0 \notin S$, considere a função $f: S \to \R$ distância de $p$ a $p_0$, definida por $f(p) = \|p - p_0\|$. Mostre que $f$ é um ponto crítico em $p \in S$ se, e somente se, a reta determinada por $p$ e $p_0$ for ortogonal ao plano tangente de $S$ no ponto $p$.
+    
+    \item[b)] Dado um vetor unitário constante $v \in \R^3$, defina a função $h: S \to \R$ altura $h(p) = p \cdot v$. Mostre que $p \in S$ é um ponto crítico para a função $h$ se, e somente se, a direção do vetor $v$ for normal à superfície em $p$.
+\end{enumerate}
+\end{exer}
+
+\begin{exer}
+    Mostre que se todas as retas normais aos planos tangentes de uma superfície conexa por caminhos passam por um mesmo ponto fixo, então a superfície está contida em uma esfera.
+\end{exer}
+
+\begin{exer}
+Considere $S$ uma superfície regular conexa. Mostre que, se existir uma reta fixa no espaço que seja interceptada por todas as retas normais à superfície $S$, então $S$ é (parte de) uma superfície de revolução.
+\end{exer}
+
+
+\begin{exer}
+    Prove que se $L:\R^3\to \R^3$ é uma aplicação linear e $S\subset \R^3$ é uma superfície regular tal que $L(S)\subset S$, então a restrição $L:S\to S$ é diferenciável e que para todo $p\in S$ e $w\in T_pS$:
+    $$
+    dL_p(w) = L(w).
+    $$
+\end{exer}
+
+\begin{exer}
+Suponha que duas superfícies regulares $S$ e $\tilde{S}$ são difeomorfas e que $S$ é orientável. Prove que $\tilde{S}$ também é orientável.
+\end{exer}
+
+\begin{exer}
+Seja $\gamma: I \to \mathbb{R}^3$ uma curva parametrizada pelo comprimento de arco com curvatura estritamente positiva, $\kappa(s) > 0$, em todos os pontos. Considere a \textbf{superfície tubular}\index{Superfície!tubular} de raio $r > 0$ construída em torno de $\gamma$, dada pela parametrização
+\[ \sigma(s, \theta) = \gamma(s) + r\big(N(s) \cos \theta + B(s) \sen \theta\big), \]
+onde $N(s)$ e $B(s)$ são, respectivamente, os vetores normal e binormal do triedro de Frenet associado a $\gamma$, com $s \in I$ e $\theta \in (0, 2\pi)$.
+
+\begin{enumerate}
+    \item[a)] Utilizando as equações de Frenet, mostre que $\sigma_s$ e $\sigma_\theta$ são linearmente independentes se curvatura de $\gamma$ satisfaz a condição $\kappa(s) < r^{-1}$ para todo $s \in I$.
+    
+    \item[c)] Assumindo que $\sigma$ é parametrização regular, mostre que o vetor normal unitário à superfície tubular no ponto $\sigma(s, \theta)$ aponta para o centro do tubo e é dado por
+    \[ N_\sigma(s, \theta) = -\big(N(s) \cos \theta + B(s) \sen \theta\big). \]
+\end{enumerate}
+\end{exer}
+
+\renewcommand{\theexerciseT}{\thechapter.\arabic{exerciseT}}

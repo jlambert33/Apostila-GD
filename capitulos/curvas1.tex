@@ -1,0 +1,356 @@
+%\chapter{Introdução à Geometria Diferencial de curvas}
+
+\chapter{O que é uma Curva?}
+
+\tikzset{
+    % Estilo para a curva principal
+    curve/.style 2 args={
+        samples=60,
+        very thick, % Linha mais grossa
+        postaction={decorate},
+        decoration={
+            markings, 
+            mark=at position #1 with {\arrow{Stealth}},
+            mark=at position #2 with {\arrow{Stealth}}
+        }
+    },
+    dot/.style={fill, circle, inner sep=1.5pt},
+    vec/.style={-{Stealth[length=3mm]}, thick},
+    axis/.style={-{Stealth[length=2mm]}, black!60}
+}
+
+Podemos abordar o conceito de curvas de duas maneiras principais: como um conjunto de pontos definido por equações cartesianas (curvas de nível) ou como um caminho percorrido ao longo do tempo (curvas parametrizadas).
+%\section{Curvas de Nível}
+
+Uma curva pode ser descrita pela sua equação cartesiana $f(x, y) = c$, onde $f$ é uma função de $x$ e $y$, e $c$ é uma constante. Deste ponto de vista, uma curva é um conjunto de pontos:
+\[ C = \{(x, y) \in \mathbb{R}^2 \mid f(x, y) = c\}.\]
+
+Exemplos em $\mathbb{R}^2$ incluem: \begin{itemize} \item Uma linha reta: $y - 2x = 1$. \item Uma circunferência: $x^2 + y^2 = 1$. \item Uma parábola: $y - x^2 = 0$. \end{itemize}
+
+Em $\mathbb{R}^3$, para descrever curvas de nível, são necessárias duas equações, pois uma curva em $\mathbb{R}^3$ pode ser vista como a interseção de duas superfícies de nível: $f(x, y, z) = c_1$ e $g(x, y, z) = c_2$.
+
+%\section{Curvas Parametrizadas}
+Outra forma de representar uma curva é como um caminho percorrido ao longo do tempo.
+
+\newpage
+\begin{defic}[Curva paramentrizada]%[Curva parametrizada]
+    Uma \textbf{curva parametrizada}\index{Curva!parametrizada} em $\mathbb{R}^n$ é uma aplicação $\gamma: I \to \mathbb{R}^n$, onde $I$ é um intervalo aberto. Denotamos $\gamma(t) = (\gamma_1(t), \gamma_2(t), \ldots, \gamma_n(t))$.
+\end{defic}
+
+Quando a imagem de uma curva parametrizada está contida em uma curva de nível $C$, dizemos que ela é uma {parametrização} de $C$.
+
+\begin{exem} [Parábola $y = x^2$] Podemos escolher $\gamma(t) = (t, t^2)$ para $t \in \mathbb{R}$. No entanto, a parametrização não é única. Por exemplo, $\gamma(t) = (t^2, t^4)$ ou $\gamma(t) = (3t, 9t^2)$ também satisfazem a condição $y=x^2$. A parametrização $\gamma(t)=(t^2, t^4)$ descreve apenas a parte da parábola onde $x \ge 0$.
+\end{exem}
+
+\begin{exem} [Circunferência $x^2 + y^2 = 1$] Uma parametrização é $\gamma(t) = (t, \sqrt{1-t^2})$ com $I = (-1, 1)$. Esta parametrização descreve apenas a metade superior da circunferência. Uma maneira mais comum é utilizar a parametrização polar $\gamma(t) = (\cos t, \sen t)$ para $t \in \mathbb{R}$.
+\end{exem}
+
+ %\begin{itemize} \item \textbf{Asteroide:} A curva parametrizada $\gamma(t) = (\cos^3 t, \sen^3 t)$ para $t \in \mathbb{R}$ possui a equação cartesiana $x^{2/3} + y^{2/3} = 1$. O vetor tangente desta curva anula-se nos pontos $( \pm 1, 0)$ e $(0, \pm 1)$, que correspondem às cúspides do asteroide. \end{itemize}
+ 
+%\section{Curvas Suaves e Vetor Tangente}
+Em Geometria Diferencial, estamos particularmente interessados em curvas que podem ser estudadas com ferramentas de cálculo.
+
+\begin{defic}\index{Função!suave}
+   Uma função $f: I \to \mathbb{R}$ é dita \textbf{suave} (ou infinitamente diferenciável) se todas as suas derivadas $\dfrac{d^n f}{dt^n}$ existem para todo $n \ge 1$ e para todo $t \in I$. 
+\end{defic}
+
+Sabe-se que se $f, g: I \to \mathbb{R}$ são suaves, então $f+g$, $f\cdot g$, $1/f$ (onde definido) e $f \circ g$ também são suaves.
+
+Uma função vetorial $\gamma(t) = (\gamma_1(t), \dots, \gamma_n(t))$ é dita \textbf{suave} se cada uma de suas funções componentes $\gamma_i(t)$ é suave.
+
+\begin{obs}
+    A partir de agora, todas as curvas parametrizadas estudadas neste material serão assumidas como suaves.
+\end{obs}
+
+Dada uma curva parametrizada $\gamma$, sua primeira derivada $\gamma'(t)$ é chamada de \textbf{vetor tangente}\index{Vetor!tangente} de $\gamma$ no ponto $\gamma(t)$. Podemos denotar $\frac{d\gamma}{dt}$ por $\gamma'(t)$ ou $\dot{\gamma}(t)$. Formalmente, o vetor tangente é definido como um limite:
+\[ \gamma'(t) = \lim_{h \to 0} \frac{\gamma(t+h) - \gamma(t)}{h}. \]
+
+\begin{center}
+    \begin{tikzpicture}
+    \clip (-0.1, -0.1) rectangle (5.1, 2);
+    \draw[curve={.2}{.8}, name path=mycurve] (0,0) .. controls (2,2.5) and (3,-1) .. (5,1);
+
+% 2. POSICIONAR OS PONTOS r(t) e r(t+h)
+% Usamos uma decoração em um caminho invisível ('\path') para criar
+% coordenadas nos pontos que queremos, sem desenhar nada.
+% 'rt' ficará em 20% do caminho e 'rth' em 40%.
+    \path[
+        decoration={
+            markings,
+            mark=at position 0.25 with {\coordinate (rt);},
+            mark=at position 0.6 with {\coordinate (rth);}
+        },
+        postaction={decorate}
+    ] (0,0) .. controls (2,2.5) and (3,-1) .. (5,1);
+
+    \node[dot, label=above:{$\gamma(t)$}] at (rt) {};
+    \node[dot, label=below:{$\gamma(t+h)$}] at (rth) {};
+
+    \draw[vec, color=gray] (rt) -- (rth);
+
+
+    \draw[
+        decoration={
+            markings,
+            mark=at position 0.25 with {
+                % Desenha o vetor tangente
+                \draw[vec] (0,0) -- (2.5,0) node[right, black, label] {$\gamma'(t)$};
+            }
+        },
+        postaction={decorate}
+    ] (0,0) .. controls (2,2.5) and (3,-1) .. (5,1);
+\end{tikzpicture}
+\end{center}
+    
+Geometricamente, uma reta tangente a uma curva $C$ em um ponto $p \in C$ é uma reta na direção de $\gamma'(t)$ em $p$.
+
+\begin{prop}
+    Se o vetor tangente de uma curva é constante, então a curva é (parte de) uma reta.
+\end{prop}
+\begin{proof}
+    Se $\gamma'(t) = a$ para algum vetor constante $a$, então integrando em relação a $t$, obtemos $\gamma(t) = at + b$, onde $b$ é um vetor constante de integração. Esta é a equação de uma linha reta em $\mathbb{R}^n$. Se $\gamma'(t) = {0}$, então $\gamma(t) = b$ é um ponto.
+\end{proof}
+
+% \begin{defic}
+%     Uma curva parametrizada $\gamma: I \to \mathbb{R}^n$ é dita \textbf{regular} se seu vetor tangente $\gamma'(t)\neq {0}$ para todo $t \in I$. Pontos onde $\gamma'(t) = {0}$ são chamados de \textbf{pontos singulares}.
+% \end{defic}
+
+%Vejamos alguns exemplos de curvas.
+
+\begin{exem}
+A curva $\gamma(t) = (t, |t|)$ não é suave em $t=0$ devido à função valor absoluto. Logo, não é diferenciável e não pode ter um vetor tangente bem definido neste ponto.
+\begin{center}
+    \begin{tikzpicture}[scale=1.5]
+        \tkzInit[xmin=-1.5, xmax=1, xstep=1, ymin=0,ymax=1]
+        \tkzDrawXY[black!60]
+        %\tkzAxeXY[fill=black!5]
+        
+        \tkzFctPar[domain=-1:1,curve={0.25}{0.82}]{t}{abs(t)}
+    \end{tikzpicture}
+    \end{center}
+\end{exem}
+\begin{exem}
+Considere a curva $\gamma(t) = (t^3, t^2)$. O vetor tangente é $\gamma'(t) = (3t^2, 2t)$. Em $t=0$, $\gamma'(0) = (0,0)$, o que significa que o vetor tangente é nulo. Este é um exemplo de \textbf{cúspide}\index{Cúspide}, onde a curva tem para momentaneamente (pois tem  velocidade nula) e a direção da tangente não é bem definida.
+\begin{center}
+    \begin{tikzpicture}[scale=1.5]
+    \tkzInit[xmin=-1.5, xmax=1, xstep=1, ymin=0,ymax=1]
+        \tkzDrawXY[black!60]
+        %\tkzAxeXY[fill=black!5]
+        
+        \tkzFctPar[domain=-1:1, curve={0.25}{0.82}]{t**3}{t**2}        
+    \end{tikzpicture}
+    \end{center}
+
+\end{exem}
+\begin{exem}
+Uma curva pode possui autointerseção. Por exemplo, o vetor tangente da $\gamma(t) = (t^3 - 4t, t^2 - 4)$  na origem depende do instante $t$ em que a curva passa pelo ponto.
+
+    \begin{center}
+    \begin{tikzpicture}[scale=1]
+    \tkzInit[xmin=-10, xmax=10, xstep=4, ystep=2, ymin=-4,ymax=4]
+        \tkzDrawXY[black!60]
+        \tkzAxeXY[black!60, fill=black!5]
+        
+        \tkzFctPar[domain=-3:3,curve={0.4}{0.8}]{t**3-4*t}{t**2-4}        
+    \end{tikzpicture}
+    \end{center}
+    
+%\item O vetor tangente da astróide $\gamma(t) = (\cos^3 t, \sen^3 t)$ para $t \in \mathbb{R}$ anula-se nos pontos $(\pm 1, 0)$ e $(0, \pm 1)$, que correspondem às suas cúspides.
+
+
+\end{exem}
+\begin{exem}
+A \textbf{astróide}\index{Astróide} é a curva parametrizada dada por $\gamma(t) = (\cos^3 t, \sen^3 t)$ para $t \in \mathbb{R}$. Ela possui a equação cartesiana da forma $x^{2/3} + y^{2/3} = 1$. O vetor tangente desta curva anula-se nos pontos $( \pm 1, 0)$ e $(0, \pm 1)$, que correspondem às cúspides do asteroide.
+    \begin{center}
+    \begin{tikzpicture}[scale=1.5]
+    \tkzInit[xmin=-1.5, xmax=1, xstep=1, ymin=-1.5,ymax=1]
+        \tkzDrawXY[black!60]
+        %\tkzAxeXY[fill=black!5]
+        
+        \tkzFctPar[domain=0:2*pi, curve={0.15}{0.65}]{(cos(t))**3}{(sin(t))**3}        
+    \end{tikzpicture}
+    \end{center}
+    
+\end{exem}
+\begin{exem}
+O \textbf{limaçon}\index{Limaçon} é a curva parametrizada \[\gamma(t) = (((1+2\cos t)\cos t), (1+2\cos t)\sen t),\] com $t\in\R$.
+    \begin{center}
+    \begin{tikzpicture}[scale=.9]
+    \tkzInit[xmin=-1, xmax=3.5, xstep=1, ystep=1, ymin=-2,ymax=2]
+        \tkzDrawXY[black!60]
+        \tkzAxeXY[black!60, fill=black!5]
+        
+        \tkzFctPar[domain=0:2*pi,curve={0.2}{0.8}]{(1+2*cos(t))*cos(t)}{(1+2*cos(t))*sin(t)}        
+    \end{tikzpicture}
+    \end{center}
+\end{exem}
+\begin{exem}
+A curva da forma $\gamma(t) = (a \cos t, a \sen t, bt)$, com $t\in\R$ e $a,b$ constantes é chamada de \textbf{hélice}\index{Hélice}. Ela satisfaz a equação do cilindro $x^2+y^2=a^2$.
+\tdplotsetmaincoords{70}{110}
+\begin{center}
+\begin{tikzpicture}[tdplot_main_coords, scale=1]
+% --- Variáveis para controlar a hélice (fácil de alterar) ---
+\def\R{1.5}      % Raio da hélice
+\def\h{0.2}    % Passo/Altura (k na fórmula)
+\def\domain{-pi/2:5*pi} % Quantas voltas a hélice vai dar (2*pi é uma volta)
+
+% --- Desenhar os eixos X, Y, Z ---
+% Isto é crucial para dar a sensação de espaço 3D.
+\draw[axis] (0,0,0) -- (3,0,0) node[anchor=north east]{$x$};
+\draw[axis] (0,0,0) -- (0,3,0) node[anchor=north west]{$y$};
+\draw[axis] (0,0,0) -- (0,0,4) node[anchor=south]{$z$};
+
+% --- Desenhar a Hélice ---
+% Usamos o comando 'plot' normal do TikZ, mas com 3 coordenadas.
+% O 'tikz-3dplot' encarrega-se da projeção para 2D.
+\draw[
+    curve={0.15}{0.8},
+    samples=100, % Número de pontos para uma curva suave
+    domain=\domain
+] plot ({ \R*cos(\x r) }, { \R*sin(\x r) }, { \h*\x });
+% Nota importante: usamos '\x r' para que cos() e sin() interpretem '\x' como radianos.
+\end{tikzpicture}
+\end{center}
+\end{exem}
+
+\section{Um breve estudo vetorial em \texorpdfstring{$\mathbb{R}^3$}{R3}}
+
+Precisamos revisitar e solidificar alguns conceitos fundamentais da álgebra linear e do cálculo vetorial em $\mathbb{R}^3$. Utilizaremos técnicas de cálculo para o estudo de curvas e superfícies, e as ferramentas básicas para isso são os produtos escalar e vetorial.
+
+% \subsection{O Produto Escalar (ou Produto Interno)}
+O produto escalar é uma operação que associa dois vetores a um escalar, fornecendo informações sobre o comprimento dos vetores e o ângulo entre eles.
+\begin{defic}[Produto Escalar]\index{Produto!escalar} Dados dois vetores ${v} = (v_1, v_2, v_3)$ e ${w} = (w_1, w_2, w_3)$ em $\mathbb{R}^3$, o produto escalar, denotado por ${v} \cdot {w}$, é definido como: \begin{equation*} {v} \cdot {w} = v_1 w_1 + v_2 w_2 + v_3 w_3. \end{equation*}
+\end{defic}
+
+O produto escalar possui propriedades algébricas importantes: 
+\begin{itemize} 
+\item \textbf{Comutatividade}: ${v} \cdot {w} = {w} \cdot {v}$. 
+\item \textbf{Linearidade}: ${u} \cdot (a{v} + b{w}) = a({u} \cdot {v}) + b({u} \cdot {w}$), para $a,b\in\R$. 
+%\item \textbf{Associatividade com escalar}: $(c{v}) \cdot {w} = c({v} \cdot {w})$, para $c \in \mathbb{R}$. 
+\item \textbf{Não negatividade}: ${v} \cdot  v \geq 0$, e ${v} \cdot {v} = 0$ se e somente se ${v} = {0}$. 
+\end{itemize}
+
+A norma (ou comprimento) de um vetor ${v}$ é definida em termos do produto escalar:
+\begin{equation*} 
+\| {v} \| = \sqrt{{v} \cdot {v}} = \sqrt{v_1^2 + v_2^2 + v_3^2}. \end{equation*} 
+
+Assim, ${v} \cdot {v} = \| {v} \|^2$.
+A interpretação geométrica mais relevante do produto escalar para nossos propósitos é sua relação com o ângulo entre os vetores: \begin{equation*} {v} \cdot {w} = \| {v} \| \| {w} \| \cos \theta, \end{equation*} onde $\theta$ é o ângulo entre ${v}$ e ${w}$ ($0 \leq \theta \leq \pi$).
+\begin{prop}[Condição de Ortogonalidade]\index{Condição! de ortogonalidade} Dois vetores não nulos ${v}$ e ${w}$ são ortogonais se e somente se seu produto escalar é zero: ${v} \cdot {w} = 0$. \end{prop}
+% \exem{Produto Escalar e Ortogonalidade} Considere os vetores ${v} = (1, 2, 3)$ e ${w} = (-2, 1, 0)$. O produto escalar é ${v} \cdot {w} = (1)(-2) + (2)(1) + (3)(0) = -2 + 2 + 0 = 0$. Como ${v} \cdot {w} = 0$, os vetores ${v}$ e ${w}$ são ortogonais.
+
+No estudo de curvas e superfícies, frequentemente encontraremos vetores que variam com um parâmetro $t$, como $v(t)$ e $w(t)$. 
+%A regra do produto para a derivada do produto escalar é uma ferramenta essencial:
+A regra de diferenciação do produto escalar de funções vetoriais é análoga à regra do produto para funções escalares: $$ (v(t) \cdot w(t))' = v'(t) \cdot w(t) + v(t) \cdot w'(t).$$
+
+\begin{prop}\label{prop:vet_unit}
+    Se $v(t)$ é uma função vetorial unitária, ou seja, $\|v(t)\| = 1$ para todo $t \in I$, então $v'(t) \cdot v(t) = 0$, ou seja, $v'(t)$ e $v(t)$ são ortogonais.
+\end{prop}
+\begin{proof}
+    Dado que $\|v(t)\| = 1$, temos $v(t) \cdot v(t) = 1$. Derivando ambos os lados da equação em relação a $t$ usando a regra do produto escalar:
+    \begin{align*}
+        (v(t) \cdot v(t))'& = 0\\
+        2(v'(t) \cdot v(t)) &= 0\\
+        v'(t) \cdot v(t) &= 0.\qedhere
+    \end{align*}
+\end{proof}
+
+O produto vetorial é uma operação binária em $\mathbb{R}^3$ que associa dois vetores a um terceiro vetor, que é ortogonal aos dois vetores originais.
+
+\begin{defic}[Produto Vetorial]\index{Produto!vetorial} Dados dois vetores ${v} = (v_1, v_2, v_3)$ e ${w} = (w_1, w_2, w_3)$ em $\mathbb{R}^3$, o produto vetorial, denotado por ${v} \times {w}$, é definido como: \begin{align*}
+{v} \times {w}
+&= \begin{vmatrix}
+\mathbf{i} & \mathbf{j} & \mathbf{k} \\
+ v_1 & v_2 & v_3 \\
+ w_1 & w_2 & w_3
+\end{vmatrix} \\
+&= (v_2 w_3 - v_3 w_2)\mathbf{i}
+  - (v_1 w_3 - v_3 w_1)\mathbf{j}
+  + (v_1 w_2 - v_2 w_1)\mathbf{k}
+\end{align*}
+onde $\mathbf i$, $\mathbf j$ e $\mathbf k$ são os vetores canônicos de $\R^3$.
+De forma equivalente, $${v} \times {w} = (v_2 w_3 - v_3 w_2, v_3 w_1 - v_1 w_3, v_1 w_2 - v_2 w_1).$$
+\end{defic}
+
+As propriedades algébricas do produto vetorial incluem: \begin{itemize} \item \textbf{Anticomutatividade}: ${v} \times {w} = -({w} \times {v})$. \item \textbf{Linearidade}: ${u} \times (a{v} + b{w}) = a({u} \times {v}) +b( {u} \times {w})$, para $a,b\in\R$. 
+%\item \textbf{Associatividade com escalar}: $(c{v}) \times {w} = c({v} \times {w})$, para $c \in \mathbb{R}$. 
+\item \textbf{Ortogonalidade}: O vetor ${v} \times {w}$ é ortogonal a ${v}$ e a ${w}$. \item \textbf{Regra da mão direita}: A direção de ${v} \times {w}$ é determinada pela regra da mão direita. \end{itemize}
+
+A norma do produto vetorial tem uma interpretação geométrica como a área do paralelogramo formado por ${v}$ e ${w}$: \begin{equation*} \| {v} \times {w} \| = \| {v} \| \| {w} \| \sen \theta, \end{equation*} onde $\theta$ é o ângulo entre ${v}$ e ${w}$.
+
+Uma identidade útil que relaciona o produto escalar e vetorial é a \textbf{Identidade de Lagrange}\index{Identidade de Lagrange}: \begin{equation*} \| {v} \times {w} \|^2 = \| {v} \|^2 \| {w} \|^2 - ({v} \cdot {w})^2. \end{equation*}
+
+\begin{prop}[Condição de Paralelismo]\index{Condição! de paralelismo} Dois vetores ${v}$ e ${w}$ são paralelos se e somente se seu produto vetorial é o vetor nulo: ${v} \times {w} = {0}$. %Isso ocorre quando $\theta = 0$ ou $\theta = \pi$. 
+\end{prop}
+% \exem{Produto Vetorial e Área} Considere os vetores ${v} = (1, 0, 0)$ e ${w} = (0, 1, 0)$. O produto vetorial é ${v} \times {w} = (0, 0, 1)$. A norma é $| {v} \times {w} | = 1$. Esta é a área do quadrado unitário no plano $xy$, formado pelos vetores. O vetor resultante é ortogonal ao plano $xy$.
+
+O produto misto de três vetores ${u}, {v}, {w}\in\mathbb{R}^3$ é definido como \begin{equation*} {u} \cdot ({v} \times {w}) = \begin{vmatrix} u_1 & u_2 & u_3 \\ v_1 & v_2 & v_3 \\ w_1 & w_2 & w_3 \end{vmatrix}. \end{equation*} Geometricamente, o valor absoluto do produto misto representa o volume do paralelepípedo formado pelos vetores ${u}$, ${v}$ e ${w}$. Se o produto misto é zero, os três vetores são coplanares (linearmente dependentes).
+
+%O produto vetorial triplo é ${u} \times ({v} \times {w})$. 
+O produto vetorial não é associativo. De fato, a \textbf{Fórmula de Lagrange}\index{Fórmula de Lagrange} estabelece que: 
+\begin{equation*} {u} \times ({v} \times {w}) = ({u} \cdot {w}){v} - ({u} \cdot {v}){w}. \end{equation*} 
+Esta identidade é útil para simplificar expressões que envolvem múltiplos produtos vetoriais.
+
+Similar ao produto escalar, a derivada do produto vetorial de funções vetoriais obedece à regra do produto:
+$$ (v(t) \times w(t))' = v'(t) \times w(t) + v(t) \times w'(t).$$
+
+% \begin{obs} Esta proposição é um resultado padrão do cálculo vetorial e sua inclusão aqui serve para complementar a discussão sobre as derivadas de produtos, dada sua relevância análoga à derivada do produto escalar, conforme explicitamente solicitado.
+% \end{obs}
+
+\subsection{Orientação de Bases em \texorpdfstring{$\mathbb{R}^3$}{R3}}
+
+No estudo de curvas e, futuramente, para definir a orientabilidade de superfícies, é necessário a distinção entre as duas possíveis orientações do plano e do espaço.
+
+Sejam $\mathcal{B} = \{v_1, v_2, v_3\}$ e $\mathcal{B}' = \{w_1, w_2, w_3\}$ duas bases ordenadas de $\mathbb{R}^3$. Existe uma única matriz de transição $A = (a_{ij})$ de ordem $3 \times 3$, invertível, tal que $w_j = \sum_{i=1}^3 a_{ij} v_i$ para $j=1,2,3$. 
+
+Dizemos que as bases $\mathcal{B}$ e $\mathcal{B}'$ possuem a \textbf{mesma orientação} se $\det(A) > 0$, e \textbf{orientações opostas} se $\det(A) < 0$. A relação de possuir a mesma orientação é uma relação de equivalência no conjunto de todas as bases ordenadas de $\mathbb{R}^3$, dividindo-o em duas classes de equivalência disjuntas. Cada uma destas classes é chamada de uma \textbf{orientação} do $\mathbb{R}^3$.
+
+\begin{defic}[Base Positivamente Orientada]\index{Base!orientada}
+Fixamos a base canônica $\mathcal{C}=\{\mathbf{i},\mathbf{j},\mathbf{k}\}$ de $\mathbb{R}^3$ para representar a classe de equivalência da \textbf{orientação positiva} (frequentemente associada à regra da mão direita). Uma base ordenada $\mathcal{B} = \{v_1, v_2, v_3\}$ é dita \textbf{positivamente orientada} se a matriz de transição de $C$ para $\mathcal{B}$ (cujas colunas são as coordenadas dos vetores $v_i$) possui determinante estritamente positivo. Caso o determinante seja negativo, a base é dita \textbf{negativamente orientada}.
+\end{defic}
+
+A matriz cujas colunas são os vetores $v_1, v_2, v_3$ é precisamente a matriz que calcula o produto misto destes vetores. Logo:
+\begin{equation*}
+    \det(v_1, v_2, v_3) = v_1 \cdot (v_2 \times v_3).
+\end{equation*}
+
+Portanto, uma base ordenada $\{v_1, v_2, v_3\}$ é positivamente orientada se, e somente se, o seu produto misto é estritamente positivo.
+
+Uma consequência imediata é que, para quaisquer dois vetores linearmente independentes $v, w \in \mathbb{R}^3$, a base ordenada $\{v, w, v \times w\}$ é sempre positivamente orientada. De fato, avaliando o produto misto, obtemos:
+\begin{align*}
+\det(u,v,u\times v) &= v \cdot (w \times (v\times w)) = v \cdot \left( (w \cdot w)v - (w \cdot v)w \right) \\
+%&= (w \cdot w)(v \cdot v) - (w \cdot v)(v \cdot w) \
+&= \|w\|^2 \|v\|^2 - (v \cdot w)^2 
+=\|v \times w\|^2 > 0.
+\end{align*}
+
+Podemos tratar a orientação do plano $\R^2$ como um caso particular da orientação do espaço, identificando $\mathbb{R}^2$ com o plano $xy$ do $\mathbb{R}^3$ através da inclusão $(x, y) \mapsto (x, y, 0)$. 
+
+Nesta imersão, uma base ordenada $\{v_1, v_2\}$ de $\mathbb{R}^2$ é \textbf{positivamente orientada} se, ao estendê-la com o vetor canônico $\mathbf{k} = (0, 0, 1)$, a base resultante $\{v_1, v_2, \mathbf{k}\}$ for positiva em $\mathbb{R}^3$. Isso equivale a exigir que $\det(v_1, v_2) > 0$. 
+
+Uma consequência é que a rotação de um vetor por $90^\circ$ no sentido anti-horário gera sempre uma base positivamente orientada. De fato, seja $v = (x, y) \in \mathbb{R}^2$ um vetor não nulo; então, a rotação em $90^\circ$ anti-horária é dada por $w=(-y,x)$. Ao considerarmos a base ordenada $\{v, w\}$, temos:
+\begin{equation*}
+    \det(v, w) = \begin{vmatrix} x & -y \\ y & x \end{vmatrix} = x^2 + y^2 = \|v\|^2>0.
+\end{equation*}
+
+\section{Exercícios}
+\begin{exer}
+    Obtenha a equação cartesiana de cada curva parametrizada abaixo e determine se o traço equivale a todo o conjunto de nível:
+    \begin{enumerate}[a)]
+        \item $\gamma(t) = (t^2, t^4), \quad t \in \R$
+        \item $\gamma(t) = (\cos^2 t, \sen^2 t), \quad t \in \R$
+        \item $\gamma(t) = (\cosh t, \sinh t), \quad t \in \R$
+    \end{enumerate}
+\end{exer}
+
+\begin{exer}
+    Encontre uma parametrização explícita $\gamma(t)$ para as seguintes curvas dadas de forma implícita:
+    \begin{enumerate}[a)]
+        \item A hipérbole $y^2 - x^2 = 1$.
+        \item A elipse $\frac{x^2}{4} + \frac{y^2}{9} = 1$.
+    \end{enumerate}
+\end{exer}
+
+\begin{exer}
+    Mostrar que as retas tangentes à curva parametrizada $\gamma(t)=(3t,3t^{2},2t^{3})$ fazem um ângulo constante com a reta $y=0$, $z=x$.
+\end{exer}

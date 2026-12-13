@@ -1,0 +1,325 @@
+\chapter{Isometrias, aplicações Conformes e Equirreais}
+
+Após a caracterização da Primeira Forma Fundamental como o objeto que codifica a geometria intrínseca de uma superfície, a questão natural que surge é determinar sob que condições uma aplicação $f: S_1 \to S_2$ preserva as propriedades métricas dessa estrutura. O estudo dessas aplicações permite-nos classificar superfícies não apenas pela sua forma no espaço, mas pela sua equivalência geométrica interna.
+
+Nesta aula, analisaremos três categorias fundamentais de aplicações, cada uma definida pela forma como transforma a Primeira Forma Fundamental da superfície de origem na superfície de destino:
+
+\begin{itemize}
+    \item \textbf{Isometrias Locais:} Aplicações que preservam integralmente a Primeira Forma Fundamental e, por conseguinte, o comprimento de todas as curvas e a métrica interna.
+    \item \textbf{Aplicações Conformes:} Aplicações que preservam os ângulos entre vetores tangentes, dilatando as distâncias por um fator de escala local.
+    \item \textbf{Aplicações Equirreais:} Aplicações que preservam o elemento de área, independentemente das distorções em comprimentos ou ângulos.
+\end{itemize}
+
+Buscamos por critérios algébricos para identificar estas propriedades através dos coeficientes $E, F$ e $G$, estabelecendo exemplos clássicos, como a projeção estereográfica e a representação de mapas cartográficos.
+
+\section{Isometrias Locais}
+Queremos determinar quais transformações preservam a métrica, isto é, o comprimento das curvas sobre a superfície. Essa propriedade é obtida pela Primeira Forma Fundamental.
+Recordamos que a Primeira Forma Fundamental do plano e do cilindro coincide. Este fato sugere uma equivalência geométrica local entre eles, a qual é formalizada pelo conceito de isometria.
+
+\begin{defic}[Isometria local]\index{Isometria!local} Sejam $S_1$ e $S_2$ superfícies regulares. Uma função diferenciável $f: S_1 \to S_2$ é uma \textbf{isometria local} se toda curva em $S_1$ é levada a uma curva de mesmo comprimento em $S_2$. Quando existe uma isometria local entre $S_1$ e $S_2$, dizemos que elas são \textbf{localmente isométricas}\index{Superfícies!localmente isometricas}.
+\end{defic}
+
+\begin{defic}[Isometria]\index{Isometria}
+    Uma função diferenciável $f: S_1 \to S_2$ que é  uma isometria local e difeomorfismo é chamada de \textbf{isometria}.
+\end{defic}
+
+A condição de preservação de comprimento impõe uma restrição sobre o diferencial da função $f$.
+
+Note que a composição de isometrias locais é uma isometria local.
+
+% \begin{teo}\label{teo:isometria} Uma aplicação $f: S_1 \to S_2$ diferenciável é uma isometria local se, e somente se, o diferencial $df_p$ preserva o produto interno no espaço tangente: $$ \langle df_p(w_1), df_p(w_2) \rangle_{f(p)} = \langle w_1, w_2 \rangle_p $$ para todo $w_1, w_2 \in T_p S_1$. \end{teo}
+% \begin{proof}
+% A equivalência se estabelece a partir da fórmula de comprimento de arco. Se $\gamma:I\to S_1$ é uma curva em $S_1$ e $\tilde\gamma = f \circ \gamma:I\to S_2$ é a imagem curva em $S_2$, seus comprimentos entre $t_0,t_1\in I$ são dados por: $$\ell_1 = \int_{t_1}^{t_2} \sqrt{\langle \gammap, \gammap \rangle_p} \, dt \quad \text{e} \quad \ell_2 = \int_{t_1}^{t_2} \sqrt{\langle df_p(\gammap), df_p(\gammap) \rangle_{f(p)}} \, dt.$$
+
+% Se o produto interno é preservado, temos que $\langle df_p(\gammap), df_p(\gammap) \rangle_{f(p)} = \langle \gammap, \gammap \rangle_p$, implicando $\ell_1 = \ell_2$.
+
+% Suponha que $\ell_1 = \ell_2$ para qualquer curva $\gamma$. Então, a igualdade de integrais para todas as curvas $\gamma$ implica a igualdade dos integrandos, ou seja, $\langle df_p(w), df_p(w) \rangle_{f(p)} = \langle w, w \rangle_p$ para todo vetor  $w\in T_pS_1$. Usando a \textbf{identidade de polarização}\index{Identidade de polarização} da forma bilinear simétrica: $$ \langle w_1, w_2 \rangle = \frac{1}{2} (\langle w_1+w_2, w_1+w_2 \rangle - \langle w_1, w_1 \rangle - \langle w_2, w_2 \rangle) $$ temos que 
+% $$ \langle df_p(w_1), df_p(w_2) \rangle_{f(p)} = \langle w_1, w_2 \rangle_p $$ para todo $w_1, w_2 \in T_p S_1$.
+% \end{proof}
+
+\begin{teo}\label{teo:isometria} Uma aplicação $f: S_1 \to S_2$ diferenciável é uma isometria local se, e somente se, o diferencial $df_p$ preserva o produto interno no espaço tangente: $$ \langle df_p(w_1), df_p(w_2) \rangle_{f(p)} = \langle w_1, w_2 \rangle_p $$ para todo $w_1, w_2 \in T_p S_1$. \end{teo}
+
+\begin{proof}
+A equivalência se estabelece a partir da fórmula de comprimento de arco. Se $\gamma:I\to S_1$ é uma curva em $S_1$ e $\tilde\gamma = f \circ \gamma:I\to S_2$ é a imagem curva em $S_2$, seus comprimentos em um subintervalo $[t_1, t_2] \subset I$ são dados por:
+$$ \ell_1 = \int_{t_1}^{t_2} \sqrt{\langle \gamma'(t), \gamma'(t) \rangle} \, dt \quad \text{e} \quad \ell_2 = \int_{t_1}^{t_2} \sqrt{\langle df_{\gamma(t)}(\gamma'(t)), df_{\gamma(t)}(\gamma'(t)) \rangle} \, dt. $$
+
+Se o produto interno é preservado, temos que
+$$\langle df_{\gamma(t)}(\gamma'(t)), df_{\gamma(t)}(\gamma'(t)) \rangle_{f(\gamma(t))} = \langle \gamma'(t), \gamma'(t) \rangle_{\gamma(t)}$$
+para todo $t$, implicando $\ell_1 = \ell_2$.
+
+Reciprocamente, suponha que $\ell_1 = \ell_2$ para qualquer curva $\gamma$ e qualquer intervalo de integração. Fixado $p \in S_1$ e $w \in T_p S_1$, considere uma curva $\gamma: (-\epsilon, \epsilon) \to S_1$ tal que $\gamma(0) = p$ e $\gamma'(0) = w$. A igualdade dos comprimentos no intervalo $[0, s] \subset (-\epsilon, \epsilon)$ fornece:
+$$ \int_{0}^{s} \sqrt{\langle \gamma'(t), \gamma'(t) \rangle} \, dt = \int_{0}^{s} \sqrt{\langle df_{\gamma(t)}(\gamma'(t)), df_{\gamma(t)}(\gamma'(t)) \rangle} \, dt. $$
+
+Como os integrandos são funções contínuas da variável $t$, derivando a equação acima em relação a $s$ e avaliando em $s=0$ pelo Teorema Fundamental do Cálculo, obtemos:
+$$ \sqrt{\langle \gamma'(0), \gamma'(0) \rangle_{\gamma(0)}} = \sqrt{\langle df_{\gamma(0)}(\gamma'(0)), df_{\gamma(0)}(\gamma'(0)) \rangle_{f(\gamma(0))}}. $$
+
+Elevando ambos os lados ao quadrado e substituindo as condições iniciais $\gamma(0) = p$ e $\gamma'(0) = w$, resulta em:
+$$ \langle w, w \rangle_p = \langle df_p(w), df_p(w) \rangle_{f(p)}. $$
+
+Como esta igualdade é válida para todo vetor $w \in T_p S_1$, aplicamos a \textbf{identidade de polarização}\index{Identidade de polarização} da forma bilinear simétrica: $$ \langle w_1, w_2 \rangle = \frac{1}{2} (\langle w_1+w_2, w_1+w_2 \rangle - \langle w_1, w_1 \rangle - \langle w_2, w_2 \rangle) $$ para concluir que:
+$$ \langle df_p(w_1), df_p(w_2) \rangle_{f(p)} = \langle w_1, w_2 \rangle_p $$ para todo $w_1, w_2 \in T_p S_1$.
+\end{proof}
+
+\begin{obs}
+    Assim, a aplicação diferenciável $f:S_1\to S_2$ é uma isometria local se, e somente se, para todo $p\in S_1$, o diferencial $df_p:T_pS_1\to T_{f(p)}S_2$ é uma isometria de transformações lineares.
+\end{obs}
+
+\begin{prop} Toda isometria local $f: S_1 \to S_2$ é um difeomorfismo local. \end{prop}
+\begin{proof}
+Seja $p \in S_1$. Como $f$ é uma isometria local, o diferencial $df_p$ satisfaz: $$ \langle v, v \rangle_p = \langle df_p(v), df_p(v) \rangle_{f(p)}, \quad \text{para todo } v \in T_p S_1.$$
+
+Suponha, por contradição, que $df_p$ não seja invertível. Como $T_p S_1$ e $T_{f(p)} S_2$ são espaços vetoriais de  dimensão 2, então existe um vetor não nulo $w \in T_p S_1$ tal que $df_p(w) = 0$.
+Aplicando a condição de preservação da norma: $$ \langle w, w \rangle_p = \langle df_p(w), df_p(w) \rangle_{f(p)}=0$$
+implicando que $w$ deve ser o vetor nulo, uma contradição. Pela Proposição \ref{prop:difeo_local}, se a aplicação suave $f: S_1 \to S_2$ tem o diferencial $df_p$ invertível em todos os pontos $p$, então $f$ é um difeomorfismo local. \end{proof}
+
+\begin{coro} Uma aplicação diferenciável $f: S_1 \to S_2$ é uma isometria local se, e somente se, para qualquer parametrização regular $\sigma_1$ em $S_1$, as primeiras formas fundamentais de $\sigma_1$ em $S_1$ e $\sigma_2=f \circ \sigma_1$ em $S_2$ coincidem, ou seja, $\I_1=\I_2$. \end{coro}
+
+\begin{exem} A aplicação $f$ do plano $S_1 = {(x, 0, z)}$ para o cilindro $S_2 = \{(x, y, z) \mid x^2 + y^2 = 1\}$ dado por $f(x, 0, z) = (\cos x, \sen x, z)$ é uma isometria local, pois, usando as parametrizações $\sigma_1(u, v) = (u, 0, v)$ para $S_1$ e  $\sigma_2(u, v) = f\circ \sigma_1 (u,v) = (\cos u, \sen u, v)$ para $S_2$, ambas possuem a mesma Primeira Forma Fundamental $\I = du^2 + dv^2$. 
+\end{exem}
+
+\begin{exem}
+Mostraremos que o catenoide e o helicoide são localmente isométricos através de uma reparametrização que preserva a Primeira Forma Fundamental.
+
+Considere o \textbf{helicoide}\index{Helicoide} parametrizado por
+$$ \sigma(u, v) = (u \cos v, u \sen v, v), \quad (u, v) \in \mathbb{R}^2. $$
+
+Os coeficientes da sua Primeira Forma Fundamental são:
+\begin{align*}
+    \sigma_u &= (\cos v, \sen v, 0) \implies E = \|\sigma_u\|^2 = 1, \\
+    \sigma_v &= (-u \sen v, u \cos v, 1) \implies G = \|\sigma_v\|^2 = u^2 + 1, \\
+    F &= \langle \sigma_u, \sigma_v \rangle = 0.
+\end{align*}
+
+Assim, a Primeira Forma Fundamental do helicoide é $\I = du^2 + (1 + u^2) dv^2$.
+
+Agora, considere o \textbf{catenoide}\index{Catenóide} como uma superfície de revolução gerada pela catenária no plano $xz$, dada por $x(s) = \cosh s$ e $z(s) = s$. A parametrização é:
+$$ \tilde{\sigma}(s, \theta) = (\cosh s \cos \theta, \cosh s \sen \theta, s), \quad (s, \theta) \in \mathbb{R} \times [0, 2\pi). $$
+
+Calculando os coeficientes de sua Primeira Forma Fundamental:
+\begin{align*}
+    \tilde{\sigma}_s &= (\sinh s \cos \theta, \sinh s \sen \theta, 1) \implies \tilde{E} = \sinh^2 s + 1 = \cosh^2 s, \\
+    \tilde{\sigma}_\theta &= (-\cosh s \sen \theta, \cosh s \cos \theta, 0) \implies \tilde{G} = \cosh^2 s, \\
+    \tilde{F} &= 0.
+\end{align*}
+
+Logo, a Primeira Forma Fundamental do catenoide é $\tilde{\I} = \cosh^2 s (ds^2 + d\theta^2)$.
+
+Para estabelecer a isometria local, realizamos a mudança de parâmetros $u = \sinh s$ e $v = \theta$. Diferenciando $u$, temos $du = \cosh s \, ds$. Substituindo na forma fundamental do helicoide ($\I$):
+\begin{align*}
+    \I &= (\cosh s \, ds)^2 + (1 + \sinh^2 s) d\theta^2 \\
+    &= \cosh^2 s \, ds^2 + \cosh^2 s \, d\theta^2 \\
+    &= \cosh^2 s (ds^2 + d\theta^2).
+\end{align*}
+
+Como $\I = \tilde{\I}$ sob esta correspondência, as superfícies são localmente isométricas.
+%Pelo Teorema Egregium, elas possuem a mesma curvatura Gaussiana em pontos correspondentes, $K = -1/\cosh^4 s$, apesar de o helicoide ser uma superfície regrada e o catenoide uma superfície de revolução.
+\end{exem}
+
+\section{Aplicações Conformes}
+
+Podemos nos perguntar agora como são as aplicações que preservam ângulos entre duas curvas quaisquer.
+Recordamos que o ângulo $\theta$ entre dois vetores tangentes $w_1$ e $w_2$ é dado por:
+$$ \cos\theta = \frac{\langle w_1, w_2 \rangle}{\|w_1\| \|w_2\|}.$$
+
+% \begin{defic}[Aplicação conforme]\index{Aplicação!conforme} Uma aplicação $f: S_1 \to S_2$ é dita \textbf{conforme} se é um difeomorfismo local e, se dadas duas curvas quaisquer em $S_1$ que se interceptam em $p$, o ângulo entre seus vetores tangentes em $p$ é preservado nas curvas imagem em $S_2$. 
+% \end{defic}
+
+\begin{defic}[Aplicação conforme]\index{Aplicação!conforme}
+Uma aplicação $f: S_1 \to S_2$ é dita \textbf{conforme} se, para cada $p \in S_1$ e quaisquer vetores $w_1, w_2 \in T_pS_1$, o ângulo $\theta$ entre $w_1$ e $w_2$ for igual ao ângulo entre suas imagens $df_p(w_1)$ e $df_p(w_2)$ em $T_{f(p)}S_2$.
+\end{defic}
+
+\begin{teo} Seja $f: S_1 \to S_2$ um difeomorfismo local. Então $f$ é conforme se, e somente se, existe uma função suave $\lambda: S_1 \to \mathbb{R}$ tal que $\lambda(p) > 0$ para todo $p \in S_1$ e:$$\langle df_p(w_1), df_p(w_2) \rangle_{f(p)} = \lambda(p) \langle w_1, w_2 \rangle_{p},$$
+%Em termos das Primeiras Formas Fundamentais $\I_1$ e $\I_2$, a condição equivale a $\I_2 = \lambda^2 \I_1$.
+para todo $w_1, w_2 \in T_p S_1$. \end{teo}
+
+% \begin{teo} Um difeomorfismo local $f: S_1 \to S_2$ é conforme se, e somente se, existe uma função suave $\lambda: S_1 \to \mathbb{R}$ tal que $\lambda>0$), tal que o produto interno na superfície imagem é proporcional ao produto interno na superfície original: $$ \langle df_p(w_1), df_p(w_2) \rangle_{f(p)} = \lambda(p) \langle w_1, w_2 \rangle_p $$ para todo $p \in S_1$ e todos $w_1, w_2 \in T_p S_1$. \end{teo}
+\begin{proof}
+%Ver Pressley \cite{pressley2010}, Teorema 6.3.3.
+Suponha que exista $\lambda(p) > 0$ tal que $\langle df_p(w_1), df_p(w_2) \rangle = \lambda(p) \langle w_1, w_2 \rangle$ para quaisquer $w_1, w_2 \in T_pS_1$. O cosseno do ângulo $\theta'$ entre as imagens $df_p(w_1)$ e $df_p(w_2)$ em $T_{f(p)}S_2$ é definido por:
+$$ \cos \theta' = \frac{\langle df_p(w_1), df_p(w_2) \rangle}{\|df_p(w_1)\| \|df_p(w_2)\|}.$$
+
+Substituindo a hipótese de proporcionalidade:
+$$ \cos \theta' = \frac{\lambda(p) \langle w_1, w_2 \rangle}{\sqrt{\lambda(p) \|w_1\|^2} \sqrt{\lambda(p) \|w_2\|^2}} = \frac{\lambda(p) \langle w_1, w_2 \rangle}{\lambda(p) \|w_1\| \|w_2\|} = \frac{\langle w_1, w_2 \rangle}{\|w_1\| \|w_2\|} = \cos \theta $$
+onde $\theta$ é o ângulo entre $w_1$ e $w_2$ em $T_pS_1$. Como $f$ preserva o cosseno do ângulo para qualquer par de vetores, $f$ é conforme.
+
+Suponha que $f$ seja conforme. Seja $\{e_1, e_2\}$ uma base ortonormal de $T_pS_1$. Como $e_1$ e $e_2$ são ortogonais ($\theta = \pi/2$), a conformidade de $f$ implica que suas imagens $df_p(e_1)$ e $df_p(e_2)$ também devem ser ortogonais:
+$$ \langle df_p(e_1), df_p(e_2) \rangle = 0.$$
+
+Considere agora os vetores $e_1 + e_2$ e $e_1 - e_2$. Note que:
+$$ \langle e_1+e_2, e_1-e_2 \rangle = \|e_1\|^2 - \|e_2\|^2 = 1 - 1 = 0.$$
+
+Pela conformidade, as imagens $df_p(e_1 + e_2)$ e $df_p(e_1 - e_2)$ também são ortogonais:
+$$ 0 = \langle df_p(e_1+e_2), df_p(e_1-e_2) \rangle = \langle df_p(e_1)+df_p(e_2), df_p(e_1)-df_p(e_2) \rangle .$$
+
+Pela bilinearidade do produto interno:$$ 0 = \|df_p(e_1)\|^2 - \|df_p(e_2)\|^2 \implies \|df_p(e_1)\| = \|df_p(e_2)\|.$$
+
+Defina $\lambda(p) = \|df_p(e_1)\|^2 = \|df_p(e_2)\|^2$. Como $f$ é um difeomorfismo local, $df_p$ é injetora e $\lambda(p) > 0$. Para qualquer vetor $w = a e_1 + b e_2 \in T_pS_1$, temos:
+\begin{align*}
+\|df_p(w)\|^2 
+&= \|a\, df_p(e_1) + b\, df_p(e_2)\|^2 \\
+&= a^2 \, \|df_p(e_1)\|^2 + b^2 \, \|df_p(e_2)\|^2 + 2ab \, \langle df_p(e_1), df_p(e_2) \rangle \\
+&= a^2 \, \lambda(p) + b^2 \, \lambda(p) \\
+&= \lambda(p) (a^2 + b^2) \\
+&= \lambda(p) \, \|w\|^2.
+\end{align*}
+
+Pela identidade de polarização:
+$$ \langle df_p(w_1), df_p(w_2) \rangle = \lambda(p) \langle w_1, w_2 \rangle.$$
+\end{proof}
+
+\begin{coro} Um difeomorfismo local $f: S_1 \to S_2$ é conforme se, e somente se, dada uma parametrização $\sigma_1$ de $S_1$, as primeiras formas fundamentais de $\sigma_1$ em $S_1$ e $\sigma_2=f\circ \sigma_1$ de $S_2$ são proporcionais, isto é, $ \I_2 = \lambda \I_1$, onde $\lambda(u,v)$ é um fator de escala suave.
+%: $$ \I_2 = \lambda \I_1 $$ onde 
+%$\I_1$ é a Primeira Forma Fundamental em $S_1$ e $\I_2$ é a Primeira Forma Fundamental em $S_2$ (vista via $f$), e 
+%$\lambda$ é um fator de escala suave positivo.
+\end{coro}
+\begin{exem} A projeção estereográfica é um exemplo de aplicação conforme. Esta aplicação projeta a esfera $S^2$ (exceto o polo norte) no plano $\mathbb{R}^2$. %Embora distorça distâncias (e áreas), ele preserva todos os ângulos locais.
+
+% \begin{exem} — Projeção Estereográfica. Consideramos a {Projeção Estereográfica} $\Pi$ da esfera unitária $S^2$ no plano $xy$. Se $q$ é qualquer ponto de $S^2$ (diferente do polo norte $n = (0, 0, 1)$), a linha reta que une $n$ e $q$ intercepta o plano $xy$ em um ponto $p$. a aplicação que leva $q$ a $p$ é a projeção estereográfica, $\Pi$. Demonstraremos que $\Pi$ é conforme. \end{exem}
+% \subsection*{Parametrização e Formulação da aplicação}
+% Sejam $q = (x, y, z)$ um ponto na esfera $S^2$ e $p = (u, v, 0)$ o ponto correspondente no plano $xy$. O polo norte é $n = (0, 0, 1)$.
+% O ponto $q$ pode ser parametrizado em termos de $u$ e $v$ (coordenadas do plano) através da inversa da projeção estereográfica, $\sigma_1(u, v) = \Pi^{-1}(u, v, 0)$. O ponto $q$ está na linha reta que une $n$ e $p$, de modo que: $$ q - n = \rho (p - n) $$ Para $q$ na $S^2$, temos $x^2 + y^2 + z^2 = 1$. 
+A parametrização da esfera com o polo norte removido, $\sigma_1(u, v)$, é dada por: $$ \sigma_1(u, v) = \left( \frac{2u}{u^2 + v^2 + 1}, \frac{2v}{u^2 + v^2 + 1}, \frac{u^2 + v^2 - 1}{u^2 + v^2 + 1} \right).$$
+
+O plano $xy$ é trivialmente parametrizado por $\sigma_2(u, v) = (u, v, 0)$.
+A projeção estereográfica $\Pi$ entre as superfícies (vista em coordenadas) é a aplicação: $$ \Pi(\sigma_1(u, v)) = (u,v,0) = \sigma_2(u, v).$$
+
+Para $\sigma_2(u, v) = (u, v, 0)$, já sabemos que $\I_2 = du^2 + dv^2.$
+Agora, calculamos os coeficientes $E_1, F_1, G_1$ da $\sigma_1$. Definindo $D = u^2 + v^2 + 1$, temos:
+\begin{align*}
+\sigma_{u} &= \left( \frac{2\bigl(v^2 - u^2 + 1\bigr)}{D^2}, \frac{-4uv}{D^2}, \frac{4u}{D^2} \right), \\
+\sigma_{v} &= \left( \frac{-4uv}{D^2}, \frac{2\bigl(u^2 - v^2 + 1\bigr)}{D^2}, \frac{4v}{D^2} \right).
+\end{align*}
+
+Assim, os coeficientes da Primeira Forma Fundamental são:
+\begin{align*}
+  E_1 & = \|\sigma_{u}\|^2 = \frac{4(v^2 - u^2 + 1)^2 + 16u^2v^2 + 16u^2}{(u^2 + v^2 + 1)^4} = \frac{4}{(u^2 + v^2 + 1)^2}, \\
+  F_1 & = \langle\sigma_{u}, \sigma_{v}\rangle = 0, \\
+  G_1 & = \|\sigma_{v}\|^2 = \frac{4}{(u^2 + v^2 + 1)^2}.
+\end{align*}
+
+Logo, a Primeira Forma Fundamental de $\sigma_1$ é: $$ \I_1 = E_1 du^2 + 2F_1 dudv + G_1 dv^2 = \frac{4}{(u^2 + v^2 + 1)^2} (du^2 + dv^2).$$
+
+%Comparando $\I_1$ e $\I_2$, temos: $$ \I_2 = (u^2 + v^2 + 1)^2 \cdot \frac{1}{4} \cdot \I_1 $$
+% Alternativamente, as fontes mostram que o inverso ocorre, $\I_2$ é proporcional a $\I_1$ pelo fator $\lambda$: $$ \I_1 = \lambda \I_2 $$ Onde o fator de proporcionalidade é: $$ \lambda = \frac{4}{(u^2 + v^2 + 1)^2} $$
+Como as Primeiras Formas Fundamentais de $\sigma_1$ e $\sigma_2$ são proporcionais, temos que a Projeção Estereográfica é uma aplicação conforme.
+\end{exem}
+
+\section{Aplicação equirreal}
+O último tipo de transformação que preserva propriedades métricas intrínsecas é a aplicação equirreal, que preserva a área.
+Se $\sigma: U \to W$ é uma parametrização de $S$, a área $A_\sigma(R)$ correspondente a uma região $R \subset U$ é dada por:
+$$ A_\sigma(R) = \iint_R \| \sigma_u \times \sigma_v \| du dv = \iint_R \sqrt{EG - F^2}\, du dv.$$
+
+\begin{defic}[Aplicação equirreal]\index{Aplicação!equirreal} Dizemos que um difeomorfismo local $f: S_1 \to S_2$ é \textbf{equirreal} se, para qualquer região de $S_1$, sua imagem tem a mesma área em $S_2$. \end{defic}
+A condição para que uma aplicação seja equirreal está na preservação do elemento de área, o que leva à seguinte caracterização:
+\begin{teo} Um difeomorfismo local $f: S_1 \to S_2$ é equirreal se, e somente se, para qualquer parametrização $\sigma_1$ em $S_1$, as primeiras formas fundamentais de $\sigma_1$ em $S_1$ e $\sigma_2=f \circ \sigma_1$ em $S_2$ satisfazem
+$$ E_1 G_1 - F_1^2 = E_2 G_2 - F_2^2.$$ 
+\end{teo}
+\begin{proof}
+    Análoga a demonstração do Teorema \ref{teo:isometria}.
+\end{proof}
+\begin{exem} O Teorema de Arquimedes estabelece que a projeção de um segmento da esfera (excluindo os polos) sobre o cilindro circunscrito, através de linhas paralelas ao plano equatorial, é uma aplicação equirreal. Este é um exemplo notável de uma aplicação que preserva áreas, mas não comprimentos (e, portanto, não é uma isometria local). \end{exem}
+\begin{prop} Toda aplicação conforme e equirreal é uma isometria local.
+\end{prop}
+\begin{proof}
+    Como $f:S_1\to S_2$ é conforme, então dada uma parametrização $\sigma_1$ de $S_1$, os coeficientes das primeiras formas fundamentais de $\sigma_1$ e $\sigma_2=f\circ\sigma_1$ satisfazem $E_2=\lambda E_1$, $F_2=\lambda F_1$, $G_2=\lambda G_1$, para alguma função suave $\lambda$ positiva. Logo,
+    \begin{align*}
+        E_2G_2-F_2^2 = \lambda^2(E_1G_1-F_1^2).
+    \end{align*}
+    Como $f$ também é equirreal, temos que $E_1G_1-F_1^2 = E_2G_2-F_2^2$. Substituindo, obtemos
+$E_1 G_1 - F_1^2 = \lambda^2 (E_1 G_1 - F_1^2)$.
+Como $E_1 G_1 - F_1^2 > 0$, podemos dividir, obtendo $\lambda^2=1$, ou seja, $\lambda=1$ (pois $\lambda$ é positivo).
+Assim, temos $E_2 = E_1$, $F_2 = F_1$ e $G_2 = G_1$, o que significa $\I_1 = \I_2$. Portanto, $f$ é uma isometria local.
+\end{proof}
+
+\section{Exercícios}
+
+\begin{exer}
+Um cone circular pode ser ``desenrolado'' sobre o plano. Escreva uma isometria de
+$$ \sigma(u,v) = (u \cos v, u \sen v, u), \quad u > 0, \ 0 < v < 2\pi, $$
+para um subconjunto aberto do plano $xy$.
+\end{exer}
+
+\begin{exer}
+Mostre que a \textbf{superfície de Enneper}\index{Superfície!de Enneper}, dada pela parametrização
+$$ \sigma(u,v) = \left(u - \frac{u^3}{3} + uv^2, v - \frac{v^3}{3} + vu^2, u^2 - v^2\right) $$
+é conforme.
+\end{exer}
+
+\begin{exer}
+Considere a esfera $S_1$ parametrizada por $$\sigma_1(u,v) = (\cos u \cos v, \sen u \cos v, \sen v)$$ e o cilindro $S_2$ definido por $x^2 + y^2 = 1$. Sejam $p, q \in S_1$ os polos norte e sul da esfera, respectivamente. Defina a projeção de Arquimedes $f: S_1 \setminus \{p,q\} \to S_2$ dada pela extensão radial em relação ao eixo $z$, cuja expressão é:
+$$f(x,y,z) = \left(\frac{x}{\sqrt{x^2+y^2}}, \frac{y}{\sqrt{x^2+y^2}}, z\right).$$
+Seja ${\sigma}_2 = f \circ \sigma_1$ a parametrização induzida por $f$ no cilindro $S_2$. Calcule os coeficientes da primeira forma fundamental para $\sigma_1$ ($E_1, F_1, G_1$) e para ${\sigma}_2$ ($E_2, F_2, G_2$). A partir disso, prove que $f$ é uma aplicação equirreal, verificando a identidade $ E_1 G_1 - F_1^2 = E_2 G_2 - F_2^2$.
+\begin{center}
+    \begin{tikzpicture}[scale=1.2]
+    \tdplotsetmaincoords{75}{135}
+    \begin{scope}[tdplot_main_coords, line width=0.6pt, >=stealth]
+        
+        % --- Eixos do R^3 ---
+        \draw[->] (-1.5,0,0) -- (1.8,0,0) node[anchor=north east]{$x$};
+        \draw[->] (0,-1.5,0) -- (0,1.8,0) node[anchor=west]{$y$};
+        \draw[->] (0,0,-1.2) -- (0,0,1.4) node[anchor=south]{$z$};
+
+        % --- Cilindro (Base inferior e parte de trás) ---
+        \draw[dashed, thick] ({-.707}, {.707}, -1) arc (135:315:1);
+        
+        % --- Esfera (Equador - Parte de Trás) ---
+        \draw[dashed, thick] ({-.707}, {.707}, 0) arc (135:315:1);
+        
+        % --- Meridiano de Contorno da Esfera ---
+        % (v = -45 representa o contorno visual da esfera neste ângulo de visão)
+        \draw[domain=0:2*pi, samples=50, thick] plot ({cos(\x r)*cos(-45)}, {cos(\x r)*sin(-45)}, {sin(\x r)});
+
+        % --- Cilindro (Bordas laterais e parte da frente) ---
+        \draw[thick] ({-.707}, {.707}, -1) arc (135:-45:1);
+        \draw[thick] (0,0,1) circle (1); % base superior completa
+        \draw[thick] ({.707}, {-.707}, 1) -- ({.707}, {-.707}, -1);
+        \draw[thick] ({-.707}, {.707}, -1) -- ({-.707}, {.707}, 1);
+
+        % --- Esfera (Equador - Parte da Frente) ---
+        \draw[thick] ({-.707}, {.707}, 0) arc (135:-45:1);
+        
+        % --- Curvas em v = 0 (Vermelho) ---
+        % Meridiano na esfera
+        %\draw[domain=-pi/2:pi/2, samples=50, red, thick] plot ({cos(\x r)*cos(0)}, {cos(\x r)*sin(0)}, {sin(\x r)});
+        % Geratriz no cilindro
+        %\draw[red, thick] ({cos(0)}, {sin(0)}, -1.414) -- ({cos(0)}, {sin(0)}, 1.414);
+        
+        % --- Curvas em v = 70 (Preto) ---
+        % Meridiano na esfera
+        \draw[domain=-pi/2:pi/2, samples=50, thick, red] plot ({cos(\x r)*cos(70)}, {cos(\x r)*sin(70)}, {sin(\x r)});
+        % Geratriz no cilindro
+        \draw[thick, red] ({cos(70)}, {sin(70)}, -1) -- ({cos(70)}, {sin(70)}, 1);
+
+        % --- PROJEÇÃO DE ARQUIMEDES ---
+        % O mapeamento leva (cos(u)cos(v), cos(u)sin(v), sin(u)) para (cos(v), sin(v), sin(u))
+        
+        % Ponto central no eixo z para u = 45
+        \coordinate (Z_45) at (0, 0, {sin(45)});
+        
+        % 1. Projeção na curva preta (v = 70)
+        \coordinate (P_esf_70) at ({cos(45)*cos(70)}, {cos(45)*sin(70)}, {sin(45)});
+        \coordinate (P_cil_70) at ({cos(70)}, {sin(70)}, {sin(45)});
+        
+        \draw[dotted, thick, blue] (Z_45) -- (P_cil_70);
+        \fill[red] (P_esf_70) circle (1.2pt);
+        \fill[red] (P_cil_70) circle (1.2pt);
+
+        % 2. Projeção na curva vermelha (v = 0)
+        \coordinate (P_esf_0) at ({cos(45)*cos(0)}, {cos(45)*sin(0)}, {sin(45)});
+        \coordinate (P_cil_0) at ({cos(0)}, {sin(0)}, {sin(45)});
+        
+        %\draw[dashed, thick, blue] (Z_45) -- (P_cil_0);
+        %\fill[red] (P_esf_0) circle (1.2pt);
+        %\fill[red] (P_cil_0) circle (1.2pt);
+
+        % Marcador do eixo z
+        \fill[black] (Z_45) circle (1.2pt);
+
+        % --- Ângulos (Base) ---
+        %\draw (0,0,0) -- ({cos(70)}, {sin(70)}, 0);
+        %\draw[dashed] (0,0,0) -- ({cos(0)}, {sin(0)}, 0);
+
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+\end{exer}
