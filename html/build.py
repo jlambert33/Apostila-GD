@@ -250,6 +250,8 @@ def pos_processar(site):
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
         h = re.sub(r'<script>try\{var d=document\.documentElement.*?</script><script src="app\.js" defer></script>', "", h, flags=re.S)
         h = h.replace("</head>", HEAD_TEMA + "</head>", 1)
+        # figuras (SVG em <object>): descrição para leitores de tela
+        h = re.sub(r'<object(?![^>]*aria-label)([^>]*)>', r'<object role="img" aria-label="Figura"\1>', h)
         # política de segurança: só scripts do site (e o do login do Google), conexões só com o Google Drive
         h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", h)
         h = re.sub(r'(<meta (?:charset="[^"]*"|http-equiv="content-type"[^>]*?)\s*/?>)', lambda m: m.group(1) + CSP, h, count=1, flags=re.I)

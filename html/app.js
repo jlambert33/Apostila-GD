@@ -943,6 +943,11 @@
       if (sess) document.addEventListener("pointerdown", function voltaTC() { document.removeEventListener("pointerdown", voltaTC); if (sess) telaCheia(); });
     }
 
+    /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
+    document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para").forEach(function (t) {
+      if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Fórmula (role para o lado)"); }
+    });
+
     /* ===== dicas em camadas =====
        uma camada por vez; a 1ª dica e a resposta pedem confirmação; cada camada só libera
        ESPERA ms depois da anterior. Estado em gd-dicas: { "Ch1.html#Thm…": { n: abertas, t: hora da última } } */
@@ -962,6 +967,7 @@
       cams[cams.length - 1].parentNode.insertBefore(bar, cams[cams.length - 1].nextSibling);
       function estado() { return dicasSalvas()[k] || { n: 0, t: 0 }; }
       function rot(i) { return cams[i].classList.contains("ltx_theorem_respostaT") ? "a resposta" : (nd > 1 ? "a dica " + cams[i].getAttribute("data-n") : "a dica"); }
+      function rotulo(t) { b.setAttribute("data-l", t); b.setAttribute("aria-label", t); }
       function pinta() {
         var e = estado();
         cams.forEach(function (c, i) { c.classList.toggle("aberta", i < e.n); });
@@ -972,14 +978,14 @@
         b.disabled = resta > 0;
         b.classList.toggle("armado", armado && resta <= 0);
         if (resta > 0) {
-          b.setAttribute("data-l", "Ver " + prox + " em " + Math.ceil(resta / 1000) + " s");
+          rotulo("Ver " + prox + " em " + Math.ceil(resta / 1000) + " s");
           info.setAttribute("data-l", "Tente com o que já tem.");
           tCont = setTimeout(pinta, 1000);
         } else if (armado) {
-          b.setAttribute("data-l", e.n === 0 ? "Já tentou? Toque de novo" : "Toque de novo para ver " + prox);
+          rotulo(e.n === 0 ? "Já tentou? Toque de novo" : "Toque de novo para ver " + prox);
           info.setAttribute("data-l", "");
         } else {
-          b.setAttribute("data-l", "Ver " + prox);
+          rotulo("Ver " + prox);
           info.setAttribute("data-l", e.n === 0 ? (nd ? (nd > 1 ? nd + " dicas" : "1 dica") + (cams.length > nd ? " e resposta" : "") : "") : "");
         }
       }
