@@ -411,7 +411,7 @@
     function escolheEstudo() {
       if (document.querySelector(".estudo-caixa")) return;
       var fundo = el("div", "estudo-fundo"), cx = el("div", "estudo-caixa",
-        '<h3>Modo estudo</h3><p>Tela cheia, menos distrações e a tela sempre acesa. A barra do topo some ao rolar e volta ao rolar para cima.</p>' +
+        '<h3>Modo estudo</h3><p>Tela cheia, menos distrações e a tela sempre acesa. A barra do topo some ao rolar e volta ao rolar para cima. O tempo e o botão de sair ficam numa aba discreta na borda direita.</p>' +
         '<div class="estudo-ops"><button type="button" data-m="25">25 min</button><button type="button" data-m="50">50 min</button><button type="button" data-m="0">Sem tempo</button></div>' +
         '<p class="estudo-nota">Para silenciar as notificações, ative o <b>Não perturbe</b> do celular. O site não consegue fazer isso sozinho.</p>' +
         '<button type="button" class="estudo-cancela">Cancelar</button>');
@@ -433,26 +433,35 @@
       focoAntes = root.classList.contains("foco");
       root.classList.add("estudo"); if (wide) root.classList.add("foco");
       pedeWL();
-      var pill = document.querySelector(".estudo-pill") || document.body.appendChild(el("div", "estudo-pill", '<span class="ep-t"></span><button type="button">Sair</button>'));
-      pill.querySelector("button").onclick = saiEstudo;
+      /* aba discreta na borda direita: sem números à vista; um toque mostra o tempo e o "Sair" */
+      var aba = document.querySelector(".estudo-aba") || document.body.appendChild(el("div", "estudo-aba",
+        '<button type="button" class="ea-puxa" aria-label="Modo estudo: ver tempo e sair"><i></i></button>' +
+        '<div class="ea-painel"><span class="ea-t"></span><button type="button" class="ea-sair">Sair</button></div>'));
+      var tFecha;
+      aba.querySelector(".ea-puxa").onclick = function () {
+        aba.classList.toggle("aberta"); tique(); clearTimeout(tFecha);
+        if (aba.classList.contains("aberta")) tFecha = setTimeout(function () { aba.classList.remove("aberta"); }, 4000);
+      };
+      aba.querySelector(".ea-sair").onclick = saiEstudo;
       function tique() {
-        var t = pill.querySelector(".ep-t");
-        if (!sess.fim) { var d = Math.floor((Date.now() - sess.ini) / 60000); t.textContent = "Estudando · " + d + " min"; tSess = setTimeout(tique, 15000); return; }
-        var r = sess.fim - Date.now();
+        var t = aba.querySelector(".ea-t"), fill = aba.querySelector(".ea-puxa i"), agora = Date.now();
+        if (!sess.fim) { t.textContent = "Estudando há " + Math.floor((agora - sess.ini) / 60000) + " min"; fill.style.height = "0"; tSess = setTimeout(tique, 30000); return; }
+        var r = sess.fim - agora;
+        fill.style.height = Math.min(100, 100 * (agora - sess.ini) / (sess.fim - sess.ini)) + "%";
         if (r <= 0) {
-          t.textContent = "Sessão concluída"; pill.classList.add("fim");
+          t.textContent = "Sessão concluída"; aba.classList.add("fim");
           if (!sess.avisou) { sess.avisou = 1; LS.set("gd-estudo", JSON.stringify(sess)); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} toast("Sessão de " + sess.min + " min concluída. Faça uma pausa."); }
           return;
         }
-        var s2 = Math.ceil(r / 1000); t.textContent = Math.floor(s2 / 60) + ":" + ("0" + (s2 % 60)).slice(-2);
-        tSess = setTimeout(tique, 1000);
+        var m = Math.ceil(r / 60000); t.textContent = "Faltam " + m + " min";
+        tSess = setTimeout(tique, 30000);
       }
       clearTimeout(tSess); tique();
     }
     function saiEstudo() {
       LS.set("gd-estudo", "null"); sess = null; clearTimeout(tSess);
       root.classList.remove("estudo", "nav-oculta"); if (!focoAntes) root.classList.remove("foco");
-      var p = document.querySelector(".estudo-pill"); if (p) p.remove();
+      var p = document.querySelector(".estudo-aba"); if (p) p.remove();
       try { if (wl) wl.release(); } catch (e) {}
       try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     }
