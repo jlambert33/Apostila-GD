@@ -272,6 +272,49 @@
   var TIPOS = [["definitionT", "Definições"], ["theoremeT", "Teoremas"], ["propT", "Proposições"], ["lemaT", "Lemas"], ["corollaryT", "Corolários"], ["exampleT", "Exemplos"], ["exerciseT", "Exercícios"], ["obs", "Observações"]];
   var titulo = "";
 
+  /* ===== app instalável e leitura sem internet ===== */
+  var instPrompt = null, SW = "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost");
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instPrompt = e; });
+  addEventListener("appinstalled", function () { instPrompt = null; toast("Apostila GD instalada"); });
+  if (SW) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  function instalado() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+  function ehIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function dataBR(t) { var d = new Date(t); return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
+  function secaoApp() {
+    var h = "", off = parseInt(LS.get("gd-offline"), 10);
+    if (instalado()) h += '<p class="app-st">Instalada neste aparelho.</p>';
+    else if (instPrompt) h += '<button type="button" class="app-btn" data-app="instalar">Instalar como app</button>';
+    else if (ehIOS()) h += '<button type="button" class="app-btn sec" data-app="ios">Como instalar no iPhone</button>';
+    else h += '<p class="app-st">Para instalar, use o menu do navegador: “Instalar app” ou “Adicionar à tela inicial”.</p>';
+    if (SW) h += '<button type="button" class="app-btn sec" data-app="baixar">' + (off ? "Atualizar a cópia offline" : "Baixar tudo para ler offline") + "</button>" +
+      '<p class="app-st app-off">' + (off ? "Disponível sem internet (baixado em " + dataBR(off) + ")." : "As páginas que você abre já ficam guardadas.") + "</p>";
+    return '<div class="cfg-l cfg-app"><span>App</span>' + h + "</div>";
+  }
+  function acaoApp(a, p) {
+    var st = p.querySelector(".app-off") || p.querySelector(".app-st");
+    if (a === "instalar" && instPrompt) { var ip = instPrompt; instPrompt = null; ip.prompt(); ip.userChoice.then(function () { var q = p.querySelector(".cfg-app"); if (q) q.outerHTML = secaoApp(); }); }
+    else if (a === "ios") { if (st) st.innerHTML = "No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>."; }
+    else if (a === "baixar") {
+      if (!navigator.onLine) { toast("Sem internet agora"); return; }
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (st) st.textContent = "Baixando…";
+        var ouve = function (e) {
+          var m = e.data || {}, s2 = document.querySelector(".cfg-app .app-off");
+          if (m.tipo === "progresso" && s2) s2.textContent = "Baixando… " + Math.round(100 * m.feitos / m.total) + "%";
+          if (m.tipo === "pronto") {
+            navigator.serviceWorker.removeEventListener("message", ouve);
+            if (!m.falhas) LS.set("gd-offline", String(Date.now()));
+            if (s2) s2.textContent = m.falhas ? "Faltaram " + m.falhas + " arquivos. Tente de novo." : "Pronto: a apostila toda está disponível sem internet.";
+            toast(m.falhas ? "Download incompleto" : "Apostila disponível offline");
+          }
+          if (m.tipo === "erro") { navigator.serviceWorker.removeEventListener("message", ouve); if (s2) s2.textContent = "Não consegui baixar. Verifique a conexão."; }
+        };
+        navigator.serviceWorker.addEventListener("message", ouve);
+        (reg.active || navigator.serviceWorker.controller).postMessage({ tipo: "baixar-tudo" });
+      });
+    }
+  }
+
   function iniciar() {
     titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
     /* ===== barra de ferramentas: busca, tamanho da fonte, tema ===== */
@@ -547,10 +590,11 @@
           CFG.map(function (c) {
             return '<div class="cfg-l"><span>' + c[1] + '</span><div class="seg">' + c[2].map(function (o) {
               return '<button type="button" data-k="' + c[0] + '" data-v="' + o[0] + '" class="' + (cfg(c[0]) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
-          }).join("") + '<button type="button" class="cfg-reset">Restaurar padrão</button>';
+          }).join("") + '<button type="button" class="cfg-reset">Restaurar padrão</button>' + secaoApp();
         p.onclick = function (e) {
           e.stopPropagation();
           var b = e.target.closest("button"); if (!b) return;
+          if (b.hasAttribute("data-app")) { acaoApp(b.getAttribute("data-app"), p); return; }
           if (b.hasAttribute("data-d")) { var d = parseInt(b.getAttribute("data-d"), 10); setFs(d ? fs() + 0.06 * d : 1); }
           else if (b.hasAttribute("data-k")) setCfg(b.getAttribute("data-k"), b.getAttribute("data-v"));
           else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], c[2][0][0]); }); }

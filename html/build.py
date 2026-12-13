@@ -189,7 +189,9 @@ HEAD_TEMA = ('<script>try{var d=document.documentElement,L=localStorage,f=L.getI
              'if(L.getItem("gd-foco")=="1")d.classList.add("foco");'
              '["tema","fonte","lh","alin"].forEach(function(k){var v=L.getItem("gd-"+k);if(v)d.setAttribute("data-"+k,v)});'
              'f=parseFloat(f);if(f>=.8&&f<=1.6)d.style.setProperty("--fs",f)}catch(e){}</script>'
-             '<script src="app.js" defer></script>')
+             '<script src="app.js" defer></script>'
+             '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#123f80">'
+             '<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png">')
 
 
 import base64 as _b64, hashlib as _hl
@@ -675,6 +677,28 @@ def gerar_capa(site):
     f.write_text(h, encoding="utf-8")
 
 
+
+def gerar_pwa(site):
+    """App instalável: manifesto, ícones, service worker (leitura sem internet) e a lista para "Baixar tudo"."""
+    import hashlib, json
+    shutil.copytree(HTML / "icones", site / "icones", dirs_exist_ok=True)
+    manifesto = {
+        "name": "Apostila GD — Geometria Diferencial", "short_name": "Apostila GD",
+        "description": "Notas de aula de Geometria Diferencial (UFF Volta Redonda), de Jordan Lambert.",
+        "lang": "pt-BR", "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": "#ffffff", "theme_color": "#123f80",
+        "icons": [{"src": "icones/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": "icones/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                  {"src": "icones/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+    (site / "manifest.webmanifest").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1), encoding="utf-8")
+    fora = {"sw.js", "offline.json", "Apostila-GD.pdf"}
+    arqs = sorted(str(f.relative_to(site)).replace("\\", "/") for f in site.rglob("*")
+                  if f.is_file() and f.name not in fora and not f.name.startswith("."))
+    (site / "offline.json").write_text(json.dumps(arqs, ensure_ascii=False), encoding="utf-8")
+    h = hashlib.sha256()
+    for a in arqs: h.update(a.encode()); h.update((site / a).read_bytes())
+    (site / "sw.js").write_text((HTML / "sw.js").read_text(encoding="utf-8").replace("__VERSAO__", h.hexdigest()[:12]), encoding="utf-8")
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdf", help="PDF já compilado, oferecido para download no menu")
@@ -810,6 +834,7 @@ def main():
     gerar_capa(SITE)
     renomear(SITE)
     gerar_privacidade(SITE)
+    gerar_pwa(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:
         print(line)

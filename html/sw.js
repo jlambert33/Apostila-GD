@@ -1,0 +1,75 @@
+/* Apostila GD — service worker: leitura sem internet.
+   Páginas, estilos e dados: busca na rede primeiro (as correções chegam logo) e guarda uma cópia;
+   sem rede, usa a cópia. Figuras e ícones: usa a cópia e atualiza por trás. */
+var VERSAO = "__VERSAO__";
+var CACHE = "apostila-gd-" + VERSAO;
+var BASICO = ["./", "index.html", "app.js", "style.css", "capitulos.json", "manifest.webmanifest",
+  "icones/icon-192.png", "icones/icon-512.png", "icones/favicon-32.png"];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(BASICO); }).then(function () { return self.skipWaiting(); }));
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    /* cópias de versões antigas: o que já foi baixado passa para o cache novo, para não perder a leitura offline */
+    var velhos = ks.filter(function (k) { return k.indexOf("apostila-gd-") === 0 && k !== CACHE; });
+    return caches.open(CACHE).then(function (novo) {
+      return Promise.all(velhos.map(function (k) {
+        return caches.open(k).then(function (v) {
+          return v.keys().then(function (reqs) {
+            return Promise.all(reqs.map(function (r) {
+              return novo.match(r).then(function (ja) { return ja ? null : v.match(r).then(function (resp) { return resp && novo.put(r, resp); }); });
+            }));
+          });
+        }).then(function () { return caches.delete(k); });
+      }));
+    });
+  }).then(function () { return self.clients.claim(); }));
+});
+
+function guarda(req, resp) {
+  if (resp && resp.ok && resp.type === "basic") { var c2 = resp.clone(); caches.open(CACHE).then(function (c) { c.put(req, c2); }); }
+  return resp;
+}
+function redePrimeiro(req) {
+  return fetch(req).then(function (r) { return guarda(req, r); }, function () {
+    return caches.match(req, { ignoreSearch: true }).then(function (r) {
+      return r || (req.mode === "navigate" ? caches.match("index.html") : Response.error());
+    });
+  });
+}
+function copiaPrimeiro(req) {
+  return caches.match(req, { ignoreSearch: true }).then(function (r) {
+    var rede = fetch(req).then(function (x) { return guarda(req, x); }, function () { return r || Response.error(); });
+    return r || rede;
+  });
+}
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request, u = new URL(req.url);
+  if (req.method !== "GET" || u.origin !== location.origin) return;
+  if (/\.pdf$/i.test(u.pathname)) return;   /* o PDF é grande: só pela rede */
+  if (req.mode === "navigate" || /\.(html|js|css|json|webmanifest)$/i.test(u.pathname) || u.pathname.slice(-1) === "/") e.respondWith(redePrimeiro(req));
+  else e.respondWith(copiaPrimeiro(req));
+});
+
+/* "Baixar tudo para ler offline": baixa a lista do site, aos poucos, contando o progresso */
+self.addEventListener("message", function (e) {
+  if (!e.data || e.data.tipo !== "baixar-tudo") return;
+  var cli = e.source;
+  function avisa(m) { try { cli.postMessage(m); } catch (x) {} }
+  e.waitUntil(fetch("offline.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (lista) {
+    return caches.open(CACHE).then(function (c) {
+      var feitos = 0, falhas = 0, i = 0;
+      function proximo() {
+        if (i >= lista.length) return Promise.resolve();
+        var arq = lista[i++];
+        return c.match(arq).then(function (ja) {
+          return ja ? null : fetch(arq).then(function (r) { if (r.ok) return c.put(arq, r); falhas++; }, function () { falhas++; });
+        }).then(function () { feitos++; if (feitos % 5 === 0 || feitos === lista.length) avisa({ tipo: "progresso", feitos: feitos, total: lista.length }); return proximo(); });
+      }
+      return Promise.all([proximo(), proximo(), proximo(), proximo()]).then(function () { avisa({ tipo: "pronto", total: lista.length, falhas: falhas }); });
+    });
+  }).catch(function () { avisa({ tipo: "erro" }); }));
+});

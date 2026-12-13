@@ -590,3 +590,9 @@ html, body { overflow-x: clip; }
 .toc-cab span { display: block; }
 .toc-cab span:first-of-type { color: var(--nav-t2); font-weight: 600; }
 @media (min-width: 64rem) { .toc-cab { display: none; } }
+
+/* app instalável */
+.cfg-app { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--linha); }
+.app-btn { display: block; width: 100%; margin-bottom: .45rem; border: 0; border-radius: 12px; padding: .6rem; background: var(--acc); color: var(--sobre-acc); font: 700 .88rem system-ui, sans-serif; cursor: pointer; }
+.app-btn.sec { background: var(--fundo); color: var(--cor); }
+.app-st { margin: 0 0 .5rem !important; font-size: .82rem; color: var(--nav-t2); }
