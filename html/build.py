@@ -397,7 +397,7 @@ def gerar_capa(site):
     for arq, romano, nome, capsp in partes:
         nums = [int(n) for n, _ in capsp if n.isdigit()]
         faixa = (f"Capítulos {min(nums)}–{max(nums)}" if len(nums) > 1 else f"Capítulo {nums[0]}") if nums else ""
-        titulos = " · ".join(t for n, t in capsp if n or not nums)
+        titulos = " · ".join(dict.fromkeys(t for n, t in capsp if (n or not nums) and t != "Prefácio"))
         if len(titulos) > 110: titulos = titulos[:107].rsplit(" ", 1)[0] + "…"
         cards.append(f'<a class="parte-card" href="{arq}"><span class="parte-num">{esc(romano)}</span><span class="parte-corpo"><span class="parte-tit">{esc(nome)}</span>'
                      f'<span class="parte-faixa">{esc(faixa)}</span><span class="parte-desc">{esc(titulos)}</span></span></a>')
