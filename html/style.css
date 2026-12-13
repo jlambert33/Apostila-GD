@@ -506,8 +506,6 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .fbtn-conta.logado { padding: 0; overflow: visible; border-color: var(--acc); }
 .fbtn-conta img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .fbtn-conta span { font: 700 .85rem system-ui, sans-serif; color: var(--acc); }
-/* celular estreito: o botão Sumário vira só o ícone, para caber a barra */
-@media (max-width: 26rem) {
-  details.sumario > summary { font-size: 0; gap: 0; width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; box-sizing: border-box; }
-  .ferramentas { gap: .3rem; }
-}
+/* o botão do Sumário é só o ícone ☰ (o texto continua para leitores de tela) */
+details.sumario > summary { font-size: 0; gap: 0; width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; box-sizing: border-box; }
+@media (max-width: 24rem) { .ferramentas { gap: .3rem; } }

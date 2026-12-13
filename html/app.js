@@ -227,7 +227,7 @@
         var b = el("div", "busca ajuda", '<div class="busca-topo"><b class="ajuda-tit">Como usar o site</b><button type="button" class="busca-x" aria-label="Fechar">×</button></div>' +
           '<div class="busca-res ajuda-corpo">' +
           '<h3>Barra do topo</h3><ul>' +
-          '<li><span class="aj-b">☰ Sumário</span> capítulos e seções; no topo, <b>Início</b> volta à capa.</li>' +
+          '<li><span class="aj-b">☰</span> sumário: capítulos e seções; no topo, <b>Início</b> volta à capa.</li>' +
           '<li><span class="aj-b">' + IC.marc + '</span> <b>Índice</b> de definições, teoremas, exemplos e exercícios (com filtros <i>Pendentes</i> e <i>Dúvidas</i>); <b>Meus</b>: marcadores, grifos e notas; <b>Progresso</b> por capítulo.</li>' +
           '<li><span class="aj-b">' + IC.busca + '</span> busca no texto inteiro.</li>' +
           '<li><span class="aj-b">' + IC.livro + '</span> seu estudo: onde parou, exercícios do capítulo e dúvidas; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque para ver o tempo ou sair.</li>' +
