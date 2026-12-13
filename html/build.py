@@ -205,6 +205,19 @@ def pos_processar(site):
             h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
                        r'<details class="sumario"><summary>Sumário</summary>\1</details>', h, count=1, flags=re.S)
         h = re.sub(r'<a class="baixar-pdf"[^>]*>.*?</a>', "", h, flags=re.S)  # o PDF fica só na capa
+        # referências e índice remissivo no menu de todas as páginas (o LaTeXML só os lista em alguns capítulos)
+        if (site / "bib.html").exists() or (site / "idx.html").exists():
+            m = re.search(r'<nav class="ltx_TOC">.*?</nav>', h, re.S)
+            if m:
+                toc, extra = m.group(0), ""
+                for arq, nome, cls in (("bib.html", "Referências Bibliográficas", "bibliography"), ("idx.html", "Índice Remissivo", "index")):
+                    if (site / arq).exists() and f'ltx_ref_title">{nome}</span>' not in toc:
+                        if f.name == arq:
+                            extra += f'<li class="ltx_tocentry ltx_tocentry_{cls} ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">{nome}</span></span></li>'
+                        else:
+                            extra += f'<li class="ltx_tocentry ltx_tocentry_{cls}"><a href="{arq}" class="ltx_ref"><span class="ltx_text ltx_ref_title">{nome}</span></a></li>'
+                if extra:
+                    h = h.replace(toc, toc[:toc.rindex("</ol>")] + extra + "</ol></nav>", 1)
         # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;
         # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
         h = re.sub("<msup>(<mi[^>]*>[^<]*</mi>)<mo>(\u2032+)</mo></msup>",
@@ -435,6 +448,12 @@ def gerar_capa(site):
         if len(titulos) > 110: titulos = titulos[:107].rsplit(" ", 1)[0] + "…"
         cards.append(f'<a class="parte-card" href="{arq}"><span class="parte-num">{esc(romano)}</span><span class="parte-corpo"><span class="parte-tit">{esc(nome)}</span>'
                      f'<span class="parte-faixa">{esc(faixa)}</span><span class="parte-desc">{esc(titulos)}</span></span></a>')
+    extras_capa = ""
+    for arq, rot, nome, desc in (("bib.html", "📖", "Referências Bibliográficas", "Livros e artigos citados no texto."),
+                                 ("idx.html", "A–Z", "Índice Remissivo", "Termos do texto, com links para onde aparecem.")):
+        if (site / arq).exists():
+            extras_capa += (f'<a class="parte-card parte-pref" href="{arq}"><span class="parte-num">{rot}</span><span class="parte-corpo">'
+                            f'<span class="parte-tit">{nome}</span><span class="parte-desc">{desc}</span></span></a>')
     data = datetime.date.today().strftime("%d/%m/%Y")
     ano = datetime.date.today().year
     pdf = '<a class="btn btn-sec" href="Apostila-GD.pdf" download>Baixar o PDF</a>' if (site / "Apostila-GD.pdf").exists() else ""
@@ -453,7 +472,7 @@ def gerar_capa(site):
 </section>
 <div id="continuar-slot"></div>
 <nav class="ltx_TOC capa-partes"><a class="parte-card parte-pref" href="Chx1.html"><span class="parte-num">★</span><span class="parte-corpo"><span class="parte-tit">Prefácio</span><span class="parte-desc">Objetivos, pré-requisitos e como o material está organizado.</span></span></a>
-{chr(10).join(cards)}</nav>
+{chr(10).join(cards)}{extras_capa}</nav>
 <section class="capa-dicas"><h2>Como usar este site</h2><ul>
 <li><b>Botão de marcador</b> (topo): índice de definições e teoremas, seus marcadores, grifos e notas, e seu progresso nos exercícios.</li>
 <li><b>Lupa</b>: busca no texto inteiro (atalho: tecla <kbd>/</kbd>).</li>
