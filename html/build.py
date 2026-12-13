@@ -187,7 +187,7 @@ def front_matter():
 HEAD_TEMA = ('<script>try{var d=document.documentElement,L=localStorage,f=L.getItem("gd-fs");'
              'if(L.getItem("gd-foco")=="1")d.classList.add("foco");'
              '["tema","fonte","lh","alin"].forEach(function(k){var v=L.getItem("gd-"+k);if(v)d.setAttribute("data-"+k,v)});'
-             'if(f)d.style.setProperty("--fs",f)}catch(e){}</script>'
+             'f=parseFloat(f);if(f>=.8&&f<=1.6)d.style.setProperty("--fs",f)}catch(e){}</script>'
              '<script src="app.js" defer></script>')
 
 

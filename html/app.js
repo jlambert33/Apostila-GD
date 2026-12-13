@@ -231,7 +231,7 @@
   var SVG = 'width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
   var STAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z"/></svg>';
-  function marcs() { try { return JSON.parse(LS.get("gd-marc") || "[]"); } catch (e) { return []; } }
+  function marcs() { var l = J(LS.get("gd-marc"), []); return Array.isArray(l) ? l.filter(function (m) { return m && typeof m === "object"; }) : []; }
   function temMarc(f, id) { return marcs().some(function (m) { return m.f === f && m.id === id; }); }
   function alternaMarc(f, id, t, c) {
     var a = marcs(), i = a.findIndex(function (m) { return m.f === f && m.id === id; });
@@ -507,7 +507,7 @@
 
       /* ---- modo estudo ---- */
       var capsProm = null;
-      function caps() { if (!capsProm) capsProm = fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }); return capsProm; }
+      function caps() { if (!capsProm) capsProm = fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }); capsProm.catch(function () { capsProm = null; }); return capsProm; }
       popup(bEst, "est-pop", function montaEst(p) {
         var s2 = lerSess(), sessHtml;
         if (s2) {
@@ -611,6 +611,7 @@
       if (!arq) return Promise.resolve(document);
       if (!cachePag[arq]) cachePag[arq] = fetch(arq).then(function (r) { if (!r.ok) throw 0; return r.text(); })
         .then(function (t) { return new DOMParser().parseFromString(t, "text/html"); });
+      cachePag[arq].catch(function () { delete cachePag[arq]; });
       return cachePag[arq];
     }
     var SECAO = /^(S\d+(\.SS\d+)*(\.SSS\d+)*|Ch\d+|A\d+|Pt\d+|part\d+|chapter\d+|appendix\d+)$/;
@@ -662,12 +663,13 @@
     function carregaRes() {
       if (!resProm) resProm = fetch("resultados.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
         j.forEach(function (x) { x.nk = (x.k || []).map(norm); }); return j; });
+      resProm.catch(function () { resProm = null; });
       return resProm;
     }
     var idxProm = null;
     function carregaIdx() {
       if (!idxProm) idxProm = fetch("indice.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-        j.forEach(function (x) { x.nk = norm(x.k); }); return j; }, function () { return []; });
+        j.forEach(function (x) { x.nk = norm(x.k); }); return j; }, function () { idxProm = null; return []; });
       return idxProm;
     }
     var fz = {};
@@ -767,7 +769,7 @@
     });
 
     /* ===== grifos e notas ===== */
-    function grifos() { try { return JSON.parse(LS.get("gd-grifos") || "{}"); } catch (e) { return {}; } }
+    function grifos() { var g = obj(J(LS.get("gd-grifos"), {})); Object.keys(g).forEach(function (f) { if (!Array.isArray(g[f])) delete g[f]; }); return g; }
     function salvaGrifos(o) { LS.set("gd-grifos", JSON.stringify(o)); }
     function criaGrifo(rg, cor) {
       var base = rg.commonAncestorContainer; base = base.nodeType === 1 ? base : base.parentNode;
@@ -781,12 +783,19 @@
     function aplicaGrifo(g) {
       if (!g || typeof g.t !== "string" || !num(g.o) || !num(g.n)) return;
       var cor = CORES[g.c] === 1 ? g.c : "amarelo";
-      var cont = document.getElementById(g.id); if (!cont) return;
+      var cont = document.getElementById(g.id), full = cont ? cont.textContent : "", o = g.o;
+      var ok = cont && (g.n <= 300 ? full.substr(o, g.n) === g.t : full.substr(o, 300) === g.t);
+      if (!ok) {
+        var i = cont ? full.indexOf(g.t) : -1;
+        /* o texto foi editado e o parágrafo mudou de número: procura o trecho no capítulo inteiro */
+        if (i < 0 && g.t.length >= 12) {
+          var ps = document.querySelectorAll(".ltx_page_content .ltx_para[id]");
+          for (var q = 0; q < ps.length && i < 0; q++) { var k2 = ps[q].textContent.indexOf(g.t); if (k2 >= 0) { cont = ps[q]; full = cont.textContent; i = k2; } }
+        }
+        if (i < 0) return; o = i;
+      }
       var tw = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT), ns = [], pos = 0, nd;
       while ((nd = tw.nextNode())) { ns.push([nd, pos]); pos += nd.nodeValue.length; }
-      var full = cont.textContent, o = g.o;
-      var ok = g.n <= 300 ? full.substr(o, g.n) === g.t : full.substr(o, 300) === g.t;
-      if (!ok) { var i = full.indexOf(g.t); if (i < 0) return; o = i; }
       var fim = o + g.n, ops = [];
       ns.forEach(function (x) {
         var len = x[0].nodeValue.length, s1 = Math.max(o, x[1]) - x[1], e1 = Math.min(fim, x[1] + len) - x[1];
@@ -844,7 +853,7 @@
     renderGrifos();
 
     /* ===== exercícios feitos ===== */
-    function feitos() { try { return JSON.parse(LS.get("gd-feitos") || "{}"); } catch (e) { return {}; } }
+    function feitos() { return obj(J(LS.get("gd-feitos"), {})); }
     /* valor: número = feito (data); "d" = dúvida */
     function ehFeito(v) { return typeof v === "number"; }
     document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
@@ -874,7 +883,7 @@
     /* ===== modo estudo: tela cheia, tela acesa, barra que some ao rolar e temporizador.
        Um site não consegue silenciar as notificações do sistema: só lembramos o leitor. ===== */
     var sess = null, wl = null, tSess, focoAntes = false;
-    function lerSess() { try { return JSON.parse(LS.get("gd-estudo") || "null"); } catch (e) { return null; } }
+    function lerSess() { var x = J(LS.get("gd-estudo"), null); return x && num(x.ini) && (x.fim === 0 || num(x.fim)) ? x : null; }
     function telaCheia() { var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
     function pedeWL() { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request("screen").then(function (x) { wl = x; x.addEventListener("release", function () { wl = null; }); }, function () {}); } catch (e) {} }
     function iniciaEstudo(mostra) {
@@ -938,7 +947,7 @@
        uma camada por vez; a 1ª dica e a resposta pedem confirmação; cada camada só libera
        ESPERA ms depois da anterior. Estado em gd-dicas: { "Ch1.html#Thm…": { n: abertas, t: hora da última } } */
     var ESPERA = 30000;
-    function dicasSalvas() { try { return JSON.parse(LS.get("gd-dicas") || "{}"); } catch (e) { return {}; } }
+    function dicasSalvas() { return obj(J(LS.get("gd-dicas"), {})); }
     document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
       var cams = [].slice.call(ex.querySelectorAll(".ltx_theorem_dicaT, .ltx_theorem_respostaT"));
       if (!cams.length) return;
@@ -1031,7 +1040,7 @@
             var bt = e.target.closest(".lista-item"); if (!bt) return;
             var it = res.find(function (x) { return x.f + "#" + x.id === bt.getAttribute("data-k"); }); abrirResultado(it);
           });
-        }, function () { lista.innerHTML = '<p class="busca-dica">O índice precisa do site no ar (não funciona abrindo o arquivo direto).</p>'; });
+        }, function () { lista.innerHTML = '<p class="busca-dica">Não consegui carregar o índice. Verifique a conexão e tente de novo.</p>'; });
       }
       function telaMarc() {
         marca("marc");
@@ -1091,7 +1100,7 @@
           }).join("");
           corpo.innerHTML = '<div class="prog-total"><b>' + fe + " de " + tot + '</b> exercícios feitos' + (du ? ' · <span class="prog-duv">' + du + (du > 1 ? " dúvidas" : " dúvida") + "</span>" : "") + '<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
           corpo.querySelectorAll(".prog-item").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
-        }, function () { corpo.innerHTML = '<p class="busca-dica">O progresso precisa do site no ar (não funciona abrindo o arquivo direto).</p>'; });
+        }, function () { corpo.innerHTML = '<p class="busca-dica">Não consegui carregar o progresso. Verifique a conexão e tente de novo.</p>'; });
       }
       b.querySelector(".abas").addEventListener("click", function (e) { var t = e.target.closest("button"); if (!t) return; var a2 = t.getAttribute("data-a"); (a2 === "marc" ? telaMarc : a2 === "prog" ? telaProg : telaIndice)(); });
       (aba === "marc" ? telaMarc : aba === "prog" ? telaProg : telaIndice)();
@@ -1111,12 +1120,19 @@
       b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
       res.addEventListener("click", function (e) { if (e.target.closest("a")) setTimeout(fechar, 0); });
       res.innerHTML = '<p class="busca-dica">Digite uma ou mais palavras (ex.: “curvatura gaussiana”, “Frenet”). Atalho: tecla /</p>';
-      if (!carregando) carregando = fetch("busca.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-        j.forEach(function (r) { r.n = norm(r.x); r.nt = norm(r.t); }); indice = j;
-      });
+      function carregaBusca() {
+        if (!carregando) {
+          carregando = fetch("busca.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+            j.forEach(function (r) { r.n = norm(r.x); r.nt = norm(r.t); }); indice = j;
+          });
+          carregando.catch(function () { carregando = null; });
+        }
+        return carregando;
+      }
+      carregaBusca();
       function buscar() {
         var q = norm(inp.value).trim(); if (!q) { return; }
-        if (!indice) { res.innerHTML = '<p class="busca-dica">Carregando índice…</p>'; carregando.then(buscar, function () { res.innerHTML = '<p class="busca-dica">A busca precisa do site no ar (não funciona abrindo o arquivo direto).</p>'; }); return; }
+        if (!indice) { res.innerHTML = '<p class="busca-dica">Carregando índice…</p>'; carregaBusca().then(buscar, function () { res.innerHTML = '<p class="busca-dica">Não consegui carregar a busca. Verifique a conexão e tente de novo.</p>'; }); return; }
         var tk = q.split(/\s+/).filter(Boolean), out = [];
         indice.forEach(function (r) {
           var s = 0;
@@ -1149,7 +1165,7 @@
 
     /* ===== retomar leitura ===== */
     var mapa = {};
-    try { mapa = JSON.parse(LS.get("gd-pos") || "{}"); } catch (e) { mapa = {}; }
+    mapa = obj(J(LS.get("gd-pos"), {}));
     function pct() { var h = root.scrollHeight - innerHeight; return h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0; }
     function ancora() {
       var els = document.querySelectorAll(".ltx_page_content [id]"), melhor = null;
