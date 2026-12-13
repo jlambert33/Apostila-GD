@@ -185,8 +185,15 @@ def front_matter():
 
 
 SCRIPT_SUMARIO = (
-    "<script>if (matchMedia('(min-width: 64rem)').matches) "
-    "document.querySelectorAll('details.sumario').forEach(function (d) { d.open = true; });</script>"
+    "<script>(function () {"
+    "var wide = matchMedia('(min-width: 64rem)').matches;"
+    "document.querySelectorAll('details.sumario').forEach(function (d) {"
+    "if (wide) d.open = true;"
+    # no celular, tocar num link da própria página fecha o menu; Esc também fecha
+    "d.addEventListener('click', function (e) { if (!wide && e.target.closest('a[href^=\"#\"]')) d.open = false; });"
+    "document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });"
+    "var cur = d.querySelector('span.ltx_ref_self'); if (cur && wide) cur.scrollIntoView({block: 'center'});"
+    "});})();</script>"
 )
 
 
@@ -197,6 +204,7 @@ def pos_processar(site):
         if 'class="sumario"' in h:
             continue  # já processada
         h = h.replace('<html lang="en">', '<html lang="pt-BR">', 1)
+        h = re.sub(r' title="In [^"]*"', "", h)  # dicas em inglês dos links ("In …")
         h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)', r'<details class="sumario"><summary>Sumário</summary>\1</details>',
                    h, count=1, flags=re.S)
         # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;

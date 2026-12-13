@@ -1,11 +1,11 @@
 /* Ajustes sobre o CSS padrão do LaTeXML (ltx-book.css). */
-:root { --cor: #003366; color-scheme: light; }
+:root { --cor: #003366; --acc: #1558b0; --muted: #66738a; --linha: #e3e7ee; --fundo: #f4f6fa; color-scheme: light; }
 html { font-size: 112.5%; }
 body { background: #fff; color: #1b1b1b; }
 .ltx_page_main { max-width: 46rem; margin: 0 auto; padding: 0 1rem 4rem; }
 .ltx_page_content { line-height: 1.6; }
 h1, h2, h3, h4, .ltx_title { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cor); }
-a { color: var(--cor); }
+a { color: var(--acc); }
 img, svg { max-width: 100%; height: auto; }
 .ltx_graphics { max-width: 100%; height: auto; }
 .ltx_theorem { margin: 1.1em 0; padding: .55em .9em; border-radius: 4px; }
@@ -19,8 +19,6 @@ img, svg { max-width: 100%; height: auto; }
 .ltx_proof { margin: .8em 0; }
 .ltx_Math, .ltx_equation, .ltx_equationgroup { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 math { font-size: 1.08em; }
-.ltx_navbar, .ltx_page_navbar { font-family: system-ui, sans-serif; font-size: .9rem; }
-.ltx_page_navbar { background: #f7f8fa; }
 @media (max-width: 40rem) {
   html { font-size: 106%; }
   .ltx_page_main { padding: 0 .7rem 3rem; }
@@ -32,23 +30,6 @@ math { font-size: 1.08em; }
 .ltx_title_section { font-size: 1.4rem; line-height: 1.25; }
 .ltx_title_subsection { font-size: 1.15rem; line-height: 1.3; }
 .ltx_title_chapter .ltx_tag { display: block; font-size: .8em; opacity: .75; }
-.ltx_page_header, .ltx_page_footer { font-family: system-ui, sans-serif; font-size: .85rem; }
-.ltx_page_header .ltx_align_center, .ltx_page_footer .ltx_align_center { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.ltx_page_header { border-bottom: 1px solid #d6dbe3; padding-bottom: .4rem; }
-details.sumario summary { cursor: pointer; font-weight: 600; padding: .5rem .2rem; color: var(--cor); }
-.ltx_page_navbar { padding: .3rem .8rem; }
-.ltx_page_navbar .ltx_toclist { list-style: none; padding-left: 1rem; margin: .1rem 0; }
-.ltx_page_navbar > .ltx_TOC > .ltx_toclist, details.sumario > .ltx_TOC > .ltx_toclist { padding-left: 0; }
-.ltx_page_navbar a { text-decoration: none; }
-.ltx_page_navbar .ltx_ref_self, .ltx_page_navbar .ltx_tocentry_chapter > .ltx_text { font-weight: 600; }
-@media (min-width: 64rem) {
-  body { display: grid; grid-template-columns: 21rem minmax(0, 1fr); grid-template-rows: 1fr auto; }
-  .ltx_page_navbar { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 0; height: 100vh; overflow-y: auto;
-                     border-right: 1px solid #d6dbe3; padding: 1rem; box-sizing: border-box; }
-  .ltx_page_main { grid-column: 2; max-width: 48rem; }
-  .ltx_page_footer { grid-column: 2; max-width: 48rem; margin: 0 auto; width: 100%; padding: 0 1rem 2rem; box-sizing: border-box; }
-  details.sumario summary { display: none; }
-}
 
 /* ---- Fontes: XCharter (a mesma do PDF) no texto; fonte matemática embutida,
         para não depender das fontes do celular ---- */
@@ -66,3 +47,88 @@ math { font-family: "STIX Two Math Web", "STIX Two Math", "Latin Modern Math", m
 .ltx_para, .ltx_item, .ltx_itemize, .ltx_enumerate { max-width: 100%; box-sizing: border-box; }
 .ltx_item { overflow-x: auto; overflow-y: hidden; }
 .ltx_item > .ltx_para { display: block; }
+
+/* =====================  Navegação moderna  ===================== */
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 4.5rem; }
+.ltx_page_logo, .ltx_page_header { display: none; }   /* rodapé do LaTeXML e links duplicados do topo */
+.ltx_page_navbar, .ltx_page_footer, .ltx_page_main .ltx_TOC { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* links do texto: sem sublinhado pesado */
+.ltx_page_content a { text-decoration: underline; text-decoration-color: rgba(21,88,176,.35); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.ltx_page_content a:hover { text-decoration-color: currentColor; }
+
+/* barra superior (celular) */
+.ltx_page_navbar { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: .8rem;
+  height: 3.5rem; box-sizing: border-box; padding: 0 .8rem; border-bottom: 1px solid var(--linha); }
+/* o desfoque fica num pseudo-elemento: backdrop-filter no próprio nav prenderia a gaveta (position: fixed) dentro dele */
+.ltx_page_navbar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255,255,255,.92);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.ltx_page_navbar > a { order: 2; flex: 1; min-width: 0; font-size: 0; text-decoration: none; color: var(--cor); white-space: nowrap; }
+.ltx_page_navbar > a::before { content: "Geometria Diferencial"; font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+.ltx_page_navbar > a::after { display: none; }
+details.sumario { order: 1; }
+details.sumario > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem;
+  padding: .45rem .95rem; border: 1px solid #cfd6e2; border-radius: 999px; background: #fff; color: var(--cor);
+  font-weight: 600; font-size: .92rem; user-select: none; -webkit-tap-highlight-color: transparent; }
+details.sumario > summary::-webkit-details-marker { display: none; }
+details.sumario > summary::before { content: ""; width: 14px; height: 2px; background: currentColor; border-radius: 2px;
+  box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
+details.sumario[open] > summary { background: var(--cor); border-color: var(--cor); color: #fff; }
+details.sumario > .ltx_TOC { display: none; }
+details.sumario[open] > .ltx_TOC { display: block; position: fixed; inset: 3.5rem 0 0 0; z-index: 55; overflow-y: auto;
+  background: #fff; padding: .6rem 1rem 4rem; -webkit-overflow-scrolling: touch; }
+
+/* lista do sumário (menu lateral e gaveta) */
+.ltx_page_navbar, .ltx_page_navbar * { white-space: normal; }
+.ltx_page_navbar > a { white-space: nowrap; }
+.ltx_page_footer { border-top: 0; }
+.ltx_page_navbar .ltx_toclist { list-style: none; margin: 0; padding: 0; }
+.ltx_page_navbar .ltx_toclist .ltx_toclist { margin: .1rem 0 .3rem .7rem; padding-left: .5rem; border-left: 2px solid var(--linha); }
+.ltx_page_navbar .ltx_tocentry > a, .ltx_page_navbar .ltx_tocentry > span.ltx_ref { display: block; padding: .5rem .65rem; border-radius: 9px;
+  line-height: 1.3; color: #28313f; text-decoration: none; font-size: .95rem; }
+.ltx_page_navbar .ltx_tocentry > a:hover { background: #eef2f8; color: var(--cor); }
+.ltx_page_navbar .ltx_tag_ref { color: var(--muted); font-weight: 600; margin-right: .15rem; }
+.ltx_page_navbar .ltx_tocentry_part > a, .ltx_page_navbar .ltx_tocentry_part > span.ltx_ref { margin-top: .9rem; font-size: .72rem; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.ltx_page_navbar .ltx_tocentry_section > a { font-size: .86rem; color: #4a5568; padding: .35rem .6rem; }
+.ltx_page_navbar span.ltx_ref_self { background: #e6eefb; color: var(--cor) !important; font-weight: 700; box-shadow: inset 3px 0 0 var(--acc); }
+
+/* cartões de capítulos nas páginas de parte / capa */
+.ltx_page_main .ltx_TOC .ltx_toclist { list-style: none; margin: 1.2rem 0; padding: 0; display: grid; gap: .55rem; }
+.ltx_page_main .ltx_TOC .ltx_toclist .ltx_toclist { display: none; }
+.ltx_page_main .ltx_TOC .ltx_tocentry { margin: 0; padding: 0; }
+.ltx_page_main .ltx_TOC .ltx_tocentry > a { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; background: var(--fundo);
+  border: 1px solid var(--linha); border-radius: 12px; color: #1f2a3a; text-decoration: none; font-size: 1rem; line-height: 1.3;
+  transition: background .15s, border-color .15s, transform .15s; }
+.ltx_page_main .ltx_TOC .ltx_tocentry > a::after { content: "\203A"; margin-left: auto; font-size: 1.5rem; line-height: 1; color: var(--muted); }
+.ltx_page_main .ltx_TOC .ltx_tocentry > a:hover, .ltx_page_main .ltx_TOC .ltx_tocentry > a:active { background: #e9f0fb; border-color: #b9cdee; }
+.ltx_page_main .ltx_TOC .ltx_tag_ref { flex: none; min-width: 1.6em; color: var(--acc); font-weight: 700; }
+
+/* anterior / próximo: cartões grandes embaixo */
+.ltx_page_footer { max-width: 46rem; margin: 0 auto; padding: 0 .8rem 2.5rem; box-sizing: border-box; }
+.ltx_page_footer .ltx_align_center { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; text-align: left; }
+.ltx_page_footer a[rel] { display: block; padding: .8rem 1rem; border: 1px solid var(--linha); border-radius: 14px; background: var(--fundo);
+  color: #1f2a3a; text-decoration: none; font-size: .95rem; line-height: 1.3; transition: background .15s, border-color .15s; }
+.ltx_page_footer a[rel]:hover { background: #e9f0fb; border-color: #b9cdee; }
+.ltx_page_footer a[rel]::before { display: block; margin-bottom: .25rem; font-size: .7rem; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--muted); }
+.ltx_page_footer a[rel="prev"]::before { content: "\2190  Anterior"; }
+.ltx_page_footer a[rel="next"]::before { content: "Próximo  \2192"; }
+.ltx_page_footer a[rel="next"] { grid-column: 2; text-align: right; }
+.ltx_page_footer .ltx_tag_ref { color: var(--acc); font-weight: 700; }
+
+/* telas largas: menu lateral fixo */
+@media (min-width: 64rem) {
+  body { display: grid; grid-template-columns: 21rem minmax(0, 1fr); grid-template-rows: 1fr auto; }
+  .ltx_page_navbar { display: block; height: 100vh; grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; padding: 1.3rem 1rem 2rem;
+    background: var(--fundo); border-right: 1px solid var(--linha); border-bottom: 0; }
+  .ltx_page_navbar::before { display: none; }
+  .ltx_page_navbar > a { display: block; font-size: 0; margin: 0 .4rem 1.1rem; }
+  .ltx_page_navbar > a::before { font-size: 1.25rem; }
+  .ltx_page_navbar > a::after { content: "Notas de aula · UFF Volta Redonda"; display: block; margin-top: .15rem; font-size: .8rem; font-weight: 400; color: var(--muted); }
+  details.sumario > summary { display: none; }
+  details.sumario > .ltx_TOC, details.sumario[open] > .ltx_TOC { display: block; position: static; inset: auto; padding: 0; background: none; overflow: visible; }
+  .ltx_page_main { grid-column: 2; max-width: 48rem; }
+  .ltx_page_footer { grid-column: 2; width: 100%; max-width: 48rem; padding: 0 1rem 3rem; }
+}
