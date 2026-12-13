@@ -519,3 +519,11 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
 .cfg-status { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .4rem; }
 .st { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; color: #fff; font: 800 9px system-ui, sans-serif; }
 .st-ok { background: #0072B2; } .st-pausa { background: #D55E00; }
+
+/* diálogo (troca de conta, desconectar) */
+.dlg-fundo { position: fixed; inset: 0; z-index: 140; background: rgba(0,0,0,.45); }
+.dlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 141; width: min(23rem, calc(100% - 2rem)); box-sizing: border-box;
+  padding: 1.1rem; border-radius: 18px; background: var(--bg); color: var(--texto); box-shadow: 0 12px 40px rgba(0,0,0,.35); font: .92rem/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.dlg b { display: block; font-size: 1.05rem; color: var(--cor); margin-bottom: .35rem; }
+.dlg p { margin: 0 0 .9rem; }
+.dlg .cfg-acao + .cfg-acao { margin-top: .45rem; }

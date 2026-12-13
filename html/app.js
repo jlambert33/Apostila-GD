@@ -5,8 +5,9 @@
   var LS = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) {
-      try { if (SINC[k]) registra(k, localStorage.getItem(k), v); localStorage.setItem(k, v); } catch (e) {}
-      if (SINC[k] && window.__sincDepois) window.__sincDepois();
+      var velho = SINC[k] ? LS.get(k) : null;
+      try { localStorage.setItem(k, v); } catch (e) { if (SINC[k]) toast("Sem espaço para salvar neste navegador"); return; }
+      if (SINC[k]) { try { registra(k, velho, v); } catch (e) {} if (window.__sincDepois) window.__sincDepois(); }
     }
   };
 
@@ -14,57 +15,109 @@
      Cada chave vira um conjunto de itens; cada item tem a hora da última mudança (gd-sinc-meta),
      inclusive remoções ("lápides"), para juntar dois aparelhos sem ressuscitar o que foi apagado. */
   function J(t, d) { try { var v = JSON.parse(t); return v == null ? d : v; } catch (e) { return d; } }
+  function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
   var SINC = {
-    "gd-marc": { para: function (t) { var o = {}; J(t, []).forEach(function (m) { o[m.f + "#" + m.id] = m; }); return o; },
+    "gd-marc": { para: function (t) { var o = {}, l = J(t, []); (Array.isArray(l) ? l : []).forEach(function (m) { if (m && typeof m.f === "string") o[m.f + "#" + m.id] = m; }); return o; },
                  de: function (o) { return JSON.stringify(Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })); } },
-    "gd-grifos": { para: function (t) { var o = {}, g = J(t, {}); Object.keys(g).forEach(function (f) { (g[f] || []).forEach(function (x) { o[f + "|" + x.ts] = { f: f, g: x }; }); }); return o; },
+    "gd-grifos": { para: function (t) { var o = {}, g = obj(J(t, {})); Object.keys(g).forEach(function (f) { (Array.isArray(g[f]) ? g[f] : []).forEach(function (x) { if (x && typeof x === "object") o[f + "|" + x.ts] = { f: f, g: x }; }); }); return o; },
                    de: function (o) { var g = {}; Object.keys(o).forEach(function (k) { (g[o[k].f] = g[o[k].f] || []).push(o[k].g); });
                      Object.keys(g).forEach(function (f) { g[f].sort(function (a, b) { return a.ts - b.ts; }); }); return JSON.stringify(g); } },
-    "gd-feitos": { para: function (t) { return J(t, {}); }, de: JSON.stringify },
-    "gd-dicas": { para: function (t) { return J(t, {}); }, de: JSON.stringify },
-    "gd-pos": { para: function (t) { return J(t, {}); }, de: JSON.stringify }
+    "gd-feitos": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify },
+    "gd-dicas": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify },
+    "gd-pos": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify }
   };
-  function lerMeta() { try { return J(localStorage.getItem("gd-sinc-meta"), {}); } catch (e) { return {}; } }
+  function lerMeta() { return obj(J(LS.get("gd-sinc-meta"), {})); }
+  /* a hora de um item nunca anda para trás (vale mesmo se outro aparelho tinha o relógio adiantado) */
   function registra(k, velho, novo) {
-    var a = SINC[k].para(velho), b = SINC[k].para(novo), m = lerMeta(), agora = Date.now(), mk = m[k] = m[k] || {};
-    Object.keys(b).forEach(function (i) { if (JSON.stringify(a[i]) !== JSON.stringify(b[i])) mk[i] = [agora, 1]; });
-    Object.keys(a).forEach(function (i) { if (!(i in b)) mk[i] = [agora, 0]; });
-    localStorage.setItem("gd-sinc-meta", JSON.stringify(m));
+    var a = SINC[k].para(velho), b = SINC[k].para(novo), m = lerMeta(), agora = Date.now(), mk = m[k] = obj(m[k]);
+    function hora(i) { return Math.max(agora, ((mk[i] || [0])[0] || 0) + 1); }
+    Object.keys(b).forEach(function (i) { if (JSON.stringify(a[i]) !== JSON.stringify(b[i])) mk[i] = [hora(i), 1]; });
+    Object.keys(a).forEach(function (i) { if (!(i in b)) mk[i] = [hora(i), 0]; });
+    try { localStorage.setItem("gd-sinc-meta", JSON.stringify(m)); } catch (e) {}
   }
   /* documento portátil (Drive e exportação): { app, v, ts, dados: { chave: { item: {t, v} | {t, x: 1} } } } */
   function montaDoc() {
     var m = lerMeta(), d = {};
     Object.keys(SINC).forEach(function (k) {
-      var it = SINC[k].para(LS.get(k)), mk = m[k] || {}, o = d[k] = {};
-      Object.keys(it).forEach(function (i) { o[i] = { t: (mk[i] || [0])[0], v: it[i] }; });
+      var it = SINC[k].para(LS.get(k)), mk = obj(m[k]), o = d[k] = {};
+      Object.keys(it).forEach(function (i) { o[i] = { t: (mk[i] || [0])[0] || 0, v: it[i] }; });
       Object.keys(mk).forEach(function (i) { if (!mk[i][1] && !(i in it)) o[i] = { t: mk[i][0], x: 1 }; });
     });
     return { app: "apostila-gd", v: 1, ts: Date.now(), dados: d };
   }
-  /* junta um documento aos dados locais (vence a mudança mais recente); devolve as chaves alteradas */
+  /* Um arquivo importado ou vindo do Drive é tratado como não confiável: cada item é conferido
+     (nomes de página, ids, tipos e tamanhos) antes de entrar; o que não passa é ignorado. */
+  var RX_ARQ = /^[A-Za-z0-9_.-]{1,40}\.html$/, RX_ID = /^[A-Za-z0-9_.:-]{0,80}$/, CORES = { amarelo: 1, verde: 1, rosa: 1 };
+  function txt(v, max) { return typeof v === "string" && v.length <= max; }
+  function num(v) { return typeof v === "number" && isFinite(v) && v >= 0; }
+  function chaveEx(i) { var p = i.split("#"); return p.length === 2 && RX_ARQ.test(p[0]) && RX_ID.test(p[1]) && p[1] !== ""; }
+  var VALIDA = {
+    "gd-marc": function (i, v) { return v && RX_ARQ.test(v.f) && RX_ID.test(v.id) && i === v.f + "#" + v.id && txt(v.t, 400) && (v.c == null || txt(v.c, 300)) && (v.ts == null || num(v.ts)); },
+    "gd-grifos": function (i, v) {
+      var g = v && v.g;
+      return v && RX_ARQ.test(v.f) && g && num(g.ts) && i === v.f + "|" + g.ts && RX_ID.test(g.id) && num(g.o) && num(g.n) && g.n <= 50000 &&
+        txt(g.t, 300) && CORES[g.c] === 1 && (g.nota == null || txt(g.nota, 5000)) && (g.ch == null || txt(g.ch, 300));
+    },
+    "gd-feitos": function (i, v) { return chaveEx(i) && (num(v) || v === "d"); },
+    "gd-dicas": function (i, v) { return chaveEx(i) && v && num(v.n) && v.n <= 50 && num(v.t); },
+    "gd-pos": function (i, v) {
+      if (i === "_ultimo") return typeof v === "string" && RX_ARQ.test(v);
+      return RX_ARQ.test(i) && v && num(v.p) && v.p <= 1 && (v.id == null || RX_ID.test(v.id)) && (v.t == null || txt(v.t, 300)) && (v.ts == null || num(v.ts));
+    }
+  };
+  var CHAVE_OK = {
+    "gd-marc": function (i) { return /^[A-Za-z0-9_.-]{1,40}\.html#[A-Za-z0-9_.:-]{0,80}$/.test(i); },
+    "gd-grifos": function (i) { return /^[A-Za-z0-9_.-]{1,40}\.html\|\d{1,16}$/.test(i); },
+    "gd-feitos": chaveEx, "gd-dicas": chaveEx,
+    "gd-pos": function (i) { return i === "_ultimo" || RX_ARQ.test(i); }
+  };
+  /* junta um documento aos dados locais: vence a mudança mais recente; empate se desfaz
+     de forma igual nos dois aparelhos. Calcula tudo antes e só então grava. Devolve as chaves alteradas. */
   function junta(doc) {
-    if (!doc || doc.app !== "apostila-gd" || !doc.dados) throw new Error("arquivo inválido");
-    var m = lerMeta(), mud = [];
+    if (!doc || typeof doc !== "object" || doc.app !== "apostila-gd" || !doc.dados || typeof doc.dados !== "object") throw new Error("arquivo inválido");
+    var m = lerMeta(), mud = [], gravar = [], agora = Date.now();
     Object.keys(SINC).forEach(function (k) {
-      var rem = doc.dados[k]; if (!rem) return;
-      var it = SINC[k].para(LS.get(k)), mk = m[k] = m[k] || {}, novo = {}, todos = {};
+      var bruto = doc.dados[k]; if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return;
+      var rem = Object.create(null), n = 0;
+      Object.keys(bruto).forEach(function (i) {
+        var r = bruto[i]; if (++n > 20000 || !r || typeof r !== "object" || !num(r.t) || !CHAVE_OK[k](i)) return;
+        /* guarda a hora como veio (a próxima edição local passa dela: ver registra), mas limita a
+           1 dia no futuro, para que um relógio muito errado ou um arquivo forjado não trave o item */
+        var t = Math.min(r.t, agora + 864e5);
+        if (r.x) rem[i] = { t: t, x: 1 }; else if (VALIDA[k](i, r.v)) rem[i] = { t: t, v: r.v };
+      });
+      var it = SINC[k].para(LS.get(k)), mk = obj(m[k]), mk2 = {}, novo = {}, todos = Object.create(null);
+      Object.keys(mk).forEach(function (i) { mk2[i] = mk[i]; });
       Object.keys(it).concat(Object.keys(mk), Object.keys(rem)).forEach(function (i) { todos[i] = 1; });
       Object.keys(todos).forEach(function (i) {
-        var tl = (mk[i] || [0])[0], vivoL = i in it, r = rem[i];
-        if (r && r.t > tl) { mk[i] = [r.t, r.x ? 0 : 1]; if (!r.x) novo[i] = r.v; }
+        var tl = (mk[i] || [0])[0] || 0, vivoL = i in it, r = rem[i], ganha = false;
+        if (r) {
+          if (r.t > tl) ganha = true;
+          else if (r.t === tl) {  /* empate: lápide vence; entre valores, o de maior JSON */
+            if (r.x) ganha = vivoL; else if (vivoL) ganha = JSON.stringify(r.v) > JSON.stringify(it[i]);
+          }
+        }
+        if (ganha) { mk2[i] = [r.t, r.x ? 0 : 1]; if (!r.x) novo[i] = r.v; }
         else if (vivoL) novo[i] = it[i];
       });
+      m[k] = mk2;
       var antes = SINC[k].de(it), depois = SINC[k].de(novo);
-      if (antes !== depois) { try { localStorage.setItem(k, depois); } catch (e) {} mud.push(k); }
+      if (antes !== depois) { gravar.push([k, depois]); mud.push(k); }
     });
-    localStorage.setItem("gd-sinc-meta", JSON.stringify(m));
+    try {
+      gravar.forEach(function (x) { localStorage.setItem(x[0], x[1]); });
+      localStorage.setItem("gd-sinc-meta", JSON.stringify(m));
+    } catch (e) { throw new Error("sem espaço no navegador"); }
     return mud;
+  }
+  function apagaLocal() {
+    Object.keys(SINC).concat(["gd-sinc-meta", "gd-sinc-conta", "gd-sinc-user", "gd-sinc-ult"]).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   }
 
   /* ===== Google Drive (pasta oculta do app; escopo drive.appdata) ===== */
   var CLIENTE = "330079860839-gori29n6dc0ue58ml5uo2gh3kn9olash.apps.googleusercontent.com";
   var ESCOPO = "https://www.googleapis.com/auth/drive.appdata", ARQ = "apostila-gd.json";
-  function tok() { var t = J(LS.get("gd-tok"), null); return t && t.exp > Date.now() ? t.a : null; }
+  function tok() { var t = J(LS.get("gd-tok"), null); return t && typeof t.a === "string" && t.exp > Date.now() ? t.a : null; }
   function sincLigada() { return LS.get("gd-sinc") === "1"; }
   var gisProm = null;
   function carregaGIS() {
@@ -77,56 +130,89 @@
     return gisProm;
   }
   /* precisa ser chamada direto do toque do usuário (abre uma janela do Google) */
+  var pedindo = false;
   function pedeToken(primeira) {
     return new Promise(function (ok, erro) {
+      if (pedindo) { erro(new Error("aguarde a janela do Google")); return; }
       if (!(window.google && google.accounts && google.accounts.oauth2)) { carregaGIS(); erro(new Error("carregando… toque de novo")); return; }
+      pedindo = true;
       var c = google.accounts.oauth2.initTokenClient({
         client_id: CLIENTE, scope: ESCOPO,
         callback: function (r) {
+          pedindo = false;
           if (r.error) { erro(new Error(r.error)); return; }
-          LS.set("gd-tok", JSON.stringify({ a: r.access_token, exp: Date.now() + (r.expires_in - 120) * 1000 }));
+          LS.set("gd-tok", JSON.stringify({ a: r.access_token, exp: Date.now() + (r.expires_in - 120) * 1000, ok: 0 }));
           LS.set("gd-sinc", "1"); ok(r.access_token);
         },
-        error_callback: function (e) { erro(new Error(e && e.type === "popup_closed" ? "janela fechada" : "não foi possível entrar")); }
+        error_callback: function (e) { pedindo = false; erro(new Error(e && e.type === "popup_closed" ? "janela fechada" : "não foi possível entrar")); }
       });
       c.requestAccessToken({ prompt: primeira ? "consent" : "" });
     });
   }
-  function api(metodo, url, corpo, tipo) {
+  function api(metodo, url, corpo, tipo, cru, keep) {
     var t = tok(); if (!t) return Promise.reject(new Error("reconectar"));
     var h = { Authorization: "Bearer " + t }; if (tipo) h["Content-Type"] = tipo;
-    return fetch(url, { method: metodo, headers: h, body: corpo }).then(function (r) {
+    var op = { method: metodo, headers: h, body: corpo }; if (keep && corpo && corpo.length < 60000) op.keepalive = true;
+    return fetch(url, op).then(function (r) {
       if (r.status === 401) { LS.set("gd-tok", ""); throw new Error("reconectar"); }
       if (!r.ok) throw new Error("Drive respondeu " + r.status);
-      return r.status === 204 ? null : r.json();
+      return r.status === 204 ? null : cru ? r.text() : r.json();
     });
   }
-  var sincRodando = null;
-  function sincronizar() {
-    if (sincRodando) return sincRodando;
+  /* confere de quem é o token: se for outra conta que a usada antes neste aparelho, para e pergunta */
+  function confereConta() {
+    var t = J(LS.get("gd-tok"), null);
+    if (t && t.ok) return Promise.resolve();
+    return api("GET", "https://www.googleapis.com/drive/v3/about?fields=user(permissionId,displayName,emailAddress,photoLink)").then(function (r) {
+      var u = (r && r.user) || {}, antes = LS.get("gd-sinc-conta"), antU = J(LS.get("gd-sinc-user"), {});
+      if (antes && u.permissionId && antes !== u.permissionId) {
+        var e = new Error("outra-conta"); e.nova = u; e.antiga = antU; throw e;
+      }
+      aceitaConta(u);
+    });
+  }
+  function aceitaConta(u) {
+    if (u.permissionId) LS.set("gd-sinc-conta", u.permissionId);
+    LS.set("gd-sinc-user", JSON.stringify({ displayName: txt(u.displayName, 200) ? u.displayName : "", emailAddress: txt(u.emailAddress, 200) ? u.emailAddress : "", photoLink: txt(u.photoLink, 500) ? u.photoLink : "" }));
+    var t = J(LS.get("gd-tok"), null); if (t) { t.ok = 1; LS.set("gd-tok", JSON.stringify(t)); }
+  }
+  var sincRodando = null, sujo = false;
+  function sincronizar(keep) {
+    if (sincRodando) { sujo = true; return sincRodando; }
     var D = "https://www.googleapis.com/drive/v3/files", U = "https://www.googleapis.com/upload/drive/v3/files", mud = [];
     root.classList.add("sincronizando");
-    sincRodando = api("GET", D + "?spaces=appDataFolder&fields=files(id)&q=" + encodeURIComponent("name='" + ARQ + "'"))
+    function cria(nome, corpo) {
+      var b = "fronteira" + Date.now();
+      return api("POST", U + "?uploadType=multipart", "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+        JSON.stringify({ name: nome, parents: ["appDataFolder"] }) + "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + corpo + "\r\n--" + b + "--",
+        "multipart/related; boundary=" + b);
+    }
+    sincRodando = confereConta()
+      .then(function () { return api("GET", D + "?spaces=appDataFolder&orderBy=createdTime&fields=files(id)&q=" + encodeURIComponent("name='" + ARQ + "'")); })
       .then(function (r) {
-        var id = r.files && r.files[0] && r.files[0].id;
-        return (id ? api("GET", D + "/" + id + "?alt=media") : Promise.resolve(null)).then(function (doc) {
-          if (doc) mud = junta(doc);
+        var ids = ((r && r.files) || []).map(function (f) { return f.id; }).filter(function (x) { return typeof x === "string" && /^[\w-]+$/.test(x); });
+        /* lê todos (normalmente um só); um arquivo estragado é guardado à parte e substituído */
+        return ids.reduce(function (pr, id) {
+          return pr.then(function () {
+            return api("GET", D + "/" + id + "?alt=media", null, null, true).then(function (texto) {
+              var doc = J(texto, null);
+              try { mud = mud.concat(junta(doc)); }
+              catch (e) { if (/espaço/.test(e.message)) throw e; return cria("apostila-gd.estragado-" + Date.now() + ".json", JSON.stringify({ texto: String(texto).slice(0, 2000000) })); }
+            });
+          });
+        }, Promise.resolve()).then(function () {
           var corpo = JSON.stringify(montaDoc());
-          if (id) return api("PATCH", U + "/" + id + "?uploadType=media", corpo, "application/json");
-          var b = "fronteira" + Date.now();
-          return api("POST", U + "?uploadType=multipart", "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
-            JSON.stringify({ name: ARQ, parents: ["appDataFolder"] }) + "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + corpo + "\r\n--" + b + "--",
-            "multipart/related; boundary=" + b);
+          var envio = ids.length ? api("PATCH", U + "/" + ids[0] + "?uploadType=media", corpo, "application/json", false, keep) : cria(ARQ, corpo);
+          return envio.then(function () {  /* arquivos duplicados (dois aparelhos criando ao mesmo tempo) já foram juntados: apaga */
+            return Promise.all(ids.slice(1).map(function (id) { return api("DELETE", D + "/" + id).catch(function () {}); }));
+          });
         });
       })
-      .then(function () {
-        LS.set("gd-sinc-ult", String(Date.now()));
-        if (LS.get("gd-sinc-user")) return mud;
-        /* quem está conectado (nome, e-mail, foto): só para mostrar aqui; fica neste navegador */
-        return api("GET", "https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)")
-          .then(function (r) { if (r && r.user) LS.set("gd-sinc-user", JSON.stringify(r.user)); return mud; }, function () { return mud; });
-      })
-      .finally(function () { sincRodando = null; root.classList.remove("sincronizando"); });
+      .then(function () { LS.set("gd-sinc-ult", String(Date.now())); return mud; })
+      .finally(function () {
+        sincRodando = null; root.classList.remove("sincronizando");
+        if (sujo) { sujo = false; if (window.__sincDepois) window.__sincDepois(); }
+      });
     return sincRodando;
   }
   var root = document.documentElement;
@@ -267,6 +353,7 @@
         bConta.classList.toggle("alerta", sincLigada() && !tok());
         bConta.classList.toggle("ok", sincLigada() && !!tok());
         bConta.classList.toggle("logado", !!u);
+        if (u && !/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(u.photoLink || "")) u.photoLink = "";
         bConta.innerHTML = !u ? ICO_USER : u.photoLink ? '<img src="' + esc(u.photoLink) + '" alt="" referrerpolicy="no-referrer">' : "<span>" + esc(iniciais(u.displayName || u.emailAddress)) + "</span>";
         var est = !sincLigada() ? "não conectado" : tok() ? "sincronização ativa" : "sincronização pausada, toque para reconectar";
         bConta.setAttribute("aria-label", (u ? "Conta: " + (u.displayName || u.emailAddress) + ". " : "Sua conta: ") + est);
@@ -278,6 +365,7 @@
           '<button type="button" class="cfg-acao" data-s="entrar">Entrar com Google</button>';
         else {
           var u = J(LS.get("gd-sinc-user"), null);
+          if (u && !/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(u.photoLink || "")) u.photoLink = "";
           if (u) h += '<div class="cfg-user">' + (u.photoLink ? '<img src="' + esc(u.photoLink) + '" alt="" referrerpolicy="no-referrer">' : '<i>' + esc(iniciais(u.displayName || u.emailAddress)) + "</i>") +
             '<div><b>' + esc(u.displayName || "Conta Google") + "</b><small>" + esc(u.emailAddress || "") + "</small></div></div>";
           h += '<p class="cfg-txt cfg-status">' + (t ? '<span class="st st-ok">✓</span>Conectado · sincronização automática' : '<span class="st st-pausa">!</span>Sincronização pausada. Toque em Reconectar.') + (ult ? " · última: " + hora(ult) : "") + "</p>" +
@@ -295,14 +383,54 @@
         pintaSinc();
         toast(e && e.message === "reconectar" ? "Toque no botão da conta para reconectar" : "Não sincronizou: " + ((e && e.message) || "erro"));
       }
+      /* diálogo simples com botões; devolve a chave escolhida (ou "" ao fechar) */
+      function dialogo(tit, texto, botoes) {
+        return new Promise(function (ok) {
+          var fundo = el("div", "dlg-fundo"), cx = el("div", "dlg"); cx.setAttribute("role", "dialog"); cx.setAttribute("aria-modal", "true");
+          var h = el("b"); h.textContent = tit; var t = el("p"); t.textContent = texto; cx.appendChild(h); cx.appendChild(t);
+          botoes.forEach(function (bt) {
+            var b = el("button", "cfg-acao" + (bt[2] ? " " + bt[2] : "")); b.type = "button"; b.textContent = bt[1];
+            b.onclick = function () { fecha(bt[0]); }; cx.appendChild(b);
+          });
+          function fecha(v) { fundo.remove(); cx.remove(); document.removeEventListener("keydown", esc2); ok(v); }
+          function esc2(e) { if (e.key === "Escape") fecha(""); }
+          fundo.onclick = function () { fecha(""); }; document.addEventListener("keydown", esc2);
+          document.body.appendChild(fundo); document.body.appendChild(cx); cx.querySelector("button").focus();
+        });
+      }
+      function nomeConta(u) { return (u && (u.emailAddress || u.displayName)) || "outra conta"; }
+      /* entrou com uma conta diferente da usada antes neste aparelho: o aluno decide */
+      function trataOutraConta(e) {
+        if (!e || e.message !== "outra-conta") return Promise.reject(e);
+        return dialogo("Outra conta Google",
+          "Este aparelho tem dados de estudo de " + nomeConta(e.antiga) + ". Você entrou como " + nomeConta(e.nova) + ". O que fazer?",
+          [["juntar", "Juntar os dados com " + nomeConta(e.nova)], ["trocar", "Apagar os deste aparelho e usar os de " + nomeConta(e.nova), "sec"], ["", "Cancelar", "sec"]]
+        ).then(function (v) {
+          if (v === "juntar") { aceitaConta(e.nova); return sincronizar(); }
+          if (v === "trocar") { apagaLocal(); aceitaConta(e.nova); return sincronizar().then(function () { return ["tudo"]; }); }
+          LS.set("gd-tok", ""); LS.set("gd-sinc", ""); pintaSinc();
+          throw new Error("cancelado");
+        });
+      }
       function acaoDados(a, p, remonta) {
         var st = p.querySelector(".cfg-dados .cfg-txt");
         function rodando() { if (st) st.textContent = "Sincronizando…"; }
-        if (a === "entrar") pedeToken(true).then(function () { rodando(); return sincronizar(); }).then(aposSinc, falhaSinc).then(function () { if (!p.hidden) remonta(p); });
-        else if (a === "agora") (tok() ? Promise.resolve() : pedeToken(false)).then(function () { rodando(); return sincronizar(); }).then(aposSinc, falhaSinc).then(function () { if (!p.hidden) remonta(p); });
-        else if (a === "sair") {
-          try { if (tok() && window.google && google.accounts) google.accounts.oauth2.revoke(tok(), function () {}); } catch (e) {}
-          LS.set("gd-sinc", ""); LS.set("gd-tok", ""); LS.set("gd-sinc-user", ""); pintaSinc(); toast("Desconectado. Seus dados continuam neste aparelho."); remonta(p);
+        function fim() { if (!p.hidden) remonta(p); }
+        if (a === "entrar" || a === "agora") {
+          (a === "agora" && tok() ? Promise.resolve() : pedeToken(a === "entrar"))
+            .then(function () { rodando(); return sincronizar().catch(trataOutraConta); })
+            .then(aposSinc, function (e) { if (!e || e.message !== "cancelado") falhaSinc(e); }).then(fim);
+        } else if (a === "sair") {
+          dialogo("Desconectar", "A sincronização para neste aparelho. Seus dados no Google Drive continuam lá.",
+            [["manter", "Desconectar e manter os dados aqui"], ["apagar", "Desconectar e apagar os dados deste aparelho", "sec"], ["", "Cancelar", "sec"]]
+          ).then(function (v) {
+            if (!v) return;
+            try { if (tok() && window.google && google.accounts) google.accounts.oauth2.revoke(tok(), function () {}); } catch (e) {}
+            LS.set("gd-sinc", ""); LS.set("gd-tok", "");
+            if (v === "apagar") { apagaLocal(); toast("Desconectado e dados apagados deste aparelho"); setTimeout(function () { location.reload(); }, 900); }
+            else { LS.set("gd-sinc-user", ""); toast("Desconectado. Seus dados continuam neste aparelho."); }
+            pintaSinc(); fim();
+          });
         } else if (a === "exp") {
           var url = URL.createObjectURL(new Blob([JSON.stringify(montaDoc())], { type: "application/json" })), l = el("a");
           l.href = url; l.download = "apostila-gd-dados-" + new Date().toISOString().slice(0, 10) + ".json";
@@ -312,6 +440,7 @@
           var inp = el("input"); inp.type = "file"; inp.accept = ".json,application/json";
           inp.onchange = function () {
             var f = inp.files && inp.files[0]; if (!f) return;
+            if (f.size > 5e6) { toast("Arquivo grande demais para ser da apostila"); return; }
             var rd = new FileReader();
             rd.onload = function () {
               try {
@@ -333,7 +462,7 @@
         clearTimeout(tSinc); tSinc = setTimeout(function () { tSinc = null; sincronizar().then(pintaSinc, falhaSinc); }, 5000);
       };
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "hidden" && tSinc) { clearTimeout(tSinc); tSinc = null; sincronizar().catch(function () {}); }
+        if (document.visibilityState === "hidden" && (tSinc || sujo) && tok()) { clearTimeout(tSinc); tSinc = null; sincronizar(true).catch(function () {}); }
       });
       /* ao abrir uma página: puxa o que veio de outros aparelhos */
       if (sincLigada()) {
@@ -650,6 +779,8 @@
       var all = grifos(); (all[arquivo] = all[arquivo] || []).push(g); salvaGrifos(all); renderGrifos(); return g;
     }
     function aplicaGrifo(g) {
+      if (!g || typeof g.t !== "string" || !num(g.o) || !num(g.n)) return;
+      var cor = CORES[g.c] === 1 ? g.c : "amarelo";
       var cont = document.getElementById(g.id); if (!cont) return;
       var tw = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT), ns = [], pos = 0, nd;
       while ((nd = tw.nextNode())) { ns.push([nd, pos]); pos += nd.nodeValue.length; }
@@ -663,10 +794,10 @@
       });
       ops.forEach(function (op) {
         var nd = op[0], s1 = op[1], e1 = op[2], par = nd.parentNode, mt = par.closest && par.closest("math");
-        if (mt) { mt.classList.add("grifo-m", "g-" + g.c); mt.setAttribute("data-gid", g.ts); return; }
+        if (mt) { mt.classList.add("grifo-m", "g-" + cor); mt.setAttribute("data-gid", g.ts); return; }
         if (!nd.nodeValue.slice(s1, e1).trim()) return;
         var mid = nd; if (e1 < nd.nodeValue.length) nd.splitText(e1); if (s1 > 0) mid = nd.splitText(s1);
-        var m = document.createElement("mark"); m.className = "grifo g-" + g.c; m.setAttribute("data-gid", g.ts);
+        var m = document.createElement("mark"); m.className = "grifo g-" + cor; m.setAttribute("data-gid", g.ts);
         if (g.nota) m.setAttribute("data-nota", "1");
         mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
       });
@@ -674,7 +805,8 @@
     function renderGrifos() {
       document.querySelectorAll("mark.grifo").forEach(function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
       document.querySelectorAll("math.grifo-m").forEach(function (m) { m.classList.remove("grifo-m", "g-amarelo", "g-verde", "g-rosa"); m.removeAttribute("data-gid"); });
-      (grifos()[arquivo] || []).forEach(aplicaGrifo);
+      var lg = grifos()[arquivo];
+      (Array.isArray(lg) ? lg : []).forEach(function (g) { try { aplicaGrifo(g); } catch (e) {} });  /* um grifo ruim não derruba os outros */
     }
     function abrirGrifo(g, foco) {
       fechaPrevia(); limpaSel();
@@ -903,9 +1035,9 @@
       }
       function telaMarc() {
         marca("marc");
-        var a = marcs();
+        var a = marcs().filter(function (m) { return m && RX_ARQ.test(m.f) && RX_ID.test(m.id || ""); });
         var gr = grifos(), lst = [];
-        Object.keys(gr).forEach(function (f) { gr[f].forEach(function (g) { lst.push([f, g]); }); });
+        Object.keys(gr).forEach(function (f) { if (RX_ARQ.test(f) && Array.isArray(gr[f])) gr[f].forEach(function (g) { if (g && RX_ID.test(g.id) && typeof g.t === "string") lst.push([f, g]); }); });
         lst.sort(function (x, y) { return y[1].ts - x[1].ts; });
         corpo.innerHTML = '<h4 class="sec-t">Marcadores</h4><button type="button" class="marcar-aqui">' + STAR + ' Marcar onde estou</button>' +
           (a.length ? "" : '<p class="busca-dica">Nenhum marcador. Toque na ★ ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.</p>') +
@@ -914,8 +1046,8 @@
           }).join("") +
           '<h4 class="sec-t">Grifos e notas</h4>' +
           (lst.length ? lst.map(function (x, i) {
-            return '<div class="marc-item"><a href="' + esc(x[0] + "#" + x[1].id) + '" data-f="' + esc(x[0]) + '" data-gid="' + x[1].ts + '"><span class="busca-ctx">' + esc(x[1].ch || "") +
-              '</span><span class="g-trecho"><mark class="grifo g-' + x[1].c + '">' + esc(x[1].t.slice(0, 140)) + '</mark></span>' + (x[1].nota ? '<span class="g-nota-t">' + esc(x[1].nota) + "</span>" : "") +
+            return '<div class="marc-item"><a href="' + esc(x[0] + "#" + x[1].id) + '" data-f="' + esc(x[0]) + '" data-gid="' + esc(String(x[1].ts)) + '"><span class="busca-ctx">' + esc(x[1].ch || "") +
+              '</span><span class="g-trecho"><mark class="grifo g-' + (CORES[x[1].c] === 1 ? x[1].c : "amarelo") + '">' + esc(x[1].t.slice(0, 140)) + '</mark></span>' + (x[1].nota ? '<span class="g-nota-t">' + esc(x[1].nota) + "</span>" : "") +
               '</a><button type="button" data-gi="' + i + '" aria-label="Remover">×</button></div>';
           }).join("") : '<p class="busca-dica">Nenhum grifo. Selecione um trecho do texto e escolha uma cor ou “Nota”.</p>');
         corpo.querySelectorAll("button[data-gi]").forEach(function (x) {
@@ -940,7 +1072,7 @@
           telaMarc(); toast("Marcador adicionado");
         };
         corpo.querySelectorAll(".marc-item button").forEach(function (x) {
-          x.onclick = function () { var l = marcs(); l.splice(parseInt(x.getAttribute("data-i"), 10), 1); LS.set("gd-marc", JSON.stringify(l)); telaMarc(); };
+          x.onclick = function () { var alvo = a[parseInt(x.getAttribute("data-i"), 10)]; if (alvo && temMarc(alvo.f, alvo.id)) alternaMarc(alvo.f, alvo.id); telaMarc(); };
         });
         corpo.querySelectorAll(".marc-item a").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
       }
@@ -1026,6 +1158,8 @@
     }
     function salvar() {
       var p = pct(); if (p < 0.01) return;
+      /* relê o que está salvo (outra aba ou a sincronização podem ter mudado) e só altera esta página */
+      mapa = J(LS.get("gd-pos"), {}); if (typeof mapa !== "object" || Array.isArray(mapa)) mapa = {};
       mapa[arquivo] = { id: ancora(), p: Math.round(p * 1000) / 1000, t: titulo, ts: Date.now() };
       mapa._ultimo = arquivo; LS.set("gd-pos", JSON.stringify(mapa));
     }
@@ -1039,13 +1173,14 @@
       var e = reg.id && document.getElementById(reg.id);
       if (e) e.scrollIntoView(); else scrollTo(0, reg.p * (root.scrollHeight - innerHeight));
     }
-    var ult = mapa._ultimo && mapa[mapa._ultimo];
+    var ult = typeof mapa._ultimo === "string" && RX_ARQ.test(mapa._ultimo) && mapa[mapa._ultimo];
+    if (ult && (typeof ult !== "object" || !num(ult.p) || !RX_ID.test(ult.id || ""))) ult = null;
     if (ehCapa && ult) {
       var slot = document.getElementById("continuar-slot"), alvo = slot || document.querySelector(".ltx_page_main .ltx_TOC");
       if (alvo) {
         var c = el("a", "continuar", '<span class="continuar-rot">Continuar lendo</span><span class="continuar-tit"></span><span class="continuar-pct"></span>');
         c.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
-        c.querySelector(".continuar-tit").textContent = ult.t;
+        c.querySelector(".continuar-tit").textContent = String(ult.t || "");
         c.querySelector(".continuar-pct").textContent = Math.round(ult.p * 100) + "% do capítulo";
         if (slot) slot.appendChild(c); else alvo.parentNode.insertBefore(c, alvo);
       }

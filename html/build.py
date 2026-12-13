@@ -191,6 +191,17 @@ HEAD_TEMA = ('<script>try{var d=document.documentElement,L=localStorage,f=L.getI
              '<script src="app.js" defer></script>')
 
 
+import base64 as _b64, hashlib as _hl
+_inline = re.search(r"<script>(.*?)</script>", HEAD_TEMA, re.S).group(1)
+CSP = ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; '
+       "script-src 'self' 'sha256-" + _b64.b64encode(_hl.sha256(_inline.encode()).digest()).decode() + "' https://accounts.google.com/gsi/client; "
+       "connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; "
+       "frame-src 'self' https://accounts.google.com/gsi/; "
+       "img-src 'self' data: https://*.googleusercontent.com; "
+       "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; "
+       "font-src 'self'; object-src 'self'; base-uri 'self'; form-action 'none'\">")
+
+
 DIREITOS = ('<div class="direitos">© {ano} Jordan Lambert · licença '
             '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a> · '
             '<a href="index.html#direitos">direitos autorais</a></div>')
@@ -239,6 +250,9 @@ def pos_processar(site):
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
         h = re.sub(r'<script>try\{var d=document\.documentElement.*?</script><script src="app\.js" defer></script>', "", h, flags=re.S)
         h = h.replace("</head>", HEAD_TEMA + "</head>", 1)
+        # política de segurança: só scripts do site (e o do login do Google), conexões só com o Google Drive
+        h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", h)
+        h = re.sub(r'(<meta (?:charset="[^"]*"|http-equiv="content-type"[^>]*?)\s*/?>)', lambda m: m.group(1) + CSP, h, count=1, flags=re.I)
         f.write_text(h, encoding="utf-8")
 
 
