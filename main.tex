@@ -175,70 +175,13 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
-\newcommand{\fim}{\hfill {$\Box$}}
-\newcommand{\destaque}[1]{\colorbox{cormodelo!50}{$\displaystyle #1$}}
-\newcommand{\iu}{{i\mkern1mu}} %unidade imaginária
-\newcommand{\sen}{\operatorname{sen}}
-\newcommand{\senh}{\operatorname{senh}}
-\newcommand{\cotg}{\operatorname{cotg}}
-%\newcommand{\cossec}{\operatorname{cossec}}
-\newcommand{\arcsen}{\operatorname{arcsen}}
-\newcommand*\abs[1]{\left|#1\right|}
-\newcommand{\Id}{\mathrm{Id}}
-\newcommand{\I}{\mathrm{I}}
-\newcommand{\II}{\mathrm{II}}
-\newcommand{\III}{\mathrm{III}}
-
-
-\DeclareMathOperator{\tg}{tg}
-\DeclareMathOperator{\cossec}{cossec}
-\DeclareMathOperator{\arctg}{arctg}
-\DeclareMathOperator{\tr}{tr}
-
 \DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
-
-%\newcommand{\exemautorefname}{Exemplo}
-%\newcommand*{\propautorefname}{Proposição}
-
-\newcommand{\N}{\mathbb{N}}
-\newcommand{\Z}{\mathbb{Z}}
-\newcommand{\Q}{\mathbb{Q}}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\C}{\mathbb{C}}
-
-\newcommand{\gammap}{\gamma'}
-\newcommand{\dif}[2]{d{#1}_{#2}}
-\newcommand{\ksinal}{k_s}%{\bar{\kappa}}
-\newcommand{\Nsinal}{N_s}%{\bar{N}}
-%\renewcommand{\tilde}{\widetilde}
-
-\renewcommand{\geq}{\geqslant}
-\renewcommand{\leq}{\leqslant}
-
-\newcommand{\paralela}{\hspace{3pt}/\hspace{-2pt}/\hspace{3pt}}
-\newcommand{\eqline}{\noalign{\smallskip} \hline \noalign{\smallskip}}
+\input{macros} % macros compartilhadas com a versão HTML
 
 \chapterimage{cabecalho/img.pdf} % Chapter heading image
 \chapterspaceabove{6.5cm} % Default whitespace from the top of the page to the chapter title on chapter pages
 \chapterspacebelow{6.75cm} % Default amount of vertical whitespace from the top margin to the start of the text on chapter pages
 
-\newenvironment{sol}
-{\let\oldqedsymbol=\qedsymbol
-  \renewcommand{\qedsymbol}{$\Diamond$}
-  \begin{proof}[\bfseries\upshape Solução]}
-  {\end{proof}
-  \renewcommand{\qedsymbol}{\oldqedsymbol}}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Exercícios Resolvidos
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newtheorem{exeresol}{ER}[section]
-\newenvironment{resol}
-{\let\oldqedsymbol=\qedsymbol
-  \renewcommand{\qedsymbol}{$\Diamond$}
-  \begin{proof}[\bfseries\upshape Solução]}
-  {\end{proof}
-  \renewcommand{\qedsymbol}{\oldqedsymbol}}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % \newenvironment{dem}[1][\textbf{Demonstração:} \ ]{\textbf{#1}}{\hfill\rule{2mm}{2mm}}

@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Gera a versão HTML da apostila a partir do main.tex.
+
+Uso (na raiz do repositório):
+    python3 html/build.py              # tudo (figuras + HTML)
+    python3 html/build.py --sem-figs   # reaproveita as figuras de build/figs
+
+Saída: pasta site/ (abra site/index.html).
+
+Como funciona
+  1. Lê main.tex: a ordem de \\part / \\include / \\appendix vem de lá, então
+     trocar a ordem dos capítulos no PDF troca também no HTML.
+  2. Figuras TikZ: cada tikzpicture é compilado com o LaTeX de verdade
+     (tikz externalization, mesmo preâmbulo e classe do PDF) e convertido
+     para SVG. No HTML, o tikzpicture é trocado por esse SVG.
+  3. O texto (capítulos, macros.tex) é convertido por LaTeXML em HTML5,
+     uma página por capítulo.
+"""
+import argparse
+import datetime
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HTML = ROOT / "html"
+BUILD = ROOT / "build"
+SITE = ROOT / "site"
+FIGS = BUILD / "figs"      # compilação com LaTeX de verdade (para as figuras)
+WEB = BUILD / "web"        # entrada do LaTeXML
+
+
+def run(cmd, cwd, check=True, timeout=3000, **kw):
+    print("$", " ".join(map(str, cmd)), flush=True)
+    r = subprocess.run(cmd, cwd=cwd, timeout=timeout, **kw)
+    if check and r.returncode != 0:
+        sys.exit(f"falhou ({r.returncode}): {' '.join(map(str, cmd))}")
+    return r
+
+
+def strip_comments(text):
+    """Remove comentários %..., preservando lstlisting.
+
+    Uma linha só de comentário some por inteiro (no TeX ela não vira nada,
+    nem parágrafo); uma linha em branco de verdade continua em branco."""
+    out, in_lst = [], False
+    for line in text.split("\n"):
+        original = line
+        if r"\begin{lstlisting}" in original:
+            in_lst = True
+        if not in_lst:
+            line = re.sub(r"(?<!\\)%.*$", "", original)
+            if line != original and not line.strip():
+                line = None
+        if r"\end{lstlisting}" in original:
+            in_lst = False
+        if line is not None:
+            out.append(line)
+    return "\n".join(out)
+
+
+def read_main():
+    main = (ROOT / "main.tex").read_text(encoding="utf-8")
+    pre, rest = main.split(r"\begin{document}", 1)
+    body = rest.split(r"\end{document}", 1)[0]
+    items = []  # ("part", título) | ("file", caminho) | ("appendix",) | ("front",) | ("bib",) | ("index",)
+    for line in strip_comments(body).split("\n"):
+        s = line.strip()
+        m = re.match(r"\\part\*?\{(.*)\}$", s)
+        if m:
+            items.append(("part", m.group(1)))
+            continue
+        if s == r"\appendix":
+            items.append(("appendix",))
+            continue
+        if s == r"\printindex":
+            items.append(("index",))
+            continue
+        m = re.match(r"\\(?:include|input)\{(.+?)\}", s)
+        if not m:
+            continue
+        name = m.group(1)
+        if name == "paginas_iniciais":
+            items.append(("front",))
+        elif name == "paginas_finais":
+            items.append(("bib",))
+        elif (ROOT / (name + ".tex")).exists():
+            items.append(("file", name))
+        else:
+            print(f"AVISO: main.tex inclui '{name}', mas o arquivo não existe; ignorado.")
+    return pre, items
+
+
+def map_blocks(text, macro, fn):
+    """Aplica fn ao bloco \\macro{...} (com chaves balanceadas) fora de comentários."""
+    out, pos, key = [], 0, "\\" + macro + "{"
+    while True:
+        i = text.find(key, pos)
+        if i < 0:
+            break
+        j, depth = i + len(key), 1
+        while j < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[j], 0) if text[j - 1] != "\\" else 0
+            j += 1
+        out.append(text[pos:i])
+        out.append(fn(text[i:j]))
+        pos = j
+    out.append(text[pos:])
+    return "".join(out)
+
+
+# comando -> número de argumentos entre chaves
+SO_PARA_O_PDF = {
+    "tdplotsetmaincoords": 2, "pgfmathdeclarefunction": 3, "pgfmathsetmacro": 2,
+    "chapterimage": 1, "chapterspaceabove": 1, "chapterspacebelow": 1,
+}
+
+
+def drop_commands(text):
+    """Remove comandos que só servem ao layout do PDF/figuras (e seus argumentos)."""
+    for name, nargs in SO_PARA_O_PDF.items():
+        pat = re.compile(r"\\" + name + r"(?![A-Za-z])")
+        while True:
+            m = pat.search(text)
+            if not m:
+                break
+            j = m.end()
+            for _ in range(nargs):
+                while j < len(text) and text[j] in " \t\n":
+                    j += 1
+                if j >= len(text) or text[j] != "{":
+                    break
+                depth = 0
+                while j < len(text):
+                    depth += {"{": 1, "}": -1}.get(text[j], 0)
+                    j += 1
+                    if depth == 0:
+                        break
+            text = text[:m.start()] + text[j:]
+    return text
+
+
+def process_chapter(name, counter):
+    """Devolve (texto_para_figs, texto_para_web) com as figuras numeradas."""
+    text = strip_comments((ROOT / (name + ".tex")).read_text(encoding="utf-8"))
+    pat = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
+    figs_parts, web_parts, pos = [], [], 0
+    for m in pat.finditer(text):
+        counter[0] += 1
+        fig = f"fig{counter[0]:03d}"
+        figs_parts.append(text[pos:m.start()])
+        figs_parts.append(f"\\tikzsetnextfilename{{{fig}}}" + m.group(0))
+        web_parts.append(text[pos:m.start()])
+        web_parts.append(f"\\htmlfig{{{fig}}}")
+        pos = m.end()
+    figs_parts.append(text[pos:])
+    web_parts.append(text[pos:])
+    # Linhas em branco dentro de \tikzset{...} quebram a externalização.
+    figs = map_blocks("".join(figs_parts), "tikzset",
+                      lambda b: re.sub(r"\n[ \t]*(?=\n)", "", b))
+    web = "".join(web_parts)
+    # \tikzset e afins só servem para as figuras; o LaTeXML não precisa deles.
+    web = map_blocks(web, "tikzset", lambda b: "")
+    web = drop_commands(web)
+    web = re.sub(r"\\usetikzlibrary\{[^}]*\}", "", web)
+    web = re.sub(r"(Images/[\w\-]+)\.pdf", r"\1.svg", web)
+    return figs, web
+
+
+def front_matter():
+    """Título, autor e prefácio a partir de paginas_iniciais.tex."""
+    src = (ROOT / "paginas_iniciais.tex").read_text(encoding="utf-8")
+    def grab(pattern, default):
+        m = re.search(pattern, src)
+        return m.group(1).strip() if m else default
+    title = grab(r"\{\\Huge\\bfseries\s*(.*?)\\par\}", "Geometria Diferencial")
+    sub = grab(r"\{\\LARGE\s*(.*?)\\par\}", "")
+    author = grab(r"\{\\huge\\bfseries\s*(.*?)\\par\}", "")
+    clean = strip_comments(src)
+    m = re.search(r"(\\chapter\*\{Prefácio\}.*?)\\setcounter\{tocdepth\}", clean, re.S)
+    preface = m.group(1) if m else ""
+    return title, sub, author, preface
+
+
+SCRIPT_SUMARIO = (
+    "<script>if (matchMedia('(min-width: 64rem)').matches) "
+    "document.querySelectorAll('details.sumario').forEach(function (d) { d.open = true; });</script>"
+)
+
+
+def pos_processar(site):
+    """Língua pt-BR e sumário recolhível (aberto só em telas largas)."""
+    for f in sorted(site.glob("*.html")):
+        h = f.read_text(encoding="utf-8")
+        h = h.replace('<html lang="en">', '<html lang="pt-BR">', 1)
+        h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)', r'<details class="sumario"><summary>Sumário</summary>\1</details>',
+                   h, count=1, flags=re.S)
+        h = h.replace("</body>", SCRIPT_SUMARIO + "</body>", 1)
+        f.write_text(h, encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sem-figs", action="store_true",
+                    help="não recompila as figuras (usa build/figs já existente)")
+    args = ap.parse_args()
+
+    pre, items = read_main()
+    title, sub, author, preface = front_matter()
+
+    if not args.sem_figs and BUILD.exists():
+        shutil.rmtree(BUILD)
+    for d in (FIGS / "figs", FIGS / "capitulos", WEB / "capitulos", WEB / "figs", WEB / "Images"):
+        d.mkdir(parents=True, exist_ok=True)
+
+    # ---- 1. monta as entradas dos dois documentos --------------------------------
+    counter = [0]
+    figs_body, web_body = [], []
+    n_exem = n_exer = 0
+    for it in items:
+        kind = it[0]
+        if kind == "part":
+            figs_body.append(f"\\part{{{it[1]}}}")
+            web_body.append(f"\\part{{{it[1]}}}")
+        elif kind == "appendix":
+            figs_body.append(r"\appendix")
+            web_body.append(r"\appendix")
+        elif kind == "file":
+            name = it[1]
+            f_txt, w_txt = process_chapter(name, counter)
+            n_exem += w_txt.count(r"\begin{exem}")
+            n_exer += w_txt.count(r"\begin{exer}")
+            for base, txt in ((FIGS, f_txt), (WEB, w_txt)):
+                dest = base / (name + ".tex")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(txt, encoding="utf-8")
+            figs_body.append(f"\\input{{{name}}}")
+            web_body.append(f"\\input{{{name}}}")
+        elif kind == "front":
+            pass  # título e prefácio entram no começo do documento (abaixo)
+        elif kind == "bib":
+            web_body.append(r"\nocite{*}\bibliographystyle{plain}\bibliography{biblio}")
+            figs_body.append(r"\nocite{*}")
+        elif kind == "index":
+            web_body.append(r"\printindex")
+
+    web_text = "\n".join(web_body)
+
+    # ---- 2. documento das figuras (LaTeX de verdade, preâmbulo do PDF) ----------
+    for f in ("LegrandOrangeBook.cls", "biblio.bib", "macros.tex", "indice.ist"):
+        if (ROOT / f).exists():
+            shutil.copy(ROOT / f, FIGS / f)
+    for d in ("Images", "cabecalho"):
+        shutil.copytree(ROOT / d, FIGS / d, dirs_exist_ok=True)
+    figs_tex = (
+        pre
+        + "\n\\usetikzlibrary{external}\n"
+          "\\tikzset{external/only named=true}\n"
+          "\\tikzset{external/system call={pdflatex -shell-escape -interaction=nonstopmode "
+          "-jobname \"\\image\" \"\\texsource\"}}\n"
+          "\\tikzexternalize[prefix=figs/, mode=list and make]\n"
+          "\\begin{document}\n"
+        + "\n".join(figs_body)
+        + "\n\\end{document}\n"
+    )
+    (FIGS / "figs.tex").write_text(figs_tex, encoding="utf-8")
+
+    if not args.sem_figs:
+        run(["pdflatex", "-shell-escape", "-interaction=nonstopmode", "figs.tex"], FIGS, check=False)
+        run(["biber", "figs"], FIGS, check=False)
+        run(["make", "-j2", "-k", "-f", "figs.makefile"], FIGS, check=False)
+
+    n_svg = 0
+    for pdf in sorted((FIGS / "figs").glob("fig*.pdf")):
+        run(["pdftocairo", "-svg", str(pdf), str(WEB / "figs" / (pdf.stem + ".svg"))], FIGS)
+        n_svg += 1
+    print(f"figuras convertidas: {n_svg} de {counter[0]}")
+    missing = [f"fig{i:03d}" for i in range(1, counter[0] + 1)
+               if not (WEB / "figs" / f"fig{i:03d}.svg").exists()]
+    if missing:
+        print("AVISO: sem figura para", ", ".join(missing))
+
+    for pdf in (ROOT / "Images").glob("*.pdf"):
+        run(["pdftocairo", "-svg", str(pdf), str(WEB / "Images" / (pdf.stem + ".svg"))], ROOT)
+    for f in (ROOT / "Images").glob("*"):
+        if f.suffix.lower() in (".svg", ".png", ".jpg", ".jpeg"):
+            shutil.copy(f, WEB / "Images" / f.name)
+
+    # ---- 3. documento do LaTeXML ----------------------------------------------------
+    shutil.copy(ROOT / "macros.tex", WEB / "macros.tex")
+    bib = (ROOT / "biblio.bib").read_text(encoding="utf-8")
+    bib = re.sub(r"([,}])[ \t]*%.*$", r"\1", bib, flags=re.M)
+    (WEB / "biblio.bib").write_text(bib, encoding="utf-8")
+    data = datetime.date.today().strftime("%d/%m/%Y")
+    preface_w = (preface.replace(r"\total{totalExemplos}", str(n_exem))
+                      .replace(r"\total{totalExercicios}", str(n_exer)))
+    head = (HTML / "preamble.tex").read_text(encoding="utf-8")
+    web_doc = (
+        head
+        + f"\n\\title{{{title}\\\\ \\large {sub}}}\n\\author{{{author}}}\n\\date{{Versão de {data}}}\n"
+        + "\\begin{document}\n\\maketitle\n"
+        + preface_w + "\n"
+        + web_text
+        + "\n\\end{document}\n"
+    )
+    (WEB / "web.tex").write_text(web_doc, encoding="utf-8")
+    shutil.copy(HTML / "style.css", WEB / "style.css")
+
+    if SITE.exists():
+        shutil.rmtree(SITE)
+    SITE.mkdir()
+    r = run(
+        ["latexmlc", "--format=html5", "--dest=" + str(SITE / "index.html"),
+         "--splitat=chapter", "--navigationtoc=context", "--css=style.css",
+         "--bibliography=biblio.bib",
+         "--timeout=3000", "--log=latexml.log", "web.tex"],
+        WEB, check=False,
+    )
+    # LaTeXML só copia o que as páginas referenciam; garante figuras e imagens.
+    for d in ("figs", "Images"):
+        shutil.copytree(WEB / d, SITE / d, dirs_exist_ok=True)
+    shutil.copy(WEB / "style.css", SITE / "style.css")
+    pos_processar(SITE)
+    log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
+    for line in log.splitlines()[-6:]:
+        print(line)
+    if not (SITE / "index.html").exists():
+        sys.exit("o LaTeXML não gerou index.html; veja build/web/latexml.log")
+    print(f"\nPronto: {SITE / 'index.html'}")
+
+
+if __name__ == "__main__":
+    main()
