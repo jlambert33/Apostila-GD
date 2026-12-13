@@ -349,15 +349,40 @@ html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b183
   .ltx_page_navbar { position: fixed; top: 0; left: 0; right: 0; }
   .foco-btn { display: none !important; }
 }
-/* computador: modo foco (esconde o índice lateral) */
-.foco-btn { display: none; }
+/* computador: trilho fixo de botões à esquerda + lateral que muda de conteúdo; recolher esconde só a lateral */
+.foco-btn, .sum-btn { display: none; }
 @media (min-width: 64rem) {
-  .foco-btn { display: inline-flex; }
+  body { padding-left: 4rem; }
+  .ferramentas { position: fixed; left: 0; top: 0; bottom: 0; width: 4rem; margin: 0; padding: 1rem 0; box-sizing: border-box; z-index: 70;
+    flex-direction: column; align-items: center; gap: .5rem; background: var(--bg); border-right: 1px solid var(--linha); }
+  .foco-btn, .sum-btn { display: inline-flex; }
+  .foco-btn { margin-bottom: .6rem; }
+  .fbtn-conta { margin-top: auto; }
+  .fbtn.ativo { background: var(--atual); border-color: var(--acc); color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
   html.foco body { grid-template-columns: 0 minmax(0, 1fr); }
   html.foco .ltx_page_navbar { padding: 0; border: 0; overflow: visible; background: none; }
   html.foco .ltx_page_navbar > :not(.ferramentas) { display: none; }
-  html.foco .ferramentas { position: fixed; top: .8rem; right: 1rem; margin: 0; z-index: 70; padding: .3rem; border-radius: 999px;
-    background: var(--vidro); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--linha); }
+  html:not([data-lado="sumario"]) .ltx_page_navbar > a, html:not([data-lado="sumario"]) .ltx_page_navbar > details.sumario { display: none; }
+  html[data-lado="sumario"] .lado-vista, html:not([data-lado]) .lado-vista { display: none; }
+  .lado-vista { order: 4; font: .9rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--texto); }
+  .busca.embutida { position: static; inset: auto; z-index: auto; background: none; display: block; animation: none; }
+  .embutida .busca-topo { max-width: none; padding: 0 0 .7rem; border: 0; }
+  .embutida .busca-res { max-width: none; padding: 0 0 2rem; overflow: visible; }
+  .embutida .busca-x { display: none; }
+  .embutida .abas { flex: 1; }
+  .pop-lado { padding: 0 .35rem; }
+  .pop-lado > b { display: block; font-size: 1.1rem; color: var(--cor); margin-bottom: .5rem; }
+  .pop-lado p { margin: 0 0 .75rem; }
+}
+/* celular: busca e painel em balão sob a barra, como os outros botões */
+@media (max-width: 63.99rem) {
+  .busca:not(.ajuda) { inset: auto; top: 3.9rem; left: .5rem; right: .5rem; max-height: calc(100dvh - 5rem); max-height: calc(100vh - 5rem);
+    border: 1px solid var(--linha2); border-radius: 16px; box-shadow: 0 10px 32px rgba(0,0,0,.22); overflow: hidden; z-index: 95;
+    transform-origin: top right; animation: popIn .16s ease-out; }
+  @supports (height: 100dvh) { .busca:not(.ajuda) { max-height: calc(100dvh - 5rem); } }
+  .busca:not(.ajuda) .busca-res { min-height: 0; padding-bottom: 1rem; }
+  .busca:not(.ajuda) .busca-topo { padding: .6rem; }
+  .busca:not(.ajuda) .busca-topo input { padding: .55rem .8rem; font-size: 1rem; }
 }
 
 /* ====================  Dicas em camadas  ==================== */
@@ -553,3 +578,6 @@ html, body { overflow-x: clip; }
 @media (min-width: 64rem) { .ltx_page_navbar > a, .ltx_page_navbar > details.sumario { align-self: stretch; flex: none; } }   /* o título não estica quando o sumário é curto (capa) */
 .tit-acoes { white-space: nowrap; }
 .est-l > span:last-child { white-space: nowrap; flex: none; }
+.est-l > span:first-child { min-width: 0; }
+@media (min-width: 64rem) { .ltx_page_navbar { overflow-x: hidden; } }
+@media (min-width: 64rem) { .lado-vista { align-self: stretch; min-width: 0; } }
