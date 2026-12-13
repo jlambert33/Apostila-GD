@@ -544,3 +544,12 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
 /* fórmula longa no meio do texto: só o parágrafo rola para o lado, a página não */
 .ltx_page_content .ltx_p { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
 html, body { overflow-x: clip; }
+/* sem recuo de parágrafo logo depois do rótulo "Definição 2.1." (o texto continua na mesma linha) */
+.ltx_theorem .ltx_runin + .ltx_para > .ltx_p:first-child { text-indent: 0 !important; }
+/* computador: 🔗 e ★ dos teoremas no canto da caixa (aparecem ao passar o mouse), sem abrir espaço no texto */
+@media (hover: hover) and (min-width: 40rem) {
+  .ltx_page_content .ltx_theorem { position: relative; padding-right: 3.6rem; }
+  .ltx_theorem > .ltx_title_theorem > .link-btn { position: absolute; top: .55rem; right: 1.85rem; margin: 0; }
+  .ltx_theorem > .ltx_title_theorem > .link-btn.mk-btn { right: .45rem; }
+}
+@media (min-width: 64rem) { .ltx_page_navbar > a, .ltx_page_navbar > details.sumario { align-self: stretch; flex: none; } }   /* o título não estica quando o sumário é curto (capa) */

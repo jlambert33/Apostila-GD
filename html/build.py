@@ -221,6 +221,8 @@ def pos_processar(site):
             h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
                        r'<details class="sumario"><summary>Sumário</summary>\1</details>', h, count=1, flags=re.S)
         h = re.sub(r'<a class="baixar-pdf"[^>]*>.*?</a>', "", h, flags=re.S)  # o PDF fica só na capa
+        if f.name == "index.html" and '<nav class="ltx_page_navbar"><a ' not in h:   # a capa não traz o título na barra lateral
+            h = h.replace('<nav class="ltx_page_navbar">', '<nav class="ltx_page_navbar"><a href="./" class="ltx_ref" rel="start"></a>', 1)
         if f.name == "bib.html":  # "Cited by: p1" apontando para o próprio \nocite não ajuda o leitor
             def _cit(m):
                 resto = re.sub(r'<a href="(?:Pt\d+\.html)?#p\d+"[^>]*>.*?</a>', "", m.group(2), flags=re.S)
@@ -274,6 +276,11 @@ def tex_texto(t):
     """Fórmula em LaTeX -> texto legível (para busca e trechos)."""
     t = re.sub(r"\\mathbb\{([A-Z])\}", lambda m: {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ"}.get(m.group(1), m.group(1)), t)
     t = re.sub(r"\\(?:operatorname|mathrm|mathcal|mathbb|mathbf|mathbfit|text|left|right|big|Big|bigl|bigr|displaystyle)\b", "", t)
+    par = lambda x: x if len(x) <= 1 or re.fullmatch(r"\\?\w+", x) else "(" + x + ")"
+    for _ in range(3):   # \frac{a}{b} -> a/b (algumas camadas de aninhamento)
+        t = re.sub(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", lambda m: par(m.group(1)) + "/" + par(m.group(2)), t)
+    t = re.sub(r"\\[dt]?frac\s*(\w)\s*(\w)", r"\1/\2", t)
+    t = re.sub(r"\\(?:qed|qedhere|blacksquare|square)\b", "", t)
     t = re.sub(r"\\d?frac", "", t).replace("\\prime", "\u2032").replace("\\,", " ").replace("\\;", " ").replace("\\ ", " ")
     t = re.sub(r"\\([A-Za-z]+)", lambda m: _TEX.get(m.group(1), m.group(1)), t)
     return re.sub(r"[{}\\]", "", t)

@@ -582,9 +582,10 @@
       d.addEventListener("click", function (e) {
         if (!wide && e.target.closest('a[href^="#"]')) d.open = false;
       });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") d.open = false; });
+      /* Esc fecha o sumário só no celular (no computador ele é a barra lateral fixa) */
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !matchMedia("(min-width: 64rem)").matches) d.open = false; });
       var cur = d.querySelector("span.ltx_ref_self");
-      if (cur && wide) cur.scrollIntoView({ block: "center" });
+      if (cur && wide) cur.scrollIntoView({ block: "nearest" });   /* só rola a lateral se a aula atual estiver fora de vista */
     });
 
     /* ===== atalhos ===== */
