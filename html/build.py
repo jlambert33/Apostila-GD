@@ -189,6 +189,11 @@ HEAD_TEMA = ('<script>try{var d=document.documentElement,t=localStorage.getItem(
              '<script src="app.js" defer></script>')
 
 
+DIREITOS = ('<div class="direitos">© {ano} Jordan Lambert · licença '
+            '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a> · '
+            '<a href="index.html#direitos">direitos autorais</a></div>')
+
+
 def pos_processar(site):
     """Língua pt-BR, sumário recolhível, primes em MathML e o script do site (app.js)."""
     for f in sorted(site.glob("*.html")):
@@ -204,6 +209,8 @@ def pos_processar(site):
         # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
         h = re.sub("<msup>(<mi[^>]*>[^<]*</mi>)<mo>(\u2032+)</mo></msup>",
                    lambda m: '<mrow>' + m.group(1) + '<mo lspace="0" rspace="0">' + m.group(2) + '</mo></mrow>', h)
+        h = re.sub(r'<div class="ltx_page_logo">.*?</div>',
+                   lambda m: DIREITOS.format(ano=datetime.date.today().year), h, count=1, flags=re.S)
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
         if 'src="app.js"' not in h:
             h = h.replace("</head>", HEAD_TEMA + "</head>", 1)
@@ -356,6 +363,80 @@ def gerar_resultados(site):
     print(f"resultados.json: {len(regs)} itens; capitulos.json: {len(caps)}")
 
 
+def gerar_capa(site):
+    """Reescreve o topo de index.html: cartão de capa, estatísticas, partes, dicas e direitos autorais."""
+    import html as _html, json
+    f = site / "index.html"
+    h = f.read_text(encoding="utf-8")
+    if 'class="capa-hero"' in h or '<h1 class="ltx_title ltx_title_document"' not in h:
+        return
+    caps = json.loads((site / "capitulos.json").read_text(encoding="utf-8"))
+    res = json.loads((site / "resultados.json").read_text(encoding="utf-8"))
+    n_cap = sum(1 for c in caps if re.match(r"Ch\d+\.html$", c["f"]))
+    n_exem = sum(1 for r in res if r["tp"] == "exampleT")
+    n_exer = sum(1 for r in res if r["tp"] == "exerciseT")
+    n_def = sum(1 for r in res if r["tp"] == "definitionT")
+    n_teo = sum(1 for r in res if r["tp"] in ("theoremeT", "propT", "lemaT", "corollaryT"))
+    title, sub, author, _ = front_matter()
+    pref = "Notas de aula de "
+    eyebrow, principal = ("Notas de aula", title[len(pref):]) if title.startswith(pref) else ("", title)
+    esc = _html.escape
+    def txt(x): return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+
+    # partes e seus capítulos (lidos das páginas Pt*.html)
+    partes = []
+    for m in re.finditer(r'<a href="(Pt\d+\.html)"[^>]*><span class="ltx_text ltx_ref_title"><span class="ltx_tag ltx_tag_ref">([^<]*)</span>(.*?)</span></a>', h, re.S):
+        arq, romano, nome = m.group(1), m.group(2).strip(), txt(m.group(3))
+        pt = (site / arq).read_text(encoding="utf-8")
+        capsp = []
+        for c in re.finditer(r'<li class="ltx_tocentry ltx_tocentry_chapter">\s*<a href="[^"]+"[^>]*><span class="ltx_text ltx_ref_title">(?:<span class="ltx_tag ltx_tag_ref">([^<]*)</span>)?(.*?)</span></a>', pt, re.S):
+            capsp.append((c.group(1).strip() if c.group(1) else "", txt(c.group(2))))
+        if (arq, romano) not in [(p[0], p[1]) for p in partes]:
+            partes.append((arq, romano, nome, capsp))
+    cards = []
+    for arq, romano, nome, capsp in partes:
+        nums = [int(n) for n, _ in capsp if n.isdigit()]
+        faixa = (f"Capítulos {min(nums)}–{max(nums)}" if len(nums) > 1 else f"Capítulo {nums[0]}") if nums else ""
+        titulos = " · ".join(t for n, t in capsp if n or not nums)
+        if len(titulos) > 110: titulos = titulos[:107].rsplit(" ", 1)[0] + "…"
+        cards.append(f'<a class="parte-card" href="{arq}"><span class="parte-num">{esc(romano)}</span><span class="parte-corpo"><span class="parte-tit">{esc(nome)}</span>'
+                     f'<span class="parte-faixa">{esc(faixa)}</span><span class="parte-desc">{esc(titulos)}</span></span></a>')
+    data = datetime.date.today().strftime("%d/%m/%Y")
+    ano = datetime.date.today().year
+    pdf = '<a class="btn btn-sec" href="Apostila-GD.pdf" download>Baixar o PDF</a>' if (site / "Apostila-GD.pdf").exists() else ""
+    curva = ('<svg class="capa-curva" viewBox="0 0 400 200" aria-hidden="true"><path d="M10 170 C 80 10, 190 10, 250 110 S 340 190, 392 60" fill="none" stroke="currentColor" stroke-width="2.5"/>'
+             '<circle cx="150" cy="62" r="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/><path d="M92 112 L208 12" stroke="currentColor" stroke-width="1.5"/>'
+             '<circle cx="150" cy="62" r="4.5" fill="currentColor"/></svg>')
+    html_capa = f"""<section class="capa-hero">{curva}
+<img class="capa-logo" src="Images/uff-blue.svg" alt="UFF">
+<p class="capa-eyebrow">{esc(eyebrow)}</p>
+<h1 class="capa-titulo">{esc(principal)}</h1>
+<p class="capa-sub">{esc(txt(sub).replace("--", "–")) if sub else ""}</p>
+<p class="capa-autor">{esc(author)}</p>
+<p class="capa-versao">Versão de {data}</p>
+<div class="capa-stats"><span><b>{n_cap}</b> capítulos</span><span><b>{n_def}</b> definições</span><span><b>{n_teo}</b> teoremas e proposições</span><span><b>{n_exem}</b> exemplos</span><span><b>{n_exer}</b> exercícios</span></div>
+<div class="capa-acoes"><a class="btn" href="Chx1.html">Começar a ler</a>{pdf}</div>
+</section>
+<div id="continuar-slot"></div>
+<nav class="ltx_TOC capa-partes"><a class="parte-card parte-pref" href="Chx1.html"><span class="parte-num">★</span><span class="parte-corpo"><span class="parte-tit">Prefácio</span><span class="parte-desc">Objetivos, pré-requisitos e como o material está organizado.</span></span></a>
+{chr(10).join(cards)}</nav>
+<section class="capa-dicas"><h2>Como usar este site</h2><ul>
+<li><b>Botão de marcador</b> (topo): índice de definições e teoremas, seus marcadores, grifos e notas, e seu progresso nos exercícios.</li>
+<li><b>Lupa</b>: busca no texto inteiro (atalho: tecla <kbd>/</kbd>).</li>
+<li><b>Aa</b> muda o tamanho da letra; a <b>lua</b> alterna o modo escuro.</li>
+<li><b>Toque numa referência</b> como “Lema 13.1” para ver o enunciado numa caixa, sem sair do lugar.</li>
+<li><b>Selecione um trecho</b> para ver a definição, grifar ou anotar. Tudo fica salvo neste navegador.</li>
+</ul></section>
+<div class="capa-direitos" id="direitos"><h2>Direitos autorais</h2>
+<p>© {ano} {esc(author)}. Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.</p>
+<p>O conteúdo deste trabalho está licenciado sob a <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">Licença Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0)</a>.</p>
+<p>Baseado no template <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a>, de Mathias Legrand (adaptado por Goro Akechi), licenciado sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>.</p>
+<p class="capa-nota">Última atualização: {data}. Versão web gerada automaticamente a partir do LaTeX com <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.</p></div>
+"""
+    h = re.sub(r'<h1 class="ltx_title ltx_title_document".*?</nav>', lambda m: html_capa, h, count=1, flags=re.S)
+    f.write_text(h, encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdf", help="PDF já compilado, oferecido para download no menu")
@@ -485,6 +566,7 @@ def main():
     pos_processar(SITE)
     gerar_busca(SITE)
     gerar_resultados(SITE)
+    gerar_capa(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:
         print(line)

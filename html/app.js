@@ -532,13 +532,13 @@
     }
     var ult = mapa._ultimo && mapa[mapa._ultimo];
     if (ehCapa && ult) {
-      var alvo = document.querySelector(".ltx_page_main .ltx_TOC");
+      var slot = document.getElementById("continuar-slot"), alvo = slot || document.querySelector(".ltx_page_main .ltx_TOC");
       if (alvo) {
         var c = el("a", "continuar", '<span class="continuar-rot">Continuar lendo</span><span class="continuar-tit"></span><span class="continuar-pct"></span>');
         c.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
         c.querySelector(".continuar-tit").textContent = ult.t;
         c.querySelector(".continuar-pct").textContent = Math.round(ult.p * 100) + "% do capítulo";
-        alvo.parentNode.insertBefore(c, alvo);
+        if (slot) slot.appendChild(c); else alvo.parentNode.insertBefore(c, alvo);
       }
     } else if (!ehCapa && mapa[arquivo] && !location.hash && mapa[arquivo].p > 0.03 && scrollY < 50) {
       var reg = mapa[arquivo];
