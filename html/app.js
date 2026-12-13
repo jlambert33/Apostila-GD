@@ -140,7 +140,7 @@
       fechaPrevia(); limpaSel();
       var clone = alvo.cloneNode(true);
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
-      clone.querySelectorAll(".link-btn, .feito-btn").forEach(function (n) { n.remove(); });
+      clone.querySelectorAll(".link-btn, .feito-grp, .feito-btn").forEach(function (n) { n.remove(); });
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
       var topo = el("div", "previa-topo", (voltar ? '<button type="button" class="previa-volta" aria-label="Voltar">←</button>' : '') + '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">Ir para ↗</a><button type="button" class="previa-x" aria-label="Fechar">×</button>');
       topo.querySelector(".previa-rot").textContent = rotulo;
@@ -192,7 +192,7 @@
     }
     var fz = {};
     function linhaRes(it) {
-      return '<button type="button" class="lista-item" data-k="' + esc(it.f + "#" + it.id) + '"><span class="li-r">' + (fz[it.f + "#" + it.id] ? "✓ " : "") + esc(it.r) + (it.n ? ' <span class="li-n">· ' + esc(it.n) + "</span>" : "") +
+      return '<button type="button" class="lista-item" data-k="' + esc(it.f + "#" + it.id) + '"><span class="li-r">' + (ehFeito(fz[it.f + "#" + it.id]) ? "✓ " : fz[it.f + "#" + it.id] === "d" ? "? " : "") + esc(it.r) + (it.n ? ' <span class="li-n">· ' + esc(it.n) + "</span>" : "") +
         '</span><span class="li-x">' + esc(it.x.slice(0, 120)) + "…</span></button>";
     }
     function mostraLista(tit, itens, q) {
@@ -362,18 +362,29 @@
 
     /* ===== exercícios feitos ===== */
     function feitos() { try { return JSON.parse(LS.get("gd-feitos") || "{}"); } catch (e) { return {}; } }
+    /* valor: número = feito (data); "d" = dúvida */
+    function ehFeito(v) { return typeof v === "number"; }
     document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
-      var k = arquivo + "#" + ex.id, on = !!feitos()[k];
-      var b = el("button", "feito-btn" + (on ? " on" : "")); b.type = "button"; b.setAttribute("aria-label", "Marcar exercício como feito"); b.setAttribute("aria-pressed", on);
-      ex.classList.toggle("feito", on);
-      b.addEventListener("click", function (e) {
+      var k = arquivo + "#" + ex.id;
+      var g = el("span", "feito-grp"), bf = el("button", "feito-btn"), bd = el("button", "feito-btn duvida-btn");
+      bf.type = bd.type = "button"; bf.setAttribute("aria-label", "Marcar exercício como feito"); bd.setAttribute("aria-label", "Marcar exercício com dúvida");
+      g.appendChild(bf); g.appendChild(bd);
+      function pinta() {
+        var v = feitos()[k], f = ehFeito(v), d = v === "d";
+        bf.classList.toggle("on", f); bd.classList.toggle("on", d); bf.setAttribute("aria-pressed", f); bd.setAttribute("aria-pressed", d);
+        ex.classList.toggle("feito", f); ex.classList.toggle("duvida", d);
+      }
+      function alterna(alvo, e) {
         e.preventDefault(); e.stopPropagation();
-        var f = feitos(); if (f[k]) delete f[k]; else f[k] = Date.now();
-        LS.set("gd-feitos", JSON.stringify(f)); var agora = !!f[k];
-        b.classList.toggle("on", agora); b.setAttribute("aria-pressed", agora); ex.classList.toggle("feito", agora);
-        toast(agora ? "Exercício feito ✓" : "Marca removida");
-      });
-      (ex.querySelector(".ltx_title_theorem") || ex).appendChild(b);
+        var m = feitos(), v = m[k], novo = alvo === "f" ? (ehFeito(v) ? null : Date.now()) : (v === "d" ? null : "d");
+        if (novo === null) delete m[k]; else m[k] = novo;
+        LS.set("gd-feitos", JSON.stringify(m)); pinta();
+        toast(novo === null ? "Marca removida" : alvo === "f" ? "Exercício feito ✓" : "Marcado com dúvida");
+      }
+      bf.addEventListener("click", function (e) { alterna("f", e); });
+      bd.addEventListener("click", function (e) { alterna("d", e); });
+      pinta();
+      (ex.querySelector(".ltx_title_theorem") || ex).appendChild(g);
     });
 
     /* ===== painel: índice de resultados + marcadores ===== */
@@ -393,7 +404,7 @@
       function telaIndice() {
         marca("indice");
         corpo.innerHTML = '<input type="search" class="filtro" placeholder="Filtrar por nome ou texto…" autocomplete="off" spellcheck="false">' +
-          '<div class="chips">' + [["", "Todos"]].concat(TIPOS).concat([["pend", "Pendentes"]]).map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (est.tipo === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+          '<div class="chips">' + [["", "Todos"]].concat(TIPOS).concat([["pend", "Pendentes"], ["duv", "Dúvidas"]]).map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (est.tipo === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
           (cap ? '<label class="so-cap"><input type="checkbox" ' + (est.cap ? "checked" : "") + "> só este capítulo</label>" : "") + '<div class="lista"></div>';
         var lista = corpo.querySelector(".lista"), filtro = corpo.querySelector(".filtro"); filtro.value = est.q;
         lista.innerHTML = '<p class="busca-dica">Carregando…</p>';
@@ -401,7 +412,8 @@
           function mostra() {
             fz = feitos();
             var q = norm(est.q).trim(), out = res.filter(function (it) {
-              if (est.tipo === "pend") { if (it.tp !== "exerciseT" || fz[it.f + "#" + it.id]) return false; }
+              if (est.tipo === "pend") { if (it.tp !== "exerciseT" || ehFeito(fz[it.f + "#" + it.id])) return false; }
+              else if (est.tipo === "duv") { if (fz[it.f + "#" + it.id] !== "d") return false; }
               else if (est.tipo && it.tp !== est.tipo) return false;
               if (est.cap && it.f !== cap) return false;
               return !q || norm(it.r + " " + it.n + " " + it.x).indexOf(q) >= 0;
@@ -468,16 +480,17 @@
       function telaProg() {
         marca("prog"); corpo.innerHTML = '<p class="busca-dica">Carregando…</p>';
         fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (cs) {
-          var f = feitos(), tot = 0, fe = 0;
+          var f = feitos(), tot = 0, fe = 0, du = 0;
           var linhas = cs.map(function (c) {
-            var feitoC = Object.keys(f).filter(function (k) { return k.indexOf(c.f + "#") === 0; }).length; feitoC = Math.min(feitoC, c.ex);
+            var feitoC = Object.keys(f).filter(function (k) { return k.indexOf(c.f + "#") === 0 && ehFeito(f[k]); }).length; feitoC = Math.min(feitoC, c.ex);
+            var duC = Object.keys(f).filter(function (k) { return k.indexOf(c.f + "#") === 0 && f[k] === "d"; }).length; du += duC;
             tot += c.ex; fe += feitoC;
             var rd = mapa[c.f] ? Math.round(mapa[c.f].p * 100) : 0, pe = c.ex ? Math.round(100 * feitoC / c.ex) : 0;
             return '<a class="prog-item" href="' + esc(c.f) + '"><span class="pi-t">' + esc(c.t) + '</span>' +
               (c.ex ? '<span class="pi-b"><i style="width:' + pe + '%"></i></span>' : "") +
-              '<span class="pi-n">' + (c.ex ? feitoC + "/" + c.ex + " exercícios · " : "") + (rd ? "leitura " + rd + "%" : "não iniciado") + "</span></a>";
+              '<span class="pi-n">' + (c.ex ? feitoC + "/" + c.ex + " exercícios · " + (duC ? duC + (duC > 1 ? " dúvidas · " : " dúvida · ") : "") : "") + (rd ? "leitura " + rd + "%" : "não iniciado") + "</span></a>";
           }).join("");
-          corpo.innerHTML = '<div class="prog-total"><b>' + fe + " de " + tot + '</b> exercícios feitos<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
+          corpo.innerHTML = '<div class="prog-total"><b>' + fe + " de " + tot + '</b> exercícios feitos' + (du ? ' · <span class="prog-duv">' + du + (du > 1 ? " dúvidas" : " dúvida") + "</span>" : "") + '<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
           corpo.querySelectorAll(".prog-item").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
         }, function () { corpo.innerHTML = '<p class="busca-dica">O progresso precisa do site no ar (não funciona abrindo o arquivo direto).</p>'; });
       }

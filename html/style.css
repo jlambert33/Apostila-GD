@@ -281,11 +281,18 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 /* exercícios feitos */
 .feito-btn { display: inline-flex; vertical-align: middle; margin-left: .5em; padding: .12em .7em; border: 1px solid var(--linha2); border-radius: 999px; background: var(--bg); color: var(--muted);
   cursor: pointer; font: 600 .72rem system-ui, sans-serif; letter-spacing: .02em; }
-.feito-btn::before { content: "\25CB  Marcar como feito"; }
+.feito-grp { display: inline-flex; gap: .35rem; vertical-align: middle; margin-left: .5em; flex-wrap: wrap; }
+.feito-grp .feito-btn { margin-left: 0; }
+.feito-btn::before { content: "\25CB  Feito"; }
+.duvida-btn::before { content: "?  Dúvida"; }
+.feito-btn.duvida-btn.on { background: #d9822b; border-color: #d9822b; color: #fff; }
+.feito-btn.duvida-btn.on::before { content: "?  Com dúvida"; }
+.ltx_theorem.duvida { border-top-color: #d9822b !important; }
+.prog-duv { color: #d9822b; font-weight: 700; }
 .feito-btn.on { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
 .feito-btn.on::before { content: "\2713  Feito"; }
 .ltx_theorem.feito { border-top-color: #2e9e5b !important; }
-@media (max-width: 30rem) { .feito-btn::before { content: "\25CB  Feito?"; } }
+@media (max-width: 30rem) { .feito-btn.duvida-btn.on::before { content: "?  Dúvida"; } }
 
 /* progresso */
 .prog-total { padding: .9rem .3rem 1rem; font: 1rem system-ui, sans-serif; }
