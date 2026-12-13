@@ -183,10 +183,6 @@ html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
   details.sumario { order: 3; }
   .aa-pop { right: auto; left: 0; }
 }
-.baixar-pdf { display: block; margin: .7rem .2rem .5rem; padding: .6rem .9rem; border: 1px solid var(--linha2); border-radius: 10px; text-decoration: none !important;
-  color: var(--cor) !important; font: 600 .9rem system-ui, sans-serif; text-align: center; }
-.baixar-pdf::before { content: "\2193  "; }
-.baixar-pdf:hover { background: var(--hover); }
 
 /* copiar link */
 .link-btn { display: inline-flex; vertical-align: middle; margin-left: .45em; padding: .15em; border: 0; background: none; color: var(--muted); opacity: .45; cursor: pointer; border-radius: 6px; }
@@ -345,3 +341,22 @@ html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b183
 .direitos { max-width: 46rem; margin: 1.2rem auto 0; text-align: center; font: .78rem system-ui, sans-serif; color: var(--muted); }
 .direitos a { color: inherit; }
 @media (max-width: 30rem) { .capa-titulo { font-size: 1.9rem; } .capa-hero { padding: 1.6rem 1rem 1.3rem; } }
+
+/* celular: barra fixa (o sticky acompanha mal o recolhimento da barra de endereço do Chrome) */
+@media (max-width: 63.99rem) {
+  html { scroll-padding-top: 4rem; }
+  body { padding-top: 3.5rem; }
+  .ltx_page_navbar { position: fixed; top: 0; left: 0; right: 0; }
+  .foco-btn { display: none !important; }
+}
+/* computador: modo foco (esconde o índice lateral) */
+.foco-btn { display: none; }
+@media (min-width: 64rem) {
+  .foco-btn { display: inline-flex; }
+  html.foco body { grid-template-columns: 0 minmax(0, 1fr); }
+  html.foco .ltx_page_navbar { padding: 0; border: 0; overflow: visible; background: none; }
+  html.foco .ltx_page_navbar > :not(.ferramentas) { display: none; }
+  html.foco .ferramentas { position: fixed; top: .8rem; right: 1rem; margin: 0; z-index: 70; padding: .3rem; border-radius: 999px;
+    background: var(--vidro); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--linha); }
+  html.foco .aa-pop { left: auto; right: 0; }
+}

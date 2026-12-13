@@ -48,7 +48,17 @@
         '<svg class="ico-lua" ' + SVG + '><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
         '<svg class="ico-sol" ' + SVG + '><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>');
       bTema.type = "button"; bTema.setAttribute("aria-label", "Alternar modo claro e escuro");
-      fer.appendChild(bNav); fer.appendChild(bBusca); fer.appendChild(bAa); fer.appendChild(bTema);
+      var bFoco = el("button", "fbtn foco-btn", '<svg ' + SVG + '><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>');
+      bFoco.type = "button";
+      function pintaFoco() {
+        var on = root.classList.contains("foco"); bFoco.setAttribute("aria-pressed", on);
+        bFoco.setAttribute("aria-label", on ? "Mostrar o índice lateral (F)" : "Esconder o índice lateral para focar na leitura (F)"); bFoco.title = on ? "Mostrar índice (F)" : "Modo foco (F)";
+      }
+      function alternaFoco() { root.classList.toggle("foco"); LS.set("gd-foco", root.classList.contains("foco") ? "1" : "0"); pintaFoco(); }
+      if (LS.get("gd-foco") === "1") root.classList.add("foco");
+      bFoco.addEventListener("click", alternaFoco); pintaFoco();
+      window.__alternaFoco = alternaFoco;
+      fer.appendChild(bFoco); fer.appendChild(bNav); fer.appendChild(bBusca); fer.appendChild(bAa); fer.appendChild(bTema);
 
       var pop = el("div", "aa-pop", '<button type="button" data-d="-1" aria-label="Diminuir">A−</button><span class="aa-v"></span><button type="button" data-d="1" aria-label="Aumentar">A+</button>');
       pop.hidden = true; fer.appendChild(pop);
@@ -94,6 +104,7 @@
       var tag = (e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || e.altKey) return;
       if ((e.key === "/" && !e.ctrlKey && !e.metaKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); abrirBusca(); }
+      else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "f" && window.__alternaFoco && matchMedia("(min-width: 64rem)").matches) { e.preventDefault(); window.__alternaFoco(); }
       else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         var a = document.querySelector('.ltx_page_footer a[rel="' + (e.key === "ArrowLeft" ? "prev" : "next") + '"]');
         if (a) location.href = a.href;

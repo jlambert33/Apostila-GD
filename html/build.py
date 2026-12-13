@@ -185,6 +185,7 @@ def front_matter():
 
 
 HEAD_TEMA = ('<script>try{var d=document.documentElement,t=localStorage.getItem("gd-tema"),f=localStorage.getItem("gd-fs");'
+             'if(localStorage.getItem("gd-foco")=="1")d.classList.add("foco");'
              'if(t)d.setAttribute("data-tema",t);if(f)d.style.setProperty("--fs",f)}catch(e){}</script>'
              '<script src="app.js" defer></script>')
 
@@ -203,8 +204,7 @@ def pos_processar(site):
         if 'class="sumario"' not in h:
             h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
                        r'<details class="sumario"><summary>Sumário</summary>\1</details>', h, count=1, flags=re.S)
-        if (site / "Apostila-GD.pdf").exists() and 'class="baixar-pdf"' not in h:
-            h = h.replace('</summary>', '</summary><a class="baixar-pdf" href="Apostila-GD.pdf" download>Baixar o PDF</a>', 1)
+        h = re.sub(r'<a class="baixar-pdf"[^>]*>.*?</a>', "", h, flags=re.S)  # o PDF fica só na capa
         # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;
         # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
         h = re.sub("<msup>(<mi[^>]*>[^<]*</mi>)<mo>(\u2032+)</mo></msup>",
