@@ -250,7 +250,7 @@ html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
   background: var(--cor); color: var(--bg); font: 600 .95rem system-ui, sans-serif; box-shadow: 0 6px 22px rgba(0,0,0,.3); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* barra de seleção */
-.sel-bar { position: fixed; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: .2rem; padding: .35rem;
+.sel-bar { position: fixed; left: 50%; top: 5rem; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: .2rem; padding: .35rem;
   background: var(--cor); border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,.3); max-width: calc(100% - 1.2rem); }
 .sel-bar > button { border: 0; background: none; color: var(--bg); font: 600 .92rem system-ui, sans-serif; padding: .55rem .9rem; border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .sel-bar > button:active { background: rgba(127,127,127,.35); }

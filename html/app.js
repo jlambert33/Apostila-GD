@@ -246,6 +246,17 @@
       }, function () { toast("Disponível só com o site no ar"); });
     }
     var bar = null, barT, rgSel = null;
+    /* perto da seleção, fora da região do menu nativo (acima) e do painel de pesquisa do Chrome (rodapé) */
+    function posBar() {
+      if (!bar || !rgSel) return;
+      var r = rgSel.getBoundingClientRect(), vh = innerHeight, vw = innerWidth, w = bar.offsetWidth, h = bar.offsetHeight;
+      var x = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), vw - w / 2 - 8);
+      var y = r.bottom + 56;
+      if (y + h > vh - 130) y = r.top - h - 70;
+      y = Math.min(Math.max(y, 70), vh - h - 130);
+      bar.style.left = x + "px"; bar.style.top = y + "px";
+    }
+    addEventListener("scroll", function () { posBar(); }, { passive: true });
     function tiraChip() { if (bar) { bar.remove(); bar = null; } }
     document.addEventListener("selectionchange", function () {
       clearTimeout(barT);
@@ -271,6 +282,7 @@
           else if (ac === "nota") { var g = criaGrifo(rg, "amarelo"); if (g) abrirGrifo(g, true); }
         });
         document.body.appendChild(bar);
+        posBar();
       }, 350);
     });
 
