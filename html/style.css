@@ -47,7 +47,7 @@ math { font-size: 1.08em; }
 @font-face { font-family: "XCharter"; src: url(fonts/XCharter-BoldItalic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "LM Math Web"; src: url(fonts/LatinModernMath.woff2) format("woff2"); font-display: swap; }
 .ltx_page_content, .ltx_page_main { font-family: "XCharter", "Charter", "Bitstream Charter", Georgia, serif; }
-math { font-family: "LM Math Web", "Latin Modern Math", "STIX Two Math", math; font-size: 1.08em; }
+math { font-family: "LM Math Web", "Latin Modern Math", math; font-size: 1.08em; }
 
 /* Equações largas rolam na horizontal (o número fica à direita, no fim da rolagem) */
 table.ltx_eqn_table { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
@@ -65,7 +65,7 @@ li.ltx_item > .ltx_tag { flex: none; margin-left: 0; min-width: 1.7em; text-alig
 /* =====================  Navegação moderna  ===================== */
 html { scroll-behavior: smooth; }
 [id] { scroll-margin-top: 4.5rem; }
-.ltx_page_logo, .ltx_page_header { display: none; }   /* rodapé do LaTeXML e links duplicados do topo */
+.ltx_page_header { display: none; }   /* links duplicados do topo */
 .ltx_page_navbar, .ltx_page_footer, .ltx_page_main .ltx_TOC { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
 /* links do texto: sem sublinhado pesado */
@@ -172,14 +172,6 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 .ferramentas { order: 3; flex: none; position: relative; display: flex; gap: .4rem; margin-left: auto; }
 .fbtn { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--linha2);
   border-radius: 50%; background: var(--bg); color: var(--cor); cursor: pointer; -webkit-tap-highlight-color: transparent; font: 700 1rem/1 Georgia, serif; }
-.fbtn small { font-size: .75em; }
-.fbtn .ico-sol { display: none; }
-html[data-tema="escuro"] .fbtn .ico-sol { display: block; }
-html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
-.aa-pop { position: absolute; top: calc(100% + .5rem); right: 0; z-index: 90; display: flex; align-items: center; gap: .3rem; padding: .35rem; background: var(--bg);
-  border: 1px solid var(--linha2); border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.22); font-family: system-ui, sans-serif; }
-.aa-pop[hidden] { display: none; }
-.aa-pop button { border: 0; background: var(--fundo); color: var(--cor); font: 700 1rem system-ui, sans-serif; padding: .5rem .9rem; border-radius: 10px; cursor: pointer; }
 .aa-v { min-width: 3.2rem; text-align: center; font-size: .85rem; color: var(--muted); cursor: pointer; }
 @media (max-width: 36rem) { .ltx_page_navbar > a { display: none; } }
 @media (min-width: 64rem) {
@@ -187,7 +179,6 @@ html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
   .ltx_page_navbar > a { order: 1; }
   .ferramentas { order: 2; margin: 0 .4rem 1rem; }
   details.sumario { order: 3; }
-  .aa-pop { right: auto; left: 0; }
 }
 
 /* copiar link */
@@ -248,8 +239,6 @@ html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
 .marc-item { display: flex; align-items: center; border-bottom: 1px solid var(--linha); }
 .marc-item a { flex: 1; min-width: 0; padding: .7rem .3rem; text-decoration: none; color: var(--texto); }
 .marc-item button { border: 0; background: none; color: var(--muted); font-size: 1.5rem; padding: .3rem .7rem; cursor: pointer; }
-.chip-def-old { position: fixed; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 90; max-width: calc(100% - 2rem); padding: .7rem 1.1rem; border: 0; border-radius: 999px;
-  background: var(--cor); color: var(--bg); font: 600 .95rem system-ui, sans-serif; box-shadow: 0 6px 22px rgba(0,0,0,.3); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* barra de seleção */
 .sel-bar { position: fixed; left: 50%; top: 5rem; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: .2rem; padding: .35rem;
@@ -364,7 +353,6 @@ html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b183
   html.foco .ltx_page_navbar > :not(.ferramentas) { display: none; }
   html.foco .ferramentas { position: fixed; top: .8rem; right: 1rem; margin: 0; z-index: 70; padding: .3rem; border-radius: 999px;
     background: var(--vidro); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--linha); }
-  html.foco .aa-pop { left: auto; right: 0; }
 }
 
 /* ====================  Dicas em camadas  ==================== */
