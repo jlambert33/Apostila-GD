@@ -430,7 +430,7 @@
           '<h3>No texto</h3><ul>' +
           '<li><b>Toque numa referência</b> como “Teorema 3.2” ou “(2.1)”: o enunciado abre numa caixa, sem sair do lugar.</li>' +
           '<li>Toque no <b>título</b> de um teorema ou seção para copiar o link até ele; o <b>marcador</b> ao lado guarda o lugar para voltar depois.</li>' +
-          '<li><b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores ou escrever uma <b>Nota</b>.</li></ul>' +
+          '<li><b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores, escrever uma <b>Nota</b> ou tocar no <b>lápis</b> para sugerir uma correção ao autor.</li></ul>' +
           '<h3>Exercícios</h3><ul>' +
           '<li>Marque <b>Feito</b> ou <b>Dúvida</b>. As dúvidas aparecem juntas no ' + IC.marc + ' e no ' + IC.livro + ', para levar à monitoria.</li>' +
           '<li>Quando houver <b>dicas</b>, elas abrem uma de cada vez; a seguinte só libera depois de um tempo, e a resposta vem por último. Tente antes!</li></ul>' +
@@ -898,7 +898,7 @@
           '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="Grifar em amarelo"></button>' +
           '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="Grifar em verde"></button>' +
           '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="Grifar em rosa"></button></span>' +
-          '<button type="button" data-a="nota">Nota</button>');
+          '<button type="button" data-a="nota">Nota</button><button type="button" data-a="corr" class="sb-corr" aria-label="Sugerir correção" title="Sugerir correção"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-4l11-11 4 4-11 11z"/><path d="M13 8l4 4"/></svg></button>');
         bar.addEventListener("mousedown", function (e) { e.preventDefault(); });
         bar.addEventListener("click", function (e) {
           var b = e.target.closest("button"); if (!b) return;
@@ -907,11 +907,65 @@
           if (ac === "def") procuraTermo(q);
           else if (ac === "g") { if (criaGrifo(rg, b.getAttribute("data-c"))) toast("Grifado"); }
           else if (ac === "nota") { var g = criaGrifo(rg, "amarelo"); if (g) abrirGrifo(g, true); }
+          else if (ac === "corr") sugerirCorrecao(q, rg);
         });
         document.body.appendChild(bar);
         posBar();
       }, 350);
     });
+
+    /* ===== sugerir correção: vai para um Formulário Google do autor, sem sair da página ===== */
+    var FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfQ86c2G2HqS9eNFCC0SqNA9MKEeB_xcnsFlAhr0qeViQJYaw/formResponse";
+    var CAMPOS = { trecho: "entry.230147507", local: "entry.2144819164", sug: "entry.1111779912", contato: "entry.537141269" };
+    function localDe(rg) {
+      var n = rg && rg.commonAncestorContainer; n = n && (n.nodeType === 1 ? n : n.parentNode);
+      var teo = n && n.closest(".ltx_theorem[id]"), sec = n && n.closest("section[id]"), alvo = teo || sec || n && n.closest("[id]");
+      var rot = teo ? (teo.querySelector(".ltx_title_theorem") || teo).textContent : sec ? (sec.querySelector("h1, h2, h3") || sec).textContent : "";
+      rot = rot.replace(/\s+/g, " ").replace(/\.\s*$/, "").trim().slice(0, 120);
+      var url = location.href.split("#")[0] + (alvo && alvo.id ? "#" + alvo.id : "");
+      return { txt: titulo + (rot ? " · " + rot : ""), url: url };
+    }
+    function enviaCorr(d) {
+      var corpo = new URLSearchParams(); corpo.append(CAMPOS.trecho, d.trecho); corpo.append(CAMPOS.local, d.local); corpo.append(CAMPOS.sug, d.sug); corpo.append(CAMPOS.contato, d.contato);
+      return fetch(FORM, { method: "POST", mode: "no-cors", body: corpo });
+    }
+    function filaCorr() { var f = J(LS.get("gd-corr-fila"), []); return Array.isArray(f) ? f.filter(function (x) { return x && typeof x.sug === "string"; }) : []; }
+    function esvaziaFila() {
+      var f = filaCorr(); if (!f.length || !navigator.onLine) return;
+      LS.set("gd-corr-fila", "[]");
+      f.forEach(function (d) { enviaCorr(d).catch(function () { var g = filaCorr(); g.push(d); LS.set("gd-corr-fila", JSON.stringify(g.slice(-10))); }); });
+    }
+    addEventListener("online", esvaziaFila); setTimeout(esvaziaFila, 4000);
+    function sugerirCorrecao(t, rg) {
+      var hora = Date.now() - 3600000, env = J(LS.get("gd-corr"), []); env = (Array.isArray(env) ? env : []).filter(function (x) { return num(x) && x > hora; });
+      if (env.length >= 5) { toast("Muitas sugestões em pouco tempo. Tente mais tarde."); return; }
+      var loc = localDe(rg);
+      var fundo = el("div", "dlg-fundo"), cx = el("form", "dlg dlg-corr"); cx.setAttribute("role", "dialog"); cx.setAttribute("aria-modal", "true"); cx.noValidate = true;
+      cx.innerHTML = '<b>Sugerir correção</b><blockquote class="corr-trecho"></blockquote><p class="corr-loc"></p>' +
+        '<label>O que está errado? Como deveria ficar?<textarea rows="4" maxlength="2000" required></textarea></label>' +
+        '<label>Seu nome ou e-mail <i>(opcional, para eu responder)</i><input type="text" maxlength="200" autocomplete="email"></label>' +
+        '<input type="text" class="corr-isca" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '<p class="corr-erro" hidden></p><button type="submit" class="cfg-acao">Enviar</button><button type="button" class="cfg-acao sec corr-x">Cancelar</button>';
+      cx.querySelector(".corr-trecho").textContent = t.length > 300 ? t.slice(0, 300) + "…" : t;
+      cx.querySelector(".corr-loc").textContent = loc.txt;
+      var ta = cx.querySelector("textarea"), ct = cx.querySelector("input[autocomplete=email]"), err = cx.querySelector(".corr-erro");
+      ta.addEventListener("input", function () { err.hidden = true; });
+      function fecha() { fundo.remove(); cx.remove(); document.removeEventListener("keydown", esc2); }
+      function esc2(e) { if (e.key === "Escape") fecha(); }
+      fundo.onclick = fecha; cx.querySelector(".corr-x").onclick = fecha; document.addEventListener("keydown", esc2);
+      cx.onsubmit = function (e) {
+        e.preventDefault();
+        var sug = ta.value.trim();
+        if (sug.length < 8 || sug.split(/\s+/).length < 2) { err.textContent = "Descreva o problema em pelo menos algumas palavras."; err.hidden = false; ta.focus(); return; }
+        fecha();
+        if (cx.querySelector(".corr-isca").value) { toast("Obrigado! Sugestão enviada."); return; }   /* robô: descarta */
+        env.push(Date.now()); LS.set("gd-corr", JSON.stringify(env));
+        var d = { trecho: t.slice(0, 1500), local: loc.txt + " — " + loc.url, sug: sug, contato: ct.value.trim() };
+        if (!navigator.onLine) { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast("Sem internet: envio assim que conectar."); return; }
+        enviaCorr(d).then(function () { toast("Obrigado! Sugestão enviada."); }, function () { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast("Não consegui enviar agora; tento de novo depois."); });
+      };
+      document.body.appendChild(fundo); document.body.appendChild(cx); ta.focus();
+    }
 
     /* ===== grifos e notas ===== */
     function grifos() { var g = obj(J(LS.get("gd-grifos"), {})); Object.keys(g).forEach(function (f) { if (!Array.isArray(g[f])) delete g[f]; }); return g; }

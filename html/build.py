@@ -198,7 +198,7 @@ import base64 as _b64, hashlib as _hl
 _inline = re.search(r"<script>(.*?)</script>", HEAD_TEMA, re.S).group(1)
 CSP = ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; '
        "script-src 'self' 'sha256-" + _b64.b64encode(_hl.sha256(_inline.encode()).digest()).decode() + "' https://accounts.google.com/gsi/client; "
-       "connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; "
+       "connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/ https://docs.google.com/forms/; "
        "frame-src 'self' https://accounts.google.com/gsi/; "
        "img-src 'self' data: https://*.googleusercontent.com; "
        "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; "

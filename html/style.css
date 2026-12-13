@@ -596,3 +596,18 @@ html, body { overflow-x: clip; }
 .app-btn { display: block; width: 100%; margin-bottom: .45rem; border: 0; border-radius: 12px; padding: .6rem; background: var(--acc); color: var(--sobre-acc); font: 700 .88rem system-ui, sans-serif; cursor: pointer; }
 .app-btn.sec { background: var(--fundo); color: var(--cor); }
 .app-st { margin: 0 0 .5rem !important; font-size: .82rem; color: var(--nav-t2); }
+
+/* sugerir correção */
+.sb-corr { opacity: .85; }
+.dlg-corr { width: min(26rem, calc(100% - 1.6rem)); max-height: calc(100vh - 2rem); overflow-y: auto; }
+.dlg-corr label { display: block; margin: .55rem 0; font-size: .85rem; font-weight: 600; color: var(--nav-t2); }
+.dlg-corr label i { font-weight: 400; font-style: normal; color: var(--muted); }
+.dlg-corr textarea, .dlg-corr input[type=text] { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; padding: .55rem .7rem; border: 1px solid var(--linha2);
+  border-radius: 10px; background: var(--fundo); color: var(--texto); font: .95rem system-ui, sans-serif; resize: vertical; }
+.dlg-corr textarea:focus, .dlg-corr input:focus { outline: none; border-color: var(--acc); }
+.corr-trecho { margin: .2rem 0 .4rem; padding: .45rem .7rem; border-left: 3px solid var(--acc); background: var(--fundo); border-radius: 0 8px 8px 0; font-size: .88rem; max-height: 6.5rem; overflow-y: auto; }
+.corr-loc { font-size: .78rem; color: var(--muted); margin: 0 0 .3rem !important; }
+.corr-erro { color: #b3261e; font-size: .82rem; }
+.corr-isca { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.sel-bar > .sb-corr { padding: .5rem .7rem; display: inline-flex; border-left: 1px solid rgba(127,127,127,.5); border-radius: 0 999px 999px 0; }
+.sel-bar { max-width: calc(100vw - 1rem); box-sizing: border-box; }
