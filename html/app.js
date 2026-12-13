@@ -129,6 +129,18 @@
     Object.keys(g).forEach(function (f) { rg[nv(f)] = (rg[nv(f)] || []).concat(Array.isArray(g[f]) ? g[f] : []); }); grava("gd-grifos", JSON.stringify(rg));
     return mudou;
   }
+  /* dados de cada conta separados neste aparelho: ao trocar de conta, os da anterior ficam guardados à parte */
+  var LOCAIS = Object.keys(SINC).concat(["gd-sinc-meta"]);
+  function guardaPerfil(id) {
+    if (!id) return; var o = {};
+    LOCAIS.forEach(function (k) { var v = LS.get(k); if (v != null) o[k] = v; });
+    try { localStorage.setItem("gd-perfil-" + id, JSON.stringify(o)); } catch (e) {}
+  }
+  function carregaPerfil(id) {
+    var o = obj(J(LS.get("gd-perfil-" + id), {}));
+    LOCAIS.forEach(function (k) { try { if (typeof o[k] === "string") localStorage.setItem(k, o[k]); else localStorage.removeItem(k); } catch (e) {} });
+    try { localStorage.removeItem("gd-perfil-" + id); } catch (e) {}
+  }
   function apagaLocal() {
     Object.keys(SINC).concat(["gd-sinc-meta", "gd-sinc-conta", "gd-sinc-user", "gd-sinc-ult"]).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   }
@@ -455,10 +467,13 @@
         if (!e || e.message !== "outra-conta") return Promise.reject(e);
         return dialogo("Outra conta Google",
           "Este aparelho tem dados de estudo de " + nomeConta(e.antiga) + ". Você entrou como " + nomeConta(e.nova) + ". O que fazer?",
-          [["juntar", "Juntar os dados com " + nomeConta(e.nova)], ["trocar", "Apagar os deste aparelho e usar os de " + nomeConta(e.nova), "sec"], ["", "Cancelar", "sec"]]
+          [["separar", "Trocar de conta (os dados de " + nomeConta(e.antiga) + " ficam guardados neste aparelho)"], ["juntar", "Juntar tudo em " + nomeConta(e.nova), "sec"], ["", "Cancelar", "sec"]]
         ).then(function (v) {
           if (v === "juntar") { aceitaConta(e.nova); return sincronizar(); }
-          if (v === "trocar") { apagaLocal(); aceitaConta(e.nova); return sincronizar().then(function () { return ["tudo"]; }); }
+          if (v === "separar") {
+            guardaPerfil(LS.get("gd-sinc-conta")); apagaLocal(); carregaPerfil(e.nova.permissionId); aceitaConta(e.nova);
+            return sincronizar().then(function () { return ["tudo"]; });
+          }
           LS.set("gd-tok", ""); LS.set("gd-sinc", ""); pintaSinc();
           throw new Error("cancelado");
         });
@@ -608,14 +623,17 @@
       LADO.marc = function (v, a) { abrirPainel(a ? a[0] : "indice", a && a[1], v); };
       bBusca.addEventListener("click", function (e) {
         if (MQ.matches) { e.stopPropagation(); clicaLado("busca"); return; }
-        if (!document.querySelector(".busca:not(.embutida):not(.ajuda)")) { e.stopPropagation(); fechaBaloes(); abrirBusca(); }
+        if (!document.querySelector(".busca:not(.embutida):not(.ajuda)")) { e.stopPropagation(); fechaBaloes(); window.__fechaBalao(); abrirBusca(); }
       });
       bNav.addEventListener("click", function (e) {
         if (MQ.matches) { e.stopPropagation(); clicaLado("marc"); return; }
-        if (!document.querySelector(".painel:not(.embutida)")) { e.stopPropagation(); fechaBaloes(); abrirPainel("indice"); }
+        if (!document.querySelector(".painel:not(.embutida)")) { e.stopPropagation(); fechaBaloes(); window.__fechaBalao(); abrirPainel("indice"); }
       });
       function fechaBaloes() { pops.forEach(function (q) { q.hidden = true; }); }
-      window.__fechaBalao = function () { document.querySelectorAll(".busca:not(.embutida):not(.ajuda)").forEach(function (x) { if (x._fechar) x._fechar(); }); };
+      window.__fechaBalao = function () {
+        document.querySelectorAll(".busca:not(.embutida):not(.ajuda)").forEach(function (x) { if (x._fechar) x._fechar(); });
+        if (!MQ.matches) document.querySelectorAll("details.sumario[open]").forEach(function (d) { d.open = false; });
+      };
       /* primeira vista da lateral: a última usada (sumário ou marcadores) */
       if (LS.get("gd-lado") === "marc") { root.setAttribute("data-lado", "marc"); setTimeout(function () { rendeLado("marc"); }, 0); } else rendeLado("sumario");
     }
@@ -631,6 +649,8 @@
       });
       /* Esc fecha o sumário só no celular (no computador ele é a barra lateral fixa) */
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !matchMedia("(min-width: 64rem)").matches) d.open = false; });
+      document.addEventListener("click", function (e) { if (d.open && !matchMedia("(min-width: 64rem)").matches && !d.contains(e.target)) d.open = false; });
+      d.addEventListener("toggle", function () { if (d.open && !matchMedia("(min-width: 64rem)").matches) { document.querySelectorAll(".busca:not(.embutida):not(.ajuda)").forEach(function (x) { if (x._fechar) x._fechar(); }); document.querySelectorAll(".pop").forEach(function (q) { q.hidden = true; }); } });
       var cur = d.querySelector("span.ltx_ref_self");
       if (cur && wide) cur.scrollIntoView({ block: "nearest" });   /* só rola a lateral se a aula atual estiver fora de vista */
     });
