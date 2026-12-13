@@ -184,6 +184,12 @@
         j.forEach(function (x) { x.nk = (x.k || []).map(norm); }); return j; });
       return resProm;
     }
+    var idxProm = null;
+    function carregaIdx() {
+      if (!idxProm) idxProm = fetch("indice.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+        j.forEach(function (x) { x.nk = norm(x.k); }); return j; }, function () { return []; });
+      return idxProm;
+    }
     var fz = {};
     function linhaRes(it) {
       return '<button type="button" class="lista-item" data-k="' + esc(it.f + "#" + it.id) + '"><span class="li-r">' + (fz[it.f + "#" + it.id] ? "✓ " : "") + esc(it.r) + (it.n ? ' <span class="li-n">· ' + esc(it.n) + "</span>" : "") +
@@ -211,8 +217,8 @@
     function wm(a, b) { if (a === b) return true; var m = Math.min(a.length, b.length); return m >= 5 && (a.indexOf(b) === 0 || b.indexOf(a) === 0) && Math.abs(a.length - b.length) <= 3; }
     function procuraTermo(t) {
       var sw = sig(t, 4); if (!sw.length) sw = sig(t, 3); if (!sw.length) return;
-      carregaRes().then(function (res) {
-        var achados = [];
+      Promise.all([carregaRes(), carregaIdx()]).then(function (rr) {
+        var res = rr[0], idx = rr[1], achados = [], vistos = {};
         res.forEach(function (it) {
           var melhor = 0;
           it.nk.forEach(function (k) {
@@ -221,6 +227,17 @@
               melhor = Math.max(melhor, 10 + (tw.length === sw.length ? 5 : 0) + (it.tp === "definitionT" ? 4 : 0));
           });
           if (melhor) achados.push([melhor, it]);
+        });
+        achados.forEach(function (a) { vistos[a[1].f + "#" + a[1].id] = 1; });
+        idx.forEach(function (e) {
+          var tw = sig(e.k, 4);
+          if (!tw.length || !sw.every(function (a) { return tw.some(function (b) { return wm(a, b); }); })) return;
+          e.r.forEach(function (rf) {
+            var h = rf[0].split("#"), chave = h[0] + "#" + (h[1] || "");
+            if (!h[1] || vistos[chave]) return;
+            vistos[chave] = 1;
+            achados.push([5 + (tw.length === sw.length ? 2 : 0), { f: h[0], id: h[1], r: rf[1], n: e.k, x: "Índice remissivo: " + e.k, tp: "idx", nk: [] }]);
+          });
         });
         achados.sort(function (a, b) { return b[0] - a[0]; });
         var itens = achados.slice(0, 30).map(function (a) { return a[1]; });

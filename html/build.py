@@ -363,6 +363,40 @@ def gerar_resultados(site):
     print(f"resultados.json: {len(regs)} itens; capitulos.json: {len(caps)}")
 
 
+def gerar_indice(site):
+    """site/indice.json: entradas do índice remissivo (frase completa e referências) para a consulta por seleção."""
+    import json
+    from html.parser import HTMLParser
+    f = site / "idx.html"
+    if not f.exists():
+        return
+
+    class P(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.pilha = []; self.cap = None; self.ref = None; self.out = []; self.atual = None
+        def handle_starttag(self, tag, a):
+            a = dict(a); c = a.get("class", "")
+            if tag == "li" and "ltx_indexentry" in c: self.pilha.append([None, []]); self.atual = self.pilha[-1]
+            elif tag == "span" and "ltx_indexphrase" in c: self.cap = []
+            elif tag == "a" and "ltx_ref" in c and self.pilha: self.ref = [a.get("href", ""), []]
+        def handle_data(self, d):
+            if self.cap is not None: self.cap.append(d)
+            if self.ref is not None: self.ref[1].append(d)
+        def handle_endtag(self, tag):
+            if tag == "span" and self.cap is not None:
+                self.pilha[-1][0] = re.sub(r"\s+", " ", "".join(self.cap)).strip(); self.cap = None
+            elif tag == "a" and self.ref is not None:
+                self.pilha[-1][1].append([self.ref[0], re.sub(r"\s+", " ", "".join(self.ref[1])).strip()]); self.ref = None
+            elif tag == "li" and self.pilha:
+                fr, refs = self.pilha.pop()
+                if refs:
+                    frase = " ".join([x[0] for x in self.pilha if x[0]] + [fr or ""]).strip()
+                    self.out.append({"k": frase, "r": refs})
+    p = P(); p.feed(f.read_text(encoding="utf-8"))
+    (site / "indice.json").write_text(json.dumps(p.out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"indice.json: {len(p.out)} entradas")
+
+
 def gerar_capa(site):
     """Reescreve o topo de index.html: cartão de capa, estatísticas, partes, dicas e direitos autorais."""
     import html as _html, json
@@ -566,6 +600,7 @@ def main():
     pos_processar(SITE)
     gerar_busca(SITE)
     gerar_resultados(SITE)
+    gerar_indice(SITE)
     gerar_capa(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:
