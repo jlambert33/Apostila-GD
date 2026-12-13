@@ -1,5 +1,5 @@
 /* Ajustes sobre o CSS padrão do LaTeXML (ltx-book.css). */
-:root { --cor: #003366; }
+:root { --cor: #003366; color-scheme: light; }
 html { font-size: 112.5%; }
 body { background: #fff; color: #1b1b1b; }
 .ltx_page_main { max-width: 46rem; margin: 0 auto; padding: 0 1rem 4rem; }
@@ -26,13 +26,6 @@ math { font-size: 1.08em; }
   .ltx_page_main { padding: 0 .7rem 3rem; }
   .ltx_theorem { padding: .45em .6em; }
 }
-@media (prefers-color-scheme: dark) {
-  body { background: #14171c; color: #e4e6ea; }
-  h1, h2, h3, h4, .ltx_title, a { color: #8fb8ff; }
-  .ltx_theorem, .ltx_theorem_obs { background: #1d222a !important; border-color: #3a4a63; }
-  .ltx_page_navbar { background: #1a1e25; }
-  img.ltx_graphics, svg { background: #fff; border-radius: 4px; }
-}
 
 /* ---- Navegação e títulos ---- */
 .ltx_title_chapter, .ltx_title_part { font-size: 1.9rem; line-height: 1.2; }
@@ -55,8 +48,4 @@ details.sumario summary { cursor: pointer; font-weight: 600; padding: .5rem .2re
   .ltx_page_main { grid-column: 2; max-width: 48rem; }
   .ltx_page_footer { grid-column: 2; max-width: 48rem; margin: 0 auto; width: 100%; padding: 0 1rem 2rem; box-sizing: border-box; }
   details.sumario summary { display: none; }
-}
-@media (prefers-color-scheme: dark) {
-  .ltx_page_header { border-color: #333b47; }
-  .ltx_page_navbar { border-color: #333b47; }
 }
