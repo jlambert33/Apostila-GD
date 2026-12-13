@@ -205,6 +205,12 @@ def pos_processar(site):
             h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
                        r'<details class="sumario"><summary>Sumário</summary>\1</details>', h, count=1, flags=re.S)
         h = re.sub(r'<a class="baixar-pdf"[^>]*>.*?</a>', "", h, flags=re.S)  # o PDF fica só na capa
+        if f.name == "bib.html":  # "Cited by: p1" apontando para o próprio \nocite não ajuda o leitor
+            def _cit(m):
+                resto = re.sub(r'<a href="(?:Pt\d+\.html)?#p\d+"[^>]*>.*?</a>', "", m.group(2), flags=re.S)
+                resto = re.sub(r"\s*,\s*(?=[,.]|$)|^\s*,\s*", "", resto.strip()).strip(" ,")
+                return "" if not re.search(r"<a ", resto) else m.group(1) + resto + ".\n</span>"
+            h = re.sub(r'(<span class="ltx_bibblock ltx_bib_cited">Cited by: )(.*?)\.\s*</span>', _cit, h, flags=re.S)
         # referências e índice remissivo no menu de todas as páginas (o LaTeXML só os lista em alguns capítulos)
         if (site / "bib.html").exists() or (site / "idx.html").exists():
             m = re.search(r'<nav class="ltx_TOC">.*?</nav>', h, re.S)
@@ -531,7 +537,9 @@ def main():
         elif kind == "front":
             pass  # título e prefácio entram no começo do documento (abaixo)
         elif kind == "bib":
-            web_body.append(r"\nocite{*}\bibliographystyle{plain}\bibliography{biblio}")
+            # o LaTeXML não entende \nocite{*}: lista todas as chaves do biblio.bib
+            chaves = ",".join(re.findall(r"^@\w+\{([^,\s]+),", (ROOT / "biblio.bib").read_text(encoding="utf-8"), flags=re.M))
+            web_body.append(r"\nocite{" + chaves + r"}\bibliographystyle{plain}\bibliography{biblio}")
             figs_body.append(r"\nocite{*}")
         elif kind == "index":
             web_body.append(r"\printindex")
