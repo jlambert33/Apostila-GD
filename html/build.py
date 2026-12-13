@@ -203,7 +203,7 @@ CSP = ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'
 
 
 DIREITOS = ('<div class="direitos">© {ano} Jordan Lambert · licença '
-            '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a> · '
+            '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a> · '
             '<a href="index.html#direitos">direitos autorais</a></div>')
 
 
@@ -212,6 +212,10 @@ def pos_processar(site):
     for f in sorted(site.glob("*.html")):
         h = f.read_text(encoding="utf-8")
         h = h.replace('<html lang="en">', '<html lang="pt-BR">', 1)
+        tipo = ("cap" if re.match(r"(Ch|A)\d", f.name) else "capx" if f.name.startswith("Chx") else "parte" if f.name.startswith("Pt")
+                else "capa" if f.name == "index.html" else "outro")
+        if "data-tipo=" not in h:
+            h = h.replace('<html lang="pt-BR">', f'<html lang="pt-BR" data-tipo="{tipo}">', 1)
         h = re.sub(r' title="In [^"]*"', "", h)  # dicas em inglês dos links ("In …")
         if 'class="sumario"' not in h:
             h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
@@ -454,6 +458,63 @@ def gerar_indice(site):
     print(f"indice.json: {len(p.out)} entradas")
 
 
+def _slug(t, maxi=40):
+    import unicodedata
+    t = unicodedata.normalize("NFD", t).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    if len(t) > maxi:
+        t = t[:maxi + 1].rsplit("-", 1)[0]
+    soltas = ("e", "de", "da", "do", "das", "dos", "a", "o", "em", "com", "para", "por")
+    while "-" in t and t.rsplit("-", 1)[1] in soltas:   # não termina em "-e", "-de"...
+        t = t.rsplit("-", 1)[0]
+    return t or "pagina"
+
+
+def renomear(site):
+    """Dá às páginas nomes fixos, tirados do título (curvas-planas-e-curvatura-com-sinal.html
+    em vez de Ch3.html). Assim, incluir ou retirar um capítulo não muda o endereço dos outros,
+    e as marcas dos alunos (feitos, grifos, marcadores) continuam no lugar certo.
+    Os endereços antigos de html/renomeadas.json (congelado) viram páginas de redirecionamento."""
+    import html as _html, json
+    caps = {c["f"]: c["t"] for c in json.loads((site / "capitulos.json").read_text(encoding="utf-8"))}
+    def titulo(f):
+        h = (site / f).read_text(encoding="utf-8")
+        m = re.search(r'<h1 class="ltx_title[^"]*">(.*?)</h1>', h, re.S)
+        t = re.sub(r'<span class="ltx_tag[^"]*">.*?</span>', " ", m.group(1), flags=re.S) if m else f
+        return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
+    alvo = [f.name for f in site.glob("*.html") if re.match(r"(Ch\d+|Chx\d+|A\d+|Pt\d+)\.html$", f.name)]
+    base = {f: ("parte-" if f.startswith("Pt") else "") + _slug(titulo(f)) for f in alvo}
+    usados, novo = {}, {}
+    for f in sorted(alvo, key=lambda x: (x[:2], int(re.sub(r"\D", "", x) or 0))):
+        nome = base[f]
+        if list(base.values()).count(nome) > 1 and " · " in caps.get(f, ""):   # "Exercícios suplementares" de cada parte
+            nome = _slug("exercicios " + re.sub(r"^Parte [IVXLC]+\s+", "", caps[f].split(" · ")[0]))
+        while nome in usados or nome in ("index", "bib", "idx", "privacidade", "busca"):
+            nome += "-2"
+        usados[nome] = f
+        novo[f] = nome + ".html"
+    rx = re.compile(r"(?<![\w.-])(" + "|".join(re.escape(f[:-5]) for f in novo) + r")\.html")
+    troca = lambda t: rx.sub(lambda m: novo[m.group(1) + ".html"], t)
+    for f in list(site.glob("*.html")) + list(site.glob("*.json")):
+        t = f.read_text(encoding="utf-8"); t2 = troca(t)
+        if t2 != t: f.write_text(t2, encoding="utf-8")
+    for velho, n in novo.items():
+        (site / velho).rename(site / n)
+    # mapa congelado dos nomes antigos (só da primeira publicação): migração das marcas e redirecionamentos
+    cong = HTML / "renomeadas.json"
+    if not cong.exists():
+        cong.write_text(json.dumps(novo, ensure_ascii=False, indent=1), encoding="utf-8")
+    mapa = {k: v for k, v in json.loads(cong.read_text(encoding="utf-8")).items() if (site / v).exists() and not (site / k).exists()}
+    (site / "renomeadas.json").write_text(json.dumps(mapa, ensure_ascii=False), encoding="utf-8")
+    for velho, n in mapa.items():
+        (site / velho).write_text(
+            '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            f'<meta http-equiv="refresh" content="0; url={n}"><title>Endereço mudou</title>'
+            f'<script>location.replace("{n}" + location.hash)</script></head>'
+            f'<body><p>Esta página mudou de endereço: <a href="{n}">{n}</a>.</p></body></html>', encoding="utf-8")
+    print(f"renomeadas: {len(novo)} páginas")
+
+
 def gerar_capa(site):
     """Reescreve o topo de index.html: cartão de capa, estatísticas, partes, dicas e direitos autorais."""
     import html as _html, json
@@ -487,7 +548,7 @@ def gerar_capa(site):
     cards = []
     for arq, romano, nome, capsp in partes:
         nums = [int(n) for n, _ in capsp if n.isdigit()]
-        faixa = (f"Capítulos {min(nums)}–{max(nums)}" if len(nums) > 1 else f"Capítulo {nums[0]}") if nums else ""
+        faixa = (f"Aulas {min(nums)}–{max(nums)}" if len(nums) > 1 else f"Aula {nums[0]}") if nums else ""
         titulos = " · ".join(dict.fromkeys(t for n, t in capsp if (n or not nums) and t != "Prefácio"))
         if len(titulos) > 110: titulos = titulos[:107].rsplit(" ", 1)[0] + "…"
         cards.append(f'<a class="parte-card" href="{arq}"><span class="parte-num">{esc(romano)}</span><span class="parte-corpo"><span class="parte-tit">{esc(nome)}</span>'
@@ -511,7 +572,7 @@ def gerar_capa(site):
 <p class="capa-sub">{esc(txt(sub).replace("--", "–")) if sub else ""}</p>
 <p class="capa-autor">{esc(author)}</p>
 <p class="capa-versao">Versão de {data}</p>
-<div class="capa-stats"><span><b>{n_cap}</b> capítulos</span><span><b>{n_def}</b> definições</span><span><b>{n_teo}</b> teoremas e proposições</span><span><b>{n_exem}</b> exemplos</span><span><b>{n_exer}</b> exercícios</span></div>
+<div class="capa-stats"><span><b>{n_cap}</b> aulas</span><span><b>{n_def}</b> definições</span><span><b>{n_teo}</b> teoremas e proposições</span><span><b>{n_exem}</b> exemplos</span><span><b>{n_exer}</b> exercícios</span></div>
 <div class="capa-acoes"><a class="btn" href="Chx1.html">Começar a ler</a>{pdf}</div>
 </section>
 <div id="continuar-slot"></div>
@@ -525,7 +586,7 @@ def gerar_capa(site):
 </ul></section>
 <div class="capa-direitos" id="direitos"><h2>Direitos autorais</h2>
 <p>© {ano} {esc(author)}. Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.</p>
-<p>O conteúdo deste trabalho está licenciado sob a <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">Licença Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0)</a>.</p>
+<p>O conteúdo deste trabalho está licenciado sob a <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">Licença Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>: pode ser copiado, adaptado e compartilhado para fins não comerciais, com crédito ao autor e sob a mesma licença. Versões anteriores a dezembro de 2026 foram publicadas sob CC BY-SA 4.0. Usos comerciais: fale com o autor.</p>
 <p>O PDF é baseado no modelo <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a>, de Mathias Legrand (adaptado por Goro Akechi), licenciado sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>; esta versão HTML adapta o mesmo modelo para leitura na web.</p>
 <p>Grifos, notas e progresso ficam no seu navegador; a sincronização com o Google Drive é opcional. Veja a <a href="privacidade.html">política de privacidade</a>.</p>
 <p class="capa-nota">Última atualização: {data}. Versão web gerada automaticamente a partir do LaTeX com <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.</p></div>
@@ -667,6 +728,7 @@ def main():
     gerar_resultados(SITE)
     gerar_indice(SITE)
     gerar_capa(SITE)
+    renomear(SITE)
     shutil.copy(HTML / "privacidade.html", SITE / "privacidade.html")  # página solta, fora do sumário e da busca
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:

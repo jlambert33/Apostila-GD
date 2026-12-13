@@ -110,6 +110,25 @@
     } catch (e) { throw new Error("sem espaço no navegador"); }
     return mud;
   }
+  /* As páginas trocaram Ch3.html etc. por nomes fixos (renomeadas.json). Renomeia as marcas
+     guardadas com os nomes antigos; roda ao abrir e depois de juntar dados de outro aparelho. */
+  function migraNomes() {
+    var m = obj(J(LS.get("gd-renomeadas"), {})), velhos = Object.keys(m).filter(function (k) { return RX_ARQ.test(k) && RX_ARQ.test(m[k]); });
+    if (!velhos.length) return false;
+    function nv(f) { return velhos.indexOf(f) >= 0 ? m[f] : f; }
+    function chave(i) { var p = i.split("#"); return p.length === 2 ? nv(p[0]) + "#" + p[1] : i; }
+    var mudou = false;
+    function grava(k, novoTxt) { if (novoTxt !== LS.get(k)) { LS.set(k, novoTxt); mudou = true; } }
+    ["gd-feitos", "gd-dicas"].forEach(function (k) {
+      var o = obj(J(LS.get(k), {})), r = {}; Object.keys(o).forEach(function (i) { r[chave(i)] = o[i]; }); grava(k, JSON.stringify(r));
+    });
+    var ps = obj(J(LS.get("gd-pos"), {})), rp = {};
+    Object.keys(ps).forEach(function (i) { if (i === "_ultimo") rp[i] = nv(ps[i]); else rp[nv(i)] = ps[i]; }); grava("gd-pos", JSON.stringify(rp));
+    var mc = J(LS.get("gd-marc"), []); if (Array.isArray(mc)) grava("gd-marc", JSON.stringify(mc.map(function (x) { if (x && typeof x.f === "string") x.f = nv(x.f); return x; })));
+    var g = obj(J(LS.get("gd-grifos"), {})), rg = {};
+    Object.keys(g).forEach(function (f) { rg[nv(f)] = (rg[nv(f)] || []).concat(Array.isArray(g[f]) ? g[f] : []); }); grava("gd-grifos", JSON.stringify(rg));
+    return mudou;
+  }
   function apagaLocal() {
     Object.keys(SINC).concat(["gd-sinc-meta", "gd-sinc-conta", "gd-sinc-user", "gd-sinc-ult"]).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   }
@@ -196,7 +215,7 @@
           return pr.then(function () {
             return api("GET", D + "/" + id + "?alt=media", null, null, true).then(function (texto) {
               var doc = J(texto, null);
-              try { mud = mud.concat(junta(doc)); }
+              try { mud = mud.concat(junta(doc)); if (migraNomes()) mud.push("nomes"); }
               catch (e) { if (/espaço/.test(e.message)) throw e; return cria("apostila-gd.estragado-" + Date.now() + ".json", JSON.stringify({ texto: String(texto).slice(0, 2000000) })); }
             });
           });
@@ -314,10 +333,10 @@
         var b = el("div", "busca ajuda", '<div class="busca-topo"><b class="ajuda-tit">Como usar o site</b><button type="button" class="busca-x" aria-label="Fechar">×</button></div>' +
           '<div class="busca-res ajuda-corpo">' +
           '<h3>Barra do topo</h3><ul>' +
-          '<li><span class="aj-b">☰</span> sumário: capítulos e seções; no topo, <b>Início</b> volta à capa.</li>' +
+          '<li><span class="aj-b">☰</span> sumário: aulas e seções; no topo, <b>Início</b> volta à capa.</li>' +
           '<li><span class="aj-b">' + IC.marc + '</span> <b>Índice</b> de definições, teoremas, exemplos e exercícios (com filtros <i>Pendentes</i> e <i>Dúvidas</i>); <b>Meus</b>: marcadores, grifos e notas; <b>Progresso</b> por capítulo.</li>' +
           '<li><span class="aj-b">' + IC.busca + '</span> busca no texto inteiro.</li>' +
-          '<li><span class="aj-b">' + IC.livro + '</span> seu estudo: onde parou, exercícios do capítulo e dúvidas; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque para ver o tempo ou sair.</li>' +
+          '<li><span class="aj-b">' + IC.livro + '</span> seu estudo: onde parou, exercícios da aula e dúvidas; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque para ver o tempo ou sair.</li>' +
           '<li><span class="aj-b">' + IC.eng + '</span> tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas e alinhamento; e esta ajuda.</li>' +
           '<li><span class="aj-b">' + IC.user + '</span> sua conta: entre com Google para sincronizar seus dados entre aparelhos. Depois de entrar, aparece sua foto ou suas iniciais.</li>' +
           '<li><span class="aj-b">' + IC.foco + '</span> no computador, esconde o índice lateral para focar na leitura.</li></ul>' +
@@ -333,7 +352,7 @@
           '<li>Para tê-los em outros aparelhos: ' + IC.user + ' → <b>Entrar com Google</b> (fica numa pasta oculta do seu Drive) ou <b>Exportar</b> e <b>Importar</b> um arquivo.</li>' +
           '<li>O PDF completo pode ser baixado na <a href="index.html">capa</a>.</li></ul>' +
           '<h3>Teclado (computador)</h3><ul class="aj-teclas">' +
-          '<li><kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> buscar</li><li><kbd>←</kbd> <kbd>→</kbd> capítulo anterior e próximo</li><li><kbd>F</kbd> modo foco</li><li><kbd>Esc</kbd> fecha janelas</li></ul>' +
+          '<li><kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> buscar</li><li><kbd>←</kbd> <kbd>→</kbd> aula anterior e próxima</li><li><kbd>F</kbd> modo foco</li><li><kbd>Esc</kbd> fecha janelas</li></ul>' +
           '<p class="aj-priv"><a href="privacidade.html">Política de privacidade</a></p></div>');
         document.body.appendChild(b); document.body.classList.add("sem-rolagem");
         function fechar() { b.remove(); document.body.classList.remove("sem-rolagem"); }
@@ -444,7 +463,7 @@
             var rd = new FileReader();
             rd.onload = function () {
               try {
-                var mud = junta(J(rd.result, null));
+                var mud = junta(J(rd.result, null)); if (migraNomes()) mud.push("nomes");
                 if (window.__sincDepois) window.__sincDepois();
                 if (mud.length) { toast("Dados importados"); setTimeout(function () { location.reload(); }, 900); } else toast("Nada novo no arquivo");
               } catch (e) { toast("Este arquivo não é da apostila"); }
@@ -540,7 +559,7 @@
               '<span class="pi-b"><i style="width:' + Math.round(pAtual * 100) + '%"></i></span>';
             if (atual.ex) {
               var feCap = Object.keys(f).filter(function (k) { return k.indexOf(atual.f + "#") === 0 && typeof f[k] === "number"; }).length;
-              h += '<div class="est-l"><span>Exercícios deste capítulo</span><span>' + Math.min(feCap, atual.ex) + " de " + atual.ex + "</span></div>";
+              h += '<div class="est-l"><span>Exercícios desta aula</span><span>' + Math.min(feCap, atual.ex) + " de " + atual.ex + "</span></div>";
             }
           }
           if (fe) h += '<div class="est-l"><span>Exercícios feitos até agora</span><span>' + fe + "</span></div>";
@@ -950,7 +969,7 @@
 
     /* ===== dicas em camadas =====
        uma camada por vez; a 1ª dica e a resposta pedem confirmação; cada camada só libera
-       ESPERA ms depois da anterior. Estado em gd-dicas: { "Ch1.html#Thm…": { n: abertas, t: hora da última } } */
+       ESPERA ms depois da anterior. Estado em gd-dicas: { "pagina.html#Thm…": { n: abertas, t: hora da última } } */
     var ESPERA = 30000;
     function dicasSalvas() { return obj(J(LS.get("gd-dicas"), {})); }
     document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
@@ -1011,7 +1030,7 @@
       function fechar() { b.remove(); document.body.classList.remove("sem-rolagem"); }
       b.querySelector(".busca-x").onclick = fechar;
       b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
-      var cap = /^(Ch|A)\d/.test(arquivo) ? arquivo : "";
+      var cap = root.getAttribute("data-tipo") === "cap" ? arquivo : "";
       var est = { tipo: filtro || "", q: "", cap: filtro ? false : !!cap };
       function marca(a) { b.querySelectorAll(".abas button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-a") === a); }); }
 
@@ -1019,7 +1038,7 @@
         marca("indice");
         corpo.innerHTML = '<input type="search" class="filtro" placeholder="Filtrar por nome ou texto…" autocomplete="off" spellcheck="false">' +
           '<div class="chips">' + [["", "Todos"]].concat(TIPOS).concat([["pend", "Pendentes"], ["duv", "Dúvidas"]]).map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (est.tipo === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
-          (cap ? '<label class="so-cap"><input type="checkbox" ' + (est.cap ? "checked" : "") + "> só este capítulo</label>" : "") + '<div class="lista"></div>';
+          (cap ? '<label class="so-cap"><input type="checkbox" ' + (est.cap ? "checked" : "") + "> só esta aula</label>" : "") + '<div class="lista"></div>';
         var lista = corpo.querySelector(".lista"), filtro = corpo.querySelector(".filtro"); filtro.value = est.q;
         lista.innerHTML = '<p class="busca-dica">Carregando…</p>';
         carregaRes().then(function (res) {
@@ -1166,6 +1185,14 @@
       if (q0) { inp.value = q0; buscar(); }
     }
 
+    /* ===== migração dos endereços antigos (Ch3.html → nome fixo) ===== */
+    if (LS.get("gd-renomeadas") === null) {
+      fetch("renomeadas.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) {
+        LS.set("gd-renomeadas", JSON.stringify(obj(m)));
+        if (migraNomes()) location.reload();   /* idempotente: na segunda vez não muda nada */
+      }).catch(function () {});
+    }
+
     /* ===== barra de progresso ===== */
     var barra = el("div", "progresso"); document.body.appendChild(barra);
 
@@ -1203,7 +1230,7 @@
         var c = el("a", "continuar", '<span class="continuar-rot">Continuar lendo</span><span class="continuar-tit"></span><span class="continuar-pct"></span>');
         c.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
         c.querySelector(".continuar-tit").textContent = String(ult.t || "");
-        c.querySelector(".continuar-pct").textContent = Math.round(ult.p * 100) + "% do capítulo";
+        c.querySelector(".continuar-pct").textContent = Math.round(ult.p * 100) + "% da aula";
         if (slot) slot.appendChild(c); else alvo.parentNode.insertBefore(c, alvo);
       }
     } else if (!ehCapa && mapa[arquivo] && !location.hash && mapa[arquivo].p > 0.03 && scrollY < 50) {

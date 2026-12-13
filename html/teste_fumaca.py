@@ -48,7 +48,8 @@ def main():
         for nome in paginas:
             pg.goto(base + nome)
             pg.wait_for_timeout(250)
-            if nome != "privacidade.html":
+            redirecionamento = pg.query_selector('meta[http-equiv="refresh"]') is not None
+            if nome != "privacidade.html" and not redirecionamento:
                 if not pg.query_selector(".ferramentas"):
                     falha(f"{nome}: barra de ferramentas não apareceu (app.js falhou?)")
                 quebradas = pg.evaluate("[...document.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth === 0 && !i.src.startsWith('https:')).map(i => i.src)")
@@ -58,7 +59,7 @@ def main():
         try:
             pg.set_default_timeout(5000)
             # funções principais numa página de capítulo
-            pg.goto(base + "Ch1.html")
+            pg.goto(base + "o-que-e-uma-curva.html")
             pg.wait_for_timeout(400)
             pg.click('.fbtn[aria-label="Buscar no texto"]')
             pg.keyboard.type("curvatura")
@@ -66,13 +67,13 @@ def main():
             if not pg.query_selector(".busca-item"):
                 falha("busca não retornou resultados para 'curvatura'")
             pg.keyboard.press("Escape")
-            pg.goto(base + "Ch1.html")
+            pg.goto(base + "o-que-e-uma-curva.html")
             pg.wait_for_timeout(300)
             pg.click('.fbtn[aria-label^="Índice"]')
             pg.wait_for_timeout(600)
             if not pg.query_selector(".lista-item"):
                 falha("painel de índice vazio")
-            pg.goto(base + "Ch1.html")
+            pg.goto(base + "o-que-e-uma-curva.html")
             pg.wait_for_timeout(300)
             for rot in ("Configurações de leitura", "Modo estudo"):
                 pg.click(f'.fbtn[aria-label="{rot}"]')
