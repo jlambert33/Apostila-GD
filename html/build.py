@@ -184,34 +184,27 @@ def front_matter():
     return title, sub, author, preface
 
 
-SCRIPT_SUMARIO = (
-    "<script>(function () {"
-    "var wide = matchMedia('(min-width: 64rem)').matches;"
-    "document.querySelectorAll('details.sumario').forEach(function (d) {"
-    "if (wide) d.open = true;"
-    # no celular, tocar num link da própria página fecha o menu; Esc também fecha
-    "d.addEventListener('click', function (e) { if (!wide && e.target.closest('a[href^=\"#\"]')) d.open = false; });"
-    "document.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.open = false; });"
-    "var cur = d.querySelector('span.ltx_ref_self'); if (cur && wide) cur.scrollIntoView({block: 'center'});"
-    "});})();</script>"
-)
+HEAD_TEMA = ('<script>try{var t=localStorage.getItem("gd-tema");'
+             'if(t)document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>'
+             '<script src="app.js" defer></script>')
 
 
 def pos_processar(site):
-    """Língua pt-BR e sumário recolhível (aberto só em telas largas)."""
+    """Língua pt-BR, sumário recolhível, primes em MathML e o script do site (app.js)."""
     for f in sorted(site.glob("*.html")):
         h = f.read_text(encoding="utf-8")
-        if 'class="sumario"' in h:
-            continue  # já processada
         h = h.replace('<html lang="en">', '<html lang="pt-BR">', 1)
         h = re.sub(r' title="In [^"]*"', "", h)  # dicas em inglês dos links ("In …")
-        h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)', r'<details class="sumario"><summary>Sumário</summary>\1</details>',
-                   h, count=1, flags=re.S)
+        if 'class="sumario"' not in h:
+            h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
+                       r'<details class="sumario"><summary>Sumário</summary>\1</details>', h, count=1, flags=re.S)
         # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;
         # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
-        h = re.sub("<msup>(<mi[^>]*>[^<]*</mi>)<mo>\u2032</mo></msup>",
-                   lambda m: '<mrow>' + m.group(1) + '<mo lspace="0" rspace="0">\u2032</mo></mrow>', h)
-        h = h.replace("</body>", SCRIPT_SUMARIO + "</body>", 1)
+        h = re.sub("<msup>(<mi[^>]*>[^<]*</mi>)<mo>(\u2032+)</mo></msup>",
+                   lambda m: '<mrow>' + m.group(1) + '<mo lspace="0" rspace="0">' + m.group(2) + '</mo></mrow>', h)
+        h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
+        if 'src="app.js"' not in h:
+            h = h.replace("</head>", HEAD_TEMA + "</head>", 1)
         f.write_text(h, encoding="utf-8")
 
 
@@ -337,6 +330,7 @@ def main():
         shutil.copytree(WEB / d, SITE / d, dirs_exist_ok=True)
     shutil.copy(WEB / "style.css", SITE / "style.css")
     shutil.copytree(HTML / "fonts", SITE / "fonts", dirs_exist_ok=True)
+    shutil.copy(HTML / "app.js", SITE / "app.js")
     pos_processar(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:
