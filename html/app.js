@@ -564,9 +564,9 @@
         if (s2) {
           sessHtml = '<div class="est-sec">Sessão de estudo ligada.</div><button type="button" class="est-sair">Sair do modo estudo</button>';
         } else {
-          sessHtml = '<div class="est-sec">Sessão de estudo: tela cheia, tela acesa e a barra some ao rolar.</div>' +
+          sessHtml = '<div class="est-sec">Tela cheia, tela acesa e barra escondida ao rolar.</div>' +
             '<div class="estudo-ops"><button type="button" data-m="0">Começar sessão</button></div>' +
-            '<p class="estudo-nota">Para silenciar as notificações, ative o <b>Não perturbe</b> do celular. O site não consegue fazer isso sozinho.</p>';
+            '<p class="estudo-nota">Dica: ligue o <b>Não perturbe</b> do celular.</p>';
         }
         p.innerHTML = '<b>Seu estudo</b><div class="est-resumo"></div><hr>' + sessHtml;
         var sair = p.querySelector(".est-sair"); if (sair) sair.onclick = function () { saiEstudo(); p.hidden = true; };
@@ -1026,7 +1026,12 @@
     /* sessão continua ao mudar de capítulo; a tela cheia volta no primeiro toque (o navegador exige um gesto) */
     if (lerSess()) {
       iniciaEstudo();
-      if (sess) document.addEventListener("pointerdown", function voltaTC() { document.removeEventListener("pointerdown", voltaTC); if (sess) telaCheia(); });
+      if (sess) {
+        var EVS = ["click", "pointerup", "keydown"];
+        var voltaTC = function () { if (!sess) return; telaCheia(); if (document.fullscreenElement) EVS.forEach(function (ev) { document.removeEventListener(ev, voltaTC, true); }); };
+        EVS.forEach(function (ev) { document.addEventListener(ev, voltaTC, true); });
+        document.addEventListener("fullscreenchange", function () { if (document.fullscreenElement) EVS.forEach(function (ev) { document.removeEventListener(ev, voltaTC, true); }); });
+      }
     }
 
     /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
