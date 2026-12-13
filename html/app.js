@@ -249,7 +249,7 @@
   }
   var SVG = 'width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
-  var STAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z"/></svg>';
+  var MARC = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
   function marcs() { var l = J(LS.get("gd-marc"), []); return Array.isArray(l) ? l.filter(function (m) { return m && typeof m === "object"; }) : []; }
   function temMarc(f, id) { return marcs().some(function (m) { return m.f === f && m.id === id; }); }
   function alternaMarc(f, id, t, c) {
@@ -342,7 +342,7 @@
           '<li><span class="aj-b">' + IC.foco + '</span> no computador, esconde o índice lateral para focar na leitura.</li></ul>' +
           '<h3>No texto</h3><ul>' +
           '<li><b>Toque numa referência</b> como “Teorema 3.2” ou “(2.1)”: o enunciado abre numa caixa, sem sair do lugar.</li>' +
-          '<li>Ao lado de cada título: <b>★</b> marca para voltar depois; <b>🔗</b> copia o link.</li>' +
+          '<li>Toque no <b>título</b> de um teorema ou seção para copiar o link até ele; o <b>marcador</b> ao lado guarda o lugar para voltar depois.</li>' +
           '<li><b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores ou escrever uma <b>Nota</b>.</li></ul>' +
           '<h3>Exercícios</h3><ul>' +
           '<li>Marque <b>Feito</b> ou <b>Dúvida</b>. As dúvidas aparecem juntas no ' + IC.marc + ' e no ' + IC.livro + ', para levar à monitoria.</li>' +
@@ -600,41 +600,43 @@
       }
     });
 
-    /* ===== copiar link de teoremas e seções ===== */
+    /* ===== título do ambiente/seção é o próprio link; marcador ao lado ===== */
+    function copiaLink(id) {
+      var url = location.href.split("#")[0] + "#" + id;
+      function ok() { toast("Link copiado"); }
+      try { history.replaceState(history.state, "", "#" + id); } catch (x) {}
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(ok, function () { prompt("Copie o link:", url); });
+      else { var t = el("textarea"); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) { prompt("Copie o link:", url); } t.remove(); }
+    }
     document.querySelectorAll(".ltx_page_content .ltx_theorem[id]:not(.ltx_theorem_dicaT):not(.ltx_theorem_respostaT), .ltx_page_content section[id] > h2, .ltx_page_content section[id] > h3").forEach(function (alvo) {
-      var cont = alvo.matches(".ltx_theorem") ? alvo : alvo.parentNode;
+      var teo = alvo.matches(".ltx_theorem"), cont = teo ? alvo : alvo.parentNode;
       var id = cont.id; if (!id) return;
-      var b = el("button", "link-btn", '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.2-1.2"/></svg>');
-      b.type = "button"; b.title = "Copiar link"; b.setAttribute("aria-label", "Copiar link");
-      b.addEventListener("click", function (e) {
-        e.preventDefault(); e.stopPropagation();
-        var url = location.href.split("#")[0] + "#" + id;
-        function ok() { toast("Link copiado"); }
-        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(ok, function () { prompt("Copie o link:", url); });
-        else { var t = el("textarea"); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) { prompt("Copie o link:", url); } t.remove(); }
-      });
-      var rotuloM = (alvo.matches(".ltx_theorem") ? (alvo.querySelector(".ltx_title_theorem") || alvo) : alvo).textContent.replace(/\s+/g, " ").replace(/\.\s*$/, "").trim();
-      var star = el("button", "link-btn mk-btn" + (temMarc(arquivo, id) ? " on" : ""), STAR);
-      star.type = "button"; star.title = "Marcar para voltar depois"; star.setAttribute("aria-label", "Marcador");
-      star.addEventListener("click", function (e) {
+      var alvoB = teo ? (alvo.querySelector(".ltx_title_theorem") || alvo) : alvo;
+      /* o link envolve o rótulo ("Definição 3.1", "3.2 Curvatura…"); se o título já tem link dentro, só o número */
+      var lk = el("a", "tit-link"); lk.href = "#" + id; lk.title = "Copiar link para cá";
+      lk.addEventListener("click", function (e) { e.preventDefault(); copiaLink(id); });
+      var tag = alvoB.querySelector(".ltx_tag");
+      if (!teo && !alvoB.querySelector("a")) { while (alvoB.firstChild) lk.appendChild(alvoB.firstChild); alvoB.appendChild(lk); }
+      else if (tag && !tag.querySelector("a")) { tag.parentNode.insertBefore(lk, tag); lk.appendChild(tag); }
+      var rotuloM = alvoB.textContent.replace(/\s+/g, " ").replace(/\.\s*$/, "").trim();
+      var mk = el("button", "link-btn mk-btn" + (temMarc(arquivo, id) ? " on" : ""), MARC);
+      mk.type = "button"; mk.title = "Marcar para voltar depois"; mk.setAttribute("aria-label", "Marcador");
+      mk.addEventListener("click", function (e) {
         e.preventDefault(); e.stopPropagation();
         var novo = alternaMarc(arquivo, id, rotuloM, titulo);
-        star.classList.toggle("on", novo); toast(novo ? "Marcador adicionado" : "Marcador removido");
+        mk.classList.toggle("on", novo); toast(novo ? "Marcador adicionado" : "Marcador removido");
       });
-      var alvoB = alvo.matches(".ltx_theorem") ? (alvo.querySelector(".ltx_title_theorem") || alvo) : alvo;
-      if (alvo.matches(".ltx_theorem")) { alvoB.appendChild(b); alvoB.appendChild(star); }
-      else {
-        /* 🔗 e ★ presos à última palavra do título: nunca descem sozinhos para a linha de baixo */
-        var gr = el("span", "tit-acoes"), tw = document.createTreeWalker(alvoB, NodeFilter.SHOW_TEXT), ult = null, nd;
-        while ((nd = tw.nextNode())) if (nd.nodeValue.trim()) ult = nd;
-        if (ult && ult.parentNode === alvoB || (ult && !ult.parentNode.closest("math"))) {
-          var txt0 = ult.nodeValue.replace(/\s+$/, ""), i0 = txt0.search(/\S+$/);
-          ult.nodeValue = txt0.slice(0, i0);
-          gr.appendChild(document.createTextNode(txt0.slice(i0)));
-          ult.parentNode.insertBefore(gr, ult.nextSibling);
-        } else alvoB.appendChild(gr);
-        gr.appendChild(b); gr.appendChild(star);
-      }
+      if (teo) { alvoB.appendChild(mk); return; }
+      /* marcador preso à última palavra do título: nunca desce sozinho para a linha de baixo */
+      var gr = el("span", "tit-acoes"), tw = document.createTreeWalker(alvoB, NodeFilter.SHOW_TEXT), ult = null, nd;
+      while ((nd = tw.nextNode())) if (nd.nodeValue.trim()) ult = nd;
+      if (ult && !ult.parentNode.closest("math")) {
+        var txt0 = ult.nodeValue.replace(/\s+$/, ""), i0 = txt0.search(/\S+$/);
+        ult.nodeValue = txt0.slice(0, i0);
+        gr.appendChild(document.createTextNode(txt0.slice(i0)));
+        ult.parentNode.insertBefore(gr, ult.nextSibling);
+        gr.appendChild(mk);
+      } else alvoB.appendChild(mk);
     });
 
     /* ===== prévia de referências (teoremas, equações, bibliografia) ===== */
@@ -1086,8 +1088,8 @@
         var gr = grifos(), lst = [];
         Object.keys(gr).forEach(function (f) { if (RX_ARQ.test(f) && Array.isArray(gr[f])) gr[f].forEach(function (g) { if (g && RX_ID.test(g.id) && typeof g.t === "string") lst.push([f, g]); }); });
         lst.sort(function (x, y) { return y[1].ts - x[1].ts; });
-        corpo.innerHTML = '<h4 class="sec-t">Marcadores</h4><button type="button" class="marcar-aqui">' + STAR + ' Marcar onde estou</button>' +
-          (a.length ? "" : '<p class="busca-dica">Nenhum marcador. Toque na ★ ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.</p>') +
+        corpo.innerHTML = '<h4 class="sec-t">Marcadores</h4><button type="button" class="marcar-aqui">' + MARC + ' Marcar onde estou</button>' +
+          (a.length ? "" : '<p class="busca-dica">Nenhum marcador. Toque no marcador ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.</p>') +
           a.map(function (m, i) {
             return '<div class="marc-item"><a href="' + esc(m.f + (m.id ? "#" + m.id : "")) + '"><span class="busca-ctx">' + esc(m.c || "") + '</span><span class="busca-tit">' + esc(m.t) + '</span></a><button type="button" data-i="' + i + '" aria-label="Remover">×</button></div>';
           }).join("") +

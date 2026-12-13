@@ -186,7 +186,10 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 /* copiar link */
 .link-btn { display: inline-flex; vertical-align: middle; margin-left: .45em; padding: .15em; border: 0; background: none; color: var(--muted); opacity: .45; cursor: pointer; border-radius: 6px; }
 .link-btn:hover, .link-btn:focus-visible { opacity: 1; color: var(--acc); }
-.mk-btn.on { opacity: 1; color: #d99a00; }
+.mk-btn.on { opacity: 1; color: var(--acc); }
+.mk-btn.on svg { fill: currentColor; }
+.tit-link { color: inherit !important; text-decoration: none !important; cursor: pointer; }
+@media (hover: hover) { .tit-link:hover { text-decoration: underline dotted !important; text-underline-offset: .2em; } }
 @media (hover: hover) { .ltx_theorem .link-btn:not(.on), h2 .link-btn:not(.on), h3 .link-btn:not(.on) { opacity: 0; } .ltx_theorem:hover .link-btn, h2:hover .link-btn, h3:hover .link-btn { opacity: .7; } .link-btn:hover { opacity: 1 !important; } }
 .toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 1rem); z-index: 130; padding: .55rem 1rem; border-radius: 999px; background: var(--cor); color: var(--bg);
   font: .9rem system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
@@ -546,11 +549,8 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
 html, body { overflow-x: clip; }
 /* sem recuo de parágrafo logo depois do rótulo "Definição 2.1." (o texto continua na mesma linha) */
 .ltx_theorem .ltx_runin + .ltx_para > .ltx_p:first-child { text-indent: 0 !important; }
-/* computador: 🔗 e ★ dos teoremas no canto da caixa (aparecem ao passar o mouse), sem abrir espaço no texto */
-@media (hover: hover) and (min-width: 40rem) {
-  .ltx_page_content .ltx_theorem { position: relative; padding-right: 3.6rem; }
-  .ltx_theorem > .ltx_title_theorem > .link-btn { position: absolute; top: .55rem; right: 1.85rem; margin: 0; }
-  .ltx_theorem > .ltx_title_theorem > .link-btn.mk-btn { right: .45rem; }
-}
+/* marcador dos teoremas no canto da caixa, sem abrir espaço no texto */
+.ltx_page_content .ltx_theorem { position: relative; padding-right: 2.4rem; }
+.ltx_theorem > .ltx_title_theorem > .mk-btn { position: absolute; top: .45rem; right: .35rem; margin: 0; }
 @media (min-width: 64rem) { .ltx_page_navbar > a, .ltx_page_navbar > details.sumario { align-self: stretch; flex: none; } }   /* o título não estica quando o sumário é curto (capa) */
 .tit-acoes { white-space: nowrap; }
