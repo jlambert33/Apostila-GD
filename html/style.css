@@ -460,3 +460,11 @@ html mark.grifo.g-verde, html math.grifo-m.g-verde { background: rgba(86,180,233
 html mark.grifo.g-rosa, html math.grifo-m.g-rosa { background: rgba(204,121,167,.32);
   text-decoration: underline 2px dotted #CC79A7; text-underline-offset: 3px; }
 html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32); }
+.est-pop hr { border: 0; border-top: 1px solid var(--linha); margin: .8rem 0; }
+.est-l { display: flex; justify-content: space-between; gap: .8rem; margin: .45rem 0 .25rem; font-size: .85rem; }
+.est-l > span:first-child { color: var(--nav-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.est-l > span:last-child { font-weight: 700; color: var(--cor); font-variant-numeric: tabular-nums; }
+.est-pop .pi-b { display: block; height: 5px; }
+.est-links { display: flex; gap: .5rem; margin-top: .7rem; }
+.est-links button { flex: 1; border: 0; border-radius: 10px; padding: .55rem .4rem; background: var(--fundo); color: var(--cor); font: 600 .82rem system-ui, sans-serif; cursor: pointer; }
+.est-sec { font-size: .85rem; color: var(--nav-t2); margin-bottom: .6rem; }

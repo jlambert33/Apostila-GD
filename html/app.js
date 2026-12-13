@@ -109,17 +109,20 @@
       });
 
       /* ---- modo estudo ---- */
+      var capsProm = null;
+      function caps() { if (!capsProm) capsProm = fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }); return capsProm; }
       popup(bEst, "est-pop", function montaEst(p) {
-        var s2 = lerSess();
+        var s2 = lerSess(), sessHtml;
         if (s2) {
           var txt = s2.fim ? (s2.fim > Date.now() ? "Faltam " + Math.ceil((s2.fim - Date.now()) / 60000) + " min." : "Sessão concluída.") : "Estudando há " + Math.floor((Date.now() - s2.ini) / 60000) + " min.";
-          p.innerHTML = '<b>Modo estudo ligado</b><p>' + txt + '</p><button type="button" class="est-sair">Sair do modo estudo</button>';
-          p.querySelector(".est-sair").onclick = function () { saiEstudo(); p.hidden = true; };
-          return;
+          sessHtml = '<div class="est-sec">Sessão de estudo ligada · ' + txt + '</div><button type="button" class="est-sair">Sair do modo estudo</button>';
+        } else {
+          sessHtml = '<div class="est-sec">Sessão de estudo: tela cheia, tela acesa e a barra some ao rolar.</div>' +
+            '<div class="estudo-ops"><button type="button" data-m="25">25 min</button><button type="button" data-m="50">50 min</button><button type="button" data-m="0">Sem tempo</button></div>' +
+            '<p class="estudo-nota">Para silenciar as notificações, ative o <b>Não perturbe</b> do celular. O site não consegue fazer isso sozinho.</p>';
         }
-        p.innerHTML = '<b>Modo estudo</b><p>Tela cheia, tela sempre acesa e a barra do topo some ao rolar.</p>' +
-          '<div class="estudo-ops"><button type="button" data-m="25">25 min</button><button type="button" data-m="50">50 min</button><button type="button" data-m="0">Sem tempo</button></div>' +
-          '<p class="estudo-nota">Para silenciar as notificações, ative o <b>Não perturbe</b> do celular. O site não consegue fazer isso sozinho.</p>';
+        p.innerHTML = '<b>Seu estudo</b><div class="est-resumo"></div><hr>' + sessHtml;
+        var sair = p.querySelector(".est-sair"); if (sair) sair.onclick = function () { saiEstudo(); p.hidden = true; };
         p.querySelectorAll("[data-m]").forEach(function (x) {
           x.onclick = function () {
             var m = parseInt(x.getAttribute("data-m"), 10);
@@ -127,6 +130,27 @@
             p.hidden = true; telaCheia(); iniciaEstudo(true);
           };
         });
+        caps().then(function (cs) {
+          var f = feitos(), tot = 0, fe = 0, du = 0, lidos = 0, nCap = 0;
+          cs.forEach(function (c) { tot += c.ex; });
+          Object.keys(f).forEach(function (k) { if (typeof f[k] === "number") fe++; else if (f[k] === "d") du++; });
+          cs.forEach(function (c) { if (/^Ch\d/.test(c.f)) { nCap++; if (mapa[c.f] && mapa[c.f].p >= 0.95) lidos++; } });
+          /* capítulo atual (ou o último lido, fora dos capítulos) */
+          var atual = cs.filter(function (c) { return c.f === arquivo; })[0] || cs.filter(function (c) { return c.f === mapa._ultimo; })[0];
+          var pAtual = atual ? (atual.f === arquivo ? pct() : (mapa[atual.f] || {}).p || 0) : 0;
+          var h = "";
+          if (atual) h += '<div class="est-l"><span>' + (atual.f === arquivo ? "" : "Último: ") + esc(atual.t) + '</span><span>' + Math.round(pAtual * 100) + '%</span></div>' +
+            '<span class="pi-b"><i style="width:' + Math.round(pAtual * 100) + '%"></i></span>';
+          h += '<div class="est-l"><span>Capítulos lidos</span><span>' + lidos + " de " + nCap + "</span></div>" +
+            '<div class="est-l"><span>Exercícios feitos</span><span>' + fe + " de " + tot + "</span></div>" +
+            '<span class="pi-b"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span>' +
+            (du ? '<div class="est-l"><span>Com dúvida</span><span class="prog-duv">' + du + "</span></div>" : "") +
+            '<div class="est-links">' + (du ? '<button type="button" data-ir="duv">Ver dúvidas</button>' : "") + '<button type="button" data-ir="prog">Ver progresso</button></div>';
+          var r = p.querySelector(".est-resumo"); if (!r) return; r.innerHTML = h;
+          r.querySelectorAll("[data-ir]").forEach(function (x) {
+            x.onclick = function () { p.hidden = true; if (x.getAttribute("data-ir") === "duv") abrirPainel("indice", "duv"); else abrirPainel("prog"); };
+          });
+        }, function () { var r = p.querySelector(".est-resumo"); if (r) r.remove(); });
       });
 
       bBusca.addEventListener("click", function () { abrirBusca(); });
@@ -560,7 +584,7 @@
     });
 
     /* ===== painel: índice de resultados + marcadores ===== */
-    function abrirPainel(aba) {
+    function abrirPainel(aba, filtro) {
       var ant = document.querySelector(".painel"); if (ant) ant.remove();
       var b = el("div", "busca painel",
         '<div class="busca-topo"><div class="abas"><button type="button" data-a="indice">Índice</button><button type="button" data-a="marc">Meus</button><button type="button" data-a="prog">Progresso</button></div><button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
@@ -570,7 +594,7 @@
       b.querySelector(".busca-x").onclick = fechar;
       b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
       var cap = /^(Ch|A)\d/.test(arquivo) ? arquivo : "";
-      var est = { tipo: "", q: "", cap: !!cap };
+      var est = { tipo: filtro || "", q: "", cap: filtro ? false : !!cap };
       function marca(a) { b.querySelectorAll(".abas button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-a") === a); }); }
 
       function telaIndice() {
