@@ -515,6 +515,23 @@ def renomear(site):
     print(f"renomeadas: {len(novo)} páginas")
 
 
+def gerar_privacidade(site):
+    """privacidade.html no mesmo molde das outras páginas (barra, tema, sumário, rodapé),
+    a partir do texto em html/privacidade.html. Fica fora da busca e dos índices."""
+    base = (site / "bib.html").read_text(encoding="utf-8")
+    fonte = (HTML / "privacidade.html").read_text(encoding="utf-8")
+    corpo = re.search(r"<body>(.*)</body>", fonte, re.S).group(1)
+    corpo = re.sub(r'<p><a href="index.html">[^<]*</a></p>\s*', "", corpo, count=1)        # o "voltar" vira a barra do site
+    corpo = re.sub(r"<h1>(.*?)</h1>", r'<h1 class="ltx_title ltx_title_document">\1</h1>', corpo, count=1)
+    corpo = corpo.replace('class="sub"', 'class="priv-sub"')
+    h = re.sub(r"<title>.*?</title>", "<title>Política de privacidade ‣ Notas de aula de Geometria Diferencial</title>", base, count=1, flags=re.S)
+    h = re.sub(r'(<div class="ltx_page_content">).*(</div>\s*<footer)', lambda m: m.group(1) + '<article class="ltx_document privacidade">' + corpo + "</article>" + m.group(2), h, count=1, flags=re.S)
+    h = re.sub(r'(<footer class="ltx_page_footer">)\s*<div class="ltx_align_center">.*?</div>', r"\1", h, count=1, flags=re.S)   # sem anterior/próximo
+    h = h.replace('<li class="ltx_tocentry ltx_tocentry_bibliography ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">Referências Bibliográficas</span></span></li>',
+                  '<li class="ltx_tocentry ltx_tocentry_bibliography"><a href="bib.html" class="ltx_ref"><span class="ltx_text ltx_ref_title">Referências Bibliográficas</span></a></li>')
+    (site / "privacidade.html").write_text(h, encoding="utf-8")
+
+
 def gerar_capa(site):
     """Reescreve o topo de index.html: cartão de capa, estatísticas, partes, dicas e direitos autorais."""
     import html as _html, json
@@ -729,7 +746,7 @@ def main():
     gerar_indice(SITE)
     gerar_capa(SITE)
     renomear(SITE)
-    shutil.copy(HTML / "privacidade.html", SITE / "privacidade.html")  # página solta, fora do sumário e da busca
+    gerar_privacidade(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:
         print(line)

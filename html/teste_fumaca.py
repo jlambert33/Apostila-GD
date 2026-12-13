@@ -49,7 +49,7 @@ def main():
             pg.goto(base + nome)
             pg.wait_for_timeout(250)
             redirecionamento = pg.query_selector('meta[http-equiv="refresh"]') is not None
-            if nome != "privacidade.html" and not redirecionamento:
+            if not redirecionamento:
                 if not pg.query_selector(".ferramentas"):
                     falha(f"{nome}: barra de ferramentas não apareceu (app.js falhou?)")
                 quebradas = pg.evaluate("[...document.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth === 0 && !i.src.startsWith('https:')).map(i => i.src)")
