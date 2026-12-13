@@ -42,12 +42,10 @@
       bNav.type = "button"; bNav.setAttribute("aria-label", "Índice de resultados e marcadores");
       var bBusca = el("button", "fbtn", '<svg ' + SVG + '><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>');
       bBusca.type = "button"; bBusca.setAttribute("aria-label", "Buscar no texto");
-      var bAa = el("button", "fbtn fbtn-aa", '<span>A<small>a</small></span>');
-      bAa.type = "button"; bAa.setAttribute("aria-label", "Tamanho da letra");
-      var bTema = el("button", "fbtn",
-        '<svg class="ico-lua" ' + SVG + '><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
-        '<svg class="ico-sol" ' + SVG + '><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>');
-      bTema.type = "button"; bTema.setAttribute("aria-label", "Alternar modo claro e escuro");
+      var bEst = el("button", "fbtn", '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>');
+      bEst.type = "button"; bEst.setAttribute("aria-label", "Modo estudo");
+      var bCfg = el("button", "fbtn", '<svg ' + SVG + '><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>');
+      bCfg.type = "button"; bCfg.setAttribute("aria-label", "Configurações de leitura");
       var bFoco = el("button", "fbtn foco-btn", '<svg ' + SVG + '><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>');
       bFoco.type = "button";
       function pintaFoco() {
@@ -58,34 +56,78 @@
       if (LS.get("gd-foco") === "1") root.classList.add("foco");
       bFoco.addEventListener("click", alternaFoco); pintaFoco();
       window.__alternaFoco = alternaFoco;
-      fer.appendChild(bFoco); fer.appendChild(bNav); fer.appendChild(bBusca); fer.appendChild(bAa); fer.appendChild(bTema);
-
-      var pop = el("div", "aa-pop", '<button type="button" data-d="-1" aria-label="Diminuir">A−</button><span class="aa-v"></span><button type="button" data-d="1" aria-label="Aumentar">A+</button>');
-      var bEst = el("button", "aa-estudo", "Modo estudo"); bEst.type = "button"; pop.appendChild(bEst);
-      bEst.addEventListener("click", function (e) { e.stopPropagation(); pop.hidden = true; escolheEstudo(); });
-      pop.hidden = true; fer.appendChild(pop);
+      [bFoco, bNav, bBusca, bEst, bCfg].forEach(function (x) { fer.appendChild(x); });
       nav.appendChild(fer);
 
-      bTema.addEventListener("click", function () {
-        var novo = root.getAttribute("data-tema") === "escuro" ? "claro" : "escuro";
-        root.setAttribute("data-tema", novo); LS.set("gd-tema", novo);
+      /* ---- popups da barra (um aberto por vez) ---- */
+      var pops = [];
+      function popup(botao, cls, monta) {
+        var p = el("div", "pop " + cls); p.hidden = true; fer.appendChild(p); pops.push(p);
+        botao.addEventListener("click", function (e) {
+          e.stopPropagation(); var abrir = p.hidden;
+          pops.forEach(function (q) { q.hidden = true; });
+          if (abrir) {
+            monta(p);
+            /* na barra lateral (computador) o popup sairia cortado: fica fixo sobre a página */
+            if (matchMedia("(min-width: 64rem)").matches && !root.classList.contains("foco")) {
+              var r = fer.getBoundingClientRect();
+              p.style.position = "fixed"; p.style.left = r.left + "px"; p.style.top = (r.bottom + 8) + "px"; p.style.right = "auto";
+            } else { p.style.position = p.style.left = p.style.top = p.style.right = ""; }
+            p.hidden = false;
+          }
+        });
+        p.addEventListener("click", function (e) { e.stopPropagation(); });
+        return p;
+      }
+      document.addEventListener("click", function () { pops.forEach(function (q) { q.hidden = true; }); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") pops.forEach(function (q) { q.hidden = true; }); });
+
+      /* ---- configurações de leitura: cada uma vira um atributo data-* no <html> ---- */
+      var CFG = [["tema", "Tema", [["claro", "Claro"], ["sepia", "Sépia"], ["escuro", "Escuro"]]],
+                 ["fonte", "Fonte do texto", [["serif", "Original"], ["sans", "Sem serifa"]]],
+                 ["lh", "Entrelinhas", [["normal", "Normal"], ["amplo", "Amplo"]]],
+                 ["alin", "Alinhamento", [["esq", "À esquerda"], ["just", "Justificado"]]]];
+      function cfg(k) { return LS.get("gd-" + k) || CFG.filter(function (c) { return c[0] === k; })[0][2][0][0]; }
+      function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); }
+      function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
+      function setFs(v) { v = Math.max(0.82, Math.min(1.5, Math.round(v * 100) / 100)); root.style.setProperty("--fs", v); LS.set("gd-fs", v); }
+      popup(bCfg, "cfg-pop", function montaCfg(p) {
+        p.innerHTML = '<div class="cfg-l"><span>Tamanho da letra</span><div class="seg"><button type="button" data-d="-1" aria-label="Diminuir">A−</button>' +
+          '<button type="button" class="aa-v" data-d="0" title="Voltar a 100%">' + Math.round(fs() * 100) + '%</button><button type="button" data-d="1" aria-label="Aumentar">A+</button></div></div>' +
+          CFG.map(function (c) {
+            return '<div class="cfg-l"><span>' + c[1] + '</span><div class="seg">' + c[2].map(function (o) {
+              return '<button type="button" data-k="' + c[0] + '" data-v="' + o[0] + '" class="' + (cfg(c[0]) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
+          }).join("") + '<button type="button" class="cfg-reset">Restaurar padrão</button>';
+        p.onclick = function (e) {
+          e.stopPropagation();
+          var b = e.target.closest("button"); if (!b) return;
+          if (b.hasAttribute("data-d")) { var d = parseInt(b.getAttribute("data-d"), 10); setFs(d ? fs() + 0.06 * d : 1); }
+          else if (b.hasAttribute("data-k")) setCfg(b.getAttribute("data-k"), b.getAttribute("data-v"));
+          else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], c[2][0][0]); }); }
+          montaCfg(p);
+        };
       });
 
-      /* tamanho da letra: gd-fs = fator (1 = padrão), passos de 6% */
-      function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
-      function setFs(v) {
-        v = Math.max(0.82, Math.min(1.5, Math.round(v * 100) / 100));
-        root.style.setProperty("--fs", v); LS.set("gd-fs", v);
-        pop.querySelector(".aa-v").textContent = Math.round(v * 100) + "%";
-      }
-      pop.querySelector(".aa-v").textContent = Math.round(fs() * 100) + "%";
-      pop.addEventListener("click", function (e) {
-        var b = e.target.closest("button[data-d]"); if (b) setFs(fs() + 0.06 * parseInt(b.getAttribute("data-d"), 10));
-        if (e.target.classList.contains("aa-v")) setFs(1);
-        if (e.target.classList.contains("aa-estudo")) return;
+      /* ---- modo estudo ---- */
+      popup(bEst, "est-pop", function montaEst(p) {
+        var s2 = lerSess();
+        if (s2) {
+          var txt = s2.fim ? (s2.fim > Date.now() ? "Faltam " + Math.ceil((s2.fim - Date.now()) / 60000) + " min." : "Sessão concluída.") : "Estudando há " + Math.floor((Date.now() - s2.ini) / 60000) + " min.";
+          p.innerHTML = '<b>Modo estudo ligado</b><p>' + txt + '</p><button type="button" class="est-sair">Sair do modo estudo</button>';
+          p.querySelector(".est-sair").onclick = function () { saiEstudo(); p.hidden = true; };
+          return;
+        }
+        p.innerHTML = '<b>Modo estudo</b><p>Tela cheia, tela sempre acesa e a barra do topo some ao rolar.</p>' +
+          '<div class="estudo-ops"><button type="button" data-m="25">25 min</button><button type="button" data-m="50">50 min</button><button type="button" data-m="0">Sem tempo</button></div>' +
+          '<p class="estudo-nota">Para silenciar as notificações, ative o <b>Não perturbe</b> do celular. O site não consegue fazer isso sozinho.</p>';
+        p.querySelectorAll("[data-m]").forEach(function (x) {
+          x.onclick = function () {
+            var m = parseInt(x.getAttribute("data-m"), 10);
+            LS.set("gd-estudo", JSON.stringify({ ini: Date.now(), fim: m ? Date.now() + m * 60000 : 0, min: m }));
+            p.hidden = true; telaCheia(); iniciaEstudo(true);
+          };
+        });
       });
-      bAa.addEventListener("click", function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; });
-      document.addEventListener("click", function (e) { if (!pop.hidden && !pop.contains(e.target)) pop.hidden = true; });
 
       bBusca.addEventListener("click", function () { abrirBusca(); });
       bNav.addEventListener("click", function () { abrirPainel("indice"); });
@@ -408,25 +450,6 @@
     function lerSess() { try { return JSON.parse(LS.get("gd-estudo") || "null"); } catch (e) { return null; } }
     function telaCheia() { var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
     function pedeWL() { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request("screen").then(function (x) { wl = x; x.addEventListener("release", function () { wl = null; }); }, function () {}); } catch (e) {} }
-    function escolheEstudo() {
-      if (document.querySelector(".estudo-caixa")) return;
-      var fundo = el("div", "estudo-fundo"), cx = el("div", "estudo-caixa",
-        '<h3>Modo estudo</h3><p>Tela cheia, menos distrações e a tela sempre acesa. A barra do topo some ao rolar e volta ao rolar para cima. O tempo e o botão de sair ficam numa aba discreta na borda direita.</p>' +
-        '<div class="estudo-ops"><button type="button" data-m="25">25 min</button><button type="button" data-m="50">50 min</button><button type="button" data-m="0">Sem tempo</button></div>' +
-        '<p class="estudo-nota">Para silenciar as notificações, ative o <b>Não perturbe</b> do celular. O site não consegue fazer isso sozinho.</p>' +
-        '<button type="button" class="estudo-cancela">Cancelar</button>');
-      cx.setAttribute("role", "dialog");
-      function fecha() { fundo.remove(); cx.remove(); }
-      fundo.onclick = fecha; cx.querySelector(".estudo-cancela").onclick = fecha;
-      cx.querySelectorAll("[data-m]").forEach(function (x) {
-        x.onclick = function () {
-          var m = parseInt(x.getAttribute("data-m"), 10);
-          LS.set("gd-estudo", JSON.stringify({ ini: Date.now(), fim: m ? Date.now() + m * 60000 : 0, min: m }));
-          fecha(); telaCheia(); iniciaEstudo(true);
-        };
-      });
-      document.body.appendChild(fundo); document.body.appendChild(cx);
-    }
     function iniciaEstudo(mostra) {
       sess = lerSess(); if (!sess) return;
       if (sess.fim && sess.fim < Date.now() - 10 * 60000) { LS.set("gd-estudo", "null"); sess = null; return; }

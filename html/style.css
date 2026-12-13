@@ -3,6 +3,12 @@
   --caixa: #f1f3f6; --caixa2: #f6f6f6; --hover: #e9f0fb; --hover-b: #b9cdee; --atual: #e6eefb; --nav-t: #28313f; --nav-t2: #4a5568; --vidro: rgba(255,255,255,.92); color-scheme: light; }
 html[data-tema="escuro"] { --cor: #a9c9ff; --acc: #86b4ff; --muted: #9aa6b8; --linha: #2c333e; --linha2: #3a4350; --fundo: #1a1f27; --bg: #12161c; --texto: #e3e6eb;
   --caixa: #1b2230; --caixa2: #1c2028; --hover: #232d3f; --hover-b: #3b5380; --atual: #1f2c44; --nav-t: #d9dde4; --nav-t2: #a9b3c3; --vidro: rgba(18,22,28,.92); color-scheme: dark; }
+html[data-tema="sepia"] { --cor: #6b3e1d; --acc: #9a5b22; --muted: #8a7559; --linha: #e2d6bd; --linha2: #d4c4a3; --fundo: #efe5d0; --bg: #f6efdf; --texto: #3b2f22;
+  --caixa: #efe4cc; --caixa2: #f1e8d4; --hover: #ebdfc5; --hover-b: #cdb88f; --atual: #ecdfc3; --nav-t: #3d3123; --nav-t2: #5f4e3a; --vidro: rgba(246,239,223,.92); color-scheme: light; }
+html[data-tema="sepia"] .ltx_graphics, html[data-tema="sepia"] .ltx_figure img { mix-blend-mode: multiply; }
+html[data-fonte="sans"] .ltx_page_content, html[data-fonte="sans"] .ltx_page_main { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+html[data-lh="amplo"] .ltx_page_content { line-height: 1.9; }
+html[data-alin="just"] .ltx_page_content .ltx_p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 html { font-size: calc(112.5% * var(--fs, 1)); }
 body { background: var(--bg); color: var(--texto); }
 .ltx_page_main { max-width: 46rem; margin: 0 auto; padding: 0 1rem 4rem; }
@@ -384,17 +390,9 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 @media print { .ltx_theorem.camada, .dicas-bar { display: none !important; } }
 
 /* ====================  Modo estudo  ==================== */
-.aa-pop { flex-wrap: wrap; }
-.aa-estudo { flex-basis: 100%; margin-top: .3rem; font-size: .9rem !important; }
-.estudo-fundo { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,.4); }
-.estudo-caixa { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 121; width: min(24rem, calc(100% - 2rem)); box-sizing: border-box;
-  padding: 1.2rem 1.2rem 1rem; border-radius: 18px; background: var(--bg); color: var(--texto); box-shadow: 0 12px 40px rgba(0,0,0,.35); font-family: system-ui, sans-serif; }
-.estudo-caixa h3 { margin: 0 0 .4rem; font-size: 1.15rem; color: var(--cor); }
-.estudo-caixa p { margin: 0 0 .9rem; font-size: .9rem; line-height: 1.45; }
 .estudo-ops { display: flex; gap: .5rem; margin-bottom: .9rem; }
 .estudo-ops button { flex: 1; padding: .7rem .3rem; border: 0; border-radius: 12px; background: var(--acc); color: #fff; font: 700 .92rem system-ui, sans-serif; cursor: pointer; }
 .estudo-nota { font-size: .8rem !important; color: var(--muted); }
-.estudo-cancela { display: block; margin: 0 auto; border: 0; background: none; color: var(--muted); font: 600 .88rem system-ui, sans-serif; padding: .4rem .8rem; cursor: pointer; }
 .estudo-aba { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 85; font: 600 .85rem system-ui, sans-serif; }
 .ea-puxa { position: relative; display: block; width: 1.9rem; height: 4.4rem; border: 0; padding: 0; background: none; cursor: pointer; }
 .ea-puxa::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 9px; border-radius: 6px 0 0 6px; background: var(--acc); opacity: .28;
@@ -413,3 +411,22 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
   html.estudo.nav-oculta .progresso { top: 0; }
 }
 @media print { .estudo-aba { display: none !important; } }
+
+/* ====================  Popups da barra: modo estudo e configurações  ==================== */
+.pop { position: absolute; top: calc(100% + .5rem); right: 0; z-index: 90; width: min(21rem, calc(100vw - 1.4rem)); box-sizing: border-box; padding: .9rem;
+  background: var(--bg); color: var(--texto); border: 1px solid var(--linha2); border-radius: 16px; box-shadow: 0 10px 32px rgba(0,0,0,.22);
+  font: .9rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; transform-origin: top right; animation: popIn .16s ease-out; }
+.pop[hidden] { display: none; }
+@keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+.pop > b { display: block; font-size: 1rem; color: var(--cor); margin-bottom: .3rem; }
+.pop p { margin: 0 0 .75rem; }
+.cfg-l { margin-bottom: .75rem; }
+.cfg-l > span { display: block; margin-bottom: .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--fundo); }
+.seg button { flex: 1; border: 0; border-radius: 9px; padding: .5rem .3rem; background: none; color: var(--nav-t2); font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
+.seg button.on { background: var(--bg); color: var(--cor); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.seg .aa-v { color: var(--muted); font-weight: 600; }
+.cfg-reset { display: block; width: 100%; margin-top: .2rem; border: 0; background: none; color: var(--muted); font: 600 .82rem system-ui, sans-serif; padding: .4rem; cursor: pointer; }
+.est-sair { width: 100%; border: 0; border-radius: 12px; padding: .65rem; background: var(--fundo); color: var(--cor); font: 700 .9rem system-ui, sans-serif; cursor: pointer; }
+.est-pop .estudo-ops { margin-bottom: .7rem; }
+@media (min-width: 64rem) { .pop { right: auto; left: 0; } html.foco .pop { left: auto; right: 0; } }

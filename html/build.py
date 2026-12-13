@@ -184,9 +184,10 @@ def front_matter():
     return title, sub, author, preface
 
 
-HEAD_TEMA = ('<script>try{var d=document.documentElement,t=localStorage.getItem("gd-tema"),f=localStorage.getItem("gd-fs");'
-             'if(localStorage.getItem("gd-foco")=="1")d.classList.add("foco");'
-             'if(t)d.setAttribute("data-tema",t);if(f)d.style.setProperty("--fs",f)}catch(e){}</script>'
+HEAD_TEMA = ('<script>try{var d=document.documentElement,L=localStorage,f=L.getItem("gd-fs");'
+             'if(L.getItem("gd-foco")=="1")d.classList.add("foco");'
+             '["tema","fonte","lh","alin"].forEach(function(k){var v=L.getItem("gd-"+k);if(v)d.setAttribute("data-"+k,v)});'
+             'if(f)d.style.setProperty("--fs",f)}catch(e){}</script>'
              '<script src="app.js" defer></script>')
 
 
@@ -231,8 +232,8 @@ def pos_processar(site):
         h = re.sub(r'<div class="ltx_page_logo">.*?</div>',
                    lambda m: DIREITOS.format(ano=datetime.date.today().year), h, count=1, flags=re.S)
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
-        if 'src="app.js"' not in h:
-            h = h.replace("</head>", HEAD_TEMA + "</head>", 1)
+        h = re.sub(r'<script>try\{var d=document\.documentElement.*?</script><script src="app\.js" defer></script>', "", h, flags=re.S)
+        h = h.replace("</head>", HEAD_TEMA + "</head>", 1)
         f.write_text(h, encoding="utf-8")
 
 
