@@ -553,3 +553,4 @@ html, body { overflow-x: clip; }
   .ltx_theorem > .ltx_title_theorem > .link-btn.mk-btn { right: .45rem; }
 }
 @media (min-width: 64rem) { .ltx_page_navbar > a, .ltx_page_navbar > details.sumario { align-self: stretch; flex: none; } }   /* o título não estica quando o sumário é curto (capa) */
+.tit-acoes { white-space: nowrap; }

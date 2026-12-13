@@ -622,7 +622,19 @@
         star.classList.toggle("on", novo); toast(novo ? "Marcador adicionado" : "Marcador removido");
       });
       var alvoB = alvo.matches(".ltx_theorem") ? (alvo.querySelector(".ltx_title_theorem") || alvo) : alvo;
-      alvoB.appendChild(b); alvoB.appendChild(star);
+      if (alvo.matches(".ltx_theorem")) { alvoB.appendChild(b); alvoB.appendChild(star); }
+      else {
+        /* 🔗 e ★ presos à última palavra do título: nunca descem sozinhos para a linha de baixo */
+        var gr = el("span", "tit-acoes"), tw = document.createTreeWalker(alvoB, NodeFilter.SHOW_TEXT), ult = null, nd;
+        while ((nd = tw.nextNode())) if (nd.nodeValue.trim()) ult = nd;
+        if (ult && ult.parentNode === alvoB || (ult && !ult.parentNode.closest("math"))) {
+          var txt0 = ult.nodeValue.replace(/\s+$/, ""), i0 = txt0.search(/\S+$/);
+          ult.nodeValue = txt0.slice(0, i0);
+          gr.appendChild(document.createTextNode(txt0.slice(i0)));
+          ult.parentNode.insertBefore(gr, ult.nextSibling);
+        } else alvoB.appendChild(gr);
+        gr.appendChild(b); gr.appendChild(star);
+      }
     });
 
     /* ===== prévia de referências (teoremas, equações, bibliografia) ===== */
@@ -641,7 +653,7 @@
       fechaPrevia(); limpaSel();
       var clone = alvo.cloneNode(true);
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
-      clone.querySelectorAll(".link-btn, .feito-grp, .feito-btn, .dicas-bar, .ltx_theorem_dicaT, .ltx_theorem_respostaT").forEach(function (n) { n.remove(); });
+      clone.querySelectorAll(".tit-acoes, .link-btn, .feito-grp, .feito-btn, .dicas-bar, .ltx_theorem_dicaT, .ltx_theorem_respostaT").forEach(function (n) { n.remove(); });
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
       var topo = el("div", "previa-topo", (voltar ? '<button type="button" class="previa-volta" aria-label="Voltar">←</button>' : '') + '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">Ir para ↗</a><button type="button" class="previa-x" aria-label="Fechar">×</button>');
       topo.querySelector(".previa-rot").textContent = rotulo;

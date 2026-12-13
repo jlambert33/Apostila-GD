@@ -229,6 +229,13 @@ def pos_processar(site):
                 resto = re.sub(r"\s*,\s*(?=[,.]|$)|^\s*,\s*", "", resto.strip()).strip(" ,")
                 return "" if not re.search(r"<a ", resto) else m.group(1) + resto + ".\n</span>"
             h = re.sub(r'(<span class="ltx_bibblock ltx_bib_cited">Cited by: )(.*?)\.\s*</span>', _cit, h, flags=re.S)
+            # rótulos em inglês do estilo bibliográfico do LaTeXML
+            h = h.replace('ltx_bib_cited">Cited by: ', 'ltx_bib_cited">Citado em: ')
+            h = re.sub(r'(ltx_bib_edition">)(\d+) edition<', r'\g<1>\2ª ed.<', h)
+            h = re.sub(r'(<span class="ltx_text ltx_bib_author">)(.*?)(</span>\s*<span class="ltx_text ltx_bib_(?:year|etal))',
+                       lambda m: m.group(1) + re.sub(r",? and ", " e ", m.group(2)) + m.group(3), h, flags=re.S)
+        if f.name == "idx.html":  # "2nd item" → "item 2"
+            h = re.sub(r">(\d+)(?:st|nd|rd|th) item<", r">item \1<", h)
         # referências e índice remissivo no menu de todas as páginas (o LaTeXML só os lista em alguns capítulos)
         if (site / "bib.html").exists() or (site / "idx.html").exists():
             m = re.search(r'<nav class="ltx_TOC">.*?</nav>', h, re.S)
@@ -281,6 +288,7 @@ def tex_texto(t):
         t = re.sub(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", lambda m: par(m.group(1)) + "/" + par(m.group(2)), t)
     t = re.sub(r"\\[dt]?frac\s*(\w)\s*(\w)", r"\1/\2", t)
     t = re.sub(r"\\(?:qed|qedhere|blacksquare|square)\b", "", t)
+    t = re.sub(r"\\(?:tilde|widetilde|hat|widehat|bar|overline|vec|dot|ddot|check|breve|acute|grave|underline)\b", "", t)
     t = re.sub(r"\\d?frac", "", t).replace("\\prime", "\u2032").replace("\\,", " ").replace("\\;", " ").replace("\\ ", " ")
     t = re.sub(r"\\([A-Za-z]+)", lambda m: _TEX.get(m.group(1), m.group(1)), t)
     return re.sub(r"[{}\\]", "", t)
@@ -425,8 +433,11 @@ def gerar_resultados(site):
         h = arq.read_text(encoding="utf-8")
         mt = re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S)
         tit = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", mt.group(1)))).strip() if mt else nome
-        if nome.startswith("Chx") and parte.get(nome) and "Prefácio" not in tit: tit = parte[nome] + " · " + tit
         caps.append({"f": nome, "t": tit, "ex": sum(1 for r in regs if r["f"] == nome and r["tp"] == "exerciseT")})
+    # títulos repetidos (ex.: dois "Exercícios suplementares") ganham o nome da parte para se distinguirem
+    for c in caps:
+        if c["f"].startswith("Chx") and parte.get(c["f"]) and sum(1 for d in caps if d["t"] == c["t"]) > 1:
+            c["t"] = parte[c["f"]] + " · " + c["t"]
     (site / "capitulos.json").write_text(json.dumps(caps, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"resultados.json: {len(regs)} itens; capitulos.json: {len(caps)}")
 
@@ -578,7 +589,7 @@ def gerar_capa(site):
         cards.append(f'<a class="parte-card" href="{arq}"><span class="parte-num">{esc(romano)}</span><span class="parte-corpo"><span class="parte-tit">{esc(nome)}</span>'
                      f'<span class="parte-faixa">{esc(faixa)}</span><span class="parte-desc">{esc(titulos)}</span></span></a>')
     extras_capa = ""
-    for arq, rot, nome, desc in (("bib.html", "📖", "Referências Bibliográficas", "Livros e artigos citados no texto."),
+    for arq, rot, nome, desc in (("bib.html", "Ref", "Referências Bibliográficas", "Livros e artigos citados no texto."),
                                  ("idx.html", "A–Z", "Índice Remissivo", "Termos do texto, com links para onde aparecem.")):
         if (site / arq).exists():
             extras_capa += (f'<a class="parte-card parte-pref" href="{arq}"><span class="parte-num">{rot}</span><span class="parte-corpo">'
