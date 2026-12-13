@@ -105,6 +105,7 @@
   function sincronizar() {
     if (sincRodando) return sincRodando;
     var D = "https://www.googleapis.com/drive/v3/files", U = "https://www.googleapis.com/upload/drive/v3/files", mud = [];
+    root.classList.add("sincronizando");
     sincRodando = api("GET", D + "?spaces=appDataFolder&fields=files(id)&q=" + encodeURIComponent("name='" + ARQ + "'"))
       .then(function (r) {
         var id = r.files && r.files[0] && r.files[0].id;
@@ -125,7 +126,7 @@
         return api("GET", "https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)")
           .then(function (r) { if (r && r.user) LS.set("gd-sinc-user", JSON.stringify(r.user)); return mud; }, function () { return mud; });
       })
-      .finally(function () { sincRodando = null; });
+      .finally(function () { sincRodando = null; root.classList.remove("sincronizando"); });
     return sincRodando;
   }
   var root = document.documentElement;
@@ -264,9 +265,12 @@
       function pintaSinc() {
         var u = sincLigada() ? J(LS.get("gd-sinc-user"), null) : null;
         bConta.classList.toggle("alerta", sincLigada() && !tok());
+        bConta.classList.toggle("ok", sincLigada() && !!tok());
         bConta.classList.toggle("logado", !!u);
         bConta.innerHTML = !u ? ICO_USER : u.photoLink ? '<img src="' + esc(u.photoLink) + '" alt="" referrerpolicy="no-referrer">' : "<span>" + esc(iniciais(u.displayName || u.emailAddress)) + "</span>";
-        bConta.setAttribute("aria-label", u ? "Conta: " + (u.displayName || u.emailAddress) : "Entrar e sincronizar");
+        var est = !sincLigada() ? "não conectado" : tok() ? "sincronização ativa" : "sincronização pausada, toque para reconectar";
+        bConta.setAttribute("aria-label", (u ? "Conta: " + (u.displayName || u.emailAddress) + ". " : "Sua conta: ") + est);
+        bConta.title = est.charAt(0).toUpperCase() + est.slice(1);
       }
       function secaoDados() {
         var on = sincLigada(), t = tok(), ult = parseInt(LS.get("gd-sinc-ult"), 10), h = '<div class="cfg-dados">';
@@ -276,7 +280,7 @@
           var u = J(LS.get("gd-sinc-user"), null);
           if (u) h += '<div class="cfg-user">' + (u.photoLink ? '<img src="' + esc(u.photoLink) + '" alt="" referrerpolicy="no-referrer">' : '<i>' + esc(iniciais(u.displayName || u.emailAddress)) + "</i>") +
             '<div><b>' + esc(u.displayName || "Conta Google") + "</b><small>" + esc(u.emailAddress || "") + "</small></div></div>";
-          h += '<p class="cfg-txt">' + (t ? "Sincronizado com o seu Google Drive" : "Sincronização pausada. Toque para reconectar.") + (ult ? " · última: " + hora(ult) : "") + "</p>" +
+          h += '<p class="cfg-txt cfg-status">' + (t ? '<span class="st st-ok">✓</span>Conectado · sincronização automática' : '<span class="st st-pausa">!</span>Sincronização pausada. Toque em Reconectar.') + (ult ? " · última: " + hora(ult) : "") + "</p>" +
           '<div class="cfg-dois"><button type="button" class="cfg-acao" data-s="agora">' + (t ? "Sincronizar agora" : "Reconectar") + '</button><button type="button" class="cfg-acao sec" data-s="sair">Desconectar</button></div>';
         }
         return h + '<div class="cfg-dois"><button type="button" class="cfg-acao sec" data-s="exp">Exportar</button><button type="button" class="cfg-acao sec" data-s="imp">Importar</button></div>' +
