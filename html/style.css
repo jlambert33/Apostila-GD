@@ -246,5 +246,55 @@ html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
 .marc-item { display: flex; align-items: center; border-bottom: 1px solid var(--linha); }
 .marc-item a { flex: 1; min-width: 0; padding: .7rem .3rem; text-decoration: none; color: var(--texto); }
 .marc-item button { border: 0; background: none; color: var(--muted); font-size: 1.5rem; padding: .3rem .7rem; cursor: pointer; }
-.chip-def { position: fixed; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 90; max-width: calc(100% - 2rem); padding: .7rem 1.1rem; border: 0; border-radius: 999px;
+.chip-def-old { position: fixed; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 90; max-width: calc(100% - 2rem); padding: .7rem 1.1rem; border: 0; border-radius: 999px;
   background: var(--cor); color: var(--bg); font: 600 .95rem system-ui, sans-serif; box-shadow: 0 6px 22px rgba(0,0,0,.3); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* barra de seleção */
+.sel-bar { position: fixed; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: .2rem; padding: .35rem;
+  background: var(--cor); border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,.3); max-width: calc(100% - 1.2rem); }
+.sel-bar > button { border: 0; background: none; color: var(--bg); font: 600 .92rem system-ui, sans-serif; padding: .55rem .9rem; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.sel-bar > button:active { background: rgba(127,127,127,.35); }
+.sel-bar .sw { display: flex; gap: .45rem; padding: 0 .55rem; border-left: 1px solid rgba(127,127,127,.5); border-right: 1px solid rgba(127,127,127,.5); margin: 0 .15rem; }
+.sel-bar .sw button, .g-cores button { width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); cursor: pointer; padding: 0; }
+.c-amarelo { background: #ffd84a; } .c-verde { background: #7fdc8c; } .c-rosa { background: #ff9fc4; }
+
+/* grifos */
+mark.grifo { color: inherit; padding: 0; border-radius: 3px; }
+mark.grifo.g-amarelo, math.grifo-m.g-amarelo { background: rgba(255,214,0,.42); }
+mark.grifo.g-verde, math.grifo-m.g-verde { background: rgba(70,200,100,.35); }
+mark.grifo.g-rosa, math.grifo-m.g-rosa { background: rgba(255,110,170,.32); }
+math.grifo-m { border-radius: 3px; }
+mark.grifo[data-nota]::after { content: "\270E"; font-size: .7em; vertical-align: super; color: var(--acc); margin-left: .1em; }
+html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.grifo-m.g-amarelo { background: rgba(255,214,0,.30); }
+.grifo-ed .g-cit { margin: .6rem 0; padding: .3rem .8rem; border-left: 3px solid var(--linha2); color: var(--nav-t2); font-size: .95rem; }
+.g-cores { display: flex; gap: .7rem; margin: .5rem 0; }
+.g-cores button { border-color: transparent; }
+.g-cores button.on { border-color: var(--cor); }
+.g-nota { width: 100%; box-sizing: border-box; font: 1rem system-ui, sans-serif; padding: .7rem .9rem; border-radius: 12px; border: 1px solid var(--linha2); background: var(--fundo); color: var(--texto); resize: vertical; }
+.g-acoes { display: flex; gap: .6rem; justify-content: space-between; margin-top: .7rem; }
+.g-acoes button { border: 1px solid var(--linha2); background: var(--fundo); color: var(--cor); font: 600 .95rem system-ui, sans-serif; padding: .65rem 1.1rem; border-radius: 12px; cursor: pointer; }
+.g-acoes .g-ok { background: var(--acc); border-color: var(--acc); color: #fff; }
+.sec-t { margin: 1.1rem 0 .3rem; font: 700 .75rem system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.g-trecho { display: block; line-height: 1.5; margin: .15rem 0; }
+.g-nota-t { display: block; font-size: .88rem; color: var(--nav-t2); border-left: 3px solid var(--acc); padding-left: .6rem; margin-top: .25rem; }
+
+/* exercícios feitos */
+.feito-btn { display: inline-flex; vertical-align: middle; margin-left: .5em; padding: .12em .7em; border: 1px solid var(--linha2); border-radius: 999px; background: var(--bg); color: var(--muted);
+  cursor: pointer; font: 600 .72rem system-ui, sans-serif; letter-spacing: .02em; }
+.feito-btn::before { content: "\25CB  Marcar como feito"; }
+.feito-btn.on { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
+.feito-btn.on::before { content: "\2713  Feito"; }
+.ltx_theorem.feito { border-top-color: #2e9e5b !important; }
+@media (max-width: 30rem) { .feito-btn::before { content: "\25CB  Feito?"; } }
+
+/* progresso */
+.prog-total { padding: .9rem .3rem 1rem; font: 1rem system-ui, sans-serif; }
+.prog-total b { font-size: 1.3rem; color: var(--cor); }
+.pi-b { display: block; height: 6px; border-radius: 99px; background: var(--linha); overflow: hidden; margin: .35rem 0; }
+.pi-b.grande { height: 10px; margin-top: .5rem; }
+.pi-b i { display: block; height: 100%; background: #2e9e5b; border-radius: 99px; }
+.prog-item { display: block; padding: .7rem .3rem; border-bottom: 1px solid var(--linha); text-decoration: none; color: var(--texto); font-family: system-ui, sans-serif; }
+.prog-item:active, .prog-item:hover { background: var(--hover); }
+.pi-t { display: block; font-weight: 600; color: var(--cor); font-size: .95rem; }
+.pi-n { display: block; font-size: .8rem; color: var(--muted); }
+.abas button { font-size: .85rem; padding: .6rem .3rem; }

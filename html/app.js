@@ -140,7 +140,7 @@
       fechaPrevia(); limpaSel();
       var clone = alvo.cloneNode(true);
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
-      clone.querySelectorAll(".link-btn").forEach(function (n) { n.remove(); });
+      clone.querySelectorAll(".link-btn, .feito-btn").forEach(function (n) { n.remove(); });
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
       var topo = el("div", "previa-topo", (voltar ? '<button type="button" class="previa-volta" aria-label="Voltar">←</button>' : '') + '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">Ir para ↗</a><button type="button" class="previa-x" aria-label="Fechar">×</button>');
       topo.querySelector(".previa-rot").textContent = rotulo;
@@ -184,8 +184,9 @@
         j.forEach(function (x) { x.nk = (x.k || []).map(norm); }); return j; });
       return resProm;
     }
+    var fz = {};
     function linhaRes(it) {
-      return '<button type="button" class="lista-item" data-k="' + esc(it.f + "#" + it.id) + '"><span class="li-r">' + esc(it.r) + (it.n ? ' <span class="li-n">· ' + esc(it.n) + "</span>" : "") +
+      return '<button type="button" class="lista-item" data-k="' + esc(it.f + "#" + it.id) + '"><span class="li-r">' + (fz[it.f + "#" + it.id] ? "✓ " : "") + esc(it.r) + (it.n ? ' <span class="li-n">· ' + esc(it.n) + "</span>" : "") +
         '</span><span class="li-x">' + esc(it.x.slice(0, 120)) + "…</span></button>";
     }
     function mostraLista(tit, itens, q) {
@@ -227,28 +228,130 @@
         else mostraLista(itens.length ? itens.length + " resultados para “" + t + "”" : "“" + t + "”", itens, t);
       }, function () { toast("Disponível só com o site no ar"); });
     }
-    var chip = null, chT;
-    function tiraChip() { if (chip) { chip.remove(); chip = null; } }
+    var bar = null, barT, rgSel = null;
+    function tiraChip() { if (bar) { bar.remove(); bar = null; } }
     document.addEventListener("selectionchange", function () {
-      clearTimeout(chT);
-      chT = setTimeout(function () {
+      clearTimeout(barT);
+      barT = setTimeout(function () {
         var sel = getSelection(), t = sel ? sel.toString().replace(/\s+/g, " ").trim() : "";
         var n = sel && sel.anchorNode, ce = n && (n.nodeType === 1 ? n : n.parentNode);
-        if (!t || t.length < 3 || t.length > 60 || !ce || !ce.closest || !ce.closest(".ltx_page_content") || ce.closest("math, .previa, .busca")) { tiraChip(); return; }
+        if (!t || t.length < 3 || t.length > 800 || !sel.rangeCount || !ce || !ce.closest || !ce.closest(".ltx_page_content") || ce.closest(".previa, .busca")) { tiraChip(); return; }
         tiraChip();
-        chip = el("button", "chip-def"); chip.type = "button";
-        chip.textContent = "Definição de “" + (t.length > 28 ? t.slice(0, 27) + "…" : t) + "”";
-        chip.addEventListener("mousedown", function (e) { e.preventDefault(); });
-        chip.addEventListener("click", function () { var q = t; tiraChip(); limpaSel(); procuraTermo(q); });
-        document.body.appendChild(chip);
+        rgSel = sel.getRangeAt(0).cloneRange();
+        var def = t.length <= 60 && !ce.closest("math");
+        bar = el("div", "sel-bar", (def ? '<button type="button" data-a="def">Definição</button>' : "") +
+          '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="Grifar em amarelo"></button>' +
+          '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="Grifar em verde"></button>' +
+          '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="Grifar em rosa"></button></span>' +
+          '<button type="button" data-a="nota">Nota</button>');
+        bar.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        bar.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var ac = b.getAttribute("data-a"), rg = rgSel, q = t;
+          tiraChip(); limpaSel();
+          if (ac === "def") procuraTermo(q);
+          else if (ac === "g") { if (criaGrifo(rg, b.getAttribute("data-c"))) toast("Grifado"); }
+          else if (ac === "nota") { var g = criaGrifo(rg, "amarelo"); if (g) abrirGrifo(g, true); }
+        });
+        document.body.appendChild(bar);
       }, 350);
+    });
+
+    /* ===== grifos e notas ===== */
+    function grifos() { try { return JSON.parse(LS.get("gd-grifos") || "{}"); } catch (e) { return {}; } }
+    function salvaGrifos(o) { LS.set("gd-grifos", JSON.stringify(o)); }
+    function criaGrifo(rg, cor) {
+      var base = rg.commonAncestorContainer; base = base.nodeType === 1 ? base : base.parentNode;
+      var cont = base.closest && base.closest("[id]");
+      if (!cont || !cont.closest(".ltx_page_content")) { toast("Selecione dentro de uma mesma seção"); return null; }
+      var pre = document.createRange(); pre.selectNodeContents(cont); pre.setEnd(rg.startContainer, rg.startOffset);
+      var txt = rg.toString();
+      var g = { id: cont.id, o: pre.toString().length, n: txt.length, t: txt.slice(0, 300), c: cor, nota: "", ts: Date.now(), ch: titulo };
+      var all = grifos(); (all[arquivo] = all[arquivo] || []).push(g); salvaGrifos(all); renderGrifos(); return g;
+    }
+    function aplicaGrifo(g) {
+      var cont = document.getElementById(g.id); if (!cont) return;
+      var tw = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT), ns = [], pos = 0, nd;
+      while ((nd = tw.nextNode())) { ns.push([nd, pos]); pos += nd.nodeValue.length; }
+      var full = cont.textContent, o = g.o;
+      var ok = g.n <= 300 ? full.substr(o, g.n) === g.t : full.substr(o, 300) === g.t;
+      if (!ok) { var i = full.indexOf(g.t); if (i < 0) return; o = i; }
+      var fim = o + g.n, ops = [];
+      ns.forEach(function (x) {
+        var len = x[0].nodeValue.length, s1 = Math.max(o, x[1]) - x[1], e1 = Math.min(fim, x[1] + len) - x[1];
+        if (e1 > s1) ops.push([x[0], s1, e1]);
+      });
+      ops.forEach(function (op) {
+        var nd = op[0], s1 = op[1], e1 = op[2], par = nd.parentNode, mt = par.closest && par.closest("math");
+        if (mt) { mt.classList.add("grifo-m", "g-" + g.c); mt.setAttribute("data-gid", g.ts); return; }
+        if (!nd.nodeValue.slice(s1, e1).trim()) return;
+        var mid = nd; if (e1 < nd.nodeValue.length) nd.splitText(e1); if (s1 > 0) mid = nd.splitText(s1);
+        var m = document.createElement("mark"); m.className = "grifo g-" + g.c; m.setAttribute("data-gid", g.ts);
+        if (g.nota) m.setAttribute("data-nota", "1");
+        mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
+      });
+    }
+    function renderGrifos() {
+      document.querySelectorAll("mark.grifo").forEach(function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+      document.querySelectorAll("math.grifo-m").forEach(function (m) { m.classList.remove("grifo-m", "g-amarelo", "g-verde", "g-rosa"); m.removeAttribute("data-gid"); });
+      (grifos()[arquivo] || []).forEach(aplicaGrifo);
+    }
+    function abrirGrifo(g, foco) {
+      fechaPrevia(); limpaSel();
+      var fundo = el("div", "previa-fundo"), p = el("div", "previa");
+      var topo = el("div", "previa-topo", '<span class="previa-rot">Grifo</span><button type="button" class="previa-x" aria-label="Fechar">×</button>');
+      var corpo = el("div", "previa-corpo grifo-ed",
+        '<blockquote class="g-cit"></blockquote><div class="g-cores"><button type="button" data-c="amarelo" class="c-amarelo"></button><button type="button" data-c="verde" class="c-verde"></button><button type="button" data-c="rosa" class="c-rosa"></button></div>' +
+        '<textarea class="g-nota" rows="4" placeholder="Escreva uma nota…"></textarea><div class="g-acoes"><button type="button" class="g-rem">Remover grifo</button><button type="button" class="g-ok">Salvar</button></div>');
+      corpo.querySelector(".g-cit").textContent = g.t + (g.n > 300 ? "…" : "");
+      var ta = corpo.querySelector(".g-nota"); ta.value = g.nota || "";
+      p.appendChild(topo); p.appendChild(corpo); document.body.appendChild(fundo); document.body.appendChild(p);
+      function marcaCor() { corpo.querySelectorAll(".g-cores button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-c") === g.c); }); }
+      marcaCor();
+      function guarda(extra) {
+        var all = grifos(), l = all[arquivo] || [], i = l.findIndex(function (x) { return x.ts === g.ts; }); if (i < 0) return;
+        for (var k in extra) l[i][k] = extra[k];
+        g = l[i]; salvaGrifos(all); renderGrifos();
+      }
+      function sai() { guarda({ nota: ta.value.trim() }); fechaPrevia(); }
+      corpo.querySelector(".g-cores").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { guarda({ c: b.getAttribute("data-c") }); marcaCor(); } });
+      corpo.querySelector(".g-ok").onclick = function () { sai(); toast("Salvo"); };
+      corpo.querySelector(".g-rem").onclick = function () {
+        var all = grifos(); all[arquivo] = (all[arquivo] || []).filter(function (x) { return x.ts !== g.ts; }); salvaGrifos(all); renderGrifos(); fechaPrevia(); toast("Grifo removido");
+      };
+      fundo.onclick = sai; topo.querySelector(".previa-x").onclick = sai;
+      if (foco) ta.focus();
+    }
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || (getSelection() && getSelection().toString())) return;
+      var m = e.target.closest && e.target.closest("mark.grifo, math.grifo-m");
+      if (!m || m.closest(".previa, .busca, a")) return;
+      var gid = parseInt(m.getAttribute("data-gid"), 10), g = (grifos()[arquivo] || []).filter(function (x) { return x.ts === gid; })[0];
+      if (g) abrirGrifo(g);
+    });
+    renderGrifos();
+
+    /* ===== exercícios feitos ===== */
+    function feitos() { try { return JSON.parse(LS.get("gd-feitos") || "{}"); } catch (e) { return {}; } }
+    document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
+      var k = arquivo + "#" + ex.id, on = !!feitos()[k];
+      var b = el("button", "feito-btn" + (on ? " on" : "")); b.type = "button"; b.setAttribute("aria-label", "Marcar exercício como feito"); b.setAttribute("aria-pressed", on);
+      ex.classList.toggle("feito", on);
+      b.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var f = feitos(); if (f[k]) delete f[k]; else f[k] = Date.now();
+        LS.set("gd-feitos", JSON.stringify(f)); var agora = !!f[k];
+        b.classList.toggle("on", agora); b.setAttribute("aria-pressed", agora); ex.classList.toggle("feito", agora);
+        toast(agora ? "Exercício feito ✓" : "Marca removida");
+      });
+      (ex.querySelector(".ltx_title_theorem") || ex).appendChild(b);
     });
 
     /* ===== painel: índice de resultados + marcadores ===== */
     function abrirPainel(aba) {
       var ant = document.querySelector(".painel"); if (ant) ant.remove();
       var b = el("div", "busca painel",
-        '<div class="busca-topo"><div class="abas"><button type="button" data-a="indice">Índice</button><button type="button" data-a="marc">Marcadores</button></div><button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
+        '<div class="busca-topo"><div class="abas"><button type="button" data-a="indice">Índice</button><button type="button" data-a="marc">Meus</button><button type="button" data-a="prog">Progresso</button></div><button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
       document.body.appendChild(b); document.body.classList.add("sem-rolagem");
       var corpo = b.querySelector(".busca-res");
       function fechar() { b.remove(); document.body.classList.remove("sem-rolagem"); }
@@ -261,14 +364,16 @@
       function telaIndice() {
         marca("indice");
         corpo.innerHTML = '<input type="search" class="filtro" placeholder="Filtrar por nome ou texto…" autocomplete="off" spellcheck="false">' +
-          '<div class="chips">' + [["", "Todos"]].concat(TIPOS).map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (est.tipo === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+          '<div class="chips">' + [["", "Todos"]].concat(TIPOS).concat([["pend", "Pendentes"]]).map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (est.tipo === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
           (cap ? '<label class="so-cap"><input type="checkbox" ' + (est.cap ? "checked" : "") + "> só este capítulo</label>" : "") + '<div class="lista"></div>';
         var lista = corpo.querySelector(".lista"), filtro = corpo.querySelector(".filtro"); filtro.value = est.q;
         lista.innerHTML = '<p class="busca-dica">Carregando…</p>';
         carregaRes().then(function (res) {
           function mostra() {
+            fz = feitos();
             var q = norm(est.q).trim(), out = res.filter(function (it) {
-              if (est.tipo && it.tp !== est.tipo) return false;
+              if (est.tipo === "pend") { if (it.tp !== "exerciseT" || fz[it.f + "#" + it.id]) return false; }
+              else if (est.tipo && it.tp !== est.tipo) return false;
               if (est.cap && it.f !== cap) return false;
               return !q || norm(it.r + " " + it.n + " " + it.x).indexOf(q) >= 0;
             });
@@ -291,11 +396,34 @@
       function telaMarc() {
         marca("marc");
         var a = marcs();
-        corpo.innerHTML = '<button type="button" class="marcar-aqui">' + STAR + ' Marcar onde estou</button>' +
-          (a.length ? "" : '<p class="busca-dica">Nenhum marcador ainda. Toque na estrela ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.</p>') +
+        var gr = grifos(), lst = [];
+        Object.keys(gr).forEach(function (f) { gr[f].forEach(function (g) { lst.push([f, g]); }); });
+        lst.sort(function (x, y) { return y[1].ts - x[1].ts; });
+        corpo.innerHTML = '<h4 class="sec-t">Marcadores</h4><button type="button" class="marcar-aqui">' + STAR + ' Marcar onde estou</button>' +
+          (a.length ? "" : '<p class="busca-dica">Nenhum marcador. Toque na ★ ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.</p>') +
           a.map(function (m, i) {
             return '<div class="marc-item"><a href="' + esc(m.f + (m.id ? "#" + m.id : "")) + '"><span class="busca-ctx">' + esc(m.c || "") + '</span><span class="busca-tit">' + esc(m.t) + '</span></a><button type="button" data-i="' + i + '" aria-label="Remover">×</button></div>';
-          }).join("");
+          }).join("") +
+          '<h4 class="sec-t">Grifos e notas</h4>' +
+          (lst.length ? lst.map(function (x, i) {
+            return '<div class="marc-item"><a href="' + esc(x[0] + "#" + x[1].id) + '" data-f="' + esc(x[0]) + '" data-gid="' + x[1].ts + '"><span class="busca-ctx">' + esc(x[1].ch || "") +
+              '</span><span class="g-trecho"><mark class="grifo g-' + x[1].c + '">' + esc(x[1].t.slice(0, 140)) + '</mark></span>' + (x[1].nota ? '<span class="g-nota-t">' + esc(x[1].nota) + "</span>" : "") +
+              '</a><button type="button" data-gi="' + i + '" aria-label="Remover">×</button></div>';
+          }).join("") : '<p class="busca-dica">Nenhum grifo. Selecione um trecho do texto e escolha uma cor ou “Nota”.</p>');
+        corpo.querySelectorAll("button[data-gi]").forEach(function (x) {
+          x.onclick = function () {
+            var par = lst[parseInt(x.getAttribute("data-gi"), 10)], all = grifos();
+            all[par[0]] = all[par[0]].filter(function (g) { return g.ts !== par[1].ts; }); salvaGrifos(all);
+            if (par[0] === arquivo) renderGrifos(); telaMarc();
+          };
+        });
+        corpo.querySelectorAll("a[data-gid]").forEach(function (x) {
+          x.addEventListener("click", function (e) {
+            if (x.getAttribute("data-f") !== arquivo) return;
+            var m = document.querySelector('mark[data-gid="' + x.getAttribute("data-gid") + '"]');
+            if (m) { e.preventDefault(); fechar(); m.scrollIntoView({ block: "center" }); }
+          });
+        });
         corpo.querySelector(".marcar-aqui").onclick = function () {
           var id = ancora(), e = id && document.getElementById(id), h = e && (e.closest("section") || e).querySelector("h1, h2, h3");
           var rot = h ? h.textContent.replace(/\s+/g, " ").trim() : titulo;
@@ -308,8 +436,24 @@
         });
         corpo.querySelectorAll(".marc-item a").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
       }
-      b.querySelector(".abas").addEventListener("click", function (e) { var t = e.target.closest("button"); if (t) (t.getAttribute("data-a") === "marc" ? telaMarc : telaIndice)(); });
-      (aba === "marc" ? telaMarc : telaIndice)();
+      function telaProg() {
+        marca("prog"); corpo.innerHTML = '<p class="busca-dica">Carregando…</p>';
+        fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (cs) {
+          var f = feitos(), tot = 0, fe = 0;
+          var linhas = cs.map(function (c) {
+            var feitoC = Object.keys(f).filter(function (k) { return k.indexOf(c.f + "#") === 0; }).length; feitoC = Math.min(feitoC, c.ex);
+            tot += c.ex; fe += feitoC;
+            var rd = mapa[c.f] ? Math.round(mapa[c.f].p * 100) : 0, pe = c.ex ? Math.round(100 * feitoC / c.ex) : 0;
+            return '<a class="prog-item" href="' + esc(c.f) + '"><span class="pi-t">' + esc(c.t) + '</span>' +
+              (c.ex ? '<span class="pi-b"><i style="width:' + pe + '%"></i></span>' : "") +
+              '<span class="pi-n">' + (c.ex ? feitoC + "/" + c.ex + " exercícios · " : "") + (rd ? "leitura " + rd + "%" : "não iniciado") + "</span></a>";
+          }).join("");
+          corpo.innerHTML = '<div class="prog-total"><b>' + fe + " de " + tot + '</b> exercícios feitos<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
+          corpo.querySelectorAll(".prog-item").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
+        }, function () { corpo.innerHTML = '<p class="busca-dica">O progresso precisa do site no ar (não funciona abrindo o arquivo direto).</p>'; });
+      }
+      b.querySelector(".abas").addEventListener("click", function (e) { var t = e.target.closest("button"); if (!t) return; var a2 = t.getAttribute("data-a"); (a2 === "marc" ? telaMarc : a2 === "prog" ? telaProg : telaIndice)(); });
+      (aba === "marc" ? telaMarc : aba === "prog" ? telaProg : telaIndice)();
     }
 
     /* ===== busca ===== */

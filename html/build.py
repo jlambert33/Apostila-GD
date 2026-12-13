@@ -332,7 +332,28 @@ def gerar_resultados(site):
         p = P(f.name); p.feed(f.read_text(encoding="utf-8"))
         regs.extend(p.out)
     (site / "resultados.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"resultados.json: {len(regs)} itens")
+    # capitulos.json: ordem do sumário, título e nº de exercícios (para o painel de progresso)
+    ordem, parte = [], {}
+    for pt in sorted(site.glob("Pt*.html")):
+        txt_pt = pt.read_text(encoding="utf-8")
+        mh = re.search(r"<h1[^>]*>(.*?)</h1>", txt_pt, re.S)
+        tpt = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", mh.group(1)))).strip() if mh else ""
+        for m in re.finditer(r'<li class="ltx_tocentry ltx_tocentry_chapter">\s*<a href="([A-Za-z]+\d+\.html)"', txt_pt):
+            if m.group(1) not in ordem: ordem.append(m.group(1))
+            parte[m.group(1)] = tpt
+    for f in sorted(site.glob("Ch*.html")) + sorted(site.glob("A*.html")):
+        if f.name not in ordem: ordem.append(f.name)
+    caps = []
+    for nome in ordem:
+        arq = site / nome
+        if not arq.exists(): continue
+        h = arq.read_text(encoding="utf-8")
+        mt = re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S)
+        tit = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", mt.group(1)))).strip() if mt else nome
+        if nome.startswith("Chx") and parte.get(nome) and "Prefácio" not in tit: tit = parte[nome] + " · " + tit
+        caps.append({"f": nome, "t": tit, "ex": sum(1 for r in regs if r["f"] == nome and r["tp"] == "exerciseT")})
+    (site / "capitulos.json").write_text(json.dumps(caps, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"resultados.json: {len(regs)} itens; capitulos.json: {len(caps)}")
 
 
 def main():
