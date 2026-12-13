@@ -4,8 +4,124 @@
   "use strict";
   var LS = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    set: function (k, v) {
+      try { if (SINC[k]) registra(k, localStorage.getItem(k), v); localStorage.setItem(k, v); } catch (e) {}
+      if (SINC[k] && window.__sincDepois) window.__sincDepois();
+    }
   };
+
+  /* ===== dados de estudo sincronizáveis =====
+     Cada chave vira um conjunto de itens; cada item tem a hora da última mudança (gd-sinc-meta),
+     inclusive remoções ("lápides"), para juntar dois aparelhos sem ressuscitar o que foi apagado. */
+  function J(t, d) { try { var v = JSON.parse(t); return v == null ? d : v; } catch (e) { return d; } }
+  var SINC = {
+    "gd-marc": { para: function (t) { var o = {}; J(t, []).forEach(function (m) { o[m.f + "#" + m.id] = m; }); return o; },
+                 de: function (o) { return JSON.stringify(Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })); } },
+    "gd-grifos": { para: function (t) { var o = {}, g = J(t, {}); Object.keys(g).forEach(function (f) { (g[f] || []).forEach(function (x) { o[f + "|" + x.ts] = { f: f, g: x }; }); }); return o; },
+                   de: function (o) { var g = {}; Object.keys(o).forEach(function (k) { (g[o[k].f] = g[o[k].f] || []).push(o[k].g); });
+                     Object.keys(g).forEach(function (f) { g[f].sort(function (a, b) { return a.ts - b.ts; }); }); return JSON.stringify(g); } },
+    "gd-feitos": { para: function (t) { return J(t, {}); }, de: JSON.stringify },
+    "gd-dicas": { para: function (t) { return J(t, {}); }, de: JSON.stringify },
+    "gd-pos": { para: function (t) { return J(t, {}); }, de: JSON.stringify }
+  };
+  function lerMeta() { try { return J(localStorage.getItem("gd-sinc-meta"), {}); } catch (e) { return {}; } }
+  function registra(k, velho, novo) {
+    var a = SINC[k].para(velho), b = SINC[k].para(novo), m = lerMeta(), agora = Date.now(), mk = m[k] = m[k] || {};
+    Object.keys(b).forEach(function (i) { if (JSON.stringify(a[i]) !== JSON.stringify(b[i])) mk[i] = [agora, 1]; });
+    Object.keys(a).forEach(function (i) { if (!(i in b)) mk[i] = [agora, 0]; });
+    localStorage.setItem("gd-sinc-meta", JSON.stringify(m));
+  }
+  /* documento portátil (Drive e exportação): { app, v, ts, dados: { chave: { item: {t, v} | {t, x: 1} } } } */
+  function montaDoc() {
+    var m = lerMeta(), d = {};
+    Object.keys(SINC).forEach(function (k) {
+      var it = SINC[k].para(LS.get(k)), mk = m[k] || {}, o = d[k] = {};
+      Object.keys(it).forEach(function (i) { o[i] = { t: (mk[i] || [0])[0], v: it[i] }; });
+      Object.keys(mk).forEach(function (i) { if (!mk[i][1] && !(i in it)) o[i] = { t: mk[i][0], x: 1 }; });
+    });
+    return { app: "apostila-gd", v: 1, ts: Date.now(), dados: d };
+  }
+  /* junta um documento aos dados locais (vence a mudança mais recente); devolve as chaves alteradas */
+  function junta(doc) {
+    if (!doc || doc.app !== "apostila-gd" || !doc.dados) throw new Error("arquivo inválido");
+    var m = lerMeta(), mud = [];
+    Object.keys(SINC).forEach(function (k) {
+      var rem = doc.dados[k]; if (!rem) return;
+      var it = SINC[k].para(LS.get(k)), mk = m[k] = m[k] || {}, novo = {}, todos = {};
+      Object.keys(it).concat(Object.keys(mk), Object.keys(rem)).forEach(function (i) { todos[i] = 1; });
+      Object.keys(todos).forEach(function (i) {
+        var tl = (mk[i] || [0])[0], vivoL = i in it, r = rem[i];
+        if (r && r.t > tl) { mk[i] = [r.t, r.x ? 0 : 1]; if (!r.x) novo[i] = r.v; }
+        else if (vivoL) novo[i] = it[i];
+      });
+      var antes = SINC[k].de(it), depois = SINC[k].de(novo);
+      if (antes !== depois) { try { localStorage.setItem(k, depois); } catch (e) {} mud.push(k); }
+    });
+    localStorage.setItem("gd-sinc-meta", JSON.stringify(m));
+    return mud;
+  }
+
+  /* ===== Google Drive (pasta oculta do app; escopo drive.appdata) ===== */
+  var CLIENTE = "330079860839-gori29n6dc0ue58ml5uo2gh3kn9olash.apps.googleusercontent.com";
+  var ESCOPO = "https://www.googleapis.com/auth/drive.appdata", ARQ = "apostila-gd.json";
+  function tok() { var t = J(LS.get("gd-tok"), null); return t && t.exp > Date.now() ? t.a : null; }
+  function sincLigada() { return LS.get("gd-sinc") === "1"; }
+  var gisProm = null;
+  function carregaGIS() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (!gisProm) gisProm = new Promise(function (ok, erro) {
+      var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+      sc.onload = ok; sc.onerror = function () { gisProm = null; erro(new Error("sem conexão com o Google")); };
+      document.head.appendChild(sc);
+    });
+    return gisProm;
+  }
+  /* precisa ser chamada direto do toque do usuário (abre uma janela do Google) */
+  function pedeToken(primeira) {
+    return new Promise(function (ok, erro) {
+      if (!(window.google && google.accounts && google.accounts.oauth2)) { carregaGIS(); erro(new Error("carregando… toque de novo")); return; }
+      var c = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENTE, scope: ESCOPO,
+        callback: function (r) {
+          if (r.error) { erro(new Error(r.error)); return; }
+          LS.set("gd-tok", JSON.stringify({ a: r.access_token, exp: Date.now() + (r.expires_in - 120) * 1000 }));
+          LS.set("gd-sinc", "1"); ok(r.access_token);
+        },
+        error_callback: function (e) { erro(new Error(e && e.type === "popup_closed" ? "janela fechada" : "não foi possível entrar")); }
+      });
+      c.requestAccessToken({ prompt: primeira ? "consent" : "" });
+    });
+  }
+  function api(metodo, url, corpo, tipo) {
+    var t = tok(); if (!t) return Promise.reject(new Error("reconectar"));
+    var h = { Authorization: "Bearer " + t }; if (tipo) h["Content-Type"] = tipo;
+    return fetch(url, { method: metodo, headers: h, body: corpo }).then(function (r) {
+      if (r.status === 401) { LS.set("gd-tok", ""); throw new Error("reconectar"); }
+      if (!r.ok) throw new Error("Drive respondeu " + r.status);
+      return r.status === 204 ? null : r.json();
+    });
+  }
+  var sincRodando = null;
+  function sincronizar() {
+    if (sincRodando) return sincRodando;
+    var D = "https://www.googleapis.com/drive/v3/files", U = "https://www.googleapis.com/upload/drive/v3/files", mud = [];
+    sincRodando = api("GET", D + "?spaces=appDataFolder&fields=files(id)&q=" + encodeURIComponent("name='" + ARQ + "'"))
+      .then(function (r) {
+        var id = r.files && r.files[0] && r.files[0].id;
+        return (id ? api("GET", D + "/" + id + "?alt=media") : Promise.resolve(null)).then(function (doc) {
+          if (doc) mud = junta(doc);
+          var corpo = JSON.stringify(montaDoc());
+          if (id) return api("PATCH", U + "/" + id + "?uploadType=media", corpo, "application/json");
+          var b = "fronteira" + Date.now();
+          return api("POST", U + "?uploadType=multipart", "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+            JSON.stringify({ name: ARQ, parents: ["appDataFolder"] }) + "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + corpo + "\r\n--" + b + "--",
+            "multipart/related; boundary=" + b);
+        });
+      })
+      .then(function () { LS.set("gd-sinc-ult", String(Date.now())); return mud; })
+      .finally(function () { sincRodando = null; });
+    return sincRodando;
+  }
   var root = document.documentElement;
   var wide = matchMedia("(min-width: 64rem)").matches;
   var arquivo = location.pathname.split("/").pop() || "index.html";
@@ -91,19 +207,95 @@
       function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); }
       function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
       function setFs(v) { v = Math.max(0.82, Math.min(1.5, Math.round(v * 100) / 100)); root.style.setProperty("--fs", v); LS.set("gd-fs", v); }
+      /* ---- seus dados: sincronização pelo Google Drive, exportar e importar ---- */
+      function hora(ts) {
+        var d = new Date(ts), h = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+        return d.toDateString() === new Date().toDateString() ? h : ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " + h;
+      }
+      function pintaSinc() { bCfg.classList.toggle("alerta", sincLigada() && !tok()); }
+      function secaoDados() {
+        var on = sincLigada(), t = tok(), ult = parseInt(LS.get("gd-sinc-ult"), 10), h = '<div class="cfg-l cfg-dados"><span>Seus dados de estudo</span>';
+        if (!on) h += '<p class="cfg-txt">Grifos, notas, marcadores e progresso ficam só neste aparelho. Para tê-los em outros, sincronize pelo seu Google Drive.</p>' +
+          '<button type="button" class="cfg-acao" data-s="entrar">Entrar com Google</button>';
+        else h += '<p class="cfg-txt">' + (t ? "Sincronizado com o seu Google Drive" : "Sincronização pausada. Toque para reconectar.") + (ult ? " · última: " + hora(ult) : "") + "</p>" +
+          '<div class="cfg-dois"><button type="button" class="cfg-acao" data-s="agora">' + (t ? "Sincronizar agora" : "Reconectar") + '</button><button type="button" class="cfg-acao sec" data-s="sair">Desconectar</button></div>';
+        return h + '<div class="cfg-dois"><button type="button" class="cfg-acao sec" data-s="exp">Exportar</button><button type="button" class="cfg-acao sec" data-s="imp">Importar</button></div>' +
+          '<a class="cfg-priv" href="privacidade.html">Privacidade</a></div>';
+      }
+      function aposSinc(mud) {
+        pintaSinc();
+        if (mud && mud.length) { toast("Dados de outro aparelho carregados"); try { sessionStorage.setItem("gd-sinc-rec", String(Date.now())); } catch (e) {} setTimeout(function () { location.reload(); }, 900); }
+        else toast("Sincronizado");
+      }
+      function falhaSinc(e) {
+        pintaSinc();
+        toast(e && e.message === "reconectar" ? "Reconecte em ⚙ para sincronizar" : "Não sincronizou: " + ((e && e.message) || "erro"));
+      }
+      function acaoDados(a, p, remonta) {
+        var st = p.querySelector(".cfg-dados .cfg-txt");
+        function rodando() { if (st) st.textContent = "Sincronizando…"; }
+        if (a === "entrar") pedeToken(true).then(function () { rodando(); return sincronizar(); }).then(aposSinc, falhaSinc).then(function () { if (!p.hidden) remonta(p); });
+        else if (a === "agora") (tok() ? Promise.resolve() : pedeToken(false)).then(function () { rodando(); return sincronizar(); }).then(aposSinc, falhaSinc).then(function () { if (!p.hidden) remonta(p); });
+        else if (a === "sair") {
+          try { if (tok() && window.google && google.accounts) google.accounts.oauth2.revoke(tok(), function () {}); } catch (e) {}
+          LS.set("gd-sinc", ""); LS.set("gd-tok", ""); pintaSinc(); toast("Desconectado. Seus dados continuam neste aparelho."); remonta(p);
+        } else if (a === "exp") {
+          var url = URL.createObjectURL(new Blob([JSON.stringify(montaDoc())], { type: "application/json" })), l = el("a");
+          l.href = url; l.download = "apostila-gd-dados-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(l); l.click(); setTimeout(function () { URL.revokeObjectURL(url); l.remove(); }, 1500);
+          toast("Arquivo salvo nos downloads");
+        } else if (a === "imp") {
+          var inp = el("input"); inp.type = "file"; inp.accept = ".json,application/json";
+          inp.onchange = function () {
+            var f = inp.files && inp.files[0]; if (!f) return;
+            var rd = new FileReader();
+            rd.onload = function () {
+              try {
+                var mud = junta(J(rd.result, null));
+                if (window.__sincDepois) window.__sincDepois();
+                if (mud.length) { toast("Dados importados"); setTimeout(function () { location.reload(); }, 900); } else toast("Nada novo no arquivo");
+              } catch (e) { toast("Este arquivo não é da apostila"); }
+            };
+            rd.readAsText(f);
+          };
+          inp.click();
+        }
+      }
+      /* envia mudanças locais alguns segundos depois; ao sair da página, envia logo */
+      var tSinc = null;
+      window.__sincDepois = function () {
+        if (!sincLigada()) return;
+        if (!tok()) { pintaSinc(); return; }
+        clearTimeout(tSinc); tSinc = setTimeout(function () { tSinc = null; sincronizar().then(pintaSinc, falhaSinc); }, 5000);
+      };
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden" && tSinc) { clearTimeout(tSinc); tSinc = null; sincronizar().catch(function () {}); }
+      });
+      /* ao abrir uma página: puxa o que veio de outros aparelhos */
+      if (sincLigada()) {
+        carregaGIS().catch(function () {});
+        pintaSinc();
+        if (tok()) sincronizar().then(function (mud) {
+          var rec = 0; try { rec = parseInt(sessionStorage.getItem("gd-sinc-rec"), 10) || 0; } catch (e) {}
+          if (mud.length && Date.now() - rec > 15000) aposSinc(mud); else pintaSinc();
+        }, function () { pintaSinc(); });
+      }
+
       popup(bCfg, "cfg-pop", function montaCfg(p) {
         p.innerHTML = '<div class="cfg-l"><span>Tamanho da letra</span><div class="seg"><button type="button" data-d="-1" aria-label="Diminuir">A−</button>' +
           '<button type="button" class="aa-v" data-d="0" title="Voltar a 100%">' + Math.round(fs() * 100) + '%</button><button type="button" data-d="1" aria-label="Aumentar">A+</button></div></div>' +
           CFG.map(function (c) {
             return '<div class="cfg-l"><span>' + c[1] + '</span><div class="seg">' + c[2].map(function (o) {
               return '<button type="button" data-k="' + c[0] + '" data-v="' + o[0] + '" class="' + (cfg(c[0]) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
-          }).join("") + '<button type="button" class="cfg-reset">Restaurar padrão</button>';
+          }).join("") + '<button type="button" class="cfg-reset">Restaurar padrão</button>' + secaoDados();
+        carregaGIS().catch(function () {});
         p.onclick = function (e) {
           e.stopPropagation();
           var b = e.target.closest("button"); if (!b) return;
           if (b.hasAttribute("data-d")) { var d = parseInt(b.getAttribute("data-d"), 10); setFs(d ? fs() + 0.06 * d : 1); }
           else if (b.hasAttribute("data-k")) setCfg(b.getAttribute("data-k"), b.getAttribute("data-v"));
           else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], c[2][0][0]); }); }
+          else if (b.hasAttribute("data-s")) { acaoDados(b.getAttribute("data-s"), p, montaCfg); return; }
           montaCfg(p);
         };
       });

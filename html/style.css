@@ -468,3 +468,15 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .est-links { display: flex; gap: .5rem; margin-top: .7rem; }
 .est-links button { flex: 1; border: 0; border-radius: 10px; padding: .55rem .4rem; background: var(--fundo); color: var(--cor); font: 600 .82rem system-ui, sans-serif; cursor: pointer; }
 .est-sec { font-size: .85rem; color: var(--nav-t2); margin-bottom: .6rem; }
+
+/* seus dados (sincronização, exportar, importar) */
+.cfg-dados { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--linha); }
+.cfg-txt { margin: 0 0 .55rem !important; font-size: .82rem; color: var(--nav-t2); }
+.cfg-acao { display: block; width: 100%; border: 0; border-radius: 10px; padding: .6rem .5rem; background: var(--acc); color: #fff; font: 700 .86rem system-ui, sans-serif; cursor: pointer; }
+.cfg-acao.sec { background: var(--fundo); color: var(--cor); font-weight: 600; }
+.cfg-dois { display: flex; gap: .45rem; margin-top: .45rem; }
+.cfg-dois .cfg-acao { flex: 1; }
+.cfg-priv { display: inline-block; margin-top: .5rem; font-size: .78rem; color: var(--muted) !important; }
+.fbtn.alerta { position: relative; }
+.fbtn.alerta::after { content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #D55E00; border: 2px solid var(--bg); }
+.cfg-pop { max-height: calc(100vh - 6rem); overflow-y: auto; }

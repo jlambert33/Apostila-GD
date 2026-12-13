@@ -512,6 +512,7 @@ def gerar_capa(site):
 <p>© {ano} {esc(author)}. Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.</p>
 <p>O conteúdo deste trabalho está licenciado sob a <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">Licença Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0)</a>.</p>
 <p>O PDF é baseado no modelo <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a>, de Mathias Legrand (adaptado por Goro Akechi), licenciado sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>; esta versão HTML adapta o mesmo modelo para leitura na web.</p>
+<p>Grifos, notas e progresso ficam no seu navegador; a sincronização com o Google Drive é opcional. Veja a <a href="privacidade.html">política de privacidade</a>.</p>
 <p class="capa-nota">Última atualização: {data}. Versão web gerada automaticamente a partir do LaTeX com <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.</p></div>
 """
     h = re.sub(r'<h1 class="ltx_title ltx_title_document".*?</nav>', lambda m: html_capa, h, count=1, flags=re.S)
@@ -651,6 +652,7 @@ def main():
     gerar_resultados(SITE)
     gerar_indice(SITE)
     gerar_capa(SITE)
+    shutil.copy(HTML / "privacidade.html", SITE / "privacidade.html")  # página solta, fora do sumário e da busca
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:
         print(line)
