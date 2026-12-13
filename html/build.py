@@ -223,8 +223,13 @@ def pos_processar(site):
                             extra += f'<li class="ltx_tocentry ltx_tocentry_{cls} ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">{nome}</span></span></li>'
                         else:
                             extra += f'<li class="ltx_tocentry ltx_tocentry_{cls}"><a href="{arq}" class="ltx_ref"><span class="ltx_text ltx_ref_title">{nome}</span></a></li>'
-                if extra:
-                    h = h.replace(toc, toc[:toc.rindex("</ol>")] + extra + "</ol></nav>", 1)
+                novo = toc[:toc.rindex("</ol>")] + extra + "</ol></nav>" if extra else toc
+                if "ltx_tocentry_capa" not in novo:  # a capa (Início) no topo do sumário
+                    ini = ('<li class="ltx_tocentry ltx_tocentry_capa ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">Início</span></span></li>'
+                           if f.name == "index.html" else
+                           '<li class="ltx_tocentry ltx_tocentry_capa"><a href="index.html" class="ltx_ref"><span class="ltx_text ltx_ref_title">Início</span></a></li>')
+                    novo = novo.replace('<ol class="ltx_toclist">', '<ol class="ltx_toclist">' + ini, 1)
+                h = h.replace(toc, novo, 1)
         # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;
         # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
         h = re.sub("<msup>(<mi[^>]*>[^<]*</mi>)<mo>(\u2032+)</mo></msup>",
