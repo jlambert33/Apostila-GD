@@ -131,21 +131,24 @@
           };
         });
         caps().then(function (cs) {
-          var f = feitos(), tot = 0, fe = 0, du = 0, lidos = 0, nCap = 0;
-          cs.forEach(function (c) { tot += c.ex; });
+          /* sem denominadores grandes (desestimulam no começo): alvo local, total só como soma */
+          var f = feitos(), fe = 0, du = 0;
           Object.keys(f).forEach(function (k) { if (typeof f[k] === "number") fe++; else if (f[k] === "d") du++; });
-          cs.forEach(function (c) { if (/^Ch\d/.test(c.f)) { nCap++; if (mapa[c.f] && mapa[c.f].p >= 0.95) lidos++; } });
           /* capítulo atual (ou o último lido, fora dos capítulos) */
           var atual = cs.filter(function (c) { return c.f === arquivo; })[0] || cs.filter(function (c) { return c.f === mapa._ultimo; })[0];
           var pAtual = atual ? (atual.f === arquivo ? pct() : (mapa[atual.f] || {}).p || 0) : 0;
           var h = "";
-          if (atual) h += '<div class="est-l"><span>' + (atual.f === arquivo ? "" : "Último: ") + esc(atual.t) + '</span><span>' + Math.round(pAtual * 100) + '%</span></div>' +
-            '<span class="pi-b"><i style="width:' + Math.round(pAtual * 100) + '%"></i></span>';
-          h += '<div class="est-l"><span>Capítulos lidos</span><span>' + lidos + " de " + nCap + "</span></div>" +
-            '<div class="est-l"><span>Exercícios feitos</span><span>' + fe + " de " + tot + "</span></div>" +
-            '<span class="pi-b"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span>' +
-            (du ? '<div class="est-l"><span>Com dúvida</span><span class="prog-duv">' + du + "</span></div>" : "") +
-            '<div class="est-links">' + (du ? '<button type="button" data-ir="duv">Ver dúvidas</button>' : "") + '<button type="button" data-ir="prog">Ver progresso</button></div>';
+          if (atual) {
+            h += '<div class="est-l"><span>' + (atual.f === arquivo ? "" : "Último: ") + esc(atual.t) + '</span><span>' + Math.round(pAtual * 100) + '% lido</span></div>' +
+              '<span class="pi-b"><i style="width:' + Math.round(pAtual * 100) + '%"></i></span>';
+            if (atual.ex) {
+              var feCap = Object.keys(f).filter(function (k) { return k.indexOf(atual.f + "#") === 0 && typeof f[k] === "number"; }).length;
+              h += '<div class="est-l"><span>Exercícios deste capítulo</span><span>' + Math.min(feCap, atual.ex) + " de " + atual.ex + "</span></div>";
+            }
+          }
+          if (fe) h += '<div class="est-l"><span>Exercícios feitos até agora</span><span>' + fe + "</span></div>";
+          if (du) h += '<div class="est-l"><span>Com dúvida</span><span class="prog-duv">' + du + "</span></div>";
+          h += '<div class="est-links">' + (du ? '<button type="button" data-ir="duv">Ver dúvidas</button>' : "") + '<button type="button" data-ir="prog">Ver progresso</button></div>';
           var r = p.querySelector(".est-resumo"); if (!r) return; r.innerHTML = h;
           r.querySelectorAll("[data-ir]").forEach(function (x) {
             x.onclick = function () { p.hidden = true; if (x.getAttribute("data-ir") === "duv") abrirPainel("indice", "duv"); else abrirPainel("prog"); };
