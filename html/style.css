@@ -431,3 +431,32 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 .est-sair { width: 100%; border: 0; border-radius: 12px; padding: .65rem; background: var(--fundo); color: var(--cor); font: 700 .9rem system-ui, sans-serif; cursor: pointer; }
 .est-pop .estudo-ops { margin-bottom: .7rem; }
 @media (min-width: 64rem) { .pop { right: auto; left: 0; } html.foco .pop { left: auto; right: 0; } }
+
+/* ====================  Cores para daltonismo (paleta Okabe–Ito)  ====================
+   troca os pares verde × laranja/amarelo, que se confundem em deuteranopia e protanopia,
+   por azul × laranja/vermelhão; os grifos ganham também sublinhados diferentes. */
+html[data-cores="dalt"] .feito-btn.on { background: #0072B2; border-color: #0072B2; }
+html[data-cores="dalt"] .ltx_theorem.feito { border-top-color: #0072B2 !important; }
+html[data-cores="dalt"] .feito-btn.duvida-btn.on { background: #D55E00; border-color: #D55E00; }
+html[data-cores="dalt"] .ltx_theorem.duvida { border-top-color: #D55E00 !important; }
+html[data-cores="dalt"] .prog-duv { color: #D55E00; }
+html[data-cores="dalt"] .pi-b i { background: #0072B2; }
+html[data-cores="dalt"] .ltx_theorem.camada.aberta { border-left-color: #E69F00 !important; background: rgba(230,159,0,.10); }
+html[data-cores="dalt"] .ltx_theorem_respostaT.camada.aberta { border-left-color: #0072B2 !important; background: rgba(0,114,178,.08); }
+html[data-cores="dalt"] .ltx_theorem.camada > .ltx_title_theorem { color: #9a6a00; }
+html[data-cores="dalt"] .ltx_theorem_respostaT.camada > .ltx_title_theorem { color: #005a8c; }
+html[data-cores="dalt"][data-tema="escuro"] .ltx_theorem.camada > .ltx_title_theorem { color: #f0b84a; }
+html[data-cores="dalt"][data-tema="escuro"] .ltx_theorem_respostaT.camada > .ltx_title_theorem { color: #56B4E9; }
+html[data-cores="dalt"] .dicas-btn { border-color: #E69F00; color: #9a6a00; }
+html[data-cores="dalt"] .dicas-btn.armado { background: #E69F00; color: #1b1b1b; }
+html[data-cores="dalt"][data-tema="escuro"] .dicas-btn { color: #f0b84a; }
+html[data-cores="dalt"] .estudo-aba.fim .ea-btn { background: radial-gradient(closest-side, var(--bg) 82%, transparent 84%), #0072B2; color: #0072B2; }
+html[data-cores="dalt"] .c-amarelo { background: #F0E442; }
+html[data-cores="dalt"] .c-verde { background: #56B4E9; }
+html[data-cores="dalt"] .c-rosa { background: #CC79A7; }
+html[data-cores="dalt"] mark.grifo.g-amarelo, html[data-cores="dalt"] math.grifo-m.g-amarelo { background: rgba(240,228,66,.50); }
+html[data-cores="dalt"] mark.grifo.g-verde, html[data-cores="dalt"] math.grifo-m.g-verde { background: rgba(86,180,233,.35);
+  text-decoration: underline 2px solid #0072B2; text-underline-offset: 3px; }
+html[data-cores="dalt"] mark.grifo.g-rosa, html[data-cores="dalt"] math.grifo-m.g-rosa { background: rgba(204,121,167,.32);
+  text-decoration: underline 2px dotted #CC79A7; text-underline-offset: 3px; }
+html[data-cores="dalt"][data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32); }

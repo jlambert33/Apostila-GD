@@ -86,7 +86,8 @@
       var CFG = [["tema", "Tema", [["claro", "Claro"], ["sepia", "Sépia"], ["escuro", "Escuro"]]],
                  ["fonte", "Fonte do texto", [["serif", "Original"], ["sans", "Sem serifa"]]],
                  ["lh", "Entrelinhas", [["normal", "Normal"], ["amplo", "Amplo"]]],
-                 ["alin", "Alinhamento", [["esq", "À esquerda"], ["just", "Justificado"]]]];
+                 ["alin", "Alinhamento", [["esq", "À esquerda"], ["just", "Justificado"]]],
+                 ["cores", "Cores", [["padrao", "Padrão"], ["dalt", "Para daltonismo"]]]];
       function cfg(k) { return LS.get("gd-" + k) || CFG.filter(function (c) { return c[0] === k; })[0][2][0][0]; }
       function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); }
       function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
