@@ -142,7 +142,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; inset: 3.5re
   .ltx_page_navbar::before { display: none; }
   .ltx_page_navbar > a { display: block; font-size: 0; margin: 0 .4rem 1.1rem; }
   .ltx_page_navbar > a::before { font-size: 1.25rem; }
-  .ltx_page_navbar > a::after { content: "Notas de aula · UFF Volta Redonda"; display: block; margin-top: .15rem; font-size: .8rem; font-weight: 400; color: var(--muted); }
+  .ltx_page_navbar > a::after { content: "Jordan Lambert\A Notas de aula · UFF Volta Redonda"; white-space: pre-line; display: block; margin-top: .2rem; font-size: .8rem; line-height: 1.45; font-weight: 400; color: var(--muted); }
   details.sumario > summary { display: none; }
   details.sumario > .ltx_TOC, details.sumario[open] > .ltx_TOC { display: block; position: static; inset: auto; padding: 0; background: none; overflow: visible; }
   .ltx_page_main { grid-column: 2; max-width: 48rem; }
@@ -306,7 +306,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 .capa-hero { position: relative; overflow: hidden; margin: 1rem 0 1.2rem; padding: 2rem 1.4rem 1.6rem; border-radius: 22px; text-align: center; color: #fff;
   background: linear-gradient(135deg, #0a2650 0%, #123f80 55%, #1b5cb5 100%); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b1830 0%, #14305e 60%, #1a4688 100%); }
-.capa-curva { position: absolute; right: -2rem; bottom: -1.5rem; width: 20rem; max-width: 80%; color: rgba(255,255,255,.14); pointer-events: none; }
+.capa-sup { display: block; position: relative; width: 12rem; max-width: 62%; height: auto; margin: 1rem auto .9rem; opacity: .93; }
 .capa-logo { position: relative; height: 3.4rem; width: auto; padding: .45rem .8rem; background: #fff; border-radius: 12px; margin-bottom: 1.1rem; }
 .capa-hero p { position: relative; margin: 0; }
 .capa-eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
@@ -581,3 +581,10 @@ html, body { overflow-x: clip; }
 .est-l > span:first-child { min-width: 0; }
 @media (min-width: 64rem) { .ltx_page_navbar { overflow-x: hidden; } }
 @media (min-width: 64rem) { .lado-vista { align-self: stretch; min-width: 0; } }
+
+/* cabeçalho da apostila no topo do sumário (só celular) */
+.toc-cab { display: block; padding: .3rem .65rem 1rem; margin-bottom: .6rem; border-bottom: 1px solid var(--linha); text-decoration: none !important; color: var(--muted); font-size: .85rem; line-height: 1.45; }
+.toc-cab b { display: block; font-size: 1.2rem; color: var(--cor); letter-spacing: -.01em; margin-bottom: .15rem; }
+.toc-cab span { display: block; }
+.toc-cab span:first-of-type { color: var(--nav-t2); font-weight: 600; }
+@media (min-width: 64rem) { .toc-cab { display: none; } }

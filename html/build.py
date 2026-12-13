@@ -18,6 +18,7 @@ Como funciona
 """
 import argparse
 import datetime
+import math
 import re
 import shutil
 import subprocess
@@ -551,6 +552,50 @@ def gerar_privacidade(site):
     (site / "privacidade.html").write_text(h, encoding="utf-8")
 
 
+
+CAPA_SUP = "toro"   # superfície da capa: "toro" ou "mobius"
+
+def superficie_svg(tipo="toro", nu=34, nv=15):
+    """Superfície da capa (toro ou faixa de Möbius), desenhada em SVG com o algoritmo do pintor."""
+    R, r = 2.2, 0.9
+    def X(u, v):
+        if tipo == "toro":
+            return ((R + r*math.cos(v))*math.cos(u), (R + r*math.cos(v))*math.sin(u), r*math.sin(v))
+        s = (v/math.pi - 1)*1.0  # v in [0,2pi] -> s in [-1,1]
+        return ((2 + s*math.cos(u/2))*math.cos(u), (2 + s*math.cos(u/2))*math.sin(u), s*math.sin(u/2))
+    if tipo != "toro": nu, nv = 40, 6
+    # rotação: inclina para ver de cima e de lado
+    a, b = (math.radians(-62), math.radians(24)) if tipo == "toro" else (math.radians(-55), math.radians(120))
+    def rot(p):
+        x, y, z = p
+        x, y = x*math.cos(b) - y*math.sin(b), x*math.sin(b) + y*math.cos(b)
+        y, z = y*math.cos(a) - z*math.sin(a), y*math.sin(a) + z*math.cos(a)
+        return (x, y, z)
+    L = (-.35, .55, .76); n = math.sqrt(sum(c*c for c in L)); L = tuple(c/n for c in L)
+    faces = []
+    for i in range(nu):
+        for j in range(nv):
+            us = (2*math.pi*i/nu, 2*math.pi*(i+1)/nu)
+            vs = (2*math.pi*j/nv, 2*math.pi*(j+1)/nv)
+            P = [rot(X(us[0], vs[0])), rot(X(us[1], vs[0])), rot(X(us[1], vs[1])), rot(X(us[0], vs[1]))]
+            e1 = [P[2][k]-P[0][k] for k in range(3)]; e2 = [P[3][k]-P[1][k] for k in range(3)]
+            N = (e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0])
+            nn = math.sqrt(sum(c*c for c in N)) or 1
+            d = abs(sum(N[k]*L[k] for k in range(3))/nn)
+            z = sum(p[2] for p in P)/4
+            faces.append((z, P, d))
+    faces.sort(key=lambda f: f[0])
+    xs = [p[0] for f in faces for p in f[1]]; ys = [p[1] for f in faces for p in f[1]]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys); s = 40; m = 2
+    out = []
+    for z, P, d in faces:
+        g = int(80 + 175 * d ** 1.2)
+        pts = " ".join(f"{s*(p[0]-x0)+m:.1f},{s*(y1-p[1])+m:.1f}" for p in P)
+        out.append(f'<polygon points="{pts}" fill="rgb({g},{g},{g})"/>')
+    w, h = s * (x1 - x0) + 2 * m, s * (y1 - y0) + 2 * m
+    return (f'<svg class="capa-sup" viewBox="0 0 {w:.0f} {h:.0f}" aria-hidden="true"><g stroke="rgba(10,38,80,.55)" stroke-width=".5" stroke-linejoin="round">'
+            + "".join(out) + "</g></svg>")
+
 def gerar_capa(site):
     """Reescreve o topo de index.html: cartão de capa, estatísticas, partes, dicas e direitos autorais."""
     import html as _html, json
@@ -598,14 +643,13 @@ def gerar_capa(site):
     data = datetime.date.today().strftime("%d/%m/%Y")
     ano = datetime.date.today().year
     pdf = '<a class="btn btn-sec" href="Apostila-GD.pdf" download>Baixar o PDF</a>' if (site / "Apostila-GD.pdf").exists() else ""
-    curva = ('<svg class="capa-curva" viewBox="0 0 400 200" aria-hidden="true"><path d="M10 170 C 80 10, 190 10, 250 110 S 340 190, 392 60" fill="none" stroke="currentColor" stroke-width="2.5"/>'
-             '<circle cx="150" cy="62" r="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/><path d="M92 112 L208 12" stroke="currentColor" stroke-width="1.5"/>'
-             '<circle cx="150" cy="62" r="4.5" fill="currentColor"/></svg>')
+    curva = ""
     html_capa = f"""<section class="capa-hero">{curva}
 <img class="capa-logo" src="Images/uff-blue.svg" alt="UFF">
 <p class="capa-eyebrow">{esc(eyebrow)}</p>
 <h1 class="capa-titulo">{esc(principal)}</h1>
 <p class="capa-sub">{esc(txt(sub).replace("--", "–")) if sub else ""}</p>
+{superficie_svg(CAPA_SUP)}
 <p class="capa-autor">{esc(author)}</p>
 <p class="capa-versao">Versão de {data}</p>
 <div class="capa-stats"><span><b>{n_cap}</b> aulas</span><span><b>{n_def}</b> definições</span><span><b>{n_teo}</b> teoremas e proposições</span><span><b>{n_exem}</b> exemplos</span><span><b>{n_exer}</b> exercícios</span></div>

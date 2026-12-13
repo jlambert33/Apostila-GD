@@ -623,6 +623,9 @@
     /* ===== sumário ===== */
     document.querySelectorAll("details.sumario").forEach(function (d) {
       if (wide) d.open = true;
+      /* celular: o sumário abre com o cabeçalho da apostila (no computador ele já está no topo da lateral) */
+      var toc = d.querySelector(".ltx_TOC");
+      if (toc && !toc.querySelector(".toc-cab")) toc.insertBefore(el("a", "toc-cab", '<b>Geometria Diferencial</b><span>Jordan Lambert</span><span>Notas de aula · UFF Volta Redonda</span>'), toc.firstChild).href = "./";
       d.addEventListener("click", function (e) {
         if (!wide && e.target.closest('a[href^="#"]')) d.open = false;
       });
