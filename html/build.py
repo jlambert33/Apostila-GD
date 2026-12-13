@@ -505,7 +505,7 @@ def gerar_capa(site):
 <li><b>Toque numa referência</b> como “Lema 13.1” para ver o enunciado numa caixa, sem sair do lugar.</li>
 <li><b>Selecione um trecho</b> para procurar a definição, grifar ou anotar.</li>
 <li>Marque exercícios como <b>Feito</b> ou <b>Dúvida</b>; o botão de <b>livro</b> no topo mostra seu estudo e abre a sessão de estudo.</li>
-<li>Na <b>engrenagem</b>: tamanho e tipo de letra, tema claro, sépia ou escuro, sincronização entre aparelhos e a <b>ajuda completa</b>.</li>
+<li>Na <b>engrenagem</b>: tamanho e tipo de letra, tema claro, sépia ou escuro, e a <b>ajuda completa</b>. No botão de <b>conta</b>, entre com Google para ter seus grifos e progresso em todos os aparelhos.</li>
 </ul></section>
 <div class="capa-direitos" id="direitos"><h2>Direitos autorais</h2>
 <p>© {ano} {esc(author)}. Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.</p>

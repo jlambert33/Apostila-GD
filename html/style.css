@@ -470,7 +470,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .est-sec { font-size: .85rem; color: var(--nav-t2); margin-bottom: .6rem; }
 
 /* seus dados (sincronização, exportar, importar) */
-.cfg-dados { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--linha); }
+.cfg-dados { margin-top: .2rem; }
 .cfg-txt { margin: 0 0 .55rem !important; font-size: .82rem; color: var(--nav-t2); }
 .cfg-acao { display: block; width: 100%; border: 0; border-radius: 10px; padding: .6rem .5rem; background: var(--acc); color: #fff; font: 700 .86rem system-ui, sans-serif; cursor: pointer; }
 .cfg-acao.sec { background: var(--fundo); color: var(--cor); font-weight: 600; }
@@ -501,3 +501,13 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .aj-b { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .45rem; border: 1px solid var(--linha2); border-radius: 999px; font-weight: 600; font-size: .85em; color: var(--cor); }
 .ajuda-corpo kbd { padding: .05em .4em; border: 1px solid var(--linha2); border-radius: 5px; background: var(--fundo); font-size: .85em; }
 .aj-priv { margin-top: 1.5rem; font-size: .85rem; }
+
+/* botão de conta: ícone, foto ou iniciais */
+.fbtn-conta.logado { padding: 0; overflow: visible; border-color: var(--acc); }
+.fbtn-conta img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.fbtn-conta span { font: 700 .85rem system-ui, sans-serif; color: var(--acc); }
+/* celular estreito: o botão Sumário vira só o ícone, para caber a barra */
+@media (max-width: 26rem) {
+  details.sumario > summary { font-size: 0; gap: 0; width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; box-sizing: border-box; }
+  .ferramentas { gap: .3rem; }
+}
