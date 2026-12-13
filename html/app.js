@@ -963,7 +963,7 @@
     }
 
     /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
-    document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para").forEach(function (t) {
+    document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p").forEach(function (t) {
       if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Fórmula (role para o lado)"); }
     });
 

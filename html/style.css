@@ -540,3 +540,6 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
 .privacidade h1 { text-align: left; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cor); margin: 1.2rem 0 .4rem; }
 .privacidade h2 { font: 700 1.1rem system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cor); margin: 1.8rem 0 .4rem; }
 .privacidade .priv-sub { color: var(--muted); font: .9rem/1.45 system-ui, sans-serif; }
+/* fórmula longa no meio do texto: só o parágrafo rola para o lado, a página não */
+.ltx_page_content .ltx_p { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
+html, body { overflow-x: clip; }
