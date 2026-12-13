@@ -231,6 +231,7 @@ def pos_processar(site):
             h = re.sub(r'(<span class="ltx_bibblock ltx_bib_cited">Cited by: )(.*?)\.\s*</span>', _cit, h, flags=re.S)
             # rótulos em inglês do estilo bibliográfico do LaTeXML
             h = h.replace('ltx_bib_cited">Cited by: ', 'ltx_bib_cited">Citado em: ')
+            h = h.replace('<span class="ltx_bibblock">External Links: ', '<span class="ltx_bibblock">')
             h = re.sub(r'(ltx_bib_edition">)(\d+) edition<', r'\g<1>\2ª ed.<', h)
             h = re.sub(r'(<span class="ltx_text ltx_bib_author">)(.*?)(</span>\s*<span class="ltx_text ltx_bib_(?:year|etal))',
                        lambda m: m.group(1) + re.sub(r",? and ", " e ", m.group(2)) + m.group(3), h, flags=re.S)
