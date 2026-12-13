@@ -210,6 +210,23 @@ def pos_processar(site):
         f.write_text(h, encoding="utf-8")
 
 
+_TEX = {"alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ", "eta": "η", "theta": "θ", "vartheta": "θ", "iota": "ι",
+        "kappa": "κ", "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ", "pi": "π", "rho": "ρ", "sigma": "σ", "tau": "τ", "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ",
+        "omega": "ω", "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Xi": "Ξ", "Pi": "Π", "Sigma": "Σ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
+        "to": "→", "in": "∈", "subset": "⊂", "subseteq": "⊆", "times": "×", "cdot": "·", "partial": "∂", "infty": "∞", "neq": "≠", "leq": "≤", "geq": "≥", "leqslant": "≤",
+        "geqslant": "≥", "nabla": "∇", "sum": "Σ", "int": "∫", "ell": "ℓ", "dots": "…", "ldots": "…", "cdots": "…", "pm": "±", "perp": "⊥", "circ": "∘", "langle": "⟨",
+        "rangle": "⟩", "forall": "∀", "exists": "∃", "Rightarrow": "⇒", "Leftrightarrow": "⇔", "mapsto": "↦", "approx": "≈", "sim": "∼", "cong": "≅", "sen": "sen"}
+
+
+def tex_texto(t):
+    """Fórmula em LaTeX -> texto legível (para busca e trechos)."""
+    t = re.sub(r"\\mathbb\{([A-Z])\}", lambda m: {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ"}.get(m.group(1), m.group(1)), t)
+    t = re.sub(r"\\(?:operatorname|mathrm|mathcal|mathbb|mathbf|mathbfit|text|left|right|big|Big|bigl|bigr|displaystyle)\b", "", t)
+    t = re.sub(r"\\d?frac", "", t).replace("\\prime", "\u2032").replace("\\,", " ").replace("\\;", " ").replace("\\ ", " ")
+    t = re.sub(r"\\([A-Za-z]+)", lambda m: _TEX.get(m.group(1), m.group(1)), t)
+    return re.sub(r"[{}\\]", "", t)
+
+
 def gerar_busca(site):
     """site/busca.json: um registro por seção (título, contexto, texto sem tags; fórmulas viram LaTeX)."""
     import html as _html, json
@@ -220,10 +237,8 @@ def gerar_busca(site):
         h = f.read_text(encoding="utf-8")
         m = re.search(r'<div class="ltx_page_content">(.*)</div>\s*<footer', h, re.S)
         corpo = m.group(1) if m else h
-        def _tex(k):  # fórmula -> texto pesquisável (\\sigma_{u} -> sigma_u)
-            t = _html.unescape(k.group(1))
-            t = re.sub(r"\\(?:operatorname|mathrm|mathcal|mathbb|text|left|right)\b", "", t).replace("\\prime", "\u2032")
-            return " " + re.sub(r"[{}]", "", re.sub(r"\\([A-Za-z]+)", r"\1", t)) + " "
+        def _tex(k):
+            return " " + tex_texto(_html.unescape(k.group(1))) + " "
         corpo = re.sub(r'<math[^>]*alttext="([^"]*)"[^>]*>.*?</math>', _tex, corpo, flags=re.S)
         corpo = re.sub(r'<(script|style)[^>]*>.*?</\1>', " ", corpo, flags=re.S)
         mt = re.search(r'<h1[^>]*>(.*?)</h1>', corpo, re.S)
@@ -240,6 +255,84 @@ def gerar_busca(site):
             regs.append({"u": f.name + ("#" + ms.group(1) if ms else ""), "t": tit, "c": cap, "x": txt})
     (site / "busca.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"busca.json: {len(regs)} seções")
+
+
+def gerar_resultados(site):
+    """site/resultados.json: definições, teoremas, exemplos etc. (rótulo, nome, trecho e termos definidos)."""
+    import html as _html, json
+    from html.parser import HTMLParser
+
+    def limpa(t):
+        return tex_texto(_html.unescape(t))
+
+    class P(HTMLParser):
+        def __init__(self, arq):
+            super().__init__(convert_charrefs=True)
+            self.arq, self.out, self.rec = arq, [], None
+            self.cap = ""
+            self.in_h1 = False
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs); cls = (a.get("class") or "").split()
+            if tag == "h1" and not self.cap:
+                self.in_h1 = True; self.h1 = []
+            r = self.rec
+            if r is None:
+                if tag == "div" and "ltx_theorem" in cls:
+                    tp = next((c[len("ltx_theorem_"):] for c in cls if c.startswith("ltx_theorem_")), "")
+                    self.rec = dict(id=a.get("id", ""), tp=tp, depth=1, text=[], title=[], terms=[], in_title=False,
+                                    in_math=False, cur=None, curdepth=0, curtag="")
+                return
+            if tag == "div": r["depth"] += 1
+            if tag == "h6" and "ltx_title_theorem" in cls: r["in_title"] = True
+            if tag == "math":
+                r["in_math"] = True
+                (r["title"] if r["in_title"] else r["text"]).append(" " + limpa(a.get("alttext", "")) + " ")
+            if r["tp"] == "definitionT" and not r["in_title"] and not r["in_math"]:
+                if r["cur"] is None and ((tag == "span" and "ltx_font_bold" in cls) or (tag == "em" and "ltx_emph" in cls)):
+                    r["cur"], r["curdepth"], r["curtag"] = [], 1, tag
+                elif r["cur"] is not None and tag == r["curtag"]:
+                    r["curdepth"] += 1
+
+        def handle_endtag(self, tag):
+            if tag == "h1" and self.in_h1:
+                self.in_h1 = False; self.cap = re.sub(r"\s+", " ", "".join(self.h1)).strip()
+            r = self.rec
+            if r is None: return
+            if tag == "math": r["in_math"] = False
+            if tag == "h6": r["in_title"] = False
+            if r["cur"] is not None and tag == r["curtag"]:
+                r["curdepth"] -= 1
+                if r["curdepth"] == 0:
+                    t = re.sub(r"\s+", " ", "".join(r["cur"])).strip(" .,;:()")
+                    if 3 <= len(t) <= 60: r["terms"].append(t)
+                    r["cur"] = None
+            if tag == "div":
+                r["depth"] -= 1
+                if r["depth"] == 0: self.fim(); self.rec = None
+
+        def handle_data(self, d):
+            if self.in_h1: self.h1.append(d)
+            r = self.rec
+            if r is None or r["in_math"]: return
+            (r["title"] if r["in_title"] else r["text"]).append(d)
+            if r["cur"] is not None: r["cur"].append(d)
+
+        def fim(self):
+            r = self.rec
+            tit = re.sub(r"\s+", " ", "".join(r["title"])).strip()
+            m = re.match(r"^(\S+(?: \d+(?:\.\d+)*)?)\s*\.?\s*(?:\((.*)\))?\.?$", tit)
+            rot, nome = (m.group(1), (m.group(2) or "").strip()) if m else (tit, "")
+            txt = re.sub(r"\s+", " ", "".join(r["text"])).strip()
+            termos = list(dict.fromkeys(([nome] if nome else []) + r["terms"]))
+            self.out.append({"id": r["id"], "f": self.arq, "tp": r["tp"], "r": rot, "n": nome, "x": txt[:220], "k": termos, "c": self.cap})
+
+    regs = []
+    for f in sorted(site.glob("Ch*.html")) + sorted(site.glob("A*.html")):
+        p = P(f.name); p.feed(f.read_text(encoding="utf-8"))
+        regs.extend(p.out)
+    (site / "resultados.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"resultados.json: {len(regs)} itens")
 
 
 def main():
@@ -370,6 +463,7 @@ def main():
         shutil.copy(args.pdf, SITE / "Apostila-GD.pdf")
     pos_processar(SITE)
     gerar_busca(SITE)
+    gerar_resultados(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:
         print(line)

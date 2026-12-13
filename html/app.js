@@ -21,11 +21,25 @@
   }
   var SVG = 'width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
+  var STAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z"/></svg>';
+  function marcs() { try { return JSON.parse(LS.get("gd-marc") || "[]"); } catch (e) { return []; } }
+  function temMarc(f, id) { return marcs().some(function (m) { return m.f === f && m.id === id; }); }
+  function alternaMarc(f, id, t, c) {
+    var a = marcs(), i = a.findIndex(function (m) { return m.f === f && m.id === id; });
+    if (i >= 0) a.splice(i, 1); else a.unshift({ f: f, id: id, t: t, c: c, ts: Date.now() });
+    LS.set("gd-marc", JSON.stringify(a)); return i < 0;
+  }
+  var TIPOS = [["definitionT", "Definições"], ["theoremeT", "Teoremas"], ["propT", "Proposições"], ["lemaT", "Lemas"], ["corollaryT", "Corolários"], ["exampleT", "Exemplos"], ["exerciseT", "Exercícios"], ["obs", "Observações"]];
+  var titulo = "";
+
   function iniciar() {
+    titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
     /* ===== barra de ferramentas: busca, tamanho da fonte, tema ===== */
     var nav = document.querySelector(".ltx_page_navbar");
     if (nav) {
       var fer = el("div", "ferramentas");
+      var bNav = el("button", "fbtn", '<svg ' + SVG + '><path d="M6 3h12v18l-6-4-6 4z"/></svg>');
+      bNav.type = "button"; bNav.setAttribute("aria-label", "Índice de resultados e marcadores");
       var bBusca = el("button", "fbtn", '<svg ' + SVG + '><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>');
       bBusca.type = "button"; bBusca.setAttribute("aria-label", "Buscar no texto");
       var bAa = el("button", "fbtn fbtn-aa", '<span>A<small>a</small></span>');
@@ -34,7 +48,7 @@
         '<svg class="ico-lua" ' + SVG + '><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
         '<svg class="ico-sol" ' + SVG + '><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>');
       bTema.type = "button"; bTema.setAttribute("aria-label", "Alternar modo claro e escuro");
-      fer.appendChild(bBusca); fer.appendChild(bAa); fer.appendChild(bTema);
+      fer.appendChild(bNav); fer.appendChild(bBusca); fer.appendChild(bAa); fer.appendChild(bTema);
 
       var pop = el("div", "aa-pop", '<button type="button" data-d="-1" aria-label="Diminuir">A−</button><span class="aa-v"></span><button type="button" data-d="1" aria-label="Aumentar">A+</button>');
       pop.hidden = true; fer.appendChild(pop);
@@ -60,7 +74,8 @@
       bAa.addEventListener("click", function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; });
       document.addEventListener("click", function (e) { if (!pop.hidden && !pop.contains(e.target)) pop.hidden = true; });
 
-      bBusca.addEventListener("click", abrirBusca);
+      bBusca.addEventListener("click", function () { abrirBusca(); });
+      bNav.addEventListener("click", function () { abrirPainel("indice"); });
     }
 
     /* ===== sumário ===== */
@@ -98,9 +113,16 @@
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(ok, function () { prompt("Copie o link:", url); });
         else { var t = el("textarea"); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) { prompt("Copie o link:", url); } t.remove(); }
       });
-      if (alvo.matches(".ltx_theorem")) {
-        var tit = alvo.querySelector(".ltx_title_theorem"); (tit || alvo).appendChild(b);
-      } else alvo.appendChild(b);
+      var rotuloM = (alvo.matches(".ltx_theorem") ? (alvo.querySelector(".ltx_title_theorem") || alvo) : alvo).textContent.replace(/\s+/g, " ").replace(/\.\s*$/, "").trim();
+      var star = el("button", "link-btn mk-btn" + (temMarc(arquivo, id) ? " on" : ""), STAR);
+      star.type = "button"; star.title = "Marcar para voltar depois"; star.setAttribute("aria-label", "Marcador");
+      star.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var novo = alternaMarc(arquivo, id, rotuloM, titulo);
+        star.classList.toggle("on", novo); toast(novo ? "Marcador adicionado" : "Marcador removido");
+      });
+      var alvoB = alvo.matches(".ltx_theorem") ? (alvo.querySelector(".ltx_title_theorem") || alvo) : alvo;
+      alvoB.appendChild(b); alvoB.appendChild(star);
     });
 
     /* ===== prévia de referências (teoremas, equações, bibliografia) ===== */
@@ -113,18 +135,19 @@
     }
     var SECAO = /^(S\d+(\.SS\d+)*(\.SSS\d+)*|Ch\d+|A\d+|Pt\d+|part\d+|chapter\d+|appendix\d+)$/;
     function fechaPrevia() { var p = document.querySelector(".previa"); if (p) p.remove(); var f = document.querySelector(".previa-fundo"); if (f) f.remove(); }
-    function mostraPrevia(alvo, href, rotulo) {
+    function mostraPrevia(alvo, href, rotulo, voltar) {
       fechaPrevia();
       var clone = alvo.cloneNode(true);
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
       clone.querySelectorAll(".link-btn").forEach(function (n) { n.remove(); });
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
-      var topo = el("div", "previa-topo", '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">Ir para ↗</a><button type="button" class="previa-x" aria-label="Fechar">×</button>');
+      var topo = el("div", "previa-topo", (voltar ? '<button type="button" class="previa-volta" aria-label="Voltar">←</button>' : '') + '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">Ir para ↗</a><button type="button" class="previa-x" aria-label="Fechar">×</button>');
       topo.querySelector(".previa-rot").textContent = rotulo;
       var corpo = el("div", "previa-corpo"); corpo.appendChild(clone);
       p.appendChild(topo); p.appendChild(corpo);
       fundo.onclick = fechaPrevia; topo.querySelector(".previa-x").onclick = fechaPrevia;
       topo.querySelector(".previa-ir").addEventListener("click", fechaPrevia);
+      if (voltar) topo.querySelector(".previa-volta").onclick = function () { fechaPrevia(); voltar(); };
       document.body.appendChild(fundo); document.body.appendChild(p);
     }
     document.addEventListener("click", function (e) {
@@ -146,9 +169,151 @@
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechaPrevia(); });
 
+    /* abre um resultado (definição, teorema…) numa caixa, sem sair do lugar */
+    function abrirResultado(it, voltar) {
+      pegaPagina(it.f === arquivo ? "" : it.f).then(function (doc) {
+        var alvo = doc.getElementById(it.id);
+        if (!alvo) { location.href = it.f + "#" + it.id; return; }
+        mostraPrevia(alvo, it.f + "#" + it.id, it.r + (it.n ? " · " + it.n : ""), voltar);
+      }, function () { location.href = it.f + "#" + it.id; });
+    }
+    var resProm = null;
+    function carregaRes() {
+      if (!resProm) resProm = fetch("resultados.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+        j.forEach(function (x) { x.nk = (x.k || []).map(norm); }); return j; });
+      return resProm;
+    }
+    function linhaRes(it) {
+      return '<button type="button" class="lista-item" data-k="' + esc(it.f + "#" + it.id) + '"><span class="li-r">' + esc(it.r) + (it.n ? ' <span class="li-n">· ' + esc(it.n) + "</span>" : "") +
+        '</span><span class="li-x">' + esc(it.x.slice(0, 120)) + "…</span></button>";
+    }
+    function mostraLista(tit, itens, q) {
+      fechaPrevia();
+      var fundo = el("div", "previa-fundo"), p = el("div", "previa");
+      var topo = el("div", "previa-topo", '<span class="previa-rot"></span><button type="button" class="previa-x" aria-label="Fechar">×</button>');
+      topo.querySelector(".previa-rot").textContent = tit;
+      var corpo = el("div", "previa-corpo");
+      if (itens.length) corpo.innerHTML = itens.map(linhaRes).join("");
+      else corpo.innerHTML = '<p class="busca-dica">Não encontrei definição nem resultado com esse nome.</p><button type="button" class="lista-busca">Buscar “' + esc(q || "") + '” no texto</button>';
+      p.appendChild(topo); p.appendChild(corpo); document.body.appendChild(fundo); document.body.appendChild(p);
+      fundo.onclick = fechaPrevia; topo.querySelector(".previa-x").onclick = fechaPrevia;
+      corpo.addEventListener("click", function (e) {
+        var b = e.target.closest(".lista-item");
+        if (b) { var it = itens.find(function (x) { return x.f + "#" + x.id === b.getAttribute("data-k"); }); abrirResultado(it, function () { mostraLista(tit, itens, q); }); }
+        if (e.target.closest(".lista-busca")) { fechaPrevia(); abrirBusca(q); }
+      });
+    }
+
+    /* palavra selecionada -> definição / resultado com esse nome */
+    function sig(t, min) { return norm(t).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function (w) { return w.length >= min; }); }
+    function wm(a, b) { if (a === b) return true; var m = Math.min(a.length, b.length); return m >= 5 && (a.indexOf(b) === 0 || b.indexOf(a) === 0) && Math.abs(a.length - b.length) <= 3; }
+    function procuraTermo(t) {
+      var sw = sig(t, 4); if (!sw.length) sw = sig(t, 3); if (!sw.length) return;
+      carregaRes().then(function (res) {
+        var achados = [];
+        res.forEach(function (it) {
+          var melhor = 0;
+          it.nk.forEach(function (k) {
+            var tw = sig(k, 4);
+            if (tw.length && sw.every(function (a) { return tw.some(function (b) { return wm(a, b); }); }))
+              melhor = Math.max(melhor, 10 + (tw.length === sw.length ? 5 : 0) + (it.tp === "definitionT" ? 4 : 0));
+          });
+          if (melhor) achados.push([melhor, it]);
+        });
+        achados.sort(function (a, b) { return b[0] - a[0]; });
+        var itens = achados.slice(0, 30).map(function (a) { return a[1]; });
+        if (itens.length === 1) abrirResultado(itens[0]);
+        else mostraLista(itens.length ? itens.length + " resultados para “" + t + "”" : "“" + t + "”", itens, t);
+      }, function () { toast("Disponível só com o site no ar"); });
+    }
+    var chip = null, chT;
+    function tiraChip() { if (chip) { chip.remove(); chip = null; } }
+    document.addEventListener("selectionchange", function () {
+      clearTimeout(chT);
+      chT = setTimeout(function () {
+        var sel = getSelection(), t = sel ? sel.toString().replace(/\s+/g, " ").trim() : "";
+        var n = sel && sel.anchorNode, ce = n && (n.nodeType === 1 ? n : n.parentNode);
+        if (!t || t.length < 3 || t.length > 60 || !ce || !ce.closest || !ce.closest(".ltx_page_content") || ce.closest("math, .previa, .busca")) { tiraChip(); return; }
+        tiraChip();
+        chip = el("button", "chip-def"); chip.type = "button";
+        chip.textContent = "Definição de “" + (t.length > 28 ? t.slice(0, 27) + "…" : t) + "”";
+        chip.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        chip.addEventListener("click", function () { var q = t; tiraChip(); procuraTermo(q); });
+        document.body.appendChild(chip);
+      }, 350);
+    });
+
+    /* ===== painel: índice de resultados + marcadores ===== */
+    function abrirPainel(aba) {
+      var ant = document.querySelector(".painel"); if (ant) ant.remove();
+      var b = el("div", "busca painel",
+        '<div class="busca-topo"><div class="abas"><button type="button" data-a="indice">Índice</button><button type="button" data-a="marc">Marcadores</button></div><button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
+      document.body.appendChild(b); document.body.classList.add("sem-rolagem");
+      var corpo = b.querySelector(".busca-res");
+      function fechar() { b.remove(); document.body.classList.remove("sem-rolagem"); }
+      b.querySelector(".busca-x").onclick = fechar;
+      b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
+      var cap = /^(Ch|A)\d/.test(arquivo) ? arquivo : "";
+      var est = { tipo: "", q: "", cap: !!cap };
+      function marca(a) { b.querySelectorAll(".abas button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-a") === a); }); }
+
+      function telaIndice() {
+        marca("indice");
+        corpo.innerHTML = '<input type="search" class="filtro" placeholder="Filtrar por nome ou texto…" autocomplete="off" spellcheck="false">' +
+          '<div class="chips">' + [["", "Todos"]].concat(TIPOS).map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (est.tipo === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+          (cap ? '<label class="so-cap"><input type="checkbox" ' + (est.cap ? "checked" : "") + "> só este capítulo</label>" : "") + '<div class="lista"></div>';
+        var lista = corpo.querySelector(".lista"), filtro = corpo.querySelector(".filtro"); filtro.value = est.q;
+        lista.innerHTML = '<p class="busca-dica">Carregando…</p>';
+        carregaRes().then(function (res) {
+          function mostra() {
+            var q = norm(est.q).trim(), out = res.filter(function (it) {
+              if (est.tipo && it.tp !== est.tipo) return false;
+              if (est.cap && it.f !== cap) return false;
+              return !q || norm(it.r + " " + it.n + " " + it.x).indexOf(q) >= 0;
+            });
+            lista.innerHTML = out.length ? out.slice(0, 250).map(linhaRes).join("") + (out.length > 250 ? '<p class="busca-dica">Mostrando 250 de ' + out.length + ". Use o filtro.</p>" : "") : '<p class="busca-dica">Nada encontrado.</p>';
+            lista._out = out;
+          }
+          mostra();
+          filtro.addEventListener("input", function () { est.q = filtro.value; mostra(); });
+          corpo.querySelector(".chips").addEventListener("click", function (e) {
+            var t = e.target.closest("button"); if (!t) return; est.tipo = t.getAttribute("data-t");
+            corpo.querySelectorAll(".chips button").forEach(function (x) { x.classList.toggle("on", x === t); }); mostra();
+          });
+          var sc = corpo.querySelector(".so-cap input"); if (sc) sc.onchange = function () { est.cap = sc.checked; mostra(); };
+          lista.addEventListener("click", function (e) {
+            var bt = e.target.closest(".lista-item"); if (!bt) return;
+            var it = res.find(function (x) { return x.f + "#" + x.id === bt.getAttribute("data-k"); }); abrirResultado(it);
+          });
+        }, function () { lista.innerHTML = '<p class="busca-dica">O índice precisa do site no ar (não funciona abrindo o arquivo direto).</p>'; });
+      }
+      function telaMarc() {
+        marca("marc");
+        var a = marcs();
+        corpo.innerHTML = '<button type="button" class="marcar-aqui">' + STAR + ' Marcar onde estou</button>' +
+          (a.length ? "" : '<p class="busca-dica">Nenhum marcador ainda. Toque na estrela ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.</p>') +
+          a.map(function (m, i) {
+            return '<div class="marc-item"><a href="' + esc(m.f + (m.id ? "#" + m.id : "")) + '"><span class="busca-ctx">' + esc(m.c || "") + '</span><span class="busca-tit">' + esc(m.t) + '</span></a><button type="button" data-i="' + i + '" aria-label="Remover">×</button></div>';
+          }).join("");
+        corpo.querySelector(".marcar-aqui").onclick = function () {
+          var id = ancora(), e = id && document.getElementById(id), h = e && (e.closest("section") || e).querySelector("h1, h2, h3");
+          var rot = h ? h.textContent.replace(/\s+/g, " ").trim() : titulo;
+          if (!id) { toast("Role um pouco antes de marcar"); return; }
+          if (!temMarc(arquivo, id)) alternaMarc(arquivo, id, rot + " (" + Math.round(pct() * 100) + "%)", titulo);
+          telaMarc(); toast("Marcador adicionado");
+        };
+        corpo.querySelectorAll(".marc-item button").forEach(function (x) {
+          x.onclick = function () { var l = marcs(); l.splice(parseInt(x.getAttribute("data-i"), 10), 1); LS.set("gd-marc", JSON.stringify(l)); telaMarc(); };
+        });
+        corpo.querySelectorAll(".marc-item a").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
+      }
+      b.querySelector(".abas").addEventListener("click", function (e) { var t = e.target.closest("button"); if (t) (t.getAttribute("data-a") === "marc" ? telaMarc : telaIndice)(); });
+      (aba === "marc" ? telaMarc : telaIndice)();
+    }
+
     /* ===== busca ===== */
     var indice = null, carregando = null;
-    function abrirBusca() {
+    function abrirBusca(q0) {
       if (document.querySelector(".busca")) return;
       var b = el("div", "busca",
         '<div class="busca-topo"><input type="search" placeholder="Buscar no texto…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
@@ -157,7 +322,7 @@
       var inp = b.querySelector("input"), res = b.querySelector(".busca-res");
       function fechar() { b.remove(); document.body.classList.remove("sem-rolagem"); }
       b.querySelector(".busca-x").onclick = fechar;
-      b.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); fechar(); } });
+      b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
       res.addEventListener("click", function (e) { if (e.target.closest("a")) setTimeout(fechar, 0); });
       res.innerHTML = '<p class="busca-dica">Digite uma ou mais palavras (ex.: “curvatura gaussiana”, “Frenet”). Atalho: tecla /</p>';
       if (!carregando) carregando = fetch("busca.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
@@ -190,6 +355,7 @@
       }
       var tm; inp.addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(buscar, 120); });
       inp.focus();
+      if (q0) { inp.value = q0; buscar(); }
     }
 
     /* ===== barra de progresso ===== */
@@ -198,8 +364,6 @@
     /* ===== retomar leitura ===== */
     var mapa = {};
     try { mapa = JSON.parse(LS.get("gd-pos") || "{}"); } catch (e) { mapa = {}; }
-    var titulo = (document.querySelector("h1.ltx_title") || {}).textContent || document.title;
-    titulo = titulo.replace(/\s+/g, " ").trim();
     function pct() { var h = root.scrollHeight - innerHeight; return h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0; }
     function ancora() {
       var els = document.querySelectorAll(".ltx_page_content [id]"), melhor = null;

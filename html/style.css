@@ -175,7 +175,7 @@ html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
 .aa-pop[hidden] { display: none; }
 .aa-pop button { border: 0; background: var(--fundo); color: var(--cor); font: 700 1rem system-ui, sans-serif; padding: .5rem .9rem; border-radius: 10px; cursor: pointer; }
 .aa-v { min-width: 3.2rem; text-align: center; font-size: .85rem; color: var(--muted); cursor: pointer; }
-@media (max-width: 26rem) { .ltx_page_navbar > a { display: none; } }
+@media (max-width: 36rem) { .ltx_page_navbar > a { display: none; } }
 @media (min-width: 64rem) {
   .ltx_page_navbar { display: flex; flex-direction: column; }
   .ltx_page_navbar > a { order: 1; }
@@ -191,14 +191,15 @@ html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
 /* copiar link */
 .link-btn { display: inline-flex; vertical-align: middle; margin-left: .45em; padding: .15em; border: 0; background: none; color: var(--muted); opacity: .45; cursor: pointer; border-radius: 6px; }
 .link-btn:hover, .link-btn:focus-visible { opacity: 1; color: var(--acc); }
-@media (hover: hover) { .ltx_theorem .link-btn, h2 .link-btn, h3 .link-btn { opacity: 0; } .ltx_theorem:hover .link-btn, h2:hover .link-btn, h3:hover .link-btn { opacity: .7; } }
-.toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 1rem); z-index: 120; padding: .55rem 1rem; border-radius: 999px; background: var(--cor); color: var(--bg);
+.mk-btn.on { opacity: 1; color: #d99a00; }
+@media (hover: hover) { .ltx_theorem .link-btn:not(.on), h2 .link-btn:not(.on), h3 .link-btn:not(.on) { opacity: 0; } .ltx_theorem:hover .link-btn, h2:hover .link-btn, h3:hover .link-btn { opacity: .7; } .link-btn:hover { opacity: 1 !important; } }
+.toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 1rem); z-index: 130; padding: .55rem 1rem; border-radius: 999px; background: var(--cor); color: var(--bg);
   font: .9rem system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* prévia de referência (folha inferior) */
-.previa-fundo { position: fixed; inset: 0; z-index: 94; background: rgba(0,0,0,.35); }
-.previa { position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; max-height: 70vh; display: flex; flex-direction: column; max-width: 46rem; margin: 0 auto;
+.previa-fundo { position: fixed; inset: 0; z-index: 109; background: rgba(0,0,0,.35); }
+.previa { position: fixed; left: 0; right: 0; bottom: 0; z-index: 110; max-height: 70vh; display: flex; flex-direction: column; max-width: 46rem; margin: 0 auto;
   background: var(--bg); border: 1px solid var(--linha2); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.3); }
 .previa-topo { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-bottom: 1px solid var(--linha); font-family: system-ui, sans-serif; }
 .previa-rot { flex: 1; font-weight: 700; color: var(--cor); font-size: .95rem; }
@@ -223,3 +224,27 @@ html[data-tema="escuro"] .fbtn .ico-lua { display: none; }
 .busca-trecho { display: block; font-size: .9rem; line-height: 1.4; color: var(--nav-t2); overflow-wrap: anywhere; }
 .busca mark { background: rgba(255,200,40,.45); color: inherit; border-radius: 3px; padding: 0 .1em; }
 @media print { .ltx_page_navbar, .ferramentas, .progresso, .link-btn, .retomar, .ltx_page_footer { display: none !important; } }
+
+/* painel: índice e marcadores */
+.abas { flex: 1; display: flex; gap: .4rem; }
+.abas button { flex: 1; border: 1px solid var(--linha2); background: var(--fundo); color: var(--cor); font: 600 .95rem system-ui, sans-serif; padding: .6rem; border-radius: 12px; cursor: pointer; }
+.abas button.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.filtro { width: 100%; box-sizing: border-box; font: 1rem system-ui, sans-serif; padding: .65rem .9rem; border-radius: 12px; border: 1px solid var(--linha2); background: var(--fundo); color: var(--texto); outline: none; margin: .4rem 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0 .4rem; }
+.chips button { border: 1px solid var(--linha2); background: var(--bg); color: var(--nav-t2); font: .82rem system-ui, sans-serif; padding: .35rem .7rem; border-radius: 999px; cursor: pointer; }
+.chips button.on { background: var(--cor); border-color: var(--cor); color: var(--bg); }
+.so-cap { display: block; font: .85rem system-ui, sans-serif; color: var(--muted); margin: .2rem 0 .5rem; }
+.lista-item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--linha); background: none; color: var(--texto); padding: .7rem .3rem; cursor: pointer; font-family: system-ui, sans-serif; }
+.lista-item:hover, .lista-item:active { background: var(--hover); }
+.li-r { display: block; font-weight: 700; color: var(--cor); font-size: .95rem; }
+.li-n { font-weight: 600; color: var(--texto); }
+.li-x { display: block; font-size: .85rem; line-height: 1.35; color: var(--nav-t2); margin-top: .15rem; }
+.previa-corpo .lista-item { padding-left: 0; padding-right: 0; }
+.previa-volta { border: 0; background: none; color: var(--cor); font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 .3rem; }
+.lista-busca, .marcar-aqui { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; margin: .6rem 0; padding: .8rem; border: 1px solid var(--linha2); border-radius: 12px;
+  background: var(--fundo); color: var(--cor); font: 600 .95rem system-ui, sans-serif; cursor: pointer; }
+.marc-item { display: flex; align-items: center; border-bottom: 1px solid var(--linha); }
+.marc-item a { flex: 1; min-width: 0; padding: .7rem .3rem; text-decoration: none; color: var(--texto); }
+.marc-item button { border: 0; background: none; color: var(--muted); font-size: 1.5rem; padding: .3rem .7rem; cursor: pointer; }
+.chip-def { position: fixed; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 90; max-width: calc(100% - 2rem); padding: .7rem 1.1rem; border: 0; border-radius: 999px;
+  background: var(--cor); color: var(--bg); font: 600 .95rem system-ui, sans-serif; box-shadow: 0 6px 22px rgba(0,0,0,.3); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
