@@ -575,6 +575,7 @@
             var ag = Date.now();
             LS.set("gd-estudo", JSON.stringify({ ini: ag, ult: ag }));
             p.hidden = true; telaCheia(); iniciaEstudo(true);
+            if (PC && !document.fullscreenElement && innerHeight < screen.height - 40) setTimeout(dicaF11, 400);
           };
         });
         caps().then(function (cs) {
@@ -968,7 +969,10 @@
       return x;
     }
     function duracao(x) { var m = Math.round((x.ult - x.ini) / 60000); return m < 1 ? "menos de 1 min" : m + " min"; }
-    function telaCheia() { var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
+    /* computador: a tela cheia do navegador (F11) sobrevive à troca de página; a do site não. Então só sugerimos a tecla. */
+    var PC = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    function dicaF11() { toast(/Mac/.test(navigator.platform || navigator.userAgent) ? "Para tela cheia, use Ctrl+Cmd+F" : "Para tela cheia, aperte F11"); }
+    function telaCheia() { if (PC) return; var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
     function pedeWL() { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request("screen").then(function (x) { wl = x; x.addEventListener("release", function () { wl = null; }); }, function () {}); } catch (e) {} }
     function atividade() {
       if (!sess) return;
@@ -1026,7 +1030,7 @@
     /* sessão continua ao mudar de capítulo; a tela cheia volta no primeiro toque (o navegador exige um gesto) */
     if (lerSess()) {
       iniciaEstudo();
-      if (sess) {
+      if (sess && !PC) {
         var EVS = ["click", "pointerup", "keydown"];
         var voltaTC = function () { if (!sess) return; telaCheia(); if (document.fullscreenElement) EVS.forEach(function (ev) { document.removeEventListener(ev, voltaTC, true); }); };
         EVS.forEach(function (ev) { document.addEventListener(ev, voltaTC, true); });
