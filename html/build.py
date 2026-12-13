@@ -184,8 +184,8 @@ def front_matter():
     return title, sub, author, preface
 
 
-HEAD_TEMA = ('<script>try{var t=localStorage.getItem("gd-tema");'
-             'if(t)document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>'
+HEAD_TEMA = ('<script>try{var d=document.documentElement,t=localStorage.getItem("gd-tema"),f=localStorage.getItem("gd-fs");'
+             'if(t)d.setAttribute("data-tema",t);if(f)d.style.setProperty("--fs",f)}catch(e){}</script>'
              '<script src="app.js" defer></script>')
 
 
@@ -198,6 +198,8 @@ def pos_processar(site):
         if 'class="sumario"' not in h:
             h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
                        r'<details class="sumario"><summary>Sumário</summary>\1</details>', h, count=1, flags=re.S)
+        if (site / "Apostila-GD.pdf").exists() and 'class="baixar-pdf"' not in h:
+            h = h.replace('</summary>', '</summary><a class="baixar-pdf" href="Apostila-GD.pdf" download>Baixar o PDF</a>', 1)
         # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;
         # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
         h = re.sub("<msup>(<mi[^>]*>[^<]*</mi>)<mo>(\u2032+)</mo></msup>",
@@ -208,8 +210,41 @@ def pos_processar(site):
         f.write_text(h, encoding="utf-8")
 
 
+def gerar_busca(site):
+    """site/busca.json: um registro por seção (título, contexto, texto sem tags; fórmulas viram LaTeX)."""
+    import html as _html, json
+    regs = []
+    for f in sorted(site.glob("*.html")):
+        if f.name in ("index.html", "idx.html") or f.name.startswith("Pt"):
+            continue
+        h = f.read_text(encoding="utf-8")
+        m = re.search(r'<div class="ltx_page_content">(.*)</div>\s*<footer', h, re.S)
+        corpo = m.group(1) if m else h
+        def _tex(k):  # fórmula -> texto pesquisável (\\sigma_{u} -> sigma_u)
+            t = _html.unescape(k.group(1))
+            t = re.sub(r"\\(?:operatorname|mathrm|mathcal|mathbb|text|left|right)\b", "", t).replace("\\prime", "\u2032")
+            return " " + re.sub(r"[{}]", "", re.sub(r"\\([A-Za-z]+)", r"\1", t)) + " "
+        corpo = re.sub(r'<math[^>]*alttext="([^"]*)"[^>]*>.*?</math>', _tex, corpo, flags=re.S)
+        corpo = re.sub(r'<(script|style)[^>]*>.*?</\1>', " ", corpo, flags=re.S)
+        mt = re.search(r'<h1[^>]*>(.*?)</h1>', corpo, re.S)
+        cap = re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', ' ', mt.group(1)))).strip() if mt else f.stem
+        for parte in re.split(r'(?=<section id="[^"]+" class="ltx_)', corpo):
+            ms = re.match(r'<section id="([^"]+)" class="ltx_', parte)
+            mh = re.search(r'<h[1-6][^>]*>(.*?)</h[1-6]>', parte, re.S)
+            tit = re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', ' ', mh.group(1)))).strip() if mh else cap
+            txt = re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', ' ', parte))).strip()
+            if txt.startswith(tit):
+                txt = txt[len(tit):].strip()
+            if len(txt) < 40:
+                continue
+            regs.append({"u": f.name + ("#" + ms.group(1) if ms else ""), "t": tit, "c": cap, "x": txt})
+    (site / "busca.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"busca.json: {len(regs)} seções")
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--pdf", help="PDF já compilado, oferecido para download no menu")
     ap.add_argument("--sem-figs", action="store_true",
                     help="não recompila as figuras (usa build/figs já existente)")
     args = ap.parse_args()
@@ -331,7 +366,10 @@ def main():
     shutil.copy(WEB / "style.css", SITE / "style.css")
     shutil.copytree(HTML / "fonts", SITE / "fonts", dirs_exist_ok=True)
     shutil.copy(HTML / "app.js", SITE / "app.js")
+    if args.pdf and Path(args.pdf).exists():
+        shutil.copy(args.pdf, SITE / "Apostila-GD.pdf")
     pos_processar(SITE)
+    gerar_busca(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:
         print(line)

@@ -25,13 +25,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            latexml biber make poppler-utils gnuplot-nox \
+            latexml latexmk biber make poppler-utils gnuplot-nox \
             texlive-latex-extra texlive-fonts-extra texlive-fonts-recommended \
             texlive-science texlive-pictures texlive-bibtex-extra \
             texlive-plain-generic texlive-lang-portuguese texlive-luatex
 
+      - name: Compilar o PDF (oferecido para download no site)
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/pdf
+          latexmk -f -pdf -shell-escape -interaction=nonstopmode -outdir=/tmp/pdf main.tex || true
+          ls -la /tmp/pdf/main.pdf
+
       - name: Gerar o HTML
-        run: python3 html/build.py
+        run: python3 html/build.py --pdf /tmp/pdf/main.pdf
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
