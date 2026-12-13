@@ -393,7 +393,6 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
   color: var(--cor); -webkit-tap-highlight-color: transparent; box-shadow: 0 3px 12px rgba(0,0,0,.22);
   background: radial-gradient(closest-side, var(--bg) 82%, transparent 84%), conic-gradient(var(--acc) calc(var(--p, 0) * 1%), var(--linha2) 0); }
 .estudo-aba.recolhida .ea-btn { opacity: .75; }
-.estudo-aba.fim .ea-btn { background: radial-gradient(closest-side, var(--bg) 82%, transparent 84%), #2e9e5b; color: #2e9e5b; }
 .ea-painel { position: absolute; right: calc(100% + .5rem); top: 50%; display: flex; align-items: center; gap: .5rem; padding: .35rem .35rem .35rem .85rem; border-radius: 999px;
   background: var(--cor); color: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.25); white-space: nowrap;
   transform: translate(.6rem, -50%) scale(.95); opacity: 0; pointer-events: none; transition: transform .25s, opacity .2s; }
@@ -443,7 +442,6 @@ html[data-tema="escuro"] .ltx_theorem_respostaT.camada > .ltx_title_theorem { co
 html .dicas-btn { border-color: #E69F00; color: #9a6a00; }
 html .dicas-btn.armado { background: #E69F00; color: #1b1b1b; }
 html[data-tema="escuro"] .dicas-btn { color: #f0b84a; }
-html .estudo-aba.fim .ea-btn { background: radial-gradient(closest-side, var(--bg) 82%, transparent 84%), #0072B2; color: #0072B2; }
 html .c-amarelo { background: #F0E442; }
 html .c-verde { background: #56B4E9; }
 html .c-rosa { background: #CC79A7; }
@@ -554,3 +552,4 @@ html, body { overflow-x: clip; }
 .ltx_theorem > .ltx_title_theorem > .mk-btn { position: absolute; top: .45rem; right: .35rem; margin: 0; }
 @media (min-width: 64rem) { .ltx_page_navbar > a, .ltx_page_navbar > details.sumario { align-self: stretch; flex: none; } }   /* o título não estica quando o sumário é curto (capa) */
 .tit-acoes { white-space: nowrap; }
+.est-l > span:last-child { white-space: nowrap; flex: none; }

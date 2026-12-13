@@ -336,7 +336,7 @@
           '<li><span class="aj-b">☰</span> sumário: aulas e seções; no topo, <b>Início</b> volta à capa.</li>' +
           '<li><span class="aj-b">' + IC.marc + '</span> <b>Índice</b> de definições, teoremas, exemplos e exercícios (com filtros <i>Pendentes</i> e <i>Dúvidas</i>); <b>Meus</b>: marcadores, grifos e notas; <b>Progresso</b> por capítulo.</li>' +
           '<li><span class="aj-b">' + IC.busca + '</span> busca no texto inteiro.</li>' +
-          '<li><span class="aj-b">' + IC.livro + '</span> seu estudo: onde parou, exercícios da aula e dúvidas; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque para ver o tempo ou sair.</li>' +
+          '<li><span class="aj-b">' + IC.livro + '</span> seu estudo: onde parou, exercícios da aula e dúvidas; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque nele para sair. Sem cronômetro: a sessão termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.</li>' +
           '<li><span class="aj-b">' + IC.eng + '</span> tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas e alinhamento; e esta ajuda.</li>' +
           '<li><span class="aj-b">' + IC.user + '</span> sua conta: entre com Google para sincronizar seus dados entre aparelhos. Depois de entrar, aparece sua foto ou suas iniciais.</li>' +
           '<li><span class="aj-b">' + IC.foco + '</span> no computador, esconde o índice lateral para focar na leitura.</li></ul>' +
@@ -530,19 +530,18 @@
       popup(bEst, "est-pop", function montaEst(p) {
         var s2 = lerSess(), sessHtml;
         if (s2) {
-          var txt = s2.fim ? (s2.fim > Date.now() ? "Faltam " + Math.ceil((s2.fim - Date.now()) / 60000) + " min." : "Sessão concluída.") : "Estudando há " + Math.floor((Date.now() - s2.ini) / 60000) + " min.";
-          sessHtml = '<div class="est-sec">Sessão de estudo ligada · ' + txt + '</div><button type="button" class="est-sair">Sair do modo estudo</button>';
+          sessHtml = '<div class="est-sec">Sessão de estudo ligada.</div><button type="button" class="est-sair">Sair do modo estudo</button>';
         } else {
           sessHtml = '<div class="est-sec">Sessão de estudo: tela cheia, tela acesa e a barra some ao rolar.</div>' +
-            '<div class="estudo-ops"><button type="button" data-m="25">25 min</button><button type="button" data-m="50">50 min</button><button type="button" data-m="0">Sem tempo</button></div>' +
+            '<div class="estudo-ops"><button type="button" data-m="0">Começar sessão</button></div>' +
             '<p class="estudo-nota">Para silenciar as notificações, ative o <b>Não perturbe</b> do celular. O site não consegue fazer isso sozinho.</p>';
         }
         p.innerHTML = '<b>Seu estudo</b><div class="est-resumo"></div><hr>' + sessHtml;
         var sair = p.querySelector(".est-sair"); if (sair) sair.onclick = function () { saiEstudo(); p.hidden = true; };
         p.querySelectorAll("[data-m]").forEach(function (x) {
           x.onclick = function () {
-            var m = parseInt(x.getAttribute("data-m"), 10);
-            LS.set("gd-estudo", JSON.stringify({ ini: Date.now(), fim: m ? Date.now() + m * 60000 : 0, min: m }));
+            var ag = Date.now();
+            LS.set("gd-estudo", JSON.stringify({ ini: ag, ult: ag }));
             p.hidden = true; telaCheia(); iniciaEstudo(true);
           };
         });
@@ -914,55 +913,64 @@
     });
 
 
-    /* ===== modo estudo: tela cheia, tela acesa, barra que some ao rolar e temporizador.
+    /* ===== modo estudo: tela cheia, tela acesa e barra que some ao rolar, sem cronômetro.
+       A sessão termina ao sair ou após OCIOSO parado (também vale se a página foi fechada); então mostra a duração.
        Um site não consegue silenciar as notificações do sistema: só lembramos o leitor. ===== */
-    var sess = null, wl = null, tSess, focoAntes = false;
-    function lerSess() { var x = J(LS.get("gd-estudo"), null); return x && num(x.ini) && (x.fim === 0 || num(x.fim)) ? x : null; }
+    var sess = null, wl = null, tSess, focoAntes = false, OCIOSO = 15 * 60000, ultGrava = 0;
+    function lerSess() {
+      var x = J(LS.get("gd-estudo"), null);
+      if (!x || !num(x.ini)) return null;
+      if (!num(x.ult)) x.ult = x.ini;   /* sessões do formato antigo (com temporizador) */
+      return x;
+    }
+    function duracao(x) { var m = Math.round((x.ult - x.ini) / 60000); return m < 1 ? "menos de 1 min" : m + " min"; }
     function telaCheia() { var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
     function pedeWL() { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request("screen").then(function (x) { wl = x; x.addEventListener("release", function () { wl = null; }); }, function () {}); } catch (e) {} }
+    function atividade() {
+      if (!sess) return;
+      var ag = Date.now(); sess.ult = ag;
+      if (ag - ultGrava > 30000) { ultGrava = ag; LS.set("gd-estudo", JSON.stringify(sess)); }
+    }
     function iniciaEstudo(mostra) {
       sess = lerSess(); if (!sess) return;
-      if (sess.fim && sess.fim < Date.now() - 10 * 60000) { LS.set("gd-estudo", "null"); sess = null; return; }
+      if (Date.now() - sess.ult > OCIOSO) { var velha = sess; encerra(); toast("Sessão anterior: " + duracao(velha)); return; }
       focoAntes = root.classList.contains("foco");
       root.classList.add("estudo"); if (wide) root.classList.add("foco");
-      pedeWL();
-      /* botão flutuante na borda direita (o mesmo ícone do modo estudo, com um anel de progresso):
-         aparece inteiro ao começar e recolhe na borda; um toque o traz de volta, outro mostra o tempo e o "Sair" */
+      pedeWL(); atividade();
+      /* botão flutuante na borda direita (o mesmo ícone do modo estudo):
+         aparece inteiro ao começar e recolhe na borda; um toque o traz de volta, outro mostra o "Sair" */
       var LIVRO = '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
       var aba = document.querySelector(".estudo-aba") || document.body.appendChild(el("div", "estudo-aba recolhida",
-        '<div class="ea-painel"><span class="ea-t"></span><button type="button" class="ea-sair">Sair</button></div>' +
-        '<button type="button" class="ea-btn" aria-label="Modo estudo: ver tempo e sair">' + LIVRO + '</button>'));
+        '<div class="ea-painel"><span class="ea-t">Modo estudo</span><button type="button" class="ea-sair">Sair</button></div>' +
+        '<button type="button" class="ea-btn" aria-label="Modo estudo: sair">' + LIVRO + '</button>'));
       var tFecha;
       function recolheDepois(ms) { clearTimeout(tFecha); tFecha = setTimeout(function () { aba.classList.remove("aberta"); aba.classList.add("recolhida"); }, ms); }
       aba.querySelector(".ea-btn").onclick = function () {
         if (aba.classList.contains("recolhida")) aba.classList.remove("recolhida");
-        else { aba.classList.toggle("aberta"); tique(); }
+        else aba.classList.toggle("aberta");
         recolheDepois(4000);
       };
       aba.querySelector(".ea-sair").onclick = saiEstudo;
       if (mostra) { setTimeout(function () { aba.classList.remove("recolhida"); }, 60); recolheDepois(3000); }
-      function tique() {
-        var t = aba.querySelector(".ea-t"), agora = Date.now();
-        if (!sess.fim) { t.textContent = "Estudando há " + Math.floor((agora - sess.ini) / 60000) + " min"; aba.style.setProperty("--p", 0); tSess = setTimeout(tique, 30000); return; }
-        var r = sess.fim - agora;
-        aba.style.setProperty("--p", Math.min(100, 100 * (agora - sess.ini) / (sess.fim - sess.ini)));
-        if (r <= 0) {
-          t.textContent = "Sessão concluída"; aba.classList.add("fim");
-          if (!sess.avisou) { sess.avisou = 1; LS.set("gd-estudo", JSON.stringify(sess)); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} toast("Sessão de " + sess.min + " min concluída. Faça uma pausa."); }
-          return;
-        }
-        var m = Math.ceil(r / 60000); t.textContent = "Faltam " + m + " min";
-        tSess = setTimeout(tique, 30000);
-      }
-      clearTimeout(tSess); tique();
+      clearTimeout(tSess);
+      (function vigia() {
+        if (!sess) return;
+        if (Date.now() - sess.ult > OCIOSO) { var x = sess; encerra(); toast("Sessão encerrada por inatividade: " + duracao(x)); return; }
+        tSess = setTimeout(vigia, 60000);
+      })();
     }
-    function saiEstudo() {
+    function encerra() {
       LS.set("gd-estudo", "null"); sess = null; clearTimeout(tSess);
       root.classList.remove("estudo", "nav-oculta"); if (!focoAntes) root.classList.remove("foco");
       var p = document.querySelector(".estudo-aba"); if (p) p.remove();
       try { if (wl) wl.release(); } catch (e) {}
       try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     }
+    function saiEstudo() {
+      if (!sess) { encerra(); return; }
+      sess.ult = Date.now(); var x = sess; encerra(); toast("Sessão: " + duracao(x));
+    }
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) { addEventListener(ev, atividade, { passive: true }); });
     document.addEventListener("visibilitychange", function () { if (sess && document.visibilityState === "visible") pedeWL(); });
     var ultY = scrollY;
     addEventListener("scroll", function () {
