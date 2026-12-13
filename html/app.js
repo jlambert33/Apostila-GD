@@ -134,9 +134,10 @@
       return cachePag[arq];
     }
     var SECAO = /^(S\d+(\.SS\d+)*(\.SSS\d+)*|Ch\d+|A\d+|Pt\d+|part\d+|chapter\d+|appendix\d+)$/;
+    function limpaSel() { try { getSelection().removeAllRanges(); } catch (e) {} if (document.activeElement && document.activeElement.blur && document.activeElement.tagName !== "INPUT") document.activeElement.blur(); }
     function fechaPrevia() { var p = document.querySelector(".previa"); if (p) p.remove(); var f = document.querySelector(".previa-fundo"); if (f) f.remove(); }
     function mostraPrevia(alvo, href, rotulo, voltar) {
-      fechaPrevia();
+      fechaPrevia(); limpaSel();
       var clone = alvo.cloneNode(true);
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
       clone.querySelectorAll(".link-btn").forEach(function (n) { n.remove(); });
@@ -188,7 +189,7 @@
         '</span><span class="li-x">' + esc(it.x.slice(0, 120)) + "…</span></button>";
     }
     function mostraLista(tit, itens, q) {
-      fechaPrevia();
+      fechaPrevia(); limpaSel();
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
       var topo = el("div", "previa-topo", '<span class="previa-rot"></span><button type="button" class="previa-x" aria-label="Fechar">×</button>');
       topo.querySelector(".previa-rot").textContent = tit;
@@ -238,7 +239,7 @@
         chip = el("button", "chip-def"); chip.type = "button";
         chip.textContent = "Definição de “" + (t.length > 28 ? t.slice(0, 27) + "…" : t) + "”";
         chip.addEventListener("mousedown", function (e) { e.preventDefault(); });
-        chip.addEventListener("click", function () { var q = t; tiraChip(); procuraTermo(q); });
+        chip.addEventListener("click", function () { var q = t; tiraChip(); limpaSel(); procuraTermo(q); });
         document.body.appendChild(chip);
       }, 350);
     });
