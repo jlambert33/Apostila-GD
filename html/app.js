@@ -118,7 +118,13 @@
             "multipart/related; boundary=" + b);
         });
       })
-      .then(function () { LS.set("gd-sinc-ult", String(Date.now())); return mud; })
+      .then(function () {
+        LS.set("gd-sinc-ult", String(Date.now()));
+        if (LS.get("gd-sinc-user")) return mud;
+        /* quem está conectado (nome, e-mail, foto): só para mostrar aqui; fica neste navegador */
+        return api("GET", "https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)")
+          .then(function (r) { if (r && r.user) LS.set("gd-sinc-user", JSON.stringify(r.user)); return mud; }, function () { return mud; });
+      })
       .finally(function () { sincRodando = null; });
     return sincRodando;
   }
@@ -207,6 +213,44 @@
       function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); }
       function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
       function setFs(v) { v = Math.max(0.82, Math.min(1.5, Math.round(v * 100) / 100)); root.style.setProperty("--fs", v); LS.set("gd-fs", v); }
+      /* ---- ajuda ---- */
+      function ico(path) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + "</svg>"; }
+      var IC = { marc: ico('<path d="M6 3h12v18l-6-4-6 4z"/>'), busca: ico('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+        livro: ico('<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'),
+        eng: ico('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+        foco: ico('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>') };
+      function abreAjuda() {
+        var ant = document.querySelector(".ajuda"); if (ant) ant.remove();
+        var b = el("div", "busca ajuda", '<div class="busca-topo"><b class="ajuda-tit">Como usar o site</b><button type="button" class="busca-x" aria-label="Fechar">×</button></div>' +
+          '<div class="busca-res ajuda-corpo">' +
+          '<h3>Barra do topo</h3><ul>' +
+          '<li><span class="aj-b">☰ Sumário</span> capítulos e seções; no topo, <b>Início</b> volta à capa.</li>' +
+          '<li><span class="aj-b">' + IC.marc + '</span> <b>Índice</b> de definições, teoremas, exemplos e exercícios (com filtros <i>Pendentes</i> e <i>Dúvidas</i>); <b>Meus</b>: marcadores, grifos e notas; <b>Progresso</b> por capítulo.</li>' +
+          '<li><span class="aj-b">' + IC.busca + '</span> busca no texto inteiro.</li>' +
+          '<li><span class="aj-b">' + IC.livro + '</span> seu estudo: onde parou, exercícios do capítulo e dúvidas; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque para ver o tempo ou sair.</li>' +
+          '<li><span class="aj-b">' + IC.eng + '</span> tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas, alinhamento e seus dados.</li>' +
+          '<li><span class="aj-b">' + IC.foco + '</span> no computador, esconde o índice lateral para focar na leitura.</li></ul>' +
+          '<h3>No texto</h3><ul>' +
+          '<li><b>Toque numa referência</b> como “Teorema 3.2” ou “(2.1)”: o enunciado abre numa caixa, sem sair do lugar.</li>' +
+          '<li>Ao lado de cada título: <b>★</b> marca para voltar depois; <b>🔗</b> copia o link.</li>' +
+          '<li><b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores ou escrever uma <b>Nota</b>.</li></ul>' +
+          '<h3>Exercícios</h3><ul>' +
+          '<li>Marque <b>Feito</b> ou <b>Dúvida</b>. As dúvidas aparecem juntas no ' + IC.marc + ' e no ' + IC.livro + ', para levar à monitoria.</li>' +
+          '<li>Quando houver <b>dicas</b>, elas abrem uma de cada vez; a seguinte só libera depois de um tempo, e a resposta vem por último. Tente antes!</li></ul>' +
+          '<h3>Seus dados</h3><ul>' +
+          '<li>Grifos, notas, marcadores e progresso ficam salvos <b>neste navegador</b>.</li>' +
+          '<li>Para tê-los em outros aparelhos: ' + IC.eng + ' → <b>Entrar com Google</b> (fica numa pasta oculta do seu Drive) ou <b>Exportar</b> e <b>Importar</b> um arquivo.</li>' +
+          '<li>O PDF completo pode ser baixado na <a href="index.html">capa</a>.</li></ul>' +
+          '<h3>Teclado (computador)</h3><ul class="aj-teclas">' +
+          '<li><kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> buscar</li><li><kbd>←</kbd> <kbd>→</kbd> capítulo anterior e próximo</li><li><kbd>F</kbd> modo foco</li><li><kbd>Esc</kbd> fecha janelas</li></ul>' +
+          '<p class="aj-priv"><a href="privacidade.html">Política de privacidade</a></p></div>');
+        document.body.appendChild(b); document.body.classList.add("sem-rolagem");
+        function fechar() { b.remove(); document.body.classList.remove("sem-rolagem"); }
+        b.querySelector(".busca-x").onclick = fechar;
+        b.addEventListener("keydown", function (e) { if (e.key === "Escape") fechar(); });
+        b.querySelector(".busca-x").focus();
+      }
+
       /* ---- seus dados: sincronização pelo Google Drive, exportar e importar ---- */
       function hora(ts) {
         var d = new Date(ts), h = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
@@ -217,8 +261,13 @@
         var on = sincLigada(), t = tok(), ult = parseInt(LS.get("gd-sinc-ult"), 10), h = '<div class="cfg-l cfg-dados"><span>Seus dados de estudo</span>';
         if (!on) h += '<p class="cfg-txt">Grifos, notas, marcadores e progresso ficam só neste aparelho. Para tê-los em outros, sincronize pelo seu Google Drive.</p>' +
           '<button type="button" class="cfg-acao" data-s="entrar">Entrar com Google</button>';
-        else h += '<p class="cfg-txt">' + (t ? "Sincronizado com o seu Google Drive" : "Sincronização pausada. Toque para reconectar.") + (ult ? " · última: " + hora(ult) : "") + "</p>" +
+        else {
+          var u = J(LS.get("gd-sinc-user"), null);
+          if (u) h += '<div class="cfg-user">' + (u.photoLink ? '<img src="' + esc(u.photoLink) + '" alt="" referrerpolicy="no-referrer">' : '<i>' + esc((u.displayName || u.emailAddress || "?").charAt(0).toUpperCase()) + "</i>") +
+            '<div><b>' + esc(u.displayName || "Conta Google") + "</b><small>" + esc(u.emailAddress || "") + "</small></div></div>";
+          h += '<p class="cfg-txt">' + (t ? "Sincronizado com o seu Google Drive" : "Sincronização pausada. Toque para reconectar.") + (ult ? " · última: " + hora(ult) : "") + "</p>" +
           '<div class="cfg-dois"><button type="button" class="cfg-acao" data-s="agora">' + (t ? "Sincronizar agora" : "Reconectar") + '</button><button type="button" class="cfg-acao sec" data-s="sair">Desconectar</button></div>';
+        }
         return h + '<div class="cfg-dois"><button type="button" class="cfg-acao sec" data-s="exp">Exportar</button><button type="button" class="cfg-acao sec" data-s="imp">Importar</button></div>' +
           '<a class="cfg-priv" href="privacidade.html">Privacidade</a></div>';
       }
@@ -238,7 +287,7 @@
         else if (a === "agora") (tok() ? Promise.resolve() : pedeToken(false)).then(function () { rodando(); return sincronizar(); }).then(aposSinc, falhaSinc).then(function () { if (!p.hidden) remonta(p); });
         else if (a === "sair") {
           try { if (tok() && window.google && google.accounts) google.accounts.oauth2.revoke(tok(), function () {}); } catch (e) {}
-          LS.set("gd-sinc", ""); LS.set("gd-tok", ""); pintaSinc(); toast("Desconectado. Seus dados continuam neste aparelho."); remonta(p);
+          LS.set("gd-sinc", ""); LS.set("gd-tok", ""); LS.set("gd-sinc-user", ""); pintaSinc(); toast("Desconectado. Seus dados continuam neste aparelho."); remonta(p);
         } else if (a === "exp") {
           var url = URL.createObjectURL(new Blob([JSON.stringify(montaDoc())], { type: "application/json" })), l = el("a");
           l.href = url; l.download = "apostila-gd-dados-" + new Date().toISOString().slice(0, 10) + ".json";
@@ -282,7 +331,8 @@
       }
 
       popup(bCfg, "cfg-pop", function montaCfg(p) {
-        p.innerHTML = '<div class="cfg-l"><span>Tamanho da letra</span><div class="seg"><button type="button" data-d="-1" aria-label="Diminuir">A−</button>' +
+        p.innerHTML = '<div class="cfg-topo"><b>Configurações</b><button type="button" class="cfg-ajuda" data-ajuda="1">? Ajuda</button></div>' +
+          '<div class="cfg-l"><span>Tamanho da letra</span><div class="seg"><button type="button" data-d="-1" aria-label="Diminuir">A−</button>' +
           '<button type="button" class="aa-v" data-d="0" title="Voltar a 100%">' + Math.round(fs() * 100) + '%</button><button type="button" data-d="1" aria-label="Aumentar">A+</button></div></div>' +
           CFG.map(function (c) {
             return '<div class="cfg-l"><span>' + c[1] + '</span><div class="seg">' + c[2].map(function (o) {
@@ -296,6 +346,7 @@
           else if (b.hasAttribute("data-k")) setCfg(b.getAttribute("data-k"), b.getAttribute("data-v"));
           else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], c[2][0][0]); }); }
           else if (b.hasAttribute("data-s")) { acaoDados(b.getAttribute("data-s"), p, montaCfg); return; }
+          else if (b.hasAttribute("data-ajuda")) { p.hidden = true; abreAjuda(); return; }
           montaCfg(p);
         };
       });

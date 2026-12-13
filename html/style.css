@@ -480,3 +480,24 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .fbtn.alerta { position: relative; }
 .fbtn.alerta::after { content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #D55E00; border: 2px solid var(--bg); }
 .cfg-pop { max-height: calc(100vh - 6rem); overflow-y: auto; }
+
+/* configurações: topo e usuário conectado */
+.cfg-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: .7rem; }
+.cfg-topo b { font-size: 1rem; color: var(--cor); }
+.cfg-ajuda { border: 1px solid var(--linha2); background: none; color: var(--cor); border-radius: 999px; padding: .3rem .75rem; font: 600 .8rem system-ui, sans-serif; cursor: pointer; }
+.cfg-user { display: flex; align-items: center; gap: .6rem; margin: .1rem 0 .55rem; }
+.cfg-user img, .cfg-user i { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; object-fit: cover; }
+.cfg-user i { display: flex; align-items: center; justify-content: center; background: var(--acc); color: #fff; font: 700 1rem system-ui, sans-serif; }
+.cfg-user b { display: block; font-size: .88rem; color: var(--texto); }
+.cfg-user small { display: block; font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.cfg-user div { min-width: 0; }
+/* ajuda */
+.ajuda-tit { flex: 1; align-self: center; font-size: 1.05rem; color: var(--cor); }
+.ajuda-corpo { max-width: 46rem; width: 100%; box-sizing: border-box; margin: 0 auto; padding: .4rem 1.1rem 3rem; overflow-y: auto; line-height: 1.5; font-size: .93rem; color: var(--texto); }
+.ajuda-corpo h3 { margin: 1.3rem 0 .4rem; font-size: .76rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.ajuda-corpo ul { margin: 0; padding-left: 1.1rem; }
+.ajuda-corpo li { margin: .45rem 0; }
+.ajuda-corpo svg { vertical-align: -3px; color: var(--cor); }
+.aj-b { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .45rem; border: 1px solid var(--linha2); border-radius: 999px; font-weight: 600; font-size: .85em; color: var(--cor); }
+.ajuda-corpo kbd { padding: .05em .4em; border: 1px solid var(--linha2); border-radius: 5px; background: var(--fundo); font-size: .85em; }
+.aj-priv { margin-top: 1.5rem; font-size: .85rem; }

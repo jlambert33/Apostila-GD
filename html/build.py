@@ -502,11 +502,10 @@ def gerar_capa(site):
 <nav class="ltx_TOC capa-partes"><a class="parte-card parte-pref" href="Chx1.html"><span class="parte-num">★</span><span class="parte-corpo"><span class="parte-tit">Prefácio</span><span class="parte-desc">Objetivos, pré-requisitos e como o material está organizado.</span></span></a>
 {chr(10).join(cards)}{extras_capa}</nav>
 <section class="capa-dicas"><h2>Como usar este site</h2><ul>
-<li><b>Botão de marcador</b> (topo): índice de definições e teoremas, seus marcadores, grifos e notas, e seu progresso nos exercícios.</li>
-<li><b>Lupa</b>: busca no texto inteiro (atalho: tecla <kbd>/</kbd>).</li>
-<li><b>Aa</b> muda o tamanho da letra; a <b>lua</b> alterna o modo escuro.</li>
 <li><b>Toque numa referência</b> como “Lema 13.1” para ver o enunciado numa caixa, sem sair do lugar.</li>
-<li><b>Selecione um trecho</b> para ver a definição, grifar ou anotar. Tudo fica salvo neste navegador.</li>
+<li><b>Selecione um trecho</b> para procurar a definição, grifar ou anotar.</li>
+<li>Marque exercícios como <b>Feito</b> ou <b>Dúvida</b>; o botão de <b>livro</b> no topo mostra seu estudo e abre a sessão de estudo.</li>
+<li>Na <b>engrenagem</b>: tamanho e tipo de letra, tema claro, sépia ou escuro, sincronização entre aparelhos e a <b>ajuda completa</b>.</li>
 </ul></section>
 <div class="capa-direitos" id="direitos"><h2>Direitos autorais</h2>
 <p>© {ano} {esc(author)}. Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.</p>
