@@ -37,7 +37,8 @@ math { font-size: 1.08em; }
 .ltx_title_chapter, .ltx_title_part { font-size: 1.9rem; line-height: 1.2; }
 .ltx_title_section { font-size: 1.4rem; line-height: 1.25; }
 .ltx_title_subsection { font-size: 1.15rem; line-height: 1.3; }
-.ltx_title_chapter .ltx_tag { display: block; font-size: .8em; opacity: .75; }
+.ltx_title_chapter .ltx_tag, .ltx_title_part .ltx_tag { display: block; font-size: .8em; opacity: .75; }
+.ltx_title_part .ltx_tag { font-size: .55em; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .3em; }
 
 /* ---- Fontes: XCharter (a mesma do PDF) no texto; fonte matemática embutida,
         para não depender das fontes do celular ---- */
