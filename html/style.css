@@ -393,16 +393,17 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 .estudo-ops { display: flex; gap: .5rem; margin-bottom: .9rem; }
 .estudo-ops button { flex: 1; padding: .7rem .3rem; border: 0; border-radius: 12px; background: var(--acc); color: #fff; font: 700 .92rem system-ui, sans-serif; cursor: pointer; }
 .estudo-nota { font-size: .8rem !important; color: var(--muted); }
-.estudo-aba { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 85; font: 600 .85rem system-ui, sans-serif; }
-.ea-puxa { position: relative; display: block; width: 1.9rem; height: 4.4rem; border: 0; padding: 0; background: none; cursor: pointer; }
-.ea-puxa::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 9px; border-radius: 6px 0 0 6px; background: var(--acc); opacity: .28;
-  box-shadow: -1px 0 6px rgba(0,0,0,.12); transition: width .25s, opacity .25s; }
-.ea-puxa i { position: absolute; right: 0; bottom: 0; width: 9px; height: 0; border-radius: 6px 0 0 6px; background: var(--acc); opacity: .85; transition: height 1s linear; }
-.ea-puxa:active::before, .estudo-aba.aberta .ea-puxa::before { width: 12px; opacity: .45; }
-.estudo-aba.fim .ea-puxa i { background: #2e9e5b; height: 100% !important; }
-.ea-painel { position: absolute; right: 1.2rem; top: 50%; display: flex; align-items: center; gap: .5rem; padding: .35rem .35rem .35rem .85rem; border-radius: 999px;
+.estudo-aba { position: fixed; right: .8rem; top: 50%; z-index: 85; transform: translate(0, -50%); transition: transform .4s cubic-bezier(.2,.8,.2,1);
+  font: 600 .85rem system-ui, sans-serif; }
+.estudo-aba.recolhida { transform: translate(calc(100% + .8rem - 14px), -50%); }   /* só uma beirada fica à vista */
+.ea-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 2.9rem; height: 2.9rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--cor); -webkit-tap-highlight-color: transparent; box-shadow: 0 3px 12px rgba(0,0,0,.22);
+  background: radial-gradient(closest-side, var(--bg) 82%, transparent 84%), conic-gradient(var(--acc) calc(var(--p, 0) * 1%), var(--linha2) 0); }
+.estudo-aba.recolhida .ea-btn { opacity: .75; }
+.estudo-aba.fim .ea-btn { background: radial-gradient(closest-side, var(--bg) 82%, transparent 84%), #2e9e5b; color: #2e9e5b; }
+.ea-painel { position: absolute; right: calc(100% + .5rem); top: 50%; display: flex; align-items: center; gap: .5rem; padding: .35rem .35rem .35rem .85rem; border-radius: 999px;
   background: var(--cor); color: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.25); white-space: nowrap;
-  transform: translate(calc(100% + 2rem), -50%); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  transform: translate(.6rem, -50%) scale(.95); opacity: 0; pointer-events: none; transition: transform .25s, opacity .2s; }
 .estudo-aba.aberta .ea-painel { transform: translate(0, -50%); opacity: 1; pointer-events: auto; }
 .ea-sair { border: 0; border-radius: 999px; padding: .35rem .75rem; background: rgba(127,127,127,.35); color: inherit; font: inherit; cursor: pointer; }
 @media (max-width: 63.99rem) {

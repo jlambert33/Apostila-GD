@@ -456,25 +456,26 @@
       focoAntes = root.classList.contains("foco");
       root.classList.add("estudo"); if (wide) root.classList.add("foco");
       pedeWL();
-      /* aba discreta na borda direita: sem números à vista; um toque mostra o tempo e o "Sair" */
-      var aba = document.querySelector(".estudo-aba") || document.body.appendChild(el("div", "estudo-aba",
-        '<button type="button" class="ea-puxa" aria-label="Modo estudo: ver tempo e sair"><i></i></button>' +
-        '<div class="ea-painel"><span class="ea-t"></span><button type="button" class="ea-sair">Sair</button></div>'));
+      /* botão flutuante na borda direita (o mesmo ícone do modo estudo, com um anel de progresso):
+         aparece inteiro ao começar e recolhe na borda; um toque o traz de volta, outro mostra o tempo e o "Sair" */
+      var LIVRO = '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
+      var aba = document.querySelector(".estudo-aba") || document.body.appendChild(el("div", "estudo-aba recolhida",
+        '<div class="ea-painel"><span class="ea-t"></span><button type="button" class="ea-sair">Sair</button></div>' +
+        '<button type="button" class="ea-btn" aria-label="Modo estudo: ver tempo e sair">' + LIVRO + '</button>'));
       var tFecha;
-      aba.querySelector(".ea-puxa").onclick = function () {
-        aba.classList.toggle("aberta"); tique(); clearTimeout(tFecha);
-        if (aba.classList.contains("aberta")) tFecha = setTimeout(function () { aba.classList.remove("aberta"); }, 4000);
+      function recolheDepois(ms) { clearTimeout(tFecha); tFecha = setTimeout(function () { aba.classList.remove("aberta"); aba.classList.add("recolhida"); }, ms); }
+      aba.querySelector(".ea-btn").onclick = function () {
+        if (aba.classList.contains("recolhida")) aba.classList.remove("recolhida");
+        else { aba.classList.toggle("aberta"); tique(); }
+        recolheDepois(4000);
       };
       aba.querySelector(".ea-sair").onclick = saiEstudo;
-      if (mostra) {  /* abre ao começar, para o leitor ver onde fica, e recolhe em seguida */
-        setTimeout(function () { aba.classList.add("aberta"); tique(); }, 400);
-        tFecha = setTimeout(function () { aba.classList.remove("aberta"); }, 3400);
-      }
+      if (mostra) { setTimeout(function () { aba.classList.remove("recolhida"); }, 60); recolheDepois(3000); }
       function tique() {
-        var t = aba.querySelector(".ea-t"), fill = aba.querySelector(".ea-puxa i"), agora = Date.now();
-        if (!sess.fim) { t.textContent = "Estudando há " + Math.floor((agora - sess.ini) / 60000) + " min"; fill.style.height = "0"; tSess = setTimeout(tique, 30000); return; }
+        var t = aba.querySelector(".ea-t"), agora = Date.now();
+        if (!sess.fim) { t.textContent = "Estudando há " + Math.floor((agora - sess.ini) / 60000) + " min"; aba.style.setProperty("--p", 0); tSess = setTimeout(tique, 30000); return; }
         var r = sess.fim - agora;
-        fill.style.height = Math.min(100, 100 * (agora - sess.ini) / (sess.fim - sess.ini)) + "%";
+        aba.style.setProperty("--p", Math.min(100, 100 * (agora - sess.ini) / (sess.fim - sess.ini)));
         if (r <= 0) {
           t.textContent = "Sessão concluída"; aba.classList.add("fim");
           if (!sess.avisou) { sess.avisou = 1; LS.set("gd-estudo", JSON.stringify(sess)); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} toast("Sessão de " + sess.min + " min concluída. Faça uma pausa."); }
