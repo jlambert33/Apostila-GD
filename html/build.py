@@ -511,7 +511,7 @@ def gerar_capa(site):
 <div class="capa-direitos" id="direitos"><h2>Direitos autorais</h2>
 <p>© {ano} {esc(author)}. Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.</p>
 <p>O conteúdo deste trabalho está licenciado sob a <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">Licença Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0)</a>.</p>
-<p>Baseado no template <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a>, de Mathias Legrand (adaptado por Goro Akechi), licenciado sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>.</p>
+<p>O PDF é baseado no modelo <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a>, de Mathias Legrand (adaptado por Goro Akechi), licenciado sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>; esta versão HTML adapta o mesmo modelo para leitura na web.</p>
 <p class="capa-nota">Última atualização: {data}. Versão web gerada automaticamente a partir do LaTeX com <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.</p></div>
 """
     h = re.sub(r'<h1 class="ltx_title ltx_title_document".*?</nav>', lambda m: html_capa, h, count=1, flags=re.S)
