@@ -3,7 +3,7 @@
 html { font-size: 112.5%; }
 body { background: #fff; color: #1b1b1b; }
 .ltx_page_main { max-width: 46rem; margin: 0 auto; padding: 0 1rem 4rem; }
-.ltx_page_content { font-family: "Charter", "Georgia", "Times New Roman", serif; line-height: 1.6; }
+.ltx_page_content { line-height: 1.6; }
 h1, h2, h3, h4, .ltx_title { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cor); }
 a { color: var(--cor); }
 img, svg { max-width: 100%; height: auto; }
@@ -49,3 +49,20 @@ details.sumario summary { cursor: pointer; font-weight: 600; padding: .5rem .2re
   .ltx_page_footer { grid-column: 2; max-width: 48rem; margin: 0 auto; width: 100%; padding: 0 1rem 2rem; box-sizing: border-box; }
   details.sumario summary { display: none; }
 }
+
+/* ---- Fontes: XCharter (a mesma do PDF) no texto; fonte matemática embutida,
+        para não depender das fontes do celular ---- */
+@font-face { font-family: "XCharter"; src: url(fonts/XCharter-Roman.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "XCharter"; src: url(fonts/XCharter-Italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "XCharter"; src: url(fonts/XCharter-Bold.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "XCharter"; src: url(fonts/XCharter-BoldItalic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "STIX Two Math Web"; src: url(fonts/STIXTwoMath.woff2) format("woff2"); font-display: swap; }
+.ltx_page_content, .ltx_page_main { font-family: "XCharter", "Charter", "Bitstream Charter", Georgia, serif; }
+math { font-family: "STIX Two Math Web", "STIX Two Math", "Latin Modern Math", math; font-size: 1.06em; }
+
+/* Equações largas rolam na horizontal em vez de empurrar a página */
+.ltx_equation, .ltx_equationgroup, .ltx_eqn_table { max-width: 100%; }
+.ltx_equation, .ltx_equationgroup { display: block; overflow-x: auto; overflow-y: hidden; }
+.ltx_para, .ltx_item, .ltx_itemize, .ltx_enumerate { max-width: 100%; box-sizing: border-box; }
+.ltx_item { overflow-x: auto; overflow-y: hidden; }
+.ltx_item > .ltx_para { display: block; }
