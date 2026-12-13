@@ -389,7 +389,7 @@ def gerar_capa(site):
         arq, romano, nome = m.group(1), m.group(2).strip(), txt(m.group(3))
         pt = (site / arq).read_text(encoding="utf-8")
         capsp = []
-        for c in re.finditer(r'<li class="ltx_tocentry ltx_tocentry_chapter">\s*<a href="[^"]+"[^>]*><span class="ltx_text ltx_ref_title">(?:<span class="ltx_tag ltx_tag_ref">([^<]*)</span>)?(.*?)</span></a>', pt, re.S):
+        for c in re.finditer(r'<li class="ltx_tocentry ltx_tocentry_(?:chapter|appendix)">\s*<a href="[^"]+"[^>]*><span class="ltx_text ltx_ref_title">(?:<span class="ltx_tag ltx_tag_ref">([^<]*)</span>)?(.*?)</span></a>', pt, re.S):
             capsp.append((c.group(1).strip() if c.group(1) else "", txt(c.group(2))))
         if (arq, romano) not in [(p[0], p[1]) for p in partes]:
             partes.append((arq, romano, nome, capsp))
