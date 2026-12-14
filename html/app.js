@@ -960,7 +960,7 @@
         fecha();
         if (cx.querySelector(".corr-isca").value) { toast("Obrigado! Sugestão enviada."); return; }   /* robô: descarta */
         env.push(Date.now()); LS.set("gd-corr", JSON.stringify(env));
-        var d = { trecho: t.slice(0, 1500), local: loc.txt + " — " + loc.url, sug: sug, contato: ct.value.trim() };
+        var d = { trecho: t.slice(0, 1500), local: loc.txt + " — " + loc.url, sug: sug.replace(/\s*\n+\s*/g, " / "), contato: ct.value.trim() };   /* campos de texto curto: sem quebras de linha */
         if (!navigator.onLine) { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast("Sem internet: envio assim que conectar."); return; }
         enviaCorr(d).then(function () { toast("Obrigado! Sugestão enviada."); }, function () { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast("Não consegui enviar agora; tento de novo depois."); });
       };
