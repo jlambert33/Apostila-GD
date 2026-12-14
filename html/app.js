@@ -468,7 +468,7 @@
           '<li><span class="aj-b">☰</span> sumário: aulas e seções; no topo, <b>Início</b> volta à capa.</li>' +
           '<li><span class="aj-b">' + IC.marc + '</span> seus <b>marcadores</b>, <b>grifos</b> e <b>notas</b>.</li>' +
           '<li><span class="aj-b">' + IC.busca + '</span> <b>busca</b> em definições, resultados, índice remissivo e texto; com o campo vazio, navega por tipo (todas as definições, teoremas…).</li>' +
-          '<li><span class="aj-b">' + IC.livro + '</span> seu <b>estudo</b>: onde parou, <b>progresso</b> por aula, exercícios <b>pendentes</b> e com <b>dúvida</b>; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque nele para sair. Sem cronômetro: a sessão termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.</li>' +
+          '<li><span class="aj-b">' + IC.livro + '</span> seu <b>estudo</b>: onde parou, <b>progresso</b> por aula, exercícios <b>pendentes</b> e com <b>dúvida</b>; e o <b>modo foco</b> (tela cheia, tela acesa, barra que some ao rolar). Com ele ligado, um botão redondo fica na borda (no computador, no canto): toque nele para sair. Sem cronômetro: o modo foco termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.</li>' +
           '<li><span class="aj-b">' + IC.eng + '</span> tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas e alinhamento; e esta ajuda.</li>' +
           '<li><span class="aj-b">' + IC.user + '</span> sua conta: entre com Google para sincronizar seus dados entre aparelhos. Depois de entrar, aparece sua foto ou suas iniciais.</li>' +
           '<li><span class="aj-b">' + IC.foco + '</span> no computador, esconde o índice lateral para focar na leitura.</li></ul>' +
@@ -670,16 +670,16 @@
 
       /* ---- modo estudo ---- */
       function caps() { if (!capsProm) capsProm = fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }); capsProm.catch(function () { capsProm = null; }); return capsProm; }
+      var LIVRO_IC = '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
       popup(bEst, "est-pop", function montaEst(p) {
         var s2 = lerSess(), sessHtml;
         if (s2) {
-          sessHtml = '<div class="est-sec">Sessão de estudo ligada.</div><button type="button" class="est-sair">Sair do modo estudo</button>';
+          sessHtml = '<div class="est-foco on"><span class="ef-t">Modo foco ligado</span><button type="button" class="est-sair">Sair do modo foco</button></div>';
         } else {
-          sessHtml = '<div class="est-sec">Tela cheia, tela acesa e barra escondida ao rolar.</div>' +
-            '<div class="estudo-ops"><button type="button" data-m="0">Começar sessão</button></div>' +
-            '<p class="estudo-nota">Dica: ligue o <b>Não perturbe</b> do celular.</p>';
+          sessHtml = '<div class="est-foco"><button type="button" class="ef-btn" data-m="0">' + LIVRO_IC + '<span><b>Entrar no modo foco</b><i>Tela cheia, tela acesa e barra escondida ao rolar</i></span></button>' +
+            '<p class="estudo-nota">Dica: ligue também o <b>Não perturbe</b> do celular.</p></div>';
         }
-        p.innerHTML = '<b>Seu estudo</b><div class="est-resumo"></div><hr>' + sessHtml;
+        p.innerHTML = '<b>Seu estudo</b>' + sessHtml + '<div class="est-resumo"></div>';
         var sair = p.querySelector(".est-sair"); if (sair) sair.onclick = function () { saiEstudo(); p.hidden = true; };
         p.querySelectorAll("[data-m]").forEach(function (x) {
           x.onclick = function () {
@@ -764,7 +764,7 @@
       };
       bBusca.addEventListener("click", function (e) {
         if (MQ.matches) { e.stopPropagation(); clicaLado("busca"); return; }
-        if (!document.querySelector(".busca:not(.embutida):not(.ajuda)")) { e.stopPropagation(); fechaBaloes(); window.__fechaBalao(); abrirBusca(); }
+        if (!document.querySelector(".busca:not(.embutida):not(.ajuda):not(.painel)")) { e.stopPropagation(); fechaBaloes(); window.__fechaBalao(); abrirBusca(); }
       });
       bNav.addEventListener("click", function (e) {
         if (MQ.matches) { e.stopPropagation(); clicaLado("marc"); return; }
@@ -827,6 +827,22 @@
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !matchMedia("(min-width: 64rem)").matches) d.open = false; });
       document.addEventListener("click", function (e) { if (d.open && !matchMedia("(min-width: 64rem)").matches && !d.contains(e.target)) d.open = false; });
       d.addEventListener("toggle", function () { if (d.open && !matchMedia("(min-width: 64rem)").matches) { document.querySelectorAll(".busca:not(.embutida):not(.ajuda)").forEach(function (x) { if (x._fechar) x._fechar(); }); document.querySelectorAll(".pop").forEach(function (q) { q.hidden = true; }); } });
+      /* setas para abrir e fechar partes e aulas sem sair da página; o estado vale para a aba toda */
+      var abertos = obj(J(SSget("gd-toc"), {}));
+      d.querySelectorAll("li.ltx_tocentry_part, li.ltx_tocentry_chapter").forEach(function (li) {
+        var ol = li.querySelector(":scope > ol"); if (!ol || !ol.children.length) return;
+        var lk = li.querySelector(":scope > a"), k = lk ? lk.getAttribute("href") : arquivo;
+        var aberto = typeof abertos[k] === "boolean" ? abertos[k] : !!li.querySelector(".ltx_ref_self");
+        var bt = el("button", "toc-seta", '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>');
+        bt.type = "button"; li.classList.add("tem-filhos"); li.classList.toggle("fechado", !aberto);
+        function pinta() { var ab = !li.classList.contains("fechado"); bt.setAttribute("aria-expanded", ab); bt.setAttribute("aria-label", (ab ? "Fechar " : "Abrir ") + (li.firstElementChild ? li.firstElementChild.textContent.replace(/\s+/g, " ").trim() : "")); }
+        bt.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          li.classList.toggle("fechado"); var ab = !li.classList.contains("fechado");
+          var o = obj(J(SSget("gd-toc"), {})); o[k] = ab; SSset("gd-toc", JSON.stringify(o)); pinta();
+        });
+        li.insertBefore(bt, li.firstChild); pinta();
+      });
       var cur = d.querySelector("span.ltx_ref_self");
       if (cur && wide) cur.scrollIntoView({ block: "nearest" });   /* só rola a lateral se a aula atual estiver fora de vista */
     });
@@ -1243,7 +1259,7 @@
     }
     function iniciaEstudo(mostra) {
       sess = lerSess(); if (!sess) return;
-      if (Date.now() - sess.ult > OCIOSO) { var velha = sess; encerra(); toast("Sessão anterior: " + duracao(velha)); return; }
+      if (Date.now() - sess.ult > OCIOSO) { var velha = sess; encerra(); toast("Modo foco anterior: " + duracao(velha)); return; }
       focoAntes = root.classList.contains("foco");
       root.classList.add("estudo"); if (wide) root.classList.add("foco");
       pedeWL(); atividade();
@@ -1251,7 +1267,7 @@
          aparece inteiro ao começar e recolhe na borda; um toque o traz de volta, outro mostra o "Sair" */
       var LIVRO = '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
       var aba = document.querySelector(".estudo-aba") || document.body.appendChild(el("div", "estudo-aba recolhida",
-        '<div class="ea-painel"><span class="ea-t">Modo estudo</span><button type="button" class="ea-sair">Sair</button></div>' +
+        '<div class="ea-painel"><span class="ea-t">Modo foco</span><button type="button" class="ea-sair">Sair</button></div>' +
         '<button type="button" class="ea-btn" aria-label="Modo estudo: sair">' + LIVRO + '</button>'));
       var tFecha;
       function recolheDepois(ms) { clearTimeout(tFecha); tFecha = setTimeout(function () { aba.classList.remove("aberta"); aba.classList.add("recolhida"); }, ms); }
@@ -1265,7 +1281,7 @@
       clearTimeout(tSess);
       (function vigia() {
         if (!sess) return;
-        if (Date.now() - sess.ult > OCIOSO) { var x = sess; encerra(); toast("Sessão encerrada por inatividade: " + duracao(x)); return; }
+        if (Date.now() - sess.ult > OCIOSO) { var x = sess; encerra(); toast("Modo foco encerrado por inatividade: " + duracao(x)); return; }
         tSess = setTimeout(vigia, 60000);
         LIMPA.push(function () { clearTimeout(tSess); });
       })();
@@ -1279,7 +1295,7 @@
     }
     function saiEstudo() {
       if (!sess) { encerra(); return; }
-      sess.ult = Date.now(); var x = sess; encerra(); toast("Sessão: " + duracao(x));
+      sess.ult = Date.now(); var x = sess; encerra(); toast("Modo foco: " + duracao(x));
     }
     ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) { addEventListener(ev, atividade, { passive: true }); });
     document.addEventListener("visibilitychange", function () { if (sess && document.visibilityState === "visible") pedeWL(); });
@@ -1455,7 +1471,7 @@
     function abrirBusca(q0, host, restaura) {
       if (host && !q0 && typeof estLado().q === "string") q0 = estLado().q;
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("busca", [q0]); return; }
-      if (!host && document.querySelector(".busca:not(.embutida):not(.ajuda)")) return;
+      if (!host && document.querySelector(".busca:not(.embutida):not(.ajuda):not(.painel)")) return;
       var b = el("div", "busca" + (host ? " embutida" : ""),
         '<div class="busca-topo"><input type="search" placeholder="Buscar…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
         '<button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
@@ -1665,6 +1681,20 @@
     var nome = u.pathname.slice(base.length);
     return !nome || /^[\w.-]+\.html$/.test(nome);
   }
+  /* sem animação: o CSS tem rolagem suave para cliques dentro da página, mas na troca de página ela fazia o texto "rolar" até o lugar */
+  function pula(y) { try { scrollTo({ top: y, left: 0, behavior: "instant" }); } catch (e) { scrollTo(0, y); } }
+  /* enquanto figuras e fontes terminam de carregar, a altura acima do alvo pode mudar: mantém o alvo no mesmo ponto da tela */
+  function seguraAlvo(alvo) {
+    if (!window.ResizeObserver) return;
+    var topo = alvo.getBoundingClientRect().top, mexeu = false, fim = Date.now() + 2500;
+    function para() { mexeu = true; }
+    ["wheel", "touchstart", "keydown"].forEach(function (ev) { window.addEventListener(ev, para, { once: true, passive: true }); });
+    var ro = new ResizeObserver(function () {
+      if (mexeu || Date.now() > fim || !alvo.isConnected) { ro.disconnect(); return; }
+      var d = alvo.getBoundingClientRect().top - topo; if (Math.abs(d) > 1) pula(scrollY + d);
+    });
+    ro.observe(document.body); setTimeout(function () { ro.disconnect(); }, 2600);
+  }
   function navega(url, push) {
     var u = new URL(url, location.href);
     if (!mesmaApostila(u) || !window.fetch || !window.DOMParser) { location.href = u.href; return; }
@@ -1682,11 +1712,11 @@
       root.classList.remove("estudo", "nav-oculta"); root.classList.toggle("foco", LS.get("gd-foco") === "1");
       document.body.replaceWith(document.adoptNode(d.body));
       caminho = location.pathname;
-      scrollTo(0, 0);
+      pula(0);
       try { iniciar(); } catch (e) { location.reload(); return; }
       var alvo = u.hash && document.getElementById(decodeURIComponent(u.hash.slice(1)));
-      if (alvo) alvo.scrollIntoView();
-      else if (!push && history.state && num(history.state.y)) scrollTo(0, history.state.y);
+      if (alvo) { alvo.scrollIntoView({ behavior: "instant" }); seguraAlvo(alvo); }
+      else if (!push && history.state && num(history.state.y)) pula(history.state.y);
     }).catch(function () { location.href = u.href; }).then(function () { navegando = false; });
   }
   window.__navega = navega;
@@ -1711,6 +1741,6 @@
   }, { passive: true });
   var yIni = history.state && num(history.state.y) && !location.hash ? history.state.y : 0;
   gravaOuvintes();
-  if (yIni) window.addEventListener("load", function () { if (scrollY < 10) scrollTo(0, yIni); }, { once: true });
+  if (yIni) window.addEventListener("load", function () { if (scrollY < 10) pula(yIni); }, { once: true });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();

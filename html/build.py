@@ -18,6 +18,7 @@ Como funciona
 """
 import argparse
 import datetime
+import html
 import math
 import re
 import shutil
@@ -679,6 +680,99 @@ def gerar_capa(site):
 
 
 
+def sumario_completo(site):
+    """Põe em todas as páginas o sumário inteiro (partes → aulas → seções). O LaTeXML só expande a parte e a
+    aula atuais; aqui juntamos o que cada página sabe e redesenhamos a árvore. O app.js põe as setas de abrir/fechar."""
+    tag = re.compile(r"<(/?)(ol|li)\b([^>]*)>", re.I)
+
+    def arvore(h):
+        raiz = {"filhos": [], "cab": ""}; pilha = [raiz]; pos = 0; atual = None
+        for m in tag.finditer(h):
+            fecha, nome, attrs = m.group(1), m.group(2).lower(), m.group(3)
+            if nome == "li" and not fecha:
+                atual = {"cls": (re.search(r'class="([^"]*)"', attrs) or [None, ""])[1], "cab": "", "filhos": [], "ini": m.end()}
+                pilha[-1]["filhos"].append(atual); pilha.append(atual)
+            elif nome == "ol" and not fecha:
+                if pilha[-1] is not raiz and not pilha[-1]["cab"]:
+                    pilha[-1]["cab"] = h[pilha[-1]["ini"]:m.start()]
+                pilha.append({"filhos": pilha[-1]["filhos"] if pilha[-1] is raiz else None, "lista": True, "dono": pilha[-1]})
+                if pilha[-2] is not raiz:
+                    pilha[-1]["filhos"] = pilha[-2]["filhos"]
+            elif nome == "ol" and fecha:
+                pilha.pop()
+            elif nome == "li" and fecha:
+                li = pilha.pop()
+                if not li["cab"]:
+                    li["cab"] = h[li["ini"]:m.start()]
+        return raiz["filhos"]
+
+    def alvo(cab, pag):
+        m = re.search(r'<a href="([^"]*)"', cab)
+        if m:
+            u = m.group(1)
+            return (pag + u) if u.startswith("#") else u
+        return pag   # ltx_ref_self: a própria página
+
+    def titulo(cab):
+        m = re.search(r'<(?:a|span)[^>]*class="ltx_ref[^"]*"[^>]*>(.*)</(?:a|span)>', cab, re.S)
+        return m.group(1) if m else cab
+
+    def tipo(cls):
+        m = re.search(r"ltx_tocentry_(\w+)", cls or ""); return m.group(1) if m else "chapter"
+
+    paginas = {}
+    rx_toc = re.compile(r'(<details class="sumario"><summary>[^<]*</summary><nav class="ltx_TOC">)(.*?)(</nav></details>)', re.S)
+    for f in sorted(site.glob("*.html")):
+        h = f.read_text(encoding="utf-8")
+        m = rx_toc.search(h)
+        if m:
+            paginas[f.name] = (h, m)
+    if not paginas:
+        return
+    titulos, filhos_parte, secoes, raiz_ordem = {}, {}, {}, None
+    for nome, (h, m) in paginas.items():
+        itens = arvore(m.group(2))
+        if raiz_ordem is None or nome == "index.html":
+            raiz_ordem = [(tipo(i["cls"]), alvo(i["cab"], nome)) for i in itens]
+        for i in itens:
+            ra = alvo(i["cab"], nome); titulos.setdefault(ra, titulo(i["cab"]))
+            if "ltx_ref_self" in i["cab"]: titulos[ra] = titulo(i["cab"])
+            if tipo(i["cls"]) == "part" and i["filhos"]:
+                filhos_parte[ra] = [alvo(c["cab"], nome) for c in i["filhos"]]
+            for c in i["filhos"] + ([i] if tipo(i["cls"]) != "part" else []):
+                ca = alvo(c["cab"], nome); titulos.setdefault(ca, titulo(c["cab"]))
+                if c is not i and c["filhos"] and "ltx_ref_self" in (c["cls"] or ""):
+                    secoes[ca] = []
+                    for sct in c["filhos"]:
+                        sa = alvo(sct["cab"], nome); titulos[sa] = titulo(sct["cab"]); secoes[ca].append(sa)
+                elif c is i and c["filhos"] and "ltx_ref_self" in (c["cls"] or ""):
+                    secoes[ca] = [alvo(sct["cab"], nome) for sct in c["filhos"]]
+                    for sct in c["filhos"]: titulos[alvo(sct["cab"], nome)] = titulo(sct["cab"])
+
+    def entrada(href, tp, pag, filhos_html=""):
+        eu = href == pag
+        cab = (f'<span class="ltx_ref ltx_ref_self">{titulos.get(href, href)}</span>' if eu
+               else f'<a href="{html.escape(href)}" class="ltx_ref">{titulos.get(href, href)}</a>')
+        return f'<li class="ltx_tocentry ltx_tocentry_{tp}{" ltx_ref_self" if eu else ""}">{cab}{filhos_html}</li>'
+
+    def ramo(href, pag):
+        secs = secoes.get(href, [])
+        sub = ("".join(entrada(sa, "section", pag) for sa in secs))
+        return f'<ol class="ltx_toclist ltx_toclist_chapter">{sub}</ol>' if sub else ""
+
+    for nome, (h, m) in paginas.items():
+        partes = []
+        for tp, href in raiz_ordem:
+            if tp == "part":
+                caps = "".join(entrada(c, "chapter", nome, ramo(c, nome)) for c in filhos_parte.get(href, []))
+                partes.append(entrada(href, "part", nome, f'<ol class="ltx_toclist ltx_toclist_part">{caps}</ol>' if caps else ""))
+            else:
+                partes.append(entrada(href, tp, nome, ramo(href, nome) if tp == "chapter" else ""))
+        novo = m.group(1) + '<ol class="ltx_toclist">' + "".join(partes) + "</ol>" + m.group(3)
+        (site / nome).write_text(h[:m.start()] + novo + h[m.end():], encoding="utf-8")
+    print(f"sumário completo: {len(filhos_parte)} partes, {len(secoes)} aulas com seções, {len(paginas)} páginas")
+
+
 def gerar_pwa(site):
     """App instalável: manifesto, ícones, service worker (leitura sem internet) e a lista para "Baixar tudo"."""
     import hashlib, json
@@ -835,6 +929,7 @@ def main():
     gerar_capa(SITE)
     renomear(SITE)
     gerar_privacidade(SITE)
+    sumario_completo(SITE)
     gerar_pwa(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:

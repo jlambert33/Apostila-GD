@@ -668,3 +668,23 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .est-lista .lista-item { padding: .55rem .2rem; }
 .est-lista .prog-item { padding: .5rem .2rem; }
 .pop.est-pop { max-height: calc(100vh - 5rem); overflow-y: auto; overscroll-behavior: contain; }
+/* estudo: modo foco em destaque, antes do resumo */
+.est-foco { margin: .5rem 0 .8rem; }
+.ef-btn { display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left; border: 0; border-radius: 14px; padding: .75rem .9rem; background: var(--acc); color: var(--sobre-acc); cursor: pointer; font-family: system-ui, sans-serif; }
+.ef-btn svg { flex: none; width: 26px; height: 26px; }
+.ef-btn b { display: block; font-size: .98rem; }
+.ef-btn i { display: block; font-style: normal; font-size: .76rem; opacity: .85; margin-top: .1rem; }
+.est-foco.on { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .7rem; border-radius: 12px; background: var(--atual); }
+.est-foco.on .ef-t { font-weight: 700; color: var(--acc); font-size: .9rem; }
+.est-foco.on .est-sair { width: auto; padding: .45rem .8rem; }
+.est-foco .estudo-nota { margin: .4rem 0 0 !important; font-size: .76rem; }
+/* sumário com setas: abrir/fechar partes e aulas */
+li.tem-filhos { position: relative; }
+li.tem-filhos > a, li.tem-filhos > span.ltx_ref { padding-right: 2.4rem !important; }
+li.tem-filhos.fechado > ol { display: none; }
+.toc-seta { position: absolute; right: .15rem; top: .2rem; width: 2.1rem; height: 2.1rem; display: flex; align-items: center; justify-content: center; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; z-index: 1; }
+.toc-seta:hover { background: var(--hover); color: var(--cor); }
+.toc-seta svg { transition: transform .15s ease; transform: rotate(90deg); }
+li.fechado > .toc-seta svg { transform: rotate(0deg); }
+.ltx_tocentry_part.tem-filhos > .toc-seta { top: .75rem; }
