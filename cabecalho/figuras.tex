@@ -93,15 +93,25 @@
   \else \includegraphics[width=#2]{\fig@y}\fi\fi}
 \newcommand{\fig@sevazio}[3]{\edef\fig@t{#1}\ifx\fig@t\@empty #2\else #3\fi}
 
+% \estilocapa: classica (padrão em cima e embaixo, tudo no centro)
+%              rodape    (padrão só em cima; logo e subtítulo num bloco no pé da página)
+\newcommand{\estilocapa}{classica}
+\def\fig@w@rodape{rodape}
 \newcommand{\capa}{%
   \thispagestyle{empty}%
-  \edef\fig@x{\figuracapa}\edef\fig@d{\figuradestaque}%
-  \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.30\paperheight}\else\def\fig@ys{-0.17\paperheight}\fi
+  \edef\fig@x{\figuracapa}\edef\fig@d{\figuradestaque}\edef\fig@e{\estilocapa}%
+  \ifx\fig@e\fig@w@rodape
+    \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.40\paperheight}\else\def\fig@ys{-0.22\paperheight}\fi\def\fig@vs{1.5cm}
+  \else
+    \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.30\paperheight}\else\def\fig@ys{-0.17\paperheight}\fi\def\fig@vs{14pt}
+  \fi
   \begin{tikzpicture}[remember picture,overlay]
   % fundo
   \expandafter\fig@sepadrao\expandafter{\fig@x}{%
     \node[anchor=north west,inner sep=0pt] at (current page.north west) {\fig@caixa{\fig@x}};
+    \ifx\fig@e\fig@w@rodape\else
     \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\fig@caixa{\fig@x}}};
+    \fi
   }{\ifx\fig@x\fig@w@faixa
     \fill[cormodelo] ([yshift=1.4cm]current page.south west) rectangle (current page.south east);
     \fill[cordestaque] ([yshift=1.4cm]current page.south west) rectangle ([yshift=1.55cm]current page.south east);
@@ -112,13 +122,25 @@
   % figura de destaque + texto
   \node[anchor=north, inner sep=0pt, text width=0.8\paperwidth, align=center, font=\sffamily]
     at ([yshift=\fig@ys]current page.north) {%
-    \ifx\fig@d\fig@w@nenhuma\else \fig@figura{\figuradestaque}{0.42\paperwidth}\par\vspace{14pt}\fi
+    \ifx\fig@d\fig@w@nenhuma\else \fig@figura{\figuradestaque}{0.42\paperwidth}\par\vspace{\fig@vs}\fi
+    \ifx\fig@e\fig@w@rodape\else
     \fig@sevazio{\logocapa}{}{\includegraphics[width=1.9cm]{\logocapa}\par\vspace{12pt}}%
+    \fi
     \fig@sevazio{\sobretitulo}{}{{\large\color{cordestaque}\MakeUppercase{\sobretitulo}\par}\vspace{4pt}}%
     {\Huge\bfseries\color{cormodelo}\titulo\par}%
+    \ifx\fig@e\fig@w@rodape\else
     \fig@sevazio{\subtitulo}{}{\vspace{8pt}{\large\subtitulo\par}}%
+    \fi
     \vspace{16pt}{\LARGE\bfseries\autor\par}%
     \vspace{5pt}{\small Versão: \today\par}};
+  % bloco institucional no pé da página
+  \ifx\fig@e\fig@w@rodape
+    \draw[cordestaque, line width=1pt] ([xshift=1.6cm, yshift=2.6cm]current page.south west) -- ([xshift=-1.6cm, yshift=2.6cm]current page.south east);
+    \node[anchor=north west, inner sep=0pt] at ([xshift=1.6cm, yshift=2.3cm]current page.south west)
+      {\fig@sevazio{\logocapa}{}{\includegraphics[height=1.3cm]{\logocapa}}};
+    \node[anchor=north east, inner sep=0pt, align=right, font=\sffamily\small, text=cormodelo] at ([xshift=-1.6cm, yshift=2.25cm]current page.south east)
+      {\subtitulo};
+  \fi
   \end{tikzpicture}%
   \newpage}
 
