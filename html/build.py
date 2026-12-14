@@ -169,6 +169,20 @@ def process_chapter(name, counter):
     web = map_blocks(web, "tikzset", lambda b: "")
     web = drop_commands(web)
     web = re.sub(r"\\usetikzlibrary\{[^}]*\}", "", web)
+    # \includegraphics[scale=s]{Images/x.pdf}: o tamanho vem do PDF; para o LaTeXML (que recebe o SVG e nem sempre
+    # sabe medi-lo) a escala vira largura explícita em pt, igual à do PDF
+    def _escala(m):
+        esc = re.search(r"scale\s*=\s*([\d.]+)", m.group(1))
+        arq = ROOT / (m.group(2) + ".pdf")
+        if not esc or not arq.exists():
+            return m.group(0)
+        try:
+            info = subprocess.run(["pdfinfo", str(arq)], capture_output=True, text=True).stdout
+            larg = float(re.search(r"Page size:\s*([\d.]+)", info).group(1))
+        except Exception:
+            return m.group(0)
+        return "\\includegraphics[width=%.1fpt]{%s.pdf}" % (float(esc.group(1)) * larg, m.group(2))
+    web = re.sub(r"\\includegraphics\[([^\]]*)\]\{(Images/[\w\-]+)\.pdf\}", _escala, web)
     web = re.sub(r"(Images/[\w\-]+)\.pdf", r"\1.svg", web)
     return figs, web
 
@@ -398,6 +412,10 @@ def pos_processar(site):
         h = primes_sem_expoente(h)
         h = geogebra_cartoes(h)
         h = linha_apos_indice(h)
+        # sumário dentro da página de uma parte: Referências e Índice não são capítulos da parte
+        _i = h.find('class="ltx_page_main"')
+        if _i > 0:
+            h = h[:_i] + re.sub(r'<li class="ltx_tocentry">\s*<a href="(?:bib|idx)\.html"[^>]*>.*?</a>\s*</li>', "", h[_i:], flags=re.S)
         for _ in range(4):                       # expoente dentro de base com expoente: (… − b²)²
             h2 = expoentes_na_altura(expoentes_na_altura(h), "msub")
             if h2 == h:
@@ -438,6 +456,11 @@ def pos_processar(site):
                 pass
             return tagobj
         h = re.sub(r'<object[^>]*\sdata="([^"]+\.svg)"[^>]*>', _dims, h)
+        # figuras de Images/ com largura explícita: o LaTeXML converte pt em px a 100 dpi; volta para pt (mesma unidade das TikZ)
+        def _pt(m):
+            t = m.group(0)
+            return re.sub(r'\s(width|height)="([\d.]+)"', lambda k: f' {k.group(1)}="{round(float(k.group(2)) * 72.27 / 100)}"', t)
+        h = re.sub(r'<object[^>]*\sdata="Images/[^"]+\.svg"[^>]*>', _pt, h)
         # figuras (SVG em <object>): descrição para leitores de tela
         h = re.sub(r'<object(?![^>]*aria-label)([^>]*)>', r'<object role="img" aria-label="Figura"\1>', h)
         # política de segurança: só scripts do site (e o do login do Google), conexões só com o Google Drive
@@ -981,13 +1004,15 @@ def gerar_pwa(site):
                   {"src": "icones/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                   {"src": "icones/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
     (site / "manifest.webmanifest").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1), encoding="utf-8")
-    fora = {"sw.js", "offline.json", "Apostila-GD.pdf"}
+    fora = {"sw.js", "offline.json", "versao.json", "Apostila-GD.pdf"}
     arqs = sorted(str(f.relative_to(site)).replace("\\", "/") for f in site.rglob("*")
                   if f.is_file() and f.name not in fora and not f.name.startswith("."))
     (site / "offline.json").write_text(json.dumps(arqs, ensure_ascii=False), encoding="utf-8")
     h = hashlib.sha256()
     for a in arqs: h.update(a.encode()); h.update((site / a).read_bytes())
     (site / "sw.js").write_text((HTML / "sw.js").read_text(encoding="utf-8").replace("__VERSAO__", h.hexdigest()[:12]), encoding="utf-8")
+    # versão publicada: o app compara com a da cópia offline baixada e avisa quando há conteúdo novo
+    (site / "versao.json").write_text(json.dumps({"v": h.hexdigest()[:12]}), encoding="utf-8")
 
 def main():
     ap = argparse.ArgumentParser()

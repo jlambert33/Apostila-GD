@@ -27,6 +27,40 @@
     "gd-pos": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify }
   };
   function lerMeta() { return obj(J(LS.get("gd-sinc-meta"), {})); }
+  /* ===== configurações por aparelho =====
+     Cada aparelho tem as suas (tema, letra, fonte...). A sincronização guarda as de todos no Drive,
+     mas não aplica as de um aparelho no outro. Só um aparelho "zerado" (sem nenhuma configuração mudada)
+     recupera as do último aparelho do mesmo tipo (ex.: celular Android), como depois de limpar o navegador. */
+  var CFG_K = ["tema", "fonte", "lh", "alin", "fig", "form", "fs"], RX_AP = /^[a-z0-9]{8,16}$/;
+  function aparelhoId() { var id = LS.get("gd-aparelho"); if (!RX_AP.test(id || "")) { id = Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, "x"); while (id.length < 8) id += "0"; LS.set("gd-aparelho", id); } return id; }
+  function aparelhoTipo() {
+    var u = navigator.userAgent;
+    return (/Android/.test(u) ? "Android" : /iPhone|iPad|iPod/.test(u) ? "iPhone/iPad" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "Outro") + (/Mobi/.test(u) ? " celular" : "");
+  }
+  function minhasCfg() { var v = {}; CFG_K.forEach(function (k) { var x = LS.get("gd-" + k); if (x != null && x !== "") v[k] = String(x); }); return v; }
+  function aparelhosDoc() {
+    var todos = obj(J(LS.get("gd-aparelhos"), {})), out = {}, ts = parseInt(LS.get("gd-cfg-ts"), 10);
+    Object.keys(todos).forEach(function (id) { out[id] = todos[id]; });
+    if (ts > 0) out[aparelhoId()] = { tipo: aparelhoTipo(), t: ts, v: minhasCfg() };
+    return out;
+  }
+  function juntaAparelhos(bruto) {
+    if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return false;
+    var eu = aparelhoId(), todos = obj(J(LS.get("gd-aparelhos"), {})), n = 0;
+    Object.keys(bruto).forEach(function (id) {
+      var r = bruto[id]; if (++n > 40 || id === eu || !RX_AP.test(id) || !r || typeof r !== "object" || !num(r.t) || !txt(r.tipo, 40) || !r.v || typeof r.v !== "object") return;
+      var v = {}; CFG_K.forEach(function (k) { var x = r.v[k]; if (typeof x === "string" && /^[a-z0-9.]{1,12}$/.test(x)) v[k] = x; });
+      if (!todos[id] || todos[id].t < r.t) todos[id] = { tipo: r.tipo, t: r.t, v: v };
+    });
+    try { localStorage.setItem("gd-aparelhos", JSON.stringify(todos)); } catch (e) {}
+    if (parseInt(LS.get("gd-cfg-ts"), 10) > 0) return false;      /* este aparelho já tem as suas */
+    var tipo = aparelhoTipo(), melhor = null;
+    Object.keys(todos).forEach(function (id) { var r = todos[id]; if (r.tipo === tipo && (!melhor || r.t > melhor.t)) melhor = r; });
+    if (!melhor || !Object.keys(melhor.v).length) return false;
+    Object.keys(melhor.v).forEach(function (k) { LS.set("gd-" + k, melhor.v[k]); });
+    LS.set("gd-cfg-ts", String(melhor.t));
+    return true;
+  }
   /* a hora de um item nunca anda para trás (vale mesmo se outro aparelho tinha o relógio adiantado) */
   function registra(k, velho, novo) {
     var a = SINC[k].para(velho), b = SINC[k].para(novo), m = lerMeta(), agora = Date.now(), mk = m[k] = obj(m[k]);
@@ -43,7 +77,7 @@
       Object.keys(it).forEach(function (i) { o[i] = { t: (mk[i] || [0])[0] || 0, v: it[i] }; });
       Object.keys(mk).forEach(function (i) { if (!mk[i][1] && !(i in it)) o[i] = { t: mk[i][0], x: 1 }; });
     });
-    return { app: "apostila-gd", v: 1, ts: Date.now(), dados: d };
+    return { app: "apostila-gd", v: 1, ts: Date.now(), dados: d, aparelhos: aparelhosDoc() };
   }
   /* Um arquivo importado ou vindo do Drive é tratado como não confiável: cada item é conferido
      (nomes de página, ids, tipos e tamanhos) antes de entrar; o que não passa é ignorado. */
@@ -108,6 +142,7 @@
       gravar.forEach(function (x) { localStorage.setItem(x[0], x[1]); });
       localStorage.setItem("gd-sinc-meta", JSON.stringify(m));
     } catch (e) { throw new Error("sem espaço no navegador"); }
+    if (juntaAparelhos(doc.aparelhos)) mud.push("cfg");
     return mud;
   }
   /* As páginas trocaram Ch3.html etc. por nomes fixos (renomeadas.json). Renomeia as marcas
@@ -293,6 +328,26 @@
   function instalado() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
   function ehIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
   function dataBR(t) { var d = new Date(t); return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
+  /* cópia offline desatualizada? compara a versão baixada com a publicada (versao.json), uma vez por sessão */
+  var offVelha = false;
+  function versaoSite() {
+    var c = null; try { c = sessionStorage.getItem("gd-versao"); } catch (e) {}
+    if (c) return Promise.resolve(c);
+    if (!navigator.onLine) return Promise.resolve(null);
+    return fetch("versao.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var v = j && typeof j.v === "string" && /^[0-9a-f]{6,40}$/.test(j.v) ? j.v : null;
+      if (v) try { sessionStorage.setItem("gd-versao", v); } catch (e) {}
+      return v;
+    }, function () { return null; });
+  }
+  function confereOffline() {
+    if (!SW || !parseInt(LS.get("gd-offline"), 10)) return;
+    versaoSite().then(function (v) {
+      offVelha = !!v && LS.get("gd-offline-v") !== v;
+      document.querySelectorAll(".fbtn-cfg").forEach(function (b) { b.classList.toggle("tem-aviso", offVelha); });
+      var q = document.querySelector(".cfg-app"); if (q) q.outerHTML = secaoApp();
+    });
+  }
   function secaoApp() {
     var h = "", off = parseInt(LS.get("gd-offline"), 10);
     if (instalado()) h += '<p class="app-st">Instalada neste aparelho.</p>';
@@ -300,7 +355,9 @@
     else if (ehIOS()) h += '<button type="button" class="app-btn sec" data-app="ios">Como instalar no iPhone</button>';
     else h += '<p class="app-st">Para instalar, use o menu do navegador: “Instalar app” ou “Adicionar à tela inicial”.</p>';
     if (SW) h += '<button type="button" class="app-btn sec" data-app="baixar">' + (off ? "Atualizar a cópia offline" : "Baixar tudo para ler offline") + "</button>" +
-      '<p class="app-st app-off">' + (off ? "Disponível sem internet (baixado em " + dataBR(off) + ")." : "As páginas que você abre já ficam guardadas.") + "</p>";
+      '<p class="app-st app-off' + (off && offVelha ? " app-velha" : "") + '">' + (!off ? "As páginas que você abre já ficam guardadas." :
+        offVelha ? "A apostila mudou depois do download (" + dataBR(off) + "). Toque em atualizar para ler a versão nova sem internet." :
+        "Disponível sem internet (baixado em " + dataBR(off) + ", versão atual).") + "</p>";
     return '<div class="cfg-l cfg-app"><span>App</span>' + h + "</div>";
   }
   function acaoApp(a, p) {
@@ -311,12 +368,14 @@
       if (!navigator.onLine) { toast("Sem internet agora"); return; }
       navigator.serviceWorker.ready.then(function (reg) {
         if (st) st.textContent = "Baixando…";
+        var vBaixando = null; versaoSite().then(function (v) { vBaixando = v; });
         var ouve = function (e) {
           var m = e.data || {}, s2 = document.querySelector(".cfg-app .app-off");
           if (m.tipo === "progresso" && s2) s2.textContent = "Baixando… " + Math.round(100 * m.feitos / m.total) + "%";
           if (m.tipo === "pronto") {
             navigator.serviceWorker.removeEventListener("message", ouve);
-            if (!m.falhas) LS.set("gd-offline", String(Date.now()));
+            if (!m.falhas) { LS.set("gd-offline", String(Date.now())); if (vBaixando) LS.set("gd-offline-v", vBaixando); offVelha = false;
+              document.querySelectorAll(".fbtn-cfg").forEach(function (b) { b.classList.remove("tem-aviso"); }); }
             if (s2) s2.textContent = m.falhas ? "Faltaram " + m.falhas + " arquivos. Tente de novo." : "Pronto: a apostila toda está disponível sem internet.";
             toast(m.falhas ? "Download incompleto" : "Apostila disponível offline");
           }
@@ -329,9 +388,12 @@
   }
 
   /* tamanho das figuras: as do LaTeX saem pequenas em tela (tamanho em pontos do PDF); "Médias" acompanha a proporção do PDF */
-  var FIG = { p: 1, m: 1.35, g: 1.75 };
+  /* Mesma proporção do PDF: a figura ocupa na coluna de texto a mesma fração que ocupa na largura do texto
+     do PDF (A5, 335 pt), nunca passando da coluna. Pequenas/Médias/Grandes multiplicam essa fração. */
+  var FIG = { p: 0.8, m: 1, g: 1.25 }, LARG_PDF = 335;
   function escalaFig() {
-    var f = FIG[LS.get("gd-fig")] || FIG.m;
+    var cont = document.querySelector(".ltx_page_content"), W = cont ? cont.clientWidth : 0;
+    var f = (FIG[LS.get("gd-fig")] || FIG.m) * (W > 0 ? W / LARG_PDF : 1.35);
     document.querySelectorAll(".ltx_page_content .ltx_graphics").forEach(function (g) {
       var w = parseFloat(g.getAttribute("width") || g.getAttribute("data-w")), h = parseFloat(g.getAttribute("height") || g.getAttribute("data-h"));
       if (!(w > 0 && h > 0)) {
@@ -346,7 +408,7 @@
         g.addEventListener("load", mede); mede();   /* já carregado: mede agora; senão, ao carregar */
         return;
       }
-      g.style.width = Math.round(w * f) + "px"; g.style.height = "auto"; g.style.aspectRatio = w + " / " + h;
+      g.style.width = Math.round(W > 0 ? Math.min(w * f, W) : w * f) + "px"; g.style.height = "auto"; g.style.aspectRatio = w + " / " + h;
     });
   }
 
@@ -355,6 +417,7 @@
     arquivo = location.pathname.split("/").pop() || "index.html";
     ehCapa = arquivo === "index.html";
     escalaFig();
+    var tmFig; addEventListener("resize", function () { clearTimeout(tmFig); tmFig = setTimeout(escalaFig, 200); });
     titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
     /* ===== barra de ferramentas: busca, tamanho da fonte, tema ===== */
     var nav = document.querySelector(".ltx_page_navbar");
@@ -367,7 +430,7 @@
       var bEst = el("button", "fbtn", '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>');
       bEst.type = "button"; bEst.setAttribute("aria-label", "Modo estudo");
       var bCfg = el("button", "fbtn", '<svg ' + SVG + '><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>');
-      bCfg.type = "button"; bCfg.setAttribute("aria-label", "Configurações de leitura");
+      bCfg.type = "button"; bCfg.setAttribute("aria-label", "Configurações de leitura"); bCfg.classList.add("fbtn-cfg"); if (offVelha) bCfg.classList.add("tem-aviso"); confereOffline();
       var ICO_USER = '<svg ' + SVG + '><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
       var bConta = el("button", "fbtn fbtn-conta", ICO_USER);
       bConta.type = "button"; bConta.setAttribute("aria-label", "Sua conta e sincronização");
@@ -675,6 +738,7 @@
           else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], padrao(c)); }); }
           else if (b.hasAttribute("data-s")) { acaoDados(b.getAttribute("data-s"), p, montaCfg); return; }
           else if (b.hasAttribute("data-ajuda")) { p.hidden = true; abreAjuda(); return; }
+          LS.set("gd-cfg-ts", String(Date.now())); if (window.__sincDepois) window.__sincDepois();   /* guarda as configurações deste aparelho no Drive */
           montaCfg(p);
         };
       }, "cfg");

@@ -23,9 +23,11 @@ html[data-lh="amplo"] .ltx_page_content { line-height: 1.9; }
 html[data-alin="just"] .ltx_page_content .ltx_p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 /* nos ambientes (teorema, demonstração...) o título e o 1º parágrafo ficam na mesma linha: o parágrafo vira "inline" e quem justifica é a caixa do ambiente */
 html[data-alin="just"] .ltx_page_content :is(.ltx_theorem, .ltx_proof) { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
-html { font-size: calc(112.5% * var(--fs, 1)); }
+html { font-size: 112.5%; }
+/* tamanho da letra (Configurações) vale só para o texto; menus e painéis ficam do mesmo tamanho */
+.ltx_page_content { font-size: calc(1rem * var(--fs, 1)); }
 body { background: var(--bg); color: var(--texto); }
-.ltx_page_main { max-width: 46rem; margin: 0 auto; padding: 0 1rem 4rem; }
+.ltx_page_main { max-width: calc(46rem * var(--fs, 1)); margin: 0 auto; padding: 0 1rem 4rem; }
 .ltx_page_content { line-height: 1.6; }
 h1, h2, h3, h4, .ltx_title { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cor); }
 a { color: var(--acc); }
@@ -43,15 +45,15 @@ img, svg { max-width: 100%; height: auto; }
 .ltx_proof { margin: .8em 0; }
 math { font-size: 1.08em; }
 @media (max-width: 40rem) {
-  html { font-size: calc(106% * var(--fs, 1)); }
+  html { font-size: 106%; }
   .ltx_page_main { padding: 0 .7rem 3rem; }
   .ltx_theorem { padding: .45em .6em; }
 }
 
 /* ---- Navegação e títulos ---- */
-.ltx_title_chapter, .ltx_title_part { font-size: 1.9rem; line-height: 1.2; }
-.ltx_title_section { font-size: 1.4rem; line-height: 1.25; }
-.ltx_title_subsection { font-size: 1.15rem; line-height: 1.3; }
+.ltx_title_chapter, .ltx_title_part { font-size: 1.9em; line-height: 1.2; }
+.ltx_title_section { font-size: 1.4em; line-height: 1.25; }
+.ltx_title_subsection { font-size: 1.15em; line-height: 1.3; }
 .ltx_title_chapter .ltx_tag, .ltx_title_part .ltx_tag { display: block; font-size: .8em; opacity: .75; }
 .ltx_title_part .ltx_tag { font-size: .55em; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .3em; }
 
@@ -63,7 +65,11 @@ math { font-size: 1.08em; }
 @font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-BoldItalic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "STIX Math Web"; src: url(fonts/STIXTwoMath.woff2) format("woff2"); font-display: swap; }
 .ltx_page_content, .ltx_page_main { font-family: "Charis Web", "Charis SIL", "Charter", Georgia, serif; }
-math { font-family: "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
+/* letras da matemática (x, y, σ, γ...) e algarismos iguais aos do PDF (XCharter / Charter);
+   sinais, parênteses e a montagem das fórmulas seguem no STIX (que tem a tabela MATH) */
+@font-face { font-family: "XCharter Math It"; src: url(fonts/XCharterMath-italica.woff2) format("woff2"); font-display: swap; unicode-range: U+1D434-1D71B, U+210E; }
+math { font-family: "XCharter Math It", "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
+math mn { font-family: "Charis Web", "STIX Math Web", math; }
 
 /* Equações largas rolam na horizontal (o número fica à direita, no fim da rolagem) */
 table.ltx_eqn_table { display: block; max-width: 100%; overflow-x: hidden; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--linha2) transparent; }
@@ -803,3 +809,8 @@ table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; }
 @font-face { font-family: "Raiz LM"; src: url(fonts/LatinModernMath-raiz.woff2) format("woff2"); font-display: swap; }
 math msqrt, math mroot { font-family: "Raiz LM", "STIX Math Web", math; }
 math msqrt > *, math mroot > * { font-family: "STIX Math Web", "STIX Two Math", math; }
+
+/* aviso: cópia offline mais antiga que a versão publicada */
+.fbtn-cfg { position: relative; }
+.fbtn-cfg.tem-aviso::after { content: ""; position: absolute; top: 1px; right: 1px; width: .6rem; height: .6rem; border-radius: 50%; background: var(--acc); border: 2px solid var(--bg); }
+.app-st.app-velha { color: var(--acc); font-weight: 600; }
