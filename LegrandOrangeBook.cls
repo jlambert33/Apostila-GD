@@ -169,6 +169,9 @@
 % estilos mista/mista-lista: largura da faixa azul (0cm = só o filete) e espessura do filete laranja
 \newcommand{\faixaparte}{1.1cm}
 \newcommand{\fileteparte}{0.12cm}
+% distância do filete à borda esquerda (ou à faixa) e recuo em cima e embaixo
+\newcommand{\afastafilete}{0cm}
+\newcommand{\recuofilete}{0cm}
 \def\parte@mista{mista}\def\parte@mistalista{mista-lista}
 \def\parte@lateral{lateral}\def\parte@escura{escura}\def\parte@numeral{numeral}\def\parte@centro{centro}
 \newcommand{\parte@lista}{\printcontents[part]{l}{0}{\setcounter{tocdepth}{0}}}
@@ -209,7 +212,7 @@
 	\ifdim\faixaparte>0pt
 	\fill[cormodelo] (current page.south west) rectangle ([xshift=\faixaparte]current page.north west);
 	\fi
-	\fill[cordestaque] ([xshift=\faixaparte]current page.south west) rectangle ([xshift=\faixaparte+\fileteparte]current page.north west);
+	\fill[cordestaque] ([xshift=\faixaparte+\afastafilete, yshift=\recuofilete]current page.south west) rectangle ([xshift=\faixaparte+\afastafilete+\fileteparte, yshift=-\recuofilete]current page.north west);
 	\node[anchor=center, inner sep=0pt, text width=0.7\paperwidth, align=center] at ([xshift=0.5*\faixaparte, yshift=\parte@ys]current page.center) {%
 		{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}\par}\vspace{2pt}%
 		{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
