@@ -73,6 +73,7 @@ table.ltx_eqn_table { margin: .7em 0 !important; }
 .nobr { white-space: nowrap; }
 /* fórmula que rola para o lado: a barra fica abaixo dela, sem cobrir */
 table.ltx_eqn_table.rola { padding-bottom: 10px; }
+table.ltx_eqn_table.aperta .ltx_eqn_center_padleft, table.ltx_eqn_table.aperta .ltx_eqn_center_padright, table.ltx_eqn_table.aperta .ltx_eqn_eqno { padding: 0 !important; width: 0 !important; }
 .ltx_eqn_eqno { padding-left: .8em; white-space: nowrap; }
 .ltx_para, .ltx_itemize, .ltx_enumerate { max-width: 100%; box-sizing: border-box; }
 
@@ -753,3 +754,16 @@ html[data-tema="escuro"] .capa-hero.pdf { background: var(--bg); }
 html[data-tema="escuro"] .capa-hero.pdf .capa-lad polygon { fill: #5b7fbf; }
 html[data-tema="escuro"] .capa-hero.pdf .capa-lad polygon.q { fill: #fb923c; fill-opacity: calc(var(--o) * .8); }
 html[data-tema="escuro"] .capa-hero.pdf .capa-logo { filter: brightness(0) invert(.85); }
+
+/* GeoGebra: cartão com o applet sob demanda */
+.ggb { margin: 1em 0; padding: .75em .9em; border: 1px solid var(--linha); border-radius: 12px; background: var(--fundo); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.ggb-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
+.ggb-rot { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
+.ggb-tit { font-weight: 600; color: var(--cor); }
+.ggb-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.ggb-abrir, .ggb-ext { font: 600 .88rem system-ui, sans-serif; padding: .45rem .9rem; border-radius: 999px; cursor: pointer; text-decoration: none !important; }
+.ggb-abrir { border: 0; background: var(--cor); color: var(--bg); }
+.ggb-ext { border: 1px solid var(--linha2); color: var(--cor) !important; background: var(--bg); }
+.ggb-quadro { position: relative; margin-top: .7rem; width: 100%; aspect-ratio: 4 / 3; max-height: 75vh; border-radius: 8px; overflow: hidden; background: #fff; }
+.ggb-quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media print { .ggb-acoes, .ggb-quadro { display: none; } }

@@ -1355,12 +1355,33 @@
       }
     }
 
+    /* GeoGebra: o applet só carrega quando o leitor pede ("Abrir aqui") */
+    document.querySelectorAll(".ltx_page_content .ggb").forEach(function (c) {
+      var b = c.querySelector(".ggb-abrir"); if (!b) return;
+      b.addEventListener("click", function () {
+        var id = c.getAttribute("data-ggb"); if (!/^[A-Za-z0-9]+$/.test(id)) return;
+        var f = c.querySelector("iframe");
+        if (f) { f.parentNode.remove(); b.textContent = "Abrir aqui"; return; }
+        var caixa = document.createElement("div"); caixa.className = "ggb-quadro";
+        f = document.createElement("iframe");
+        f.src = "https://www.geogebra.org/material/iframe/id/" + id + "/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/true/rc/false/ld/false/sdz/true/ctl/false";
+        f.title = "GeoGebra: " + (c.querySelector(".ggb-tit") || {}).textContent;
+        f.setAttribute("allowfullscreen", ""); f.setAttribute("loading", "lazy");
+        f.setAttribute("referrerpolicy", "no-referrer");
+        caixa.appendChild(f); c.appendChild(caixa); b.textContent = "Fechar";
+      });
+    });
+
     /* equações largas: diminuem a letra até caber (no máximo até 72%); só o que ainda não couber rola para o lado */
     function encaixaEquacoes() {
       document.querySelectorAll(".ltx_page_content table.ltx_eqn_table").forEach(function (t) {
-        t.style.fontSize = ""; t.classList.remove("rola");
+        t.style.fontSize = ""; t.classList.remove("rola", "aperta");
         var w = t.clientWidth, sw = t.scrollWidth;
-        if (w > 0 && sw > w + 1) t.style.fontSize = Math.max(72, Math.floor(100 * w / sw) - 1) + "%";
+        if (w > 0 && sw > w + 1) {
+          t.classList.add("aperta");              /* tira o recuo das colunas laterais antes de diminuir a letra */
+          sw = t.scrollWidth;
+          if (sw > w + 1) t.style.fontSize = Math.max(64, Math.floor(100 * w / sw) - 1) + "%";
+        }
         if (t.scrollWidth > t.clientWidth + 1) t.classList.add("rola");
       });
       /* fórmula em linha mais larga que o texto: diminui até caber (no máximo até 75%) */

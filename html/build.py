@@ -182,6 +182,21 @@ def capa_textos():
     return g("titulo", "Geometria Diferencial"), g("sobretitulo"), g("subtitulo"), g("autor")
 
 
+def geogebra_cartoes(h):
+    """\\geogebra{url}{texto}: vira um cartão com "Abrir aqui" (o applet só carrega ao tocar,
+    por privacidade e para não pesar a página) e "Abrir no GeoGebra" (link externo)."""
+    import html as _h
+    rx = re.compile(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">GeoGebra:</span>\s*'
+                    r'<a href="(https://www\.geogebra\.org/(?:m|material/show/id)/([A-Za-z0-9]+))"[^>]*>(.*?)</a></p>', re.S)
+    def card(m):
+        url, gid, txt = m.group(1), m.group(2), m.group(3)
+        return (f'<div class="ggb" data-ggb="{gid}"><div class="ggb-topo"><span class="ggb-rot">GeoGebra</span>'
+                f'<span class="ggb-tit">{txt}</span></div>'
+                f'<div class="ggb-acoes"><button type="button" class="ggb-abrir">Abrir aqui</button>'
+                f'<a class="ggb-ext" href="{_h.escape(url)}" target="_blank" rel="noopener">Abrir no GeoGebra ↗</a></div></div>')
+    return rx.sub(card, h)
+
+
 def primes_sem_expoente(h):
     """<msup>BASE<mo>′</mo></msup> vira <mrow>BASE<mo>′</mo></mrow> (a linha já é elevada na fonte).
     Uma troca por vez, recalculando as posições (há msup com linha dentro de outro)."""
@@ -229,7 +244,7 @@ _inline = re.search(r"<script>(.*?)</script>", HEAD_TEMA, re.S).group(1)
 CSP = ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; '
        "script-src 'self' 'sha256-" + _b64.b64encode(_hl.sha256(_inline.encode()).digest()).decode() + "' https://accounts.google.com/gsi/client; "
        "connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/ https://docs.google.com/forms/; "
-       "frame-src 'self' https://accounts.google.com/gsi/; "
+       "frame-src 'self' https://accounts.google.com/gsi/ https://www.geogebra.org; "
        "img-src 'self' data: https://*.googleusercontent.com; "
        "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; "
        "font-src 'self'; object-src 'self'; base-uri 'self'; form-action 'none'\">")
@@ -292,6 +307,7 @@ def pos_processar(site):
         # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
         # Vale para qualquer base (letra, γ̃, (φ⁻¹), (v·w)): com a base alta o expoente subia demais.
         h = primes_sem_expoente(h)
+        h = geogebra_cartoes(h)
         # \\qedhere dentro da fórmula: o LaTeXML marca o ∎ como itálico; deve ficar reto
         h = re.sub(r'<mo class="ltx_mathvariant_italic"([^>]*?) mathvariant="italic"([^>]*)>∎</mo>', r'<mo\1\2>∎</mo>', h)
         # pontuação colada na fórmula em linha: "… = 0." não deixa o ponto sozinho na linha de baixo
