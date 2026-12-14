@@ -688,3 +688,4 @@ li.tem-filhos.fechado > ol { display: none; }
 .toc-seta svg { transition: transform .15s ease; transform: rotate(90deg); }
 li.fechado > .toc-seta svg { transform: rotate(0deg); }
 .ltx_tocentry_part.tem-filhos > .toc-seta { top: .75rem; }
+.ltx_page_navbar .lado-vista li { white-space: normal; overflow: visible; }

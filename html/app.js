@@ -471,9 +471,13 @@
         livro: ico('<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'),
         eng: ico('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
         foco: ico('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>'), user: ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>') };
-      function abreAjuda() {
-        var ant = document.querySelector(".ajuda"); if (ant) ant.remove();
-        var b = el("div", "busca ajuda", '<div class="busca-topo"><b class="ajuda-tit">Como usar o site</b><button type="button" class="busca-x" aria-label="Fechar">×</button></div>' +
+      /* computador: a ajuda abre na lateral, com "← Voltar"; celular: tela própria com × */
+      function abreAjuda(host) {
+        if (!host && window.__lado && window.__lado.ok()) { window.__lado.ajuda(); return; }
+        var ant = document.querySelector(".ajuda:not(.embutida)"); if (ant && !host) ant.remove();
+        var antes = host ? estLado().antesAj : "";
+        var b = el("div", "busca ajuda" + (host ? " embutida" : ""), '<div class="busca-topo">' + (host && antes ? '<button type="button" class="lp-volta aj-volta">← Voltar</button>' : "") +
+          '<b class="ajuda-tit">Como usar o site</b>' + (host ? "" : '<button type="button" class="busca-x" aria-label="Fechar">×</button>') + '</div>' +
           '<div class="busca-res ajuda-corpo">' +
           '<h3>Barra do topo</h3><ul>' +
           '<li><span class="aj-b">☰</span> sumário: aulas e seções; no topo, <b>Início</b> volta à capa.</li>' +
@@ -495,10 +499,16 @@
           '<li>Para tê-los em outros aparelhos: ' + IC.user + ' → <b>Entrar com Google</b> (fica numa pasta oculta do seu Drive) ou <b>Exportar</b> e <b>Importar</b> um arquivo.</li>' +
           '<li>O PDF completo pode ser baixado na <a href="index.html">capa</a>.</li></ul>' +
           '<h3>Teclado (computador)</h3><ul class="aj-teclas">' +
-          '<li><kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> buscar</li><li><kbd>←</kbd> <kbd>→</kbd> aula anterior e próxima</li><li><kbd>F</kbd> modo foco</li><li><kbd>Esc</kbd> fecha janelas</li></ul>' +
+          '<li><kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> buscar</li><li><kbd>←</kbd> <kbd>→</kbd> aula anterior e próxima</li><li><kbd>F</kbd> esconde ou mostra a lateral</li><li><kbd>Esc</kbd> fecha janelas</li></ul>' +
           '<p class="aj-priv"><a href="privacidade.html">Política de privacidade</a></p></div>');
+        if (host) {
+          host.appendChild(b);
+          var vb = b.querySelector(".aj-volta"); if (vb) vb.onclick = function () { rendeLado(antes, null, true); };
+          return;
+        }
         document.body.appendChild(b); document.body.classList.add("sem-rolagem");
         function fechar() { b.remove(); document.body.classList.remove("sem-rolagem"); }
+        b._fechar = fechar;
         b.querySelector(".busca-x").onclick = fechar;
         b.addEventListener("keydown", function (e) { if (e.key === "Escape") fechar(); });
         b.querySelector(".busca-x").focus();
@@ -767,6 +777,12 @@
           c.innerHTML = ""; c.appendChild(clonaPrevia(alvo));
           if (c.querySelector(".ltx_title_theorem")) cx.querySelector(".lp-rot").hidden = true;   /* o próprio teorema já tem título */
         }, function () { cx.querySelector(".lp-corpo").innerHTML = '<p class="busca-dica">Não consegui carregar. Verifique a conexão.</p>'; });
+      };
+      LADO.ajuda = function (v) { abreAjuda(v); };
+      window.__lado.ajuda = function () {
+        var k = root.getAttribute("data-lado");
+        salvaEst({ antesAj: k && k !== "ajuda" ? k : estLado().antesAj || "cfg" });
+        mostraLado("ajuda");
       };
       window.__lado.previa = function (d, antes) {
         var k = root.getAttribute("data-lado");
