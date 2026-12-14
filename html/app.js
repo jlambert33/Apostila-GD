@@ -332,9 +332,20 @@
   var FIG = { p: 1, m: 1.35, g: 1.75 };
   function escalaFig() {
     var f = FIG[LS.get("gd-fig")] || FIG.m;
-    document.querySelectorAll(".ltx_page_content .ltx_graphics[width][height]").forEach(function (g) {
-      var w = parseFloat(g.getAttribute("width")), h = parseFloat(g.getAttribute("height"));
-      if (!(w > 0 && h > 0)) return;
+    document.querySelectorAll(".ltx_page_content .ltx_graphics").forEach(function (g) {
+      var w = parseFloat(g.getAttribute("width") || g.getAttribute("data-w")), h = parseFloat(g.getAttribute("height") || g.getAttribute("data-h"));
+      if (!(w > 0 && h > 0)) {
+        /* sem tamanho no HTML: descobre pelo próprio arquivo (SVG dentro do <object> ou imagem) e aplica depois de carregar */
+        if (g.__esperando) return; g.__esperando = 1;
+        var mede = function () {
+          var ww = 0, hh = 0;
+          try { var sv = g.contentDocument && g.contentDocument.documentElement; if (sv) { ww = parseFloat(sv.getAttribute("width")); hh = parseFloat(sv.getAttribute("height")); } } catch (e) {}
+          if (!(ww > 0 && hh > 0) && g.naturalWidth) { ww = g.naturalWidth; hh = g.naturalHeight; }
+          if (ww > 0 && hh > 0 && !g.getAttribute("data-w")) { g.setAttribute("data-w", ww); g.setAttribute("data-h", hh); g.removeEventListener("load", mede); escalaFig(); }
+        };
+        g.addEventListener("load", mede); mede();   /* já carregado: mede agora; senão, ao carregar */
+        return;
+      }
       g.style.width = Math.round(w * f) + "px"; g.style.height = "auto"; g.style.aspectRatio = w + " / " + h;
     });
   }

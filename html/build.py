@@ -269,6 +269,21 @@ def pos_processar(site):
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
         h = re.sub(r'<script>try\{var d=document\.documentElement.*?</script><script src="app\.js" defer></script>', "", h, flags=re.S)
         h = h.replace("</head>", HEAD_TEMA + "</head>", 1)
+        # figuras sem largura/altura no HTML: lê do próprio SVG (o ajuste de tamanho das figuras depende disso)
+        def _dims(m):
+            tagobj = m.group(0)
+            if re.search(r'\swidth="', tagobj) and re.search(r'\sheight="', tagobj):
+                return tagobj
+            arq = site / m.group(1)
+            try:
+                cab = arq.read_text(encoding="utf-8", errors="replace")[:600]
+                w = re.search(r'<svg[^>]*\swidth="([\d.]+)', cab); hh = re.search(r'<svg[^>]*\sheight="([\d.]+)', cab)
+                if w and hh:
+                    return tagobj[:-1] + f' width="{round(float(w.group(1)))}" height="{round(float(hh.group(1)))}">'
+            except OSError:
+                pass
+            return tagobj
+        h = re.sub(r'<object[^>]*\sdata="([^"]+\.svg)"[^>]*>', _dims, h)
         # figuras (SVG em <object>): descrição para leitores de tela
         h = re.sub(r'<object(?![^>]*aria-label)([^>]*)>', r'<object role="img" aria-label="Figura"\1>', h)
         # política de segurança: só scripts do site (e o do login do Google), conexões só com o Google Drive
