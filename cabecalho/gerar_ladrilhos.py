@@ -2,8 +2,9 @@
 
   chapeu     ladrilhamento aperiódico pelo "chapéu" (Smith, Myers, Kaplan, Goodman-Strauss, 2023);
              os chapéus refletidos da metade de cima ficam com o tom de destaque (não é sorteio).
-  penrose    losangos de Penrose; parte dos losangos finos com o tom de destaque.
-  hexagonos  colmeia; alguns hexágonos com o tom de destaque.
+  penrose    losangos de Penrose; 8 losangos finos com o tom de destaque.
+  hexagonos  colmeia; 6 hexágonos com o tom de destaque.
+  (penrose e hexagonos: destaques espalhados — parecem ao acaso, mas com distância mínima entre eles)
 
 As cores são cormodelo e "fig@quente" (cordestaque misturado ao cormodelo, definido em figuras.tex),
 então seguem a paleta. As peças destacadas são sorteadas aqui, uma vez, com semente fixa:
@@ -39,6 +40,21 @@ def tikz(nome, polys):
     L.append(r"\end{tikzpicture}")
     (aqui / f"lad-{nome}.tex").write_text("\n".join(L) + "\n", encoding="utf-8")
     print(nome, sum(1 for _, _, d in polys if d), "destacadas de", len(polys))
+
+
+def espalhados(cands, n, dmin, rnd):
+    """Escolhe até n peças entre os candidatos [(índice, cx, cy)] de modo que pareçam ao acaso mas
+    bem distribuídas: distância mínima entre elas (amostragem de Poisson), nada colado nas bordas,
+    nenhum par na mesma linha horizontal, e preferência pela parte forte do desenho."""
+    cands = [c for c in cands if 0.6 < c[1] < W - 0.6 and 0.3 < c[2] < 0.62 * H]
+    pesos = [(rnd.random() ** (1 / (0.2 + fade(c[2]))), c) for c in cands]   # sorteio ponderado
+    esc = []
+    for _, (k, x, y) in sorted(pesos, reverse=True):
+        if all(math.hypot(x - a, y - b) > dmin and abs(y - b) > 0.25 for _, a, b in esc):
+            esc.append((k, x, y))
+        if len(esc) == n:
+            break
+    return {k for k, _, _ in esc}
 
 
 def dentro(P, margem=1.0):
@@ -88,35 +104,32 @@ def penrose():
     for col, A, B, C in tris:
         m = (B + C) / 2
         rh.setdefault((col, round(m.real, 6), round(m.imag, 6)), []).append((A, B, C))
-    sc = 15.0; rnd = random.Random(SEMENTE); out = []
+    sc = 15.0; rnd = random.Random(SEMENTE); pecas = []
     for (col, _, _), parts in sorted(rh.items()):
         if len(parts) == 2:
             (A1, B, C), (A2, _, _) = parts; pts = [A1, B, A2, C]
         else:
             pts = list(parts[0])
         Q = [(W / 2 + z.real * sc, H * 0.05 + z.imag * sc) for z in pts]
-        if not dentro(Q):
-            continue
-        f = fade(centro_y(Q)); r = rnd.random()
-        dest = col == 1 and r < 0.12 and centro_y(Q) < 0.6 * H
-        out.append((Q, f * (0.82 if col == 0 else 0.58) + (rnd.random() - 0.5) * 0.1, dest))
+        if dentro(Q):
+            pecas.append((Q, col))
+    cands = [(k, sum(x for x, _ in Q) / len(Q), centro_y(Q)) for k, (Q, col) in enumerate(pecas) if col == 1]
+    marc = espalhados(cands, 8, 2.3, rnd)
+    out = [(Q, fade(centro_y(Q)) * (0.82 if col == 0 else 0.58) + (rnd.random() - 0.5) * 0.1, k in marc)
+           for k, (Q, col) in enumerate(pecas)]
     tikz("penrose", out)
 
 
 def hexagonos():
-    r = 0.62; hw = r * 3 ** 0.5; rnd = random.Random(SEMENTE); out = []; usados = []
+    r = 0.62; hw = r * 3 ** 0.5; rnd = random.Random(SEMENTE); pecas = []
     for j in range(-1, int(H / (1.5 * r)) + 2):
         for i in range(-1, int(W / hw) + 2):
             cx = i * hw + (hw / 2 if j % 2 else 0); cy = j * 1.5 * r
             P = [(cx + r * math.cos(math.radians(60 * k + 30)), cy + r * math.sin(math.radians(60 * k + 30)))
                  for k in range(6)]
-            f = fade(cy)
-            # destaque esparso: nunca dois vizinhos
-            dest = (rnd.random() < 0.08 and cy < 0.6 * H and 0 < cx < W
-                    and all(math.hypot(cx - a, cy - b) > 2.5 * hw for a, b in usados))
-            if dest:
-                usados.append((cx, cy))
-            out.append((P, f * 0.85 + rnd.uniform(-0.1, 0.05), dest))
+            pecas.append((P, cx, cy))
+    marc = espalhados([(k, cx, cy) for k, (_, cx, cy) in enumerate(pecas)], 6, 2.6, rnd)
+    out = [(P, fade(cy) * 0.85 + rnd.uniform(-0.1, 0.05), k in marc) for k, (P, cx, cy) in enumerate(pecas)]
     tikz("hexagonos", out)
 
 
