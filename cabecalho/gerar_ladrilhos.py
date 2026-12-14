@@ -2,8 +2,8 @@
 
   chapeu     ladrilhamento aperiódico pelo "chapéu" (Smith, Myers, Kaplan, Goodman-Strauss, 2023);
              os chapéus refletidos da metade de cima ficam com o tom de destaque (não é sorteio).
-  penrose    losangos de Penrose; 8 losangos finos com o tom de destaque.
-  hexagonos  colmeia; 6 hexágonos com o tom de destaque.
+  penrose    losangos de Penrose; até 11 losangos finos com o tom de destaque.
+  hexagonos  colmeia; até 9 hexágonos com o tom de destaque.
   (penrose e hexagonos: destaques espalhados — parecem ao acaso, mas com distância mínima entre eles)
 
 As cores são cormodelo e "fig@quente" (cordestaque misturado ao cormodelo, definido em figuras.tex),
@@ -45,12 +45,12 @@ def tikz(nome, polys):
 def espalhados(cands, n, dmin, rnd):
     """Escolhe até n peças entre os candidatos [(índice, cx, cy)] de modo que pareçam ao acaso mas
     bem distribuídas: distância mínima entre elas (amostragem de Poisson), nada colado nas bordas,
-    nenhum par na mesma linha horizontal, e preferência pela parte forte do desenho."""
+    nenhum par próximo na mesma linha horizontal, e preferência pela parte forte do desenho."""
     cands = [c for c in cands if 0.6 < c[1] < W - 0.6 and 0.3 < c[2] < 0.62 * H]
     pesos = [(rnd.random() ** (1 / (0.2 + fade(c[2]))), c) for c in cands]   # sorteio ponderado
     esc = []
     for _, (k, x, y) in sorted(pesos, reverse=True):
-        if all(math.hypot(x - a, y - b) > dmin and abs(y - b) > 0.25 for _, a, b in esc):
+        if all(math.hypot(x - a, y - b) > dmin and (abs(y - b) > 0.25 or abs(x - a) > W / 3) for _, a, b in esc):
             esc.append((k, x, y))
         if len(esc) == n:
             break
@@ -114,7 +114,7 @@ def penrose():
         if dentro(Q):
             pecas.append((Q, col))
     cands = [(k, sum(x for x, _ in Q) / len(Q), centro_y(Q)) for k, (Q, col) in enumerate(pecas) if col == 1]
-    marc = espalhados(cands, 8, 2.3, rnd)
+    marc = espalhados(cands, 11, 1.75, rnd)
     out = [(Q, fade(centro_y(Q)) * (0.82 if col == 0 else 0.58) + (rnd.random() - 0.5) * 0.1, k in marc)
            for k, (Q, col) in enumerate(pecas)]
     tikz("penrose", out)
@@ -128,7 +128,7 @@ def hexagonos():
             P = [(cx + r * math.cos(math.radians(60 * k + 30)), cy + r * math.sin(math.radians(60 * k + 30)))
                  for k in range(6)]
             pecas.append((P, cx, cy))
-    marc = espalhados([(k, cx, cy) for k, (_, cx, cy) in enumerate(pecas)], 6, 2.6, rnd)
+    marc = espalhados([(k, cx, cy) for k, (_, cx, cy) in enumerate(pecas)], 9, 1.95, rnd)
     out = [(P, fade(cy) * 0.85 + rnd.uniform(-0.1, 0.05), k in marc) for k, (P, cx, cy) in enumerate(pecas)]
     tikz("hexagonos", out)
 
