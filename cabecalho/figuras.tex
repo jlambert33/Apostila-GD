@@ -106,8 +106,10 @@
   \thispagestyle{empty}%
   \edef\fig@x{\figuracapa}\edef\fig@d{\figuradestaque}\edef\fig@e{\estilocapa}\edef\fig@p{\posicaodestaque}%
   \ifx\fig@p\fig@w@abaixo\let\fig@dbaixo\fig@d\def\fig@d{nenhuma}\else\def\fig@dbaixo{nenhuma}\fi
+  \def\fig@vb{1.1cm}%
   \ifx\fig@e\fig@w@rodape
-    \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.40\paperheight}\else\def\fig@ys{-0.22\paperheight}\fi\def\fig@vs{1.5cm}
+    \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.40\paperheight}\else\def\fig@ys{-0.22\paperheight}\fi\def\fig@vs{1.5cm}%
+    \ifx\fig@p\fig@w@abaixo\def\fig@ys{-0.255\paperheight}\def\fig@vb{1.9cm}\fi
   \else
     \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.30\paperheight}\else\def\fig@ys{-0.17\paperheight}\fi\def\fig@vs{14pt}
   \fi
@@ -147,7 +149,7 @@
     \fi
     \vspace{16pt}{\LARGE\bfseries\autor\par}%
     \vspace{5pt}{\small Versão: \today\par}%
-    \ifx\fig@dbaixo\fig@w@nenhuma\else\vspace{1.1cm}\fig@figura{\fig@dbaixo}{0.36\paperwidth}\par\fi};
+    \ifx\fig@dbaixo\fig@w@nenhuma\else\vspace{\fig@vb}\fig@figura{\fig@dbaixo}{0.38\paperwidth}\par\fi};
   % bloco institucional no pé da página
   \ifx\fig@e\fig@w@rodape
     \draw[cordestaque, line width=1pt] ([xshift=1.6cm, yshift=2.6cm+\padraobaixo]current page.south west) -- ([xshift=-1.6cm, yshift=2.6cm+\padraobaixo]current page.south east);
