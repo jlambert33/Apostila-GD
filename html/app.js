@@ -321,7 +321,19 @@
     }
   }
 
+  /* tamanho das figuras: as do LaTeX saem pequenas em tela (tamanho em pontos do PDF); "Médias" acompanha a proporção do PDF */
+  var FIG = { p: 1, m: 1.35, g: 1.75 };
+  function escalaFig() {
+    var f = FIG[LS.get("gd-fig")] || FIG.m;
+    document.querySelectorAll(".ltx_page_content .ltx_graphics[width][height]").forEach(function (g) {
+      var w = parseFloat(g.getAttribute("width")), h = parseFloat(g.getAttribute("height"));
+      if (!(w > 0 && h > 0)) return;
+      g.style.width = Math.round(w * f) + "px"; g.style.height = "auto"; g.style.aspectRatio = w + " / " + h;
+    });
+  }
+
   function iniciar() {
+    escalaFig();
     titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
     /* ===== barra de ferramentas: busca, tamanho da fonte, tema ===== */
     var nav = document.querySelector(".ltx_page_navbar");
@@ -424,9 +436,11 @@
       var CFG = [["tema", "Tema", [["claro", "Claro"], ["sepia", "Sépia"], ["escuro", "Escuro"]]],
                  ["fonte", "Fonte do texto", [["serif", "Original"], ["sans", "Sem serifa"]]],
                  ["lh", "Entrelinhas", [["normal", "Normal"], ["amplo", "Amplo"]]],
-                 ["alin", "Alinhamento", [["esq", "À esquerda"], ["just", "Justificado"]]]];
-      function cfg(k) { return LS.get("gd-" + k) || CFG.filter(function (c) { return c[0] === k; })[0][2][0][0]; }
-      function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); }
+                 ["alin", "Alinhamento", [["esq", "À esquerda"], ["just", "Justificado"]]],
+                 ["fig", "Figuras", [["p", "Pequenas"], ["m", "Médias"], ["g", "Grandes"]], "m"]];
+      function padrao(c) { return c[3] || c[2][0][0]; }
+      function cfg(k) { return LS.get("gd-" + k) || padrao(CFG.filter(function (c) { return c[0] === k; })[0]); }
+      function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); if (k === "fig") escalaFig(); }
       function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
       function setFs(v) { v = Math.max(0.82, Math.min(1.5, Math.round(v * 100) / 100)); root.style.setProperty("--fs", v); LS.set("gd-fs", v); }
       /* ---- ajuda ---- */
@@ -625,7 +639,7 @@
           if (b.hasAttribute("data-app")) { acaoApp(b.getAttribute("data-app"), p); return; }
           if (b.hasAttribute("data-d")) { var d = parseInt(b.getAttribute("data-d"), 10); setFs(d ? fs() + 0.06 * d : 1); }
           else if (b.hasAttribute("data-k")) setCfg(b.getAttribute("data-k"), b.getAttribute("data-v"));
-          else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], c[2][0][0]); }); }
+          else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], padrao(c)); }); }
           else if (b.hasAttribute("data-s")) { acaoDados(b.getAttribute("data-s"), p, montaCfg); return; }
           else if (b.hasAttribute("data-ajuda")) { p.hidden = true; abreAjuda(); return; }
           montaCfg(p);
