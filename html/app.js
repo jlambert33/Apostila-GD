@@ -251,7 +251,7 @@
     return sincRodando;
   }
   /* caches de dados: sobrevivem à troca de página (navegação suave) */
-  var capsProm = null, resProm = null, idxProm = null, indice = null, carregando = null;
+  var capsProm = null, resProm = null, idxProm = null, indice = null, carregando = null, resDados = null, idxDados = null, cachePag = {};
   var wl = null;   /* trava de tela do modo estudo: uma só, mesmo trocando de página */
   var root = document.documentElement;
   var wide = matchMedia("(min-width: 64rem)").matches;
@@ -717,6 +717,29 @@
 
       LADO.busca = function (v, a, rest) { abrirBusca(a && a[0], v, rest); };
       LADO.marc = function (v, a) { abrirPainel(a ? a[0] : null, a && a[1], v); };
+      /* prévia na lateral (computador): definição, teorema, equação… com "Voltar" para a vista anterior */
+      LADO.previa = function (v, a) {
+        var e0 = estLado(), d = a ? a[0] : e0.previa;
+        if (!d || typeof d.href !== "string" || d.href.indexOf("#") < 0) { rendeLado("sumario"); return; }
+        var antes = e0.antes && e0.antes !== "previa" && LADO.hasOwnProperty(e0.antes) ? e0.antes : "";
+        var cx = el("div", "lado-previa", '<div class="lp-topo">' + (antes ? '<button type="button" class="lp-volta">← Voltar</button>' : "<span></span>") +
+          '<a class="previa-ir" href="">Ir para ↗</a></div><b class="lp-rot"></b><div class="previa-corpo lp-corpo"><p class="busca-dica">Carregando…</p></div>');
+        cx.querySelector(".previa-ir").setAttribute("href", d.href); cx.querySelector(".lp-rot").textContent = d.rot || "";
+        if (antes) cx.querySelector(".lp-volta").onclick = function () { rendeLado(antes, null, true); };
+        v.appendChild(cx);
+        var i = d.href.indexOf("#"), arq = d.href.slice(0, i), id = decodeURIComponent(d.href.slice(i + 1));
+        pegaPagina(arq && arq !== arquivo ? arq : "").then(function (doc) {
+          var alvo = doc.getElementById(id), c = cx.querySelector(".lp-corpo");
+          if (!alvo) { c.innerHTML = '<p class="busca-dica">Não encontrei este trecho.</p>'; return; }
+          c.innerHTML = ""; c.appendChild(clonaPrevia(alvo));
+          if (c.querySelector(".ltx_title_theorem")) cx.querySelector(".lp-rot").hidden = true;   /* o próprio teorema já tem título */
+        }, function () { cx.querySelector(".lp-corpo").innerHTML = '<p class="busca-dica">Não consegui carregar. Verifique a conexão.</p>'; });
+      };
+      window.__lado.previa = function (d, antes) {
+        var k = root.getAttribute("data-lado");
+        salvaEst({ previa: d, antes: antes || (k && k !== "previa" ? k : estLado().antes || "") });
+        mostraLado("previa", [d]);
+      };
       bBusca.addEventListener("click", function (e) {
         if (MQ.matches) { e.stopPropagation(); clicaLado("busca"); return; }
         if (!document.querySelector(".busca:not(.embutida):not(.ajuda)")) { e.stopPropagation(); fechaBaloes(); window.__fechaBalao(); abrirBusca(); }
@@ -806,7 +829,6 @@
     });
 
     /* ===== prévia de referências (teoremas, equações, bibliografia) ===== */
-    var cachePag = {};
     function pegaPagina(arq) {
       if (!arq) return Promise.resolve(document);
       if (!cachePag[arq]) cachePag[arq] = fetch(arq).then(function (r) { if (!r.ok) throw 0; return r.text(); })
@@ -817,11 +839,18 @@
     var SECAO = /^(S\d+(\.SS\d+)*(\.SSS\d+)*|Ch\d+|A\d+|Pt\d+|part\d+|chapter\d+|appendix\d+)$/;
     function limpaSel() { try { getSelection().removeAllRanges(); } catch (e) {} if (document.activeElement && document.activeElement.blur && document.activeElement.tagName !== "INPUT") document.activeElement.blur(); }
     function fechaPrevia() { var p = document.querySelector(".previa"); if (p) p.remove(); var f = document.querySelector(".previa-fundo"); if (f) f.remove(); }
-    function mostraPrevia(alvo, href, rotulo, voltar) {
-      fechaPrevia(); limpaSel();
+    function clonaPrevia(alvo) {
       var clone = alvo.cloneNode(true);
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
       clone.querySelectorAll(".tit-acoes, .link-btn, .feito-grp, .feito-btn, .dicas-bar, .ltx_theorem_dicaT, .ltx_theorem_respostaT").forEach(function (n) { n.remove(); });
+      return clone;
+    }
+    window.__clonaPrevia = clonaPrevia; window.__pegaPagina = pegaPagina;
+    function mostraPrevia(alvo, href, rotulo, voltar) {
+      fechaPrevia(); limpaSel();
+      /* computador: a prévia abre na lateral, com "Voltar" para o que ela mostrava antes */
+      if (window.__lado && window.__lado.ok()) { window.__lado.previa({ href: href, rot: rotulo }); return; }
+      var clone = clonaPrevia(alvo);
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
       var topo = el("div", "previa-topo", (voltar ? '<button type="button" class="previa-volta" aria-label="Voltar">←</button>' : '') + '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">Ir para ↗</a><button type="button" class="previa-x" aria-label="Fechar">×</button>');
       topo.querySelector(".previa-rot").textContent = rotulo;
@@ -835,7 +864,7 @@
     document.addEventListener("click", function (e) {
       if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
       var a = e.target.closest && e.target.closest("a.ltx_ref, a.ltx_cite, cite a");
-      if (!a || a.closest(".ltx_TOC, .ltx_page_navbar, .ltx_page_footer, .previa")) return;
+      if (!a || a.closest(".ltx_TOC, .ltx_page_footer, .previa") || (a.closest(".ltx_page_navbar") && !a.closest(".lado-previa"))) return;
       var href = a.getAttribute("href") || ""; var i = href.indexOf("#");
       if (i < 0) return;
       var arq = href.slice(0, i), id = decodeURIComponent(href.slice(i + 1));
@@ -861,13 +890,13 @@
     }
     function carregaRes() {
       if (!resProm) resProm = fetch("resultados.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-        j.forEach(function (x) { x.nk = (x.k || []).map(norm); }); return j; });
+        j.forEach(function (x) { x.nk = (x.k || []).map(norm); x.hay = norm([x.r, x.n || ""].concat(x.k || []).join(" ")); }); resDados = j; return j; });
       resProm.catch(function () { resProm = null; });
       return resProm;
     }
     function carregaIdx() {
       if (!idxProm) idxProm = fetch("indice.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-        j.forEach(function (x) { x.nk = norm(x.k); }); return j; }, function () { idxProm = null; return []; });
+        j.forEach(function (x) { x.nk = norm(x.k); }); idxDados = j; return j; }, function () { idxProm = null; return []; });
       return idxProm;
     }
     var fz = {};
@@ -921,8 +950,13 @@
         });
         achados.sort(function (a, b) { return b[0] - a[0]; });
         var itens = achados.slice(0, 30).map(function (a) { return a[1]; });
-        if (itens.length === 1) abrirResultado(itens[0]);
-        else mostraLista(itens.length ? itens.length + " resultados para “" + t + "”" : "“" + t + "”", itens, t);
+        var defs = itens.filter(function (x) { return x.tp === "definitionT"; });
+        limpaSel();
+        if (defs.length === 1 || itens.length === 1) {
+          var um = defs.length === 1 ? defs[0] : itens[0];
+          if (window.__lado && window.__lado.ok()) { salvaEst({ q: t }); window.__lado.previa({ href: um.f + "#" + um.id, rot: um.r + (um.n ? " · " + um.n : "") }, "busca"); }
+          else abrirResultado(um);
+        } else abrirBusca(t);
       }, function () { toast("Disponível só com o site no ar"); });
     }
     var bar = null, barT, rgSel = null;
@@ -1402,7 +1436,7 @@
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("busca", [q0]); return; }
       if (!host && document.querySelector(".busca:not(.embutida):not(.ajuda)")) return;
       var b = el("div", "busca" + (host ? " embutida" : ""),
-        '<div class="busca-topo"><input type="search" placeholder="Buscar no texto…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
+        '<div class="busca-topo"><input type="search" placeholder="Buscar definições, resultados, texto…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
         '<button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
       (host || document.body).appendChild(b);
       var inp = b.querySelector("input"), res = b.querySelector(".busca-res");
@@ -1424,32 +1458,76 @@
         return carregando;
       }
       carregaBusca();
+      /* busca em camadas: definições, resultados, índice remissivo e, por fim, o texto */
+      var abertos = {};
+      function casa(hay, tks) { var ws = hay.split(/[^a-z0-9]+/); return tks.every(function (t) { return ws.some(function (w) { return w.indexOf(t) === 0 || wm(t, w); }); }); }
+      function grupo(g, tit, itens, lim, linha) {
+        if (!itens.length) return "";
+        var todos = abertos[g], mostra = todos ? itens : itens.slice(0, lim);
+        return '<section class="bg"><h4 class="bg-t">' + tit + ' <span>' + itens.length + "</span></h4>" + mostra.map(linha).join("") +
+          (itens.length > lim && !todos ? '<button type="button" class="bg-mais" data-g="' + g + '">Ver todos (' + itens.length + ")</button>" : "") + "</section>";
+      }
+      function linhaTexto(o, q, tk) {
+        var r = o[1], i = r.n.indexOf(q); if (i < 0) i = r.n.indexOf(tk[0]);
+        var ini = Math.max(0, i - 60), trecho = r.x.slice(ini, ini + 190), nt = r.n.slice(ini, ini + 190), mk = new Array(trecho.length + 1).fill(0);
+        tk.forEach(function (t) { var p = -1; while ((p = nt.indexOf(t, p + 1)) >= 0) for (var j = p; j < p + t.length; j++) mk[j] = 1; });
+        var h = "", on = false;
+        for (var j = 0; j < trecho.length; j++) { if (mk[j] && !on) { h += "<mark>"; on = true; } if (!mk[j] && on) { h += "</mark>"; on = false; } h += esc(trecho[j]); }
+        if (on) h += "</mark>";
+        return '<a class="busca-item" href="' + esc(r.u) + '"><span class="busca-ctx">' + (r.c === r.t ? "" : esc(r.c)) + '</span><span class="busca-tit">' + esc(r.t) + '</span><span class="busca-trecho">' + (ini > 0 ? "… " : "") + h + " …</span></a>";
+      }
+      var ORDEM = { theoremeT: 0, propT: 1, lemaT: 2, corollaryT: 3, exampleT: 4, obs: 5, exerciseT: 6 };
       function buscar() {
-        var q = norm(inp.value).trim(); if (!q) { return; }
-        if (!indice) { res.innerHTML = '<p class="busca-dica">Carregando índice…</p>'; carregaBusca().then(buscar, function () { res.innerHTML = '<p class="busca-dica">Não consegui carregar a busca. Verifique a conexão e tente de novo.</p>'; }); return; }
-        var tk = q.split(/\s+/).filter(Boolean), out = [];
+        var q = norm(inp.value).trim(); if (!q) { res.innerHTML = '<p class="busca-dica">Digite uma ou mais palavras.</p>'; return; }
+        if (!indice || !resDados || !idxDados) {
+          res.innerHTML = '<p class="busca-dica">Carregando…</p>';
+          Promise.all([carregaBusca(), carregaRes(), carregaIdx()]).then(buscar, function () { res.innerHTML = '<p class="busca-dica">Não consegui carregar a busca. Verifique a conexão e tente de novo.</p>'; });
+          return;
+        }
+        var tk = q.split(/\s+/).filter(Boolean), tks = q.split(/[^a-z0-9]+/).filter(function (t) { return t.length >= 2; });
+        var defs = [], rs = [], ix = [];
+        if (tks.length) {
+          resDados.forEach(function (it) {
+            if (!casa(it.hay, tks)) return;
+            var sc = (norm(it.n || "") === q ? 20 : 0) + (it.nk.some(function (k) { return k === q; }) ? 15 : 0) - (it.n || "").length / 40;
+            (it.tp === "definitionT" ? defs : rs).push([sc, it]);
+          });
+          idxDados.forEach(function (e) { if (casa(e.nk, tks)) ix.push([(e.nk === q ? 20 : 0) - e.k.length / 40, e]); });
+        }
+        defs.sort(function (a, b) { return b[0] - a[0]; });
+        rs.sort(function (a, b) { return (ORDEM[a[1].tp] || 9) - (ORDEM[b[1].tp] || 9) || b[0] - a[0]; });
+        ix.sort(function (a, b) { return b[0] - a[0]; });
+        var out = [];
         indice.forEach(function (r) {
-          var s = 0;
+          var sc = 0;
           for (var k = 0; k < tk.length; k++) {
             var p = r.n.indexOf(tk[k]); if (p < 0) return;
-            s += 1 + Math.min(5, (r.n.split(tk[k]).length - 1) * 0.3) + (r.nt.indexOf(tk[k]) >= 0 ? 6 : 0);
+            sc += 1 + Math.min(5, (r.n.split(tk[k]).length - 1) * 0.3) + (r.nt.indexOf(tk[k]) >= 0 ? 6 : 0);
           }
-          if (r.n.indexOf(q) >= 0) s += 4;
-          out.push([s, r]);
+          if (r.n.indexOf(q) >= 0) sc += 4;
+          out.push([sc, r]);
         });
         out.sort(function (a, b) { return b[0] - a[0]; });
-        if (!out.length) { res.innerHTML = '<p class="busca-dica">Nada encontrado.</p>'; return; }
-        res.innerHTML = out.slice(0, 40).map(function (o) {
-          var r = o[1], i = r.n.indexOf(q); if (i < 0) i = r.n.indexOf(tk[0]);
-          var ini = Math.max(0, i - 60), trecho = r.x.slice(ini, ini + 190), nt = r.n.slice(ini, ini + 190), mk = new Array(trecho.length + 1).fill(0);
-          tk.forEach(function (t) { var p = -1; while ((p = nt.indexOf(t, p + 1)) >= 0) for (var j = p; j < p + t.length; j++) mk[j] = 1; });
-          var h = "", on = false;
-          for (var j = 0; j < trecho.length; j++) { if (mk[j] && !on) { h += "<mark>"; on = true; } if (!mk[j] && on) { h += "</mark>"; on = false; } h += esc(trecho[j]); }
-          if (on) h += "</mark>";
-          return '<a class="busca-item" href="' + esc(r.u) + '"><span class="busca-ctx">' + (r.c === r.t ? "" : esc(r.c)) + '</span><span class="busca-tit">' + esc(r.t) + '</span><span class="busca-trecho">' + (ini > 0 ? "… " : "") + h + " …</span></a>";
-        }).join("");
+        fz = feitos();
+        var h = grupo("def", "Definições", defs.map(function (x) { return x[1]; }), 5, linhaRes) +
+          grupo("res", "Resultados", rs.map(function (x) { return x[1]; }), 5, linhaRes) +
+          grupo("idx", "Índice remissivo", ix.map(function (x) { return x[1]; }), 5, function (e) {
+            return '<div class="idx-item"><span class="idx-k">' + esc(e.k) + '</span><span class="idx-refs">' +
+              e.r.map(function (rf) { return '<a href="' + esc(rf[0]) + '">' + esc(rf[1]) + "</a>"; }).join("") + "</span></div>";
+          }) +
+          grupo("txt", "No texto", out.slice(0, 60), 8, function (o) { return linhaTexto(o, q, tk); });
+        res.innerHTML = h || '<p class="busca-dica">Nada encontrado.</p>';
+        res._itens = defs.concat(rs).map(function (x) { return x[1]; });
       }
-      var tm; inp.addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(buscar, 120); if (host) salvaEst({ q: inp.value }); });
+      res.addEventListener("click", function (e) {
+        var m = e.target.closest(".bg-mais"); if (m) { abertos[m.getAttribute("data-g")] = 1; buscar(); return; }
+        var li = e.target.closest(".lista-item"); if (!li) return;
+        var it = (res._itens || []).find(function (x) { return x.f + "#" + x.id === li.getAttribute("data-k"); });
+        if (!it) return;
+        if (host && window.__lado) window.__lado.previa({ href: it.f + "#" + it.id, rot: it.r + (it.n ? " · " + it.n : "") }, "busca");
+        else abrirResultado(it);
+      });
+      var tm; inp.addEventListener("input", function () { abertos = {}; clearTimeout(tm); tm = setTimeout(buscar, 120); if (host) salvaEst({ q: inp.value }); });
       if (!restaura) inp.focus();
       if (q0) { inp.value = q0; buscar(); }
     }

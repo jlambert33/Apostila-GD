@@ -623,3 +623,24 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
   .estudo-aba.recolhida .ea-btn { opacity: 1; }
   .estudo-aba .ea-painel { top: 50%; }
 }
+/* busca em camadas */
+.bg { margin: .2rem 0 1rem; }
+.bg-t { margin: .6rem 0 .3rem; font: 700 .72rem system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: .4rem; }
+.bg-t span { font-weight: 600; background: var(--fundo); border-radius: 999px; padding: .05rem .45rem; letter-spacing: 0; }
+.bg-mais { display: block; width: 100%; margin-top: .3rem; border: 0; border-radius: 10px; padding: .5rem; background: var(--fundo); color: var(--cor); font: 600 .82rem system-ui, sans-serif; cursor: pointer; }
+.idx-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .5rem; padding: .5rem .3rem; border-bottom: 1px solid var(--linha); }
+.idx-k { font-weight: 700; color: var(--cor); }
+.idx-refs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.idx-refs a { font-size: .8rem; padding: .1rem .5rem; border-radius: 999px; background: var(--fundo); color: var(--acc); text-decoration: none; }
+.busca .lista-item { width: 100%; text-align: left; }
+/* prévia na lateral (computador) */
+.lado-previa .lp-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .6rem; }
+.lp-volta { border: 0; background: var(--fundo); color: var(--cor); border-radius: 999px; padding: .4rem .8rem; font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
+.lado-previa .previa-ir { flex: none; }
+.lp-rot { display: block; color: var(--cor); font-size: 1rem; margin-bottom: .5rem; }
+.lp-corpo { font-family: var(--serif, Georgia, serif); font-size: .95rem; overflow-x: auto; }
+.lp-corpo .ltx_theorem { margin: 0; }
+.lp-corpo { font-size: .86rem; }
+.lp-corpo .ltx_theorem, .lp-corpo table.ltx_equation, .lp-corpo table.ltx_equationgroup, .lp-corpo .ltx_p { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.lp-corpo table.ltx_equation, .lp-corpo table.ltx_equationgroup { display: block; }
+.lp-rot[hidden] { display: none; }
