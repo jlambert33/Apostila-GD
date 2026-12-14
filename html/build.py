@@ -622,6 +622,28 @@ def superficie_svg(tipo="toro", nu=34, nv=15):
     return (f'<svg class="capa-sup" viewBox="0 0 {w:.0f} {h:.0f}" aria-hidden="true"><g stroke="rgba(10,38,80,.55)" stroke-width=".5" stroke-linejoin="round">'
             + "".join(out) + "</g></svg>")
 
+def ladrilho_svg():
+    """Faixa da capa com o mesmo ladrilhamento do PDF (\\figuracapa em main.tex), lido de cabecalho/lad-*.tex.
+    As cores vêm do CSS (--p-tit e --p-dest), então seguem a paleta e o tema."""
+    src = strip_comments((ROOT / "main.tex").read_text(encoding="utf-8"))
+    m = re.search(r"\\renewcommand\{\\figuracapa\}\{([A-Za-z]+)\}", src)
+    arq = ROOT / "cabecalho" / f"lad-{m.group(1)}.tex" if m else None
+    if not arq or not arq.exists():
+        return ""
+    tex = arq.read_text(encoding="utf-8")
+    cm = re.search(r"\\clip \(0,0\) rectangle \(([\d.]+),(-?[\d.]+)\)", tex)
+    W, H = float(cm.group(1)), -float(cm.group(2))
+    polis = []
+    for mm in re.finditer(r"\\filldraw\[fill=(cormodelo|fig@quente)!(\d+)[^\]]*\] (.*?) -- cycle;", tex):
+        cor, pct, pts = mm.group(1), int(mm.group(2)), mm.group(3)
+        xy = re.findall(r"\((-?[\d.]+),(-?[\d.]+)\)", pts)
+        pontos = " ".join(f"{float(x)*10:.1f},{-float(y)*10:.1f}" for x, y in xy)
+        cls = ' class="q"' if cor == "fig@quente" else ""
+        polis.append(f'<polygon{cls} style="--o:{pct/100:.2f}" points="{pontos}"/>')
+    return (f'<svg class="capa-lad" viewBox="0 0 {W*10:.0f} {H*10:.0f}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'
+            + "".join(polis) + "</svg>")
+
+
 def gerar_capa(site):
     """Reescreve o topo de index.html: cartão de capa, estatísticas, partes, dicas e direitos autorais."""
     import html as _html, json
@@ -669,7 +691,7 @@ def gerar_capa(site):
     ano = datetime.date.today().year
     pdf = '<a class="btn btn-sec" href="Apostila-GD.pdf" download>Baixar o PDF</a>' if (site / "Apostila-GD.pdf").exists() else ""
     curva = ""
-    html_capa = f"""<section class="capa-hero">{curva}
+    html_capa = f"""<section class="capa-hero">{curva}{ladrilho_svg()}
 <img class="capa-logo" src="Images/uff-blue.svg" alt="UFF">
 <p class="capa-eyebrow">{esc(eyebrow)}</p>
 <h1 class="capa-titulo">{esc(principal)}</h1>
