@@ -445,9 +445,9 @@
 
       /* ---- configurações de leitura: cada uma vira um atributo data-* no <html> ---- */
       var CFG = [["tema", "Tema", [["claro", "Claro"], ["sepia", "Sépia"], ["escuro", "Escuro"]]],
-                 ["fonte", "Fonte do texto", [["serif", "Original"], ["sans", "Sem serifa"]]],
-                 ["lh", "Entrelinhas", [["normal", "Normal"], ["amplo", "Amplo"]]],
-                 ["alin", "Alinhamento", [["esq", "À esquerda"], ["just", "Justificado"]]],
+                 ["fonte", "Fonte", [["serif", "Original"], ["sans", "Sem serifa"]]],
+                 ["lh", "Linhas", [["normal", "Normal"], ["amplo", "Amplo"]]],
+                 ["alin", "Alinhar", [["esq", "Esquerda"], ["just", "Justificado"]]],
                  ["fig", "Figuras", [["p", "Pequenas"], ["m", "Médias"], ["g", "Grandes"]], "m"]];
       function padrao(c) { return c[3] || c[2][0][0]; }
       function cfg(k) { return LS.get("gd-" + k) || padrao(CFG.filter(function (c) { return c[0] === k; })[0]); }
@@ -638,7 +638,7 @@
 
       popup(bCfg, "cfg-pop", function montaCfg(p) {
         p.innerHTML = '<div class="cfg-topo"><b>Configurações</b><button type="button" class="cfg-ajuda" data-ajuda="1">? Ajuda</button></div>' +
-          '<div class="cfg-l"><span>Tamanho da letra</span><div class="seg"><button type="button" data-d="-1" aria-label="Diminuir">A−</button>' +
+          '<div class="cfg-l"><span>Letra</span><div class="seg"><button type="button" data-d="-1" aria-label="Diminuir">A−</button>' +
           '<button type="button" class="aa-v" data-d="0" title="Voltar a 100%">' + Math.round(fs() * 100) + '%</button><button type="button" data-d="1" aria-label="Aumentar">A+</button></div></div>' +
           CFG.map(function (c) {
             return '<div class="cfg-l"><span>' + c[1] + '</span><div class="seg">' + c[2].map(function (o) {
@@ -749,6 +749,17 @@
         if (!document.querySelector(".painel:not(.embutida)")) { e.stopPropagation(); fechaBaloes(); window.__fechaBalao(); abrirPainel("indice"); }
       });
       function fechaBaloes() { pops.forEach(function (q) { q.hidden = true; }); }
+      /* celular: o botão cujo balão está aberto fica em destaque */
+      function pintaAbertos() {
+        if (MQ.matches) return;
+        var aberto = function (sel) { return !!document.querySelector(sel); };
+        var mapa = [[bNav, aberto(".painel:not(.embutida)")], [bBusca, aberto(".busca:not(.embutida):not(.ajuda):not(.painel)")],
+                    [bEst, aberto(".est-pop:not([hidden])")], [bCfg, aberto(".cfg-pop:not(.conta-pop):not([hidden])")], [bConta, aberto(".conta-pop:not([hidden])")]];
+        mapa.forEach(function (x) { x[0].classList.toggle("ativo", x[1]); });
+      }
+      var moAb = new MutationObserver(pintaAbertos);
+      moAb.observe(document.body, { childList: true }); moAb.observe(fer, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+      LIMPA.push(function () { moAb.disconnect(); });
       window.__fechaBalao = function () {
         document.querySelectorAll(".busca:not(.embutida):not(.ajuda)").forEach(function (x) { if (x._fechar) x._fechar(); });
         if (!MQ.matches) document.querySelectorAll("details.sumario[open]").forEach(function (d) { d.open = false; });
@@ -1436,7 +1447,7 @@
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("busca", [q0]); return; }
       if (!host && document.querySelector(".busca:not(.embutida):not(.ajuda)")) return;
       var b = el("div", "busca" + (host ? " embutida" : ""),
-        '<div class="busca-topo"><input type="search" placeholder="Buscar definições, resultados, texto…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
+        '<div class="busca-topo"><input type="search" placeholder="Buscar…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
         '<button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
       (host || document.body).appendChild(b);
       var inp = b.querySelector("input"), res = b.querySelector(".busca-res");
@@ -1447,7 +1458,7 @@
       b.querySelector(".busca-x").onclick = fechar;
       b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
       res.addEventListener("click", function (e) { if (e.target.closest("a")) setTimeout(fechar, 0); });
-      res.innerHTML = '<p class="busca-dica">Digite uma ou mais palavras (ex.: “curvatura gaussiana”, “Frenet”). Atalho: tecla /</p>';
+      res.innerHTML = '<p class="busca-dica">Procura em definições, resultados, índice remissivo e no texto. Ex.: “curvatura gaussiana”, “Frenet”. Atalho: tecla /</p>';
       function carregaBusca() {
         if (!carregando) {
           carregando = fetch("busca.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
