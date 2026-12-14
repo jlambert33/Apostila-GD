@@ -149,7 +149,7 @@ Uma curva pode possui autointerseção. Por exemplo, o vetor tangente da $\gamma
     \begin{tikzpicture}[scale=1]
     \tkzInit[xmin=-10, xmax=10, xstep=4, ystep=2, ymin=-4,ymax=4]
         \tkzDrawXY[black!60]
-        \tkzAxeXY[black!60, fill=black!5]
+        \tkzAxeXY[black!60, fill=white]
         
         \tkzFctPar[domain=-3:3,curve={0.4}{0.8}]{t**3-4*t}{t**2-4}        
     \end{tikzpicture}
@@ -178,7 +178,7 @@ O \textbf{limaçon}\index{Limaçon} é a curva parametrizada \[\gamma(t) = (((1+
     \begin{tikzpicture}[scale=.9]
     \tkzInit[xmin=-1, xmax=3.5, xstep=1, ystep=1, ymin=-2,ymax=2]
         \tkzDrawXY[black!60]
-        \tkzAxeXY[black!60, fill=black!5]
+        \tkzAxeXY[black!60, fill=white]
         
         \tkzFctPar[domain=0:2*pi,curve={0.2}{0.8}]{(1+2*cos(t))*cos(t)}{(1+2*cos(t))*sin(t)}        
     \end{tikzpicture}
