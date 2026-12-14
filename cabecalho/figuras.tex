@@ -98,10 +98,14 @@
 \newcommand{\estilocapa}{classica}
 % no estilo rodape: altura da faixa do padrão no pé da página (0cm = sem faixa)
 \newcommand{\padraobaixo}{0cm}
+% posição da figura de destaque (toro): acima | abaixo (do título)
+\newcommand{\posicaodestaque}{acima}
+\def\fig@w@abaixo{abaixo}
 \def\fig@w@rodape{rodape}
 \newcommand{\capa}{%
   \thispagestyle{empty}%
-  \edef\fig@x{\figuracapa}\edef\fig@d{\figuradestaque}\edef\fig@e{\estilocapa}%
+  \edef\fig@x{\figuracapa}\edef\fig@d{\figuradestaque}\edef\fig@e{\estilocapa}\edef\fig@p{\posicaodestaque}%
+  \ifx\fig@p\fig@w@abaixo\let\fig@dbaixo\fig@d\def\fig@d{nenhuma}\else\def\fig@dbaixo{nenhuma}\fi
   \ifx\fig@e\fig@w@rodape
     \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.40\paperheight}\else\def\fig@ys{-0.22\paperheight}\fi\def\fig@vs{1.5cm}
   \else
@@ -142,7 +146,8 @@
     \fig@sevazio{\subtitulo}{}{\vspace{8pt}{\large\subtitulo\par}}%
     \fi
     \vspace{16pt}{\LARGE\bfseries\autor\par}%
-    \vspace{5pt}{\small Versão: \today\par}};
+    \vspace{5pt}{\small Versão: \today\par}%
+    \ifx\fig@dbaixo\fig@w@nenhuma\else\vspace{1.1cm}\fig@figura{\fig@dbaixo}{0.36\paperwidth}\par\fi};
   % bloco institucional no pé da página
   \ifx\fig@e\fig@w@rodape
     \draw[cordestaque, line width=1pt] ([xshift=1.6cm, yshift=2.6cm+\padraobaixo]current page.south west) -- ([xshift=-1.6cm, yshift=2.6cm+\padraobaixo]current page.south east);
