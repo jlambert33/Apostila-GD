@@ -689,3 +689,9 @@ li.tem-filhos.fechado > ol { display: none; }
 li.fechado > .toc-seta svg { transform: rotate(0deg); }
 .ltx_tocentry_part.tem-filhos > .toc-seta { top: .75rem; }
 .ltx_page_navbar .lado-vista li { white-space: normal; overflow: visible; }
+/* computador: editor de grifo como cartão junto do trecho */
+.previa.grifo-pop { position: absolute; right: auto; bottom: auto; margin: 0; max-height: none; border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,.25); border: 1px solid var(--linha2); animation: popIn .14s ease-out; }
+.previa.grifo-pop .previa-topo { padding: .5rem .8rem; }
+.previa.grifo-pop .previa-corpo { padding: .5rem .8rem .8rem; }
+.previa.grifo-pop .g-nota { font-size: .92rem; }
+.previa-fundo.transparente { background: transparent; }

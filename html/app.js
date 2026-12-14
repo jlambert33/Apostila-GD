@@ -938,6 +938,7 @@
     function fechaPrevia() { var p = document.querySelector(".previa"); if (p) p.remove(); var f = document.querySelector(".previa-fundo"); if (f) f.remove(); }
     function clonaPrevia(alvo) {
       var clone = alvo.cloneNode(true);
+      clone.removeAttribute("id");   /* o próprio elemento também: senão "Ir para" achava a cópia na lateral, e não o original */
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
       clone.querySelectorAll(".tit-acoes, .link-btn, .feito-grp, .feito-btn, .dicas-bar, .ltx_theorem_dicaT, .ltx_theorem_respostaT").forEach(function (n) { n.remove(); });
       return clone;
@@ -1184,15 +1185,16 @@
         var len = x[0].nodeValue.length, s1 = Math.max(o, x[1]) - x[1], e1 = Math.min(fim, x[1] + len) - x[1];
         if (e1 > s1) ops.push([x[0], s1, e1]);
       });
+      var ultimo = null;
       ops.forEach(function (op) {
         var nd = op[0], s1 = op[1], e1 = op[2], par = nd.parentNode, mt = par.closest && par.closest("math");
         if (mt) { mt.classList.add("grifo-m", "g-" + cor); mt.setAttribute("data-gid", g.ts); return; }
         if (!nd.nodeValue.slice(s1, e1).trim()) return;
         var mid = nd; if (e1 < nd.nodeValue.length) nd.splitText(e1); if (s1 > 0) mid = nd.splitText(s1);
         var m = document.createElement("mark"); m.className = "grifo g-" + cor; m.setAttribute("data-gid", g.ts);
-        if (g.nota) m.setAttribute("data-nota", "1");
-        mid.parentNode.insertBefore(m, mid); m.appendChild(mid);
+        mid.parentNode.insertBefore(m, mid); m.appendChild(mid); ultimo = m;
       });
+      if (g.nota && ultimo) ultimo.setAttribute("data-nota", "1");   /* o ✎ só no fim do trecho, não em cada pedaço */
     }
     function renderGrifos() {
       document.querySelectorAll("mark.grifo").forEach(function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
@@ -1210,6 +1212,17 @@
       corpo.querySelector(".g-cit").textContent = g.t + (g.n > 300 ? "…" : "");
       var ta = corpo.querySelector(".g-nota"); ta.value = g.nota || "";
       p.appendChild(topo); p.appendChild(corpo); document.body.appendChild(fundo); document.body.appendChild(p);
+      /* computador: um cartão junto do trecho grifado, sem escurecer a página */
+      if (matchMedia("(min-width: 64rem)").matches) {
+        p.classList.add("grifo-pop"); fundo.classList.add("transparente");
+        var mk = document.querySelector('mark[data-gid="' + g.ts + '"], math[data-gid="' + g.ts + '"]');
+        var cx = (document.querySelector(".ltx_page_main") || document.body).getBoundingClientRect();
+        var r = mk ? mk.getBoundingClientRect() : { left: cx.left, top: innerHeight / 3, bottom: innerHeight / 3 };
+        var w = Math.min(360, cx.width); p.style.width = w + "px";
+        var ph = p.offsetHeight, left = Math.max(cx.left, Math.min(r.left, cx.right - w));
+        var top = r.bottom + 8 + ph < innerHeight - 8 ? r.bottom + 8 : r.top - ph - 8 > 8 ? r.top - ph - 8 : Math.max(8, innerHeight - ph - 8);
+        p.style.left = (left + scrollX) + "px"; p.style.top = (top + scrollY) + "px";
+      }
       function marcaCor() { corpo.querySelectorAll(".g-cores button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-c") === g.c); }); }
       marcaCor();
       function guarda(extra) {
