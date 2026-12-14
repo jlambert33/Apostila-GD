@@ -415,7 +415,7 @@
         if (root.getAttribute("data-lado") === k && !root.classList.contains("foco")) { alternaFoco(); pintaLado(); return; }
         mostraLado(k);
       }
-      window.__lado = { ok: function () { return MQ.matches; }, mostra: mostraLado };
+      window.__lado = { ok: function () { return MQ.matches; }, mostra: mostraLado, rende: function () { rendeLado(root.getAttribute("data-lado") || "sumario", null, true); } };
       bSum.addEventListener("click", function (e) { e.stopPropagation(); clicaLado("sumario"); });
       var moLado = new MutationObserver(pintaLado); moLado.observe(root, { attributes: true, attributeFilter: ["class"] });
       LIMPA.push(function () { moLado.disconnect(); });
@@ -685,8 +685,8 @@
           x.onclick = function () {
             var ag = Date.now();
             LS.set("gd-estudo", JSON.stringify({ ini: ag, ult: ag }));
-            p.hidden = true; telaCheia(); iniciaEstudo(true);
-            if (PC && !document.fullscreenElement && innerHeight < screen.height - 40) setTimeout(dicaF11, 400);
+            if (!MQ.matches) p.hidden = true;   /* no computador o conteúdo fica na lateral (escondida pelo foco) */
+            telaCheia(); iniciaEstudo(true);
           };
         });
         caps().then(function (cs) {
@@ -1247,10 +1247,7 @@
       return x;
     }
     function duracao(x) { var m = Math.round((x.ult - x.ini) / 60000); return m < 1 ? "menos de 1 min" : m + " min"; }
-    /* computador: a tela cheia do navegador (F11) sobrevive à troca de página; a do site não. Então só sugerimos a tecla. */
-    var PC = matchMedia("(hover: hover) and (pointer: fine)").matches;
-    function dicaF11() { toast(/Mac/.test(navigator.platform || navigator.userAgent) ? "Para tela cheia, use Ctrl+Cmd+F" : "Para tela cheia, aperte F11"); }
-    function telaCheia() { if (PC) return; var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
+    function telaCheia() { var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
     function pedeWL() { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request("screen").then(function (x) { wl = x; x.addEventListener("release", function () { wl = null; }); }, function () {}); } catch (e) {} }
     function atividade() {
       if (!sess) return;
@@ -1289,6 +1286,7 @@
     function encerra() {
       LS.set("gd-estudo", "null"); sess = null; clearTimeout(tSess);
       root.classList.remove("estudo", "nav-oculta"); if (!focoAntes) root.classList.remove("foco");
+      if (window.__lado && window.__lado.ok() && window.__lado.rende) window.__lado.rende();   /* redesenha a lateral que estava escondida */
       var p = document.querySelector(".estudo-aba"); if (p) p.remove();
       try { if (wl) wl.release(); } catch (e) {}
       try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
@@ -1309,7 +1307,7 @@
     /* sessão continua ao mudar de capítulo; a tela cheia volta no primeiro toque (o navegador exige um gesto) */
     if (lerSess()) {
       iniciaEstudo();
-      if (sess && !PC) {
+      if (sess) {
         var EVS = ["click", "pointerup", "keydown"];
         var voltaTC = function () { if (!sess) return; telaCheia(); if (document.fullscreenElement) EVS.forEach(function (ev) { document.removeEventListener(ev, voltaTC, true); }); };
         EVS.forEach(function (ev) { document.addEventListener(ev, voltaTC, true); });
