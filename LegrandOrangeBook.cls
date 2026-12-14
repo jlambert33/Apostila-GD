@@ -166,6 +166,9 @@
 %   mista   : faixa lateral + número e título centrados no branco
 %   mista-lista : como mista, com a lista das aulas embaixo
 \newcommand{\estiloparte}{lateral}
+% estilos mista/mista-lista: largura da faixa azul (0cm = só o filete) e espessura do filete laranja
+\newcommand{\faixaparte}{1.1cm}
+\newcommand{\fileteparte}{0.12cm}
 \def\parte@mista{mista}\def\parte@mistalista{mista-lista}
 \def\parte@lateral{lateral}\def\parte@escura{escura}\def\parte@numeral{numeral}\def\parte@centro{centro}
 \newcommand{\parte@lista}{\printcontents[part]{l}{0}{\setcounter{tocdepth}{0}}}
@@ -203,15 +206,17 @@
 }
 \newcommand{\parte@mistadesenho}[3]{% #3 não vazio = com lista
 	\if\relax\detokenize{#3}\relax\def\parte@ys{0.05\paperheight}\else\def\parte@ys{0.17\paperheight}\fi
-	\fill[cormodelo] (current page.south west) rectangle ([xshift=1.1cm]current page.north west);
-	\fill[cordestaque] ([xshift=1.1cm]current page.south west) rectangle ([xshift=1.22cm]current page.north west);
-	\node[anchor=center, inner sep=0pt, text width=0.7\paperwidth, align=center] at ([xshift=0.6cm, yshift=\parte@ys]current page.center) {%
+	\ifdim\faixaparte>0pt
+	\fill[cormodelo] (current page.south west) rectangle ([xshift=\faixaparte]current page.north west);
+	\fi
+	\fill[cordestaque] ([xshift=\faixaparte]current page.south west) rectangle ([xshift=\faixaparte+\fileteparte]current page.north west);
+	\node[anchor=center, inner sep=0pt, text width=0.7\paperwidth, align=center] at ([xshift=0.5*\faixaparte, yshift=\parte@ys]current page.center) {%
 		{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}\par}\vspace{2pt}%
 		{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
 		{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
 		{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}};
 	\if\relax\detokenize{#3}\relax\else
-	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.6cm, yshift=0.13\paperheight]current page.south) {\small\mbox{}\par\vspace*{-\baselineskip}\parte@lista};
+	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.5*\faixaparte, yshift=0.13\paperheight]current page.south) {\small\mbox{}\par\vspace*{-\baselineskip}\parte@lista};
 	\fi}
 
 \titleformat
