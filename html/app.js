@@ -460,7 +460,7 @@
                  ["lh", "Linhas", [["normal", "Normal"], ["amplo", "Amplo"]]],
                  ["alin", "Alinhar", [["esq", "Esquerda"], ["just", "Justificado"]]],
                  ["fig", "Figuras", [["p", "Pequenas"], ["m", "Médias"], ["g", "Grandes"]], "m"],
-                 ["form", "Fórmulas", [["encaixa", "Encaixar"], ["natural", "Tamanho real"]]]];
+                 ["form", "Fórmulas", [["encaixa", "Encaixar"], ["leve", "Reduzir pouco"], ["natural", "Tamanho real"]]]];
       function padrao(c) { return c[3] || c[2][0][0]; }
       function cfg(k) { return LS.get("gd-" + k) || padrao(CFG.filter(function (c) { return c[0] === k; })[0]); }
       function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); if (k === "fig") escalaFig(); if (k === "form") dispatchEvent(new Event("gd-formulas")); }
@@ -1375,29 +1375,42 @@
 
     /* equações largas: diminuem a letra até caber (no máximo até 72%); só o que ainda não couber rola para o lado */
     function encaixaEquacoes() {
-      var encaixa = LS.get("gd-form") !== "natural";   /* opção em Configurações → Fórmulas (padrão: encaixar) */
+      /* Configurações → Fórmulas: encaixar (até 64%), reduzir pouco (até 85%) ou tamanho real.
+         Tocar numa fórmula reduzida mostra ela no tamanho real (rolando para o lado); tocar de novo volta. */
+      var modo = LS.get("gd-form") || "encaixa", encaixa = modo !== "natural", MIN = modo === "leve" ? 85 : 64;
       document.querySelectorAll(".ltx_page_content table.ltx_eqn_table").forEach(function (t) {
-        t.style.fontSize = ""; t.classList.remove("rola", "aperta");
+        t.style.fontSize = ""; t.classList.remove("rola", "aperta", "reduzida");
         var w = t.clientWidth, sw = t.scrollWidth;
         if (encaixa && w > 0 && sw > w + 1) {
           t.classList.add("aperta");              /* tira o recuo das colunas laterais antes de diminuir a letra */
           sw = t.scrollWidth;
-          if (sw > w + 1) t.style.fontSize = Math.max(64, Math.floor(100 * w / sw) - 1) + "%";
+          if (sw > w + 1 && !t.classList.contains("real")) {
+            var f = Math.max(MIN, Math.floor(100 * w / sw) - 1);
+            t.style.fontSize = f + "%"; t.classList.add("reduzida");
+            for (var k = 0; k < 6 && f > MIN && t.scrollWidth > t.clientWidth + 1; k++) { f = Math.max(MIN, f - 2); t.style.fontSize = f + "%"; }
+          }
         }
-        if (t.scrollWidth > t.clientWidth + 1) t.classList.add("rola");
+        if (t.scrollWidth > t.clientWidth + 4) t.classList.add("rola");
       });
       /* fórmula em linha mais larga que o texto: diminui até caber (no máximo até 75%) */
       document.querySelectorAll(".ltx_page_content math[display='inline']").forEach(function (m) {
         m.style.fontSize = ""; if (!encaixa) return;
         var p = m.closest(".ltx_p, .ltx_para, li"); if (!p) return;
         var w = p.clientWidth, mw = m.getBoundingClientRect().width;
-        if (w > 0 && mw > w) m.style.fontSize = Math.max(75, Math.floor(100 * w / mw) - 2) + "%";
+        if (w > 0 && mw > w) m.style.fontSize = Math.max(modo === "leve" ? 88 : 75, Math.floor(100 * w / mw) - 2) + "%";
       });
     }
     encaixaEquacoes();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(encaixaEquacoes);
     var tmEq; addEventListener("resize", function () { clearTimeout(tmEq); tmEq = setTimeout(encaixaEquacoes, 200); });
     addEventListener("gd-formulas", encaixaEquacoes);
+    document.querySelectorAll(".ltx_page_content table.ltx_eqn_table").forEach(function (t) {
+      t.addEventListener("click", function (e) {
+        if (e.target.closest("a, button") || (getSelection && String(getSelection()))) return;
+        if (!t.classList.contains("reduzida") && !t.classList.contains("real")) return;
+        t.classList.toggle("real"); encaixaEquacoes();
+      });
+    });
     /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
     document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p").forEach(function (t) {
       if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Fórmula (role para o lado)"); }

@@ -64,13 +64,16 @@ math { font-size: 1.08em; }
 math { font-family: "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
 
 /* Equações largas rolam na horizontal (o número fica à direita, no fim da rolagem) */
-table.ltx_eqn_table { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--linha2) transparent; }
+table.ltx_eqn_table { display: block; max-width: 100%; overflow-x: hidden; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--linha2) transparent; }
 table.ltx_eqn_table::-webkit-scrollbar { height: 4px; } table.ltx_eqn_table::-webkit-scrollbar-thumb { background: var(--linha2); border-radius: 4px; } table.ltx_eqn_table::-webkit-scrollbar-track { background: transparent; }
 table.ltx_eqn_table > tbody { display: table; width: 100%; }
 /* fórmulas em destaque: mesmo respiro antes e depois em todo lugar (texto, caixas, listas) */
 table.ltx_eqn_table { margin: .7em 0 !important; }
 .ltx_theorem table.ltx_eqn_table:last-child, .ltx_item table.ltx_eqn_table:last-child { margin-bottom: .2em !important; }
 .nobr { white-space: nowrap; }
+/* fórmula reduzida: toque mostra no tamanho real */
+table.ltx_eqn_table.reduzida, table.ltx_eqn_table.real { cursor: zoom-in; }
+table.ltx_eqn_table.real { cursor: zoom-out; }
 /* fórmula que rola para o lado: a barra fica abaixo dela, sem cobrir */
 table.ltx_eqn_table.rola { padding-bottom: 10px; }
 table.ltx_eqn_table.aperta .ltx_eqn_center_padleft, table.ltx_eqn_table.aperta .ltx_eqn_center_padright, table.ltx_eqn_table.aperta .ltx_eqn_eqno { padding: 0 !important; width: 0 !important; }
@@ -776,3 +779,17 @@ html[data-tema="escuro"] .capa-hero.pdf .capa-logo { filter: brightness(0) inver
 @media print { .ggb-acoes, .ggb-quadro { display: none; } }
 /* exercícios: o enunciado começa sempre na linha de baixo do título e dos botões Feito/Dúvida */
 .ltx_theorem_exerciseT > .ltx_title_theorem::after, .ltx_theorem_exerciseT .ltx_para:first-of-type .ltx_title_theorem::after { content: ""; display: block; height: .2em; }
+
+/* fim de demonstração: ∎ encostado na margem direita */
+.qed { float: right; margin-left: .6em; font-family: "STIX Math Web", serif; color: var(--texto); }
+table.ltx_eqn_table.com-qed { position: relative; padding-right: 1.4em; }
+.qed-eq { float: none; position: absolute; right: 0; bottom: .35em; }
+
+/* barra lateral só quando a fórmula realmente não cabe (sobra de 1–4 px não vira barra) */
+table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; }
+
+/* \mathcal: o LaTeXML pede "Lucida Calligraphy"/cursiva (no Android vira letra manuscrita).
+   Usa as caligráficas do Latin Modern (as mesmas do PDF), só essas letras; o resto segue no STIX. */
+@font-face { font-family: "Cal LM"; src: url(fonts/LatinModernMath-cal.woff2) format("woff2"); font-display: swap;
+  unicode-range: U+1D49C-1D4CF, U+212C, U+2130, U+2131, U+210B, U+2110, U+2112, U+2133, U+211B; }
+.ltx_font_mathcaligraphic, math .ltx_font_mathcaligraphic { font-family: "Cal LM", "STIX Math Web", math !important; }

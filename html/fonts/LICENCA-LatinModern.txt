@@ -1,0 +1,3 @@
+LatinModernMath-cal.woff2: subconjunto (só as letras caligráficas) de Latin Modern Math,
+(c) 2012-2014 GUST e-foundry. Distribuído sob a GUST Font License
+(https://www.gust.org.pl/projects/e-foundry/licenses), equivalente à LaTeX Project Public License.

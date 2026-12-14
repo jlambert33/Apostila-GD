@@ -214,14 +214,36 @@ def _fim_elemento(h, i):
     return len(h)
 
 
-def expoentes_na_altura(h):
+def linha_apos_indice(h):
+    """N_s' : <msubsup>N s ′</msubsup> vira N_s seguido da linha (como f′), em vez da linha espremida sobre o índice."""
+    saida, pos = [], 0
+    for m in re.finditer(r"<msubsup>", h):
+        if m.start() < pos:
+            continue
+        a = m.end(); b = _fim_elemento(h, a); c = _fim_elemento(h, b)
+        sup = re.match(r"<mo>(\u2032+)</mo></msubsup>", h[c:])
+        if not sup:
+            continue
+        saida.append(h[pos:m.start()])
+        saida.append("<mrow><msub>" + h[a:c] + f'</msub><mo lspace="0" rspace="0">{sup.group(1)}</mo></mrow>')
+        pos = c + sup.end()
+    saida.append(h[pos:])
+    return "".join(saida)
+
+
+def expoentes_na_altura(h, tag="msup"):
     """x², b², f⁻¹, (x−a)²: o navegador sobe o expoente conforme a altura da base (letra alta, parêntese),
     bem mais que o TeX. Para base letra ou grupo que termina em ), ], |, ‖, o expoente vai numa base vazia
     logo depois: fica sempre na altura padrão, como no PDF. Frações, raízes e somatórios não mudam."""
     fechos = ")]|‖}"
+    # dentro de raiz não mexe: a barra da raiz é calculada pela altura do conteúdo e encostaria no expoente
+    marcas = [(r.start(), 1 if r.group(1) == "" else -1) for r in re.finditer(r"<(/?)m(?:sqrt|root)\b", h)]
+    mi, prof = 0, 0
     saida, pos = [], 0
-    for m in re.finditer(r"<msup>", h):
-        if m.start() < pos:
+    for m in re.finditer("<" + tag + ">", h):
+        while mi < len(marcas) and marcas[mi][0] < m.start():
+            prof += marcas[mi][1]; mi += 1
+        if prof > 0 or m.start() < pos:
             continue
         a = m.end()
         if not h.startswith("<m", a):
@@ -237,13 +259,31 @@ def expoentes_na_altura(h):
         if not ok or not h.startswith("<m", b):
             continue
         c = _fim_elemento(h, b)
-        if not h.startswith("</msup>", c):
+        if not h.startswith("</" + tag + ">", c):
             continue
         saida.append(h[pos:m.start()])
-        saida.append("<mrow>" + base + "<msup><mrow></mrow>" + h[b:c] + "</msup></mrow>")
-        pos = c + len("</msup>")
+        saida.append("<mrow>" + base + "<" + tag + "><mrow></mrow>" + h[b:c] + "</" + tag + "></mrow>")
+        pos = c + len("</" + tag + ">")
     saida.append(h[pos:])
     return "".join(saida)
+
+
+def qed_a_direita(h):
+    """∎ sempre na margem direita: no fim do parágrafo (fim automático da demonstração) e,
+    com \\qedhere, na altura da última linha da fórmula (sai de dentro da fórmula)."""
+    h = re.sub(r"\s*∎</p>", ' <span class="qed" aria-label="fim da demonstração">∎</span></p>', h)
+    def tabela(m):
+        t = m.group(0)
+        if "∎</mo>" not in t:
+            return t
+        t = re.sub(r"<mo\b[^>]*>∎</mo>", "", t)
+        t = t.replace('class="ltx_equation', 'class="com-qed ltx_equation', 1)
+        i = t.rfind("</td>")
+        return t[:i] + '<span class="qed qed-eq" aria-label="fim da demonstração">∎</span>' + t[i:]
+    h = re.sub(r"<table\b[^>]*ltx_eqn_table[^>]*>.*?</table>", tabela, h, flags=re.S)
+    # ∎ que sobrar dentro de fórmula em linha: pelo menos reto
+    h = re.sub(r'<mo class="ltx_mathvariant_italic"([^>]*?) mathvariant="italic"([^>]*)>∎</mo>', r"<mo\1\2>∎</mo>", h)
+    return h
 
 
 def primes_sem_expoente(h):
@@ -357,15 +397,19 @@ def pos_processar(site):
         # Vale para qualquer base (letra, γ̃, (φ⁻¹), (v·w)): com a base alta o expoente subia demais.
         h = primes_sem_expoente(h)
         h = geogebra_cartoes(h)
+        h = linha_apos_indice(h)
         for _ in range(4):                       # expoente dentro de base com expoente: (… − b²)²
-            h2 = expoentes_na_altura(h)
+            h2 = expoentes_na_altura(expoentes_na_altura(h), "msub")
             if h2 == h:
                 break
             h = h2
-        # \\qedhere dentro da fórmula: o LaTeXML marca o ∎ como itálico; deve ficar reto
-        h = re.sub(r'<mo class="ltx_mathvariant_italic"([^>]*?) mathvariant="italic"([^>]*)>∎</mo>', r'<mo\1\2>∎</mo>', h)
+        h = qed_a_direita(h)
+        # til: o "~" ASCII fica alto demais sobre letras altas (Ũ, T̃); o acento ˜ (U+02DC) encosta por igual
+        h = h.replace("<mo>~</mo></mover>", "<mo>\u02dc</mo></mover>")
+        # ∇ é prefixo de f (∇f), não operador binário: sem espaço dos lados
+        h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
         # pontuação colada na fórmula em linha: "… = 0." não deixa o ponto sozinho na linha de baixo
-        h = re.sub(r'(<math\b[^>]*display="inline"[^>]*>(?:(?!</math>).)*</math>)([.,;:])', r'<span class="nobr">\1\2</span>', h, flags=re.S)
+        h = re.sub(r'(<math\b[^>]*display="inline"[^>]*>(?:(?!</math>).)*</math>)((?:[)\]][.,;:]?)|[.,;:])', r'<span class="nobr">\1\2</span>', h, flags=re.S)
         h = re.sub(r'<div class="ltx_page_logo">.*?</div>',
                    lambda m: DIREITOS.format(ano=datetime.date.today().year), h, count=1, flags=re.S)
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
