@@ -272,6 +272,12 @@
   var TIPOS = [["definitionT", "Definições"], ["theoremeT", "Teoremas"], ["propT", "Proposições"], ["lemaT", "Lemas"], ["corollaryT", "Corolários"], ["exampleT", "Exemplos"], ["exerciseT", "Exercícios"], ["obs", "Observações"]];
   var titulo = "";
 
+  /* estado da lateral (computador) nesta aba: vista, busca, filtros e rolagem sobrevivem à troca de página */
+  function SSget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function SSset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function estLado() { return obj(J(SSget("gd-lado-est"), {})); }
+  function salvaEst(m) { var e = estLado(); Object.keys(m).forEach(function (k) { e[k] = m[k]; }); SSset("gd-lado-est", JSON.stringify(e)); }
+
   /* ===== app instalável e leitura sem internet ===== */
   var instPrompt = null, SW = "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost");
   addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instPrompt = e; });
@@ -357,14 +363,28 @@
         var k = root.getAttribute("data-lado"), f = root.classList.contains("foco");
         BOTS.forEach(function (x) { var on = MQ.matches && !f && x[0] === k; x[1].classList.toggle("ativo", on); if (MQ.matches) x[1].setAttribute("aria-pressed", on); else x[1].removeAttribute("aria-pressed"); });
       }
-      function rendeLado(k, args) {
+      var rolando = false, tRol;
+      function rendeLado(k, args, restaura) {
         if (!LADO.hasOwnProperty(k)) k = "sumario";
-        root.setAttribute("data-lado", k);
-        if (k === "sumario" || k === "marc") LS.set("gd-lado", k);   /* busca, estudo etc. não persistem entre páginas */
-        vista.innerHTML = ""; nav.scrollTop = 0;
-        if (LADO[k]) LADO[k](vista, args);
+        root.setAttribute("data-lado", k); LS.set("gd-lado", k);
+        vista.innerHTML = "";
+        nav.scrollTop = 0;
+        if (args) { var r0 = obj(estLado().rol); r0[k] = 0; salvaEst({ rol: r0 }); }   /* pedido novo (atalho, filtro): começa do topo */
+        if (LADO[k]) LADO[k](vista, args, restaura);
         pintaLado();
+        if (!args) voltaRolagem(k);
       }
+      /* devolve a rolagem da lateral; tenta de novo enquanto o conteúdo (resultados, índice) termina de carregar */
+      function voltaRolagem(k) {
+        var y = obj(estLado().rol)[k]; if (!num(y) || y <= 0) return;
+        var mexeu = false, para = function () { mexeu = true; };
+        nav.addEventListener("wheel", para, { once: true, passive: true }); nav.addEventListener("touchstart", para, { once: true, passive: true });
+        [0, 120, 350, 800, 1500].forEach(function (ms) { setTimeout(function () { if (!mexeu && root.getAttribute("data-lado") === k) { rolando = true; nav.scrollTop = y; setTimeout(function () { rolando = false; }, 50); } }, ms); });
+      }
+      nav.addEventListener("scroll", function () {
+        if (rolando || !MQ.matches) return;
+        clearTimeout(tRol); tRol = setTimeout(function () { var r = obj(estLado().rol); r[root.getAttribute("data-lado") || "sumario"] = nav.scrollTop; salvaEst({ rol: r }); }, 150);
+      }, { passive: true });
       function mostraLado(k, args) {
         if (root.classList.contains("foco")) { root.classList.remove("foco"); LS.set("gd-foco", "0"); pintaFoco(); }
         rendeLado(k, args);
@@ -475,7 +495,7 @@
           if (u) h += '<div class="cfg-user">' + (u.photoLink ? '<img src="' + esc(u.photoLink) + '" alt="" referrerpolicy="no-referrer">' : '<i>' + esc(iniciais(u.displayName || u.emailAddress)) + "</i>") +
             '<div><b>' + esc(u.displayName || "Conta Google") + "</b><small>" + esc(u.emailAddress || "") + "</small></div></div>";
           h += '<p class="cfg-txt cfg-status">' + (t ? '<span class="st st-ok">✓</span>Conectado · sincronização automática' : '<span class="st st-pausa">!</span>Sincronização pausada. Toque em Reconectar.') + (ult ? " · última: " + hora(ult) : "") + "</p>" +
-          '<div class="cfg-dois"><button type="button" class="cfg-acao" data-s="agora">' + (t ? "Sincronizar agora" : "Reconectar") + '</button><button type="button" class="cfg-acao sec" data-s="sair">Desconectar</button></div>';
+          '<button type="button" class="cfg-acao" data-s="agora">' + (t ? "Sincronizar agora" : "Reconectar") + '</button><button type="button" class="cfg-link" data-s="sair">Desconectar…</button>';
         }
         return h + '<div class="cfg-dois"><button type="button" class="cfg-acao sec" data-s="exp">Exportar</button><button type="button" class="cfg-acao sec" data-s="imp">Importar</button></div>' +
           '<a class="cfg-priv" href="privacidade.html">Privacidade</a></div>';
@@ -530,9 +550,17 @@
             .then(function () { rodando(); return sincronizar().catch(trataOutraConta); })
             .then(aposSinc, function (e) { if (!e || e.message !== "cancelado") falhaSinc(e); }).then(fim);
         } else if (a === "sair") {
-          dialogo("Desconectar", "A sincronização para neste aparelho. Seus dados no Google Drive continuam lá.",
-            [["manter", "Desconectar e manter os dados aqui"], ["apagar", "Desconectar e apagar os dados deste aparelho", "sec"], ["", "Cancelar", "sec"]]
+          dialogo("Desconectar", "A sincronização para neste aparelho. Seus dados de estudo continuam aqui e no Google Drive.",
+            [["manter", "Desconectar"], ["", "Cancelar", "sec"], ["apagar", "Desconectar e apagar os dados deste aparelho…", "perigo"]]
           ).then(function (v) {
+            if (v !== "apagar") return v;
+            /* apagar é irreversível neste aparelho: segunda confirmação, com Cancelar em destaque */
+            return dialogo("Apagar os dados deste aparelho?", "Marcadores, grifos, notas, exercícios e posição de leitura somem deste aparelho. Isso não pode ser desfeito aqui. A cópia no Google Drive só existe se este aparelho já sincronizou.",
+              [["", "Cancelar"], ["exp", "Exportar uma cópia antes", "sec"], ["apagar", "Apagar", "perigo"]]).then(function (v2) {
+                if (v2 === "exp") { acaoDados("exp", p, remonta); return ""; }
+                return v2;
+              });
+          }).then(function (v) {
             if (!v) return;
             try { if (tok() && window.google && google.accounts) google.accounts.oauth2.revoke(tok(), function () {}); } catch (e) {}
             LS.set("gd-sinc", ""); LS.set("gd-tok", "");
@@ -663,8 +691,8 @@
         }, function () { var r = p.querySelector(".est-resumo"); if (r) r.remove(); });
       }, "est");
 
-      LADO.busca = function (v, a) { abrirBusca(a && a[0], v); };
-      LADO.marc = function (v, a) { abrirPainel(a ? a[0] : "indice", a && a[1], v); };
+      LADO.busca = function (v, a, rest) { abrirBusca(a && a[0], v, rest); };
+      LADO.marc = function (v, a) { abrirPainel(a ? a[0] : null, a && a[1], v); };
       bBusca.addEventListener("click", function (e) {
         if (MQ.matches) { e.stopPropagation(); clicaLado("busca"); return; }
         if (!document.querySelector(".busca:not(.embutida):not(.ajuda)")) { e.stopPropagation(); fechaBaloes(); window.__fechaBalao(); abrirBusca(); }
@@ -679,7 +707,10 @@
         if (!MQ.matches) document.querySelectorAll("details.sumario[open]").forEach(function (d) { d.open = false; });
       };
       /* primeira vista da lateral: a última usada (sumário ou marcadores) */
-      if (LS.get("gd-lado") === "marc") { root.setAttribute("data-lado", "marc"); setTimeout(function () { rendeLado("marc"); }, 0); } else rendeLado("sumario");
+      var kIni = LS.get("gd-lado") || "sumario";
+      if (!LADO.hasOwnProperty(kIni)) kIni = "sumario";
+      root.setAttribute("data-lado", kIni);
+      setTimeout(function () { rendeLado(kIni, null, true); }, 0);   /* depois do sumário rolar até a aula atual */
     }
 
     /* ===== sumário ===== */
@@ -1234,7 +1265,16 @@
       b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
       var cap = root.getAttribute("data-tipo") === "cap" ? arquivo : "";
       var est = { tipo: filtro || "", q: "", cap: filtro ? false : !!cap };
-      function marca(a) { b.querySelectorAll(".abas button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-a") === a); }); }
+      if (host && !filtro) {
+        var sv = obj(estLado().painel);
+        if (typeof sv.tipo === "string") est.tipo = sv.tipo;
+        if (typeof sv.q === "string") est.q = sv.q;
+        if (typeof sv.cap === "boolean") est.cap = sv.cap && !!cap;
+        if (!aba) aba = sv.aba;
+      }
+      aba = aba || "indice";
+      function guardaP() { if (host) salvaEst({ painel: { aba: est.aba, tipo: est.tipo, q: est.q, cap: est.cap } }); }
+      function marca(a) { est.aba = a; guardaP(); b.querySelectorAll(".abas button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-a") === a); }); }
 
       function telaIndice() {
         marca("indice");
@@ -1257,12 +1297,12 @@
             lista._out = out;
           }
           mostra();
-          filtro.addEventListener("input", function () { est.q = filtro.value; mostra(); });
+          filtro.addEventListener("input", function () { est.q = filtro.value; guardaP(); mostra(); });
           corpo.querySelector(".chips").addEventListener("click", function (e) {
-            var t = e.target.closest("button"); if (!t) return; est.tipo = t.getAttribute("data-t");
+            var t = e.target.closest("button"); if (!t) return; est.tipo = t.getAttribute("data-t"); guardaP();
             corpo.querySelectorAll(".chips button").forEach(function (x) { x.classList.toggle("on", x === t); }); mostra();
           });
-          var sc = corpo.querySelector(".so-cap input"); if (sc) sc.onchange = function () { est.cap = sc.checked; mostra(); };
+          var sc = corpo.querySelector(".so-cap input"); if (sc) sc.onchange = function () { est.cap = sc.checked; guardaP(); mostra(); };
           lista.addEventListener("click", function (e) {
             var bt = e.target.closest(".lista-item"); if (!bt) return;
             var it = res.find(function (x) { return x.f + "#" + x.id === bt.getAttribute("data-k"); }); abrirResultado(it);
@@ -1335,7 +1375,8 @@
 
     /* ===== busca ===== */
     var indice = null, carregando = null;
-    function abrirBusca(q0, host) {
+    function abrirBusca(q0, host, restaura) {
+      if (host && !q0 && typeof estLado().q === "string") q0 = estLado().q;
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("busca", [q0]); return; }
       if (!host && document.querySelector(".busca:not(.embutida):not(.ajuda)")) return;
       var b = el("div", "busca" + (host ? " embutida" : ""),
@@ -1386,8 +1427,8 @@
           return '<a class="busca-item" href="' + esc(r.u) + '"><span class="busca-ctx">' + (r.c === r.t ? "" : esc(r.c)) + '</span><span class="busca-tit">' + esc(r.t) + '</span><span class="busca-trecho">' + (ini > 0 ? "… " : "") + h + " …</span></a>";
         }).join("");
       }
-      var tm; inp.addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(buscar, 120); });
-      inp.focus();
+      var tm; inp.addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(buscar, 120); if (host) salvaEst({ q: inp.value }); });
+      if (!restaura) inp.focus();
       if (q0) { inp.value = q0; buscar(); }
     }
 

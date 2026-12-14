@@ -91,10 +91,12 @@ details.sumario > summary::before { content: ""; width: 14px; height: 2px; backg
   box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
 details.sumario[open] > summary { background: var(--acc); border-color: var(--acc); color: var(--sobre-acc); }
 details.sumario > .ltx_TOC { display: none; }
+@media (max-width: 63.99rem) {
 details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem; left: .5rem; right: .5rem; z-index: 95; overflow-y: auto;
   max-height: calc(100vh - 5rem); background: var(--bg); padding: .7rem .8rem 1rem; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   border: 1px solid var(--linha2); border-radius: 16px; box-shadow: 0 10px 32px rgba(0,0,0,.22); transform-origin: top left; animation: popIn .16s ease-out; box-sizing: border-box; }
 @supports (height: 100dvh) { details.sumario[open] > .ltx_TOC { max-height: calc(100dvh - 5rem); } }
+}
 
 /* lista do sumário (menu lateral e gaveta) */
 .ltx_page_navbar, .ltx_page_navbar * { white-space: normal; }
@@ -611,3 +613,7 @@ html, body { overflow-x: clip; }
 .corr-isca { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .sel-bar > .sb-corr { padding: .5rem .7rem; display: inline-flex; border-left: 1px solid rgba(127,127,127,.5); border-radius: 0 999px 999px 0; }
 .sel-bar { max-width: calc(100vw - 1rem); box-sizing: border-box; }
+
+.cfg-link { display: block; margin: .5rem auto 0; border: 0; background: none; color: var(--muted); font: 600 .82rem system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: .3rem; }
+.cfg-acao.perigo { background: none; color: #b3261e; font-weight: 600; margin-top: .9rem !important; }
+html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
