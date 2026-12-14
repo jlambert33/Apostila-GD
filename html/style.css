@@ -656,3 +656,8 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .cfg-app > span { display: block !important; margin-bottom: .35rem !important; }
 .cfg-app .app-btn { padding: .45rem; font-size: .82rem; margin-bottom: .35rem; }
 .cfg-topo { margin-bottom: .5rem; }
+/* capa: continuar lendo como botão principal */
+.btn-cont { display: inline-flex; flex-direction: column; align-items: center; padding: .65rem 1.4rem; line-height: 1.25; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.bc-rot { font-size: 1rem; }
+.bc-tit { font-size: .78rem; font-weight: 600; opacity: .75; max-width: 17rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capa-cont { margin: 1rem 0 .2rem; }

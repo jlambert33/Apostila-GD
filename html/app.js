@@ -757,7 +757,28 @@
                     [bEst, aberto(".est-pop:not([hidden])")], [bCfg, aberto(".cfg-pop:not(.conta-pop):not([hidden])")], [bConta, aberto(".conta-pop:not([hidden])")]];
         mapa.forEach(function (x) { x[0].classList.toggle("ativo", x[1]); });
       }
-      var moAb = new MutationObserver(pintaAbertos);
+      function menusAbertos() {
+        return !!document.querySelector(".busca:not(.embutida), .pop:not([hidden]), .previa, .dlg, details.sumario[open]");
+      }
+      function fechaTudo() {
+        pops.forEach(function (q) { q.hidden = true; });
+        document.querySelectorAll(".busca:not(.embutida)").forEach(function (x) { if (x._fechar) x._fechar(); else x.remove(); });
+        document.querySelectorAll("details.sumario[open]").forEach(function (d) { d.open = false; });
+        document.querySelectorAll(".previa, .previa-fundo").forEach(function (x) { x.remove(); });
+        var f = document.querySelector(".dlg-fundo"); if (f) f.click();
+        document.body.classList.remove("sem-rolagem");
+      }
+      var estavaAberto = false;
+      function vigiaMenus() {
+        pintaAbertos();
+        if (MQ.matches) return;
+        var ab = menusAbertos();
+        if (ab && !estavaAberto) menuAbriu(fechaTudo);
+        else if (!ab && estavaAberto) menuFechou();
+        estavaAberto = ab;
+      }
+      var moAb = new MutationObserver(vigiaMenus);
+      document.querySelectorAll("details.sumario").forEach(function (d) { d.addEventListener("toggle", vigiaMenus); });
       moAb.observe(document.body, { childList: true }); moAb.observe(fer, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
       LIMPA.push(function () { moAb.disconnect(); });
       window.__fechaBalao = function () {
@@ -1583,8 +1604,19 @@
     var ult = typeof mapa._ultimo === "string" && RX_ARQ.test(mapa._ultimo) && mapa[mapa._ultimo];
     if (ult && (typeof ult !== "object" || !num(ult.p) || !RX_ID.test(ult.id || ""))) ult = null;
     if (ehCapa && ult) {
+      /* capa: "Continuar lendo" vira o botão principal da capa; "Começar a ler" passa a "Do início" */
+      var acoes = document.querySelector(".capa-acoes"), b1 = acoes && acoes.querySelector(".btn:not(.btn-sec)");
       var slot = document.getElementById("continuar-slot"), alvo = slot || document.querySelector(".ltx_page_main .ltx_TOC");
-      if (alvo) {
+      if (b1) {
+        var bc = el("a", "btn btn-cont", '<span class="bc-rot">Continuar lendo</span><span class="bc-tit"></span>');
+        bc.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
+        var tt = String(ult.t || ""), mA = tt.match(/^Aula (\d+)\s+(.*)$/);
+        bc.querySelector(".bc-tit").textContent = (mA ? "Aula " + mA[1] + " · " + Math.round(ult.p * 100) + "% · " + mA[2] : tt + " · " + Math.round(ult.p * 100) + "%");
+        /* logo abaixo do título, para aparecer sem rolar */
+        var sub = document.querySelector(".capa-sub"), cx2 = el("div", "capa-acoes capa-cont"); cx2.appendChild(bc);
+        if (sub) sub.parentNode.insertBefore(cx2, sub.nextSibling); else acoes.insertBefore(bc, acoes.firstChild);
+        b1.textContent = "Do início"; b1.classList.add("btn-sec");
+      } else if (alvo) {
         var c = el("a", "continuar", '<span class="continuar-rot">Continuar lendo</span><span class="continuar-tit"></span><span class="continuar-pct"></span>');
         c.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
         c.querySelector(".continuar-tit").textContent = String(ult.t || "");
@@ -1608,6 +1640,11 @@
      se algo falhar, faz a navegação normal. Os ouvintes de window/document de cada página são
      registrados e removidos na troca, e iniciar() roda de novo sobre o conteúdo novo. */
   var REG = [], LIMPA = [], navegando = false, caminho = location.pathname;
+  /* celular: com um menu aberto, o gesto/botão Voltar fecha o menu em vez de sair da página.
+     Ao abrir, criamos uma entrada no histórico; ao fechar por toque, a desfazemos. */
+  var menuNoHist = false, fechaMenus = null;
+  function menuAbriu(fecha) { fechaMenus = fecha; if (menuNoHist) return; menuNoHist = true; try { history.pushState(Object.assign({}, history.state, { menu: 1 }), ""); } catch (e) { menuNoHist = false; } }
+  function menuFechou() { if (!menuNoHist) return; menuNoHist = false; history.back(); }
   function irPara_(url) { if (window.__navega) window.__navega(url, true); else location.href = url; }
   function gravaOuvintes() {
     [window, document].forEach(function (alvo) {
@@ -1632,7 +1669,10 @@
     fetch(u.href.split("#")[0]).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
       var d = new DOMParser().parseFromString(txt, "text/html");
       if (!d.body || d.querySelector('meta[http-equiv="refresh"], meta[http-equiv="Refresh"]') || !d.querySelector(".ltx_page_main")) throw 0;
-      if (push) { try { history.replaceState({ y: scrollY }, ""); } catch (e) {} history.pushState({ y: 0 }, "", u.href); }
+      if (push) {
+        if (menuNoHist) { menuNoHist = false; history.replaceState({ y: 0 }, "", u.href); }   /* a entrada do menu vira a página nova */
+        else { try { history.replaceState({ y: scrollY }, ""); } catch (e) {} history.pushState({ y: 0 }, "", u.href); }
+      }
       limpaPagina();
       document.title = d.title;
       ["data-tipo", "lang"].forEach(function (a) { var v = d.documentElement.getAttribute(a); if (v != null) root.setAttribute(a, v); else root.removeAttribute(a); });
@@ -1657,7 +1697,10 @@
     if (u.pathname === location.pathname && u.search === location.search) return;   /* âncora na mesma página: o navegador cuida */
     e.preventDefault(); navega(u.href, true);
   });
-  window.addEventListener("popstate", function () { if (location.pathname !== caminho) navega(location.href, false); });
+  window.addEventListener("popstate", function () {
+    if (menuNoHist) { menuNoHist = false; if (fechaMenus) fechaMenus(); return; }
+    if (location.pathname !== caminho) navega(location.href, false);
+  });
   try { history.scrollRestoration = "manual"; } catch (e) {}
   /* com a restauração manual, guardamos a rolagem no histórico: recarregar a página volta ao mesmo ponto */
   var tHist; window.addEventListener("scroll", function () {
