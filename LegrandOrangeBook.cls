@@ -32,6 +32,7 @@
 %----------------------------------------------------------------------------------------
 
 \usepackage{graphicx} % Required for including pictures
+\usepackage{xurl} % links longos quebram a linha em qualquer ponto (não saem da margem)
 \graphicspath{{Images/}} % Specifies the directory where pictures are stored
 
 \usepackage{float} % Allows more precisely positioning floats e.g. \begin{figure}[H]
@@ -157,16 +158,14 @@
 %-------------------------------------------
 
 % Command to create and output the parts pages
-\newcommand{\outputpartpage}[2]{
-        %\tikzset{external/export=false}
+\newcommand{\outputpartpage}[2]{% página de abertura das partes: leve, como as aberturas das aulas
 	\begin{tikzpicture}[remember picture, overlay]
-		\node[anchor=center, rectangle, fill=cormodelo!20, inner sep=0pt, minimum height=\paperheight, minimum width=\paperwidth] at (current page.center) {}; % Background color
-		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-\Gm@tmargin] at (current page.north west) {\fontsize{220pt}{220pt}\selectfont\sffamily\bfseries\textcolor{cormodelo!40}{#1}}; % Part number
-		\node[anchor=north east, inner sep=0pt, xshift=-\Gm@rmargin, yshift=-\Gm@tmargin] at (current page.north east) {\fontsize{30pt}{30pt}\selectfont\sffamily\bfseries\textcolor{cormodelo}{\strut #2}}; % Part title
-		\node[anchor=south east, inner sep=0pt, xshift=-\Gm@rmargin, yshift=\Gm@bmargin] at (current page.south east) { % Mini table of contents
-			\parbox[t][][t]{8.5cm}{ % Width of box holding the mini ToC
-				\printcontents[part]{l}{0}{\setcounter{tocdepth}{1}} % Display the mini table of contents showing chapters and sections, change tocdepth to 2 to also show subsections or 0 to only show chapters
-			}
+		\figuraabertura{\thechapterimage}% mesma figura do topo das aulas
+		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-0.30\paperheight, text width=\textwidth, align=left] at (current page.north west) {%
+			{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}~#1\par}\vspace{6pt}%
+			{\fontsize{26pt}{30pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}\vspace{10pt}%
+			{\color{cordestaque}\rule{2.2cm}{2pt}\par}\vspace{22pt}%
+			\printcontents[part]{l}{0}{\setcounter{tocdepth}{0}}% só as aulas
 		};
 	\end{tikzpicture}
 }
@@ -449,10 +448,10 @@
 
 \titlecontents{lchapter} % Chapter headings on part pages
 	[0cm] % Left indentation
-	{\addvspace{12pt}\large\sffamily\bfseries\hypersetup{linkcolor=cormodelo}} % Before code
-	{\color{cormodelo}\contentslabel[\Large\thecontentslabel]{1.25cm}} % Formatting of numbered sections of this type
+	{\addvspace{7pt}\normalsize\sffamily\hypersetup{linkcolor=cormodelo}} % Before code
+	{\color{cormodelo}\contentslabel[\bfseries\thecontentslabel]{1cm}} % Formatting of numbered sections of this type
 	{\color{cormodelo}} % Formatting of numberless sections of this type
-	{~\color{cormodelo!60}\normalsize\titlerule*[6pt]{.}~\color{cormodelo}\thecontentspage} % Formatting of the filler to the right of the heading and the page number
+	{~\color{black!25}\titlerule*[6pt]{.}~\color{black!55}\thecontentspage} % Formatting of the filler to the right of the heading and the page number
 
 %------------------------------------------------
 
