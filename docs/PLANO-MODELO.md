@@ -31,6 +31,34 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
 - Política de privacidade (texto com o nome do autor).
 - Textos da capa do site ("Como usar este site", direitos autorais).
 
+## 2b. Idioma (padrão: inglês)
+
+- **Quem decide:** os dois, cada um uma parte.
+  - **O autor** define o idioma do documento em `config.tex` (`\idioma{en}`, padrão `en`; também `pt`, `es`...).
+    Isso vale para o PDF e o site: "Theorem/Teorema", "Lecture/Aula", "Proof/Demonstração", "Exercises", "Contents",
+    datas, hifenização (babel) e o idioma padrão da interface do site.
+  - **O leitor** pode trocar só a **interface do app** (menus, Configurações, ajuda, avisos) em Configurações → Idioma.
+    O texto do livro continua no idioma do autor.
+- **Como:**
+  - LaTeX: um arquivo de termos por idioma (`modelo/idiomas/en.tex`, `pt.tex`), carregado por `\idioma`.
+  - Site: todos os textos do `app.js` saem para `modelo/html/i18n/en.json`, `pt.json`; o `build.py` lê `\idioma` e
+    grava o padrão; o app escolhe: preferência do leitor → idioma do autor → inglês.
+  - Começar com inglês e português; outro idioma = um `.tex` + um `.json` novos (contribuição fácil).
+- **Teste:** compilar o exemplo em `en` e em `pt` e conferir que nenhum texto fixo sobrou (busca por palavras em português no `app.js`).
+
+## 2c. O que já existe parecido (busca feita em 14/12/2026)
+
+- **BookML** (V. L. Mantova, Leeds): o mais próximo. LaTeX → HTML pelo LaTeXML, modelo no Overleaf, GitHub,
+  visual estilo GitBook, pacote SCORM para Moodle. Não tem identidade visual comum com o PDF nem ferramentas de estudo.
+  **Testar antes da 1.0** para ver o que dá para reaproveitar ou citar.
+- **lwarp** e **tex4ht/make4ht:** convertem LaTeX em HTML usando o próprio TeX; exigem instalação local e ajustes.
+- **PreTeXt:** PDF + HTML + EPUB muito completo, mas o texto é escrito em XML, não em LaTeX.
+- **Ximera:** cursos interativos a partir de LaTeX; exige servidor próprio.
+- **Quarto / bookdown / Jupyter Book** e o fluxo de McMillan e Boyden (arXiv 2603.28494, Obsidian + Quartz): escritos em Markdown.
+- **Diferencial do Azulejo:** LaTeX comum (funciona no Overleaf), **mesmo visual no PDF e no site**, site de **estudo**
+  (marcadores, grifos, progresso, exercícios feitos/dúvida, sincronização pelo Drive, leitura offline, app instalável)
+  e publicação sem instalar nada (GitHub Actions).
+
 ## 3. Ligação apostila → modelo (atualizações)
 
 - **Não usar submódulo do Git:** o Overleaf não busca submódulos; a pasta chegaria vazia.
@@ -60,14 +88,32 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
   o site (LaTeXML + Python + GitHub Actions) se liga com um passo a passo. O diferencial é PDF + site de estudo
   a partir do mesmo LaTeX, com a mesma identidade visual.
 
+## 4b. Outros itens que não podem faltar
+
+- **Licenças separadas:** a classe deriva do Legrand Orange Book (CC BY-NC-SA 4.0, obrigatório); o gerador do site
+  (`build.py`, `app.js`, `style.css`, `sw.js`) é código novo e pode ter licença de software (ex.: MIT), o que facilita
+  contribuições. Decidir antes da 1.0.
+- **Fontes e créditos:** listar Charis SIL (OFL), STIX Two (OFL), XCharter (Bitstream/LPPL), Latin Modern (GUST)
+  e o pacote do ladrilhamento chapéu (só para regenerar).
+- **Pacotes próprios no LaTeXML:** o que o LaTeXML não entende (ex.: `dicas.sty`) precisa de um arquivo `.ltxml`
+  ou de `\iflatexml`. Documentar como o autor adiciona macros próprias sem quebrar o site.
+- **Exemplo de demonstração publicado** (site + PDF) no próprio repositório, para mostrar o resultado.
+- **Teste automático no modelo:** o teste de fumaça roda a cada versão (links, figuras, LaTeX vazado, fórmulas).
+- **Partes opcionais do site:** sincronização pelo Google (precisa de Client ID próprio), formulário de correção,
+  política de privacidade; sem configuração, somem sem erro.
+- **Acessibilidade:** MathML, texto alternativo das figuras, contraste dos temas; citar como vantagem.
+- **Registro de mudanças** (CHANGELOG) e versões numeradas, para a ação de atualização.
+
 ## 5. Ordem sugerida
 
 1. Separar `modelo/` e `config.tex` **dentro desta apostila** (num branch), sem mudar o resultado.
    Conferir: PDF idêntico (comparar páginas renderizadas) e site passando no teste de fumaça.
-2. Tirar do código tudo o que é específico (seção 2) para a configuração.
-3. Criar o repositório do modelo com `modelo/` + exemplo + LEIA-ME; publicar a versão 1.0.
-4. Na apostila, trocar `modelo/` pela versão do repositório e instalar a ação de atualização.
-5. Testar uma atualização de ponta a ponta: mudar algo no modelo, lançar a 1.0.1, ver o pull request chegar na apostila.
+2. Tirar do código tudo o que é específico (seção 2) para a configuração, e os textos da interface para os
+   arquivos de idioma (seção 2b), com inglês como padrão.
+3. Testar o BookML (seção 2c) e decidir as licenças (seção 4b).
+4. Criar o repositório do modelo com `modelo/` + exemplo + LEIA-ME; publicar a versão 1.0.
+5. Na apostila, trocar `modelo/` pela versão do repositório e instalar a ação de atualização.
+6. Testar uma atualização de ponta a ponta: mudar algo no modelo, lançar a 1.0.1, ver o pull request chegar na apostila.
 
 ## Em paralelo (outra conversa): revisão do texto
 
