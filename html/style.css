@@ -79,9 +79,13 @@ table.ltx_eqn_table.aperta .ltx_eqn_center_padleft, table.ltx_eqn_table.aperta .
 
 /* listas: marcador na margem, texto quebrando normalmente */
 .ltx_itemize, .ltx_enumerate { margin: .6em 0; padding-left: 0; }
-.ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { display: flex !important; align-items: baseline; gap: .45em; white-space: normal; margin: .25em 0 .25em 0; }
+/* item = rótulo numa coluna e TODO o conteúdo (parágrafos, figuras, sublistas) empilhado na outra;
+   com flex, um item com figura virava colunas lado a lado */
+.ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { display: grid !important; grid-template-columns: max-content minmax(0, 1fr); column-gap: .45em; align-items: baseline; white-space: normal; margin: .25em 0 .25em 0; }
+.ltx_itemize .ltx_item > *, .ltx_enumerate .ltx_item > * { grid-column: 2; }
+.ltx_itemize .ltx_item > .ltx_tag, .ltx_enumerate .ltx_item > .ltx_tag { grid-column: 1; grid-row: 1; }
 li.ltx_item > .ltx_tag { flex: none; margin-left: 0; min-width: 1.3em; text-align: right; display: block; color: var(--cor); }
-@media (max-width: 40rem) { li.ltx_item > .ltx_tag { min-width: 1.1em; } .ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { gap: .4em; } }
+@media (max-width: 40rem) { li.ltx_item > .ltx_tag { min-width: 1.1em; } .ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { column-gap: .4em; } }
 /* listas aninhadas: recuo pequeno */
 .ltx_item .ltx_itemize, .ltx_item .ltx_enumerate { margin-left: 0; }
 .ltx_item > .ltx_para, .ltx_item .ltx_tag + .ltx_para { display: block; flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; }

@@ -197,6 +197,55 @@ def geogebra_cartoes(h):
     return rx.sub(card, h)
 
 
+def _fim_elemento(h, i):
+    """Posição logo após o elemento MathML que começa em h[i] ('<tag ...>')."""
+    m = re.match(r"<([a-zA-Z]+)\b[^>]*?(/?)>", h[i:])
+    nome = m.group(1)
+    if m.group(2):
+        return i + m.end()
+    prof, j = 0, i
+    rx = re.compile(r"<(/?)" + nome + r"\b[^>]*?(/?)>")
+    for t in rx.finditer(h, i):
+        if t.group(2):
+            continue
+        prof += -1 if t.group(1) else 1
+        if prof == 0:
+            return t.end()
+    return len(h)
+
+
+def expoentes_na_altura(h):
+    """x², b², f⁻¹, (x−a)²: o navegador sobe o expoente conforme a altura da base (letra alta, parêntese),
+    bem mais que o TeX. Para base letra ou grupo que termina em ), ], |, ‖, o expoente vai numa base vazia
+    logo depois: fica sempre na altura padrão, como no PDF. Frações, raízes e somatórios não mudam."""
+    fechos = ")]|‖}"
+    saida, pos = [], 0
+    for m in re.finditer(r"<msup>", h):
+        if m.start() < pos:
+            continue
+        a = m.end()
+        if not h.startswith("<m", a):
+            continue
+        b = _fim_elemento(h, a)
+        base = h[a:b]
+        ok = False
+        if re.fullmatch(r"<mi\b[^>]*>[^<]{1,2}</mi>", base):
+            ok = True
+        elif base.startswith("<mrow>") and not re.search(r"<(mfrac|msqrt|mroot|munderover|munder|mover|mtable)\b", base):
+            ult = re.search(r"<mo\b[^>]*>([^<]*)</mo></mrow>$", base)
+            ok = bool(ult and ult.group(1) and ult.group(1)[-1] in fechos)
+        if not ok or not h.startswith("<m", b):
+            continue
+        c = _fim_elemento(h, b)
+        if not h.startswith("</msup>", c):
+            continue
+        saida.append(h[pos:m.start()])
+        saida.append("<mrow>" + base + "<msup><mrow></mrow>" + h[b:c] + "</msup></mrow>")
+        pos = c + len("</msup>")
+    saida.append(h[pos:])
+    return "".join(saida)
+
+
 def primes_sem_expoente(h):
     """<msup>BASE<mo>′</mo></msup> vira <mrow>BASE<mo>′</mo></mrow> (a linha já é elevada na fonte).
     Uma troca por vez, recalculando as posições (há msup com linha dentro de outro)."""
@@ -308,6 +357,11 @@ def pos_processar(site):
         # Vale para qualquer base (letra, γ̃, (φ⁻¹), (v·w)): com a base alta o expoente subia demais.
         h = primes_sem_expoente(h)
         h = geogebra_cartoes(h)
+        for _ in range(4):                       # expoente dentro de base com expoente: (… − b²)²
+            h2 = expoentes_na_altura(h)
+            if h2 == h:
+                break
+            h = h2
         # \\qedhere dentro da fórmula: o LaTeXML marca o ∎ como itálico; deve ficar reto
         h = re.sub(r'<mo class="ltx_mathvariant_italic"([^>]*?) mathvariant="italic"([^>]*)>∎</mo>', r'<mo\1\2>∎</mo>', h)
         # pontuação colada na fórmula em linha: "… = 0." não deixa o ponto sozinho na linha de baixo
