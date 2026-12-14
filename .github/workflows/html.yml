@@ -33,8 +33,10 @@ jobs:
       - name: Compilar o PDF (oferecido para download no site)
         continue-on-error: true
         run: |
+          # sem -outdir: o gnuplot (gráficos do tkz-fct) roda na pasta atual e não acharia os dados
+          latexmk -f -pdf -shell-escape -interaction=nonstopmode main.tex || true
           mkdir -p /tmp/pdf
-          latexmk -f -pdf -shell-escape -interaction=nonstopmode -outdir=/tmp/pdf main.tex || true
+          cp main.pdf /tmp/pdf/main.pdf
           ls -la /tmp/pdf/main.pdf
 
       - name: Gerar o HTML

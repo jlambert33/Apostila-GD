@@ -1086,6 +1086,9 @@ def main():
           "\\tikzset{external/system call={pdflatex -shell-escape -interaction=nonstopmode "
           "-jobname \"\\image\" \"\\texsource\"}}\n"
           "\\tikzexternalize[prefix=figs/, mode=list and make]\n"
+          # dados do gnuplot (tkz-fct, raw gnuplot) com o nome de cada figura: sem isso todas usam
+          # figs.tkzparfct.*, e duas figuras compiladas ao mesmo tempo (make -j2) trocam as curvas
+          "\\tikzset{prefix=\\pgfactualjobname.}\n"
           "\\begin{document}\n"
         + "\n".join(figs_body)
         + "\n\\end{document}\n"
