@@ -158,15 +158,42 @@
 %-------------------------------------------
 
 % Command to create and output the parts pages
-\newcommand{\outputpartpage}[2]{% página de abertura das partes: leve, como as aberturas das aulas
+% Abertura das partes. Estilo escolhido em main.tex: \renewcommand{\estiloparte}{...}
+%   lateral : faixa vertical na cor do modelo, com o número grande
+%   escura  : página inteira na cor do modelo, texto claro
+%   numeral : numeral grande e claro atrás do título (como o original), fundo branco
+%   centro  : tudo centrado, só número e título
+\newcommand{\estiloparte}{lateral}
+\def\parte@lateral{lateral}\def\parte@escura{escura}\def\parte@numeral{numeral}\def\parte@centro{centro}
+\newcommand{\parte@lista}{\printcontents[part]{l}{0}{\setcounter{tocdepth}{0}}}
+\newcommand{\outputpartpage}[2]{%
+	\edef\parte@x{\estiloparte}%
 	\begin{tikzpicture}[remember picture, overlay]
-		\figuraabertura{\thechapterimage}% mesma figura do topo das aulas
-		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-0.30\paperheight, text width=\textwidth, align=left] at (current page.north west) {%
-			{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}~#1\par}\vspace{6pt}%
+	\ifx\parte@x\parte@escura
+		\fill[cormodelo] (current page.south west) rectangle (current page.north east);
+		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-0.16\paperheight, text width=\textwidth, align=left] at (current page.north west) {%
+			{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cordestaque}#1\par}\vspace{8pt}%
+			{\fontsize{26pt}{30pt}\selectfont\sffamily\bfseries\color{white}#2\par}\vspace{28pt}%
+			{\color{white}\def\parte@cor{white}\hypersetup{linkcolor=white}\colorlet{cormodelo}{white}\parte@lista}};
+	\else\ifx\parte@x\parte@numeral
+		\node[anchor=north east, inner sep=0pt, xshift=-0.4cm, yshift=-0.4cm] at (current page.north east) {\fontsize{200pt}{200pt}\selectfont\sffamily\bfseries\textcolor{cormodelo!10}{#1}};
+		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-0.22\paperheight, text width=\textwidth, align=left] at (current page.north west) {%
 			{\fontsize{26pt}{30pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}\vspace{10pt}%
-			{\color{cordestaque}\rule{2.2cm}{2pt}\par}\vspace{22pt}%
-			\printcontents[part]{l}{0}{\setcounter{tocdepth}{0}}% só as aulas
-		};
+			{\color{cordestaque}\rule{\textwidth}{1pt}\par}\vspace{22pt}\parte@lista};
+	\else\ifx\parte@x\parte@centro
+		\node[anchor=center, inner sep=0pt, text width=0.8\paperwidth, align=center] at ([yshift=0.05\paperheight]current page.center) {%
+			{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}\par}\vspace{2pt}%
+			{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
+			{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
+			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}};
+	\else % lateral
+		\fill[cormodelo] (current page.south west) rectangle ([xshift=2.6cm]current page.north west);
+		\fill[cordestaque] ([xshift=2.6cm]current page.south west) rectangle ([xshift=2.75cm]current page.north west);
+		\node[anchor=north, inner sep=0pt] at ([xshift=1.3cm, yshift=-0.16\paperheight]current page.north west) {\fontsize{48pt}{48pt}\selectfont\sffamily\bfseries\color{white}#1};
+		\node[anchor=north west, inner sep=0pt, xshift=3.6cm, yshift=-0.16\paperheight, text width=\paperwidth-4.8cm, align=left] at (current page.north west) {%
+			{\small\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}~#1\par}\vspace{4pt}%
+			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}\vspace{26pt}\parte@lista};
+	\fi\fi\fi
 	\end{tikzpicture}
 }
 
@@ -447,7 +474,7 @@
 %------------------------------------------------
 
 \titlecontents{lchapter} % Chapter headings on part pages
-	[0cm] % Left indentation
+	[1cm] % Left indentation (o número fica dentro da margem)
 	{\addvspace{7pt}\normalsize\sffamily\hypersetup{linkcolor=cormodelo}} % Before code
 	{\color{cormodelo}\contentslabel[\bfseries\thecontentslabel]{1cm}} % Formatting of numbered sections of this type
 	{\color{cormodelo}} % Formatting of numberless sections of this type
