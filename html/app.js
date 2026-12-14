@@ -1404,12 +1404,91 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(encaixaEquacoes);
     var tmEq; addEventListener("resize", function () { clearTimeout(tmEq); tmEq = setTimeout(encaixaEquacoes, 200); });
     addEventListener("gd-formulas", encaixaEquacoes);
-    document.querySelectorAll(".ltx_page_content table.ltx_eqn_table").forEach(function (t) {
-      t.addEventListener("click", function (e) {
-        if (e.target.closest("a, button") || (getSelection && String(getSelection()))) return;
-        if (!t.classList.contains("reduzida") && !t.classList.contains("real")) return;
-        t.classList.toggle("real"); encaixaEquacoes();
+    /* ===== lupa: tocar numa figura, ou numa fórmula reduzida/que rola, abre em tela cheia com zoom de pinça ===== */
+    function abreLupa(conteudo, tipo) {
+      var ov = document.createElement("div"); ov.className = "lupa lupa-" + tipo;
+      ov.innerHTML = '<div class="lupa-palco"><div class="lupa-cont"></div></div><button type="button" class="lupa-x" aria-label="Fechar">\u00d7</button><div class="lupa-dica">Pinça para aproximar · toque duplo: 2×</div>';
+      ov.querySelector(".lupa-cont").appendChild(conteudo);
+      document.body.appendChild(ov); document.body.classList.add("sem-rolagem");
+      var cont = ov.querySelector(".lupa-cont"), palco = ov.querySelector(".lupa-palco");
+      var M = 1, S = 1, X = 0, Y = 0, pts = {}, ini = null, ultToque = 0, moveu = false;
+      function aplica() { cont.style.transform = "translate(" + X + "px," + Y + "px) scale(" + S + ")"; }
+      function limita() { S = Math.min(6 * M, Math.max(M, S)); if (S <= M + 1e-3) { S = M; X = 0; Y = 0; } }
+      /* começa inteira na tela (fórmula comprida no celular em pé fica reduzida; deitado, costuma caber no tamanho real) */
+      function ajusta() { var w = cont.offsetWidth, pw = palco.clientWidth - 16, noMin = S <= M + 1e-3; M = w > pw ? pw / w : 1; if (noMin) { S = M; X = 0; Y = 0; } else limita(); aplica(); }
+      requestAnimationFrame(ajusta); addEventListener("resize", ajusta);
+      palco.addEventListener("pointerdown", function (e) {
+        palco.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; moveu = false;
+        var ids = Object.keys(pts);
+        if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; ini = { d: Math.hypot(a.x - b.x, a.y - b.y), S: S, X: X, Y: Y, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; }
+        else ini = { x: e.clientX, y: e.clientY, X: X, Y: Y };
       });
+      palco.addEventListener("pointermove", function (e) {
+        if (!pts[e.pointerId] || !ini) return; pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var ids = Object.keys(pts);
+        if (ids.length === 2 && ini.d) {
+          var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+          var r = palco.getBoundingClientRect(), ox = ini.cx - r.left - r.width / 2, oy = ini.cy - r.top - r.height / 2;
+          S = Math.min(6 * M, Math.max(M, ini.S * d / ini.d)); var k = S / ini.S;
+          X = ox - (ox - ini.X) * k + (cx - ini.cx); Y = oy - (oy - ini.Y) * k + (cy - ini.cy); moveu = true;
+        } else if (ids.length === 1 && ini.x !== undefined) {
+          var dx = e.clientX - ini.x, dy = e.clientY - ini.y; if (Math.abs(dx) + Math.abs(dy) > 6) moveu = true;
+          X = ini.X + dx; Y = ini.Y + dy;
+        }
+        aplica();
+      });
+      function solta(e) {
+        delete pts[e.pointerId]; var ids = Object.keys(pts);
+        if (ids.length === 1) { var a = pts[ids[0]]; ini = { x: a.x, y: a.y, X: X, Y: Y }; } else ini = null;
+        if (!ids.length) {
+          limita(); aplica();
+          if (!moveu && e.type === "pointerup") {
+            var t = Date.now();
+            if (t - ultToque < 320) {        /* toque duplo: 2× no ponto tocado, ou volta ao inteiro */
+              var r = palco.getBoundingClientRect(), ox = e.clientX - r.left - r.width / 2, oy = e.clientY - r.top - r.height / 2;
+              if (S > M * 1.01) { S = M; X = 0; Y = 0; } else { S = Math.max(2 * M, 1); X = -ox * (S / M - 1); Y = -oy * (S / M - 1); }
+              cont.style.transition = "transform .2s"; aplica(); setTimeout(function () { cont.style.transition = ""; }, 220); ultToque = 0;
+            } else ultToque = t;
+          }
+        }
+      }
+      palco.addEventListener("pointerup", solta); palco.addEventListener("pointercancel", solta);
+      palco.addEventListener("wheel", function (e) { e.preventDefault(); S *= e.deltaY < 0 ? 1.15 : 1 / 1.15; limita(); aplica(); }, { passive: false });
+      var fechado = false;
+      function fecha(doHist) {
+        if (fechado) return; fechado = true; ov.remove(); document.body.classList.remove("sem-rolagem");
+        removeEventListener("popstate", aoVoltar); removeEventListener("resize", ajusta); removeEventListener("keydown", tecla, true);
+        if (doHist && history.state && history.state.lupa) history.back();
+      }
+      function aoVoltar() { fecha(false); }
+      function tecla(e) { if (e.key === "Escape") { e.stopPropagation(); fecha(true); } }
+      history.pushState(Object.assign({}, history.state || {}, { lupa: 1 }), "");
+      addEventListener("popstate", aoVoltar); addEventListener("keydown", tecla, true);
+      ov.querySelector(".lupa-x").addEventListener("click", function () { fecha(true); });
+      setTimeout(function () { var d = ov.querySelector(".lupa-dica"); if (d) d.classList.add("some"); }, 2500);
+    }
+    function abreFigura(g) {
+      var src = g.getAttribute("data") || g.getAttribute("src"); if (!src) return;
+      var im = new Image(); im.src = src; im.alt = g.getAttribute("alt") || "Figura"; im.className = "lupa-img";
+      abreLupa(im, "fig");
+    }
+    function abreFormula(t) {
+      var c = t.cloneNode(true); c.removeAttribute("id"); c.style.fontSize = ""; c.classList.remove("rola", "aperta", "reduzida", "real");
+      c.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+      c.querySelectorAll(".mk-btn").forEach(function (n) { n.remove(); });
+      abreLupa(c, "eq");
+    }
+    /* figuras: o <object> do SVG não repassa o toque, então ele fica "transparente" ao toque (CSS) e o toque é achado pela posição */
+    var conteudoPag = document.querySelector(".ltx_page_content");
+    if (conteudoPag) conteudoPag.addEventListener("click", function (e) {
+      if (e.target.closest("a, button, .ggb, input, summary") || (getSelection && String(getSelection()))) return;
+      var figs = conteudoPag.querySelectorAll("object.ltx_graphics, img.ltx_graphics");
+      for (var i = 0; i < figs.length; i++) {
+        var r = figs[i].getBoundingClientRect();
+        if (r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { abreFigura(figs[i]); return; }
+      }
+      var t = e.target.closest("table.ltx_eqn_table");
+      if (t && (t.classList.contains("reduzida") || t.classList.contains("rola"))) abreFormula(t);
     });
     /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
     document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p").forEach(function (t) {
