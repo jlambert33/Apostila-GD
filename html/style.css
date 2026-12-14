@@ -1,6 +1,18 @@
 /* Ajustes sobre o CSS padrão do LaTeXML (ltx-book.css). */
-:root { --sobre-acc: #fff; --cor: #003366; --acc: #1558b0; --muted: #5b677c; --linha: #e3e7ee; --linha2: #cfd6e2; --fundo: #f4f6fa; --bg: #fff; --texto: #1b1b1b;
-  --caixa: #f1f3f6; --caixa2: #f6f6f6; --hover: #e9f0fb; --hover-b: #b9cdee; --atual: #e6eefb; --nav-t: #28313f; --nav-t2: #4a5568; --vidro: rgba(255,255,255,.92); color-scheme: light; }
+:root {
+  /* papéis de cor (60-30-10): uma paleta troca só estas variáveis.
+     60% fundo (--bg, --fundo, --caixa: neutros) · 30% secundária (--p-tit: títulos, rótulos e bordas; --p-sec-*: capa e faixas)
+     10% destaque (--p-dest*: links, botões, item atual, progresso). Status (feito, dúvida) têm cores próprias, seguras para daltonismo. */
+  --p-tit: #003366; --p-sec-1: #0a2650; --p-sec-2: #123f80; --p-sec-3: #1b5cb5;
+  --p-dest: #1558b0; --p-dest-claro: #e6eefb; --p-dest-hover: #e9f0fb; --p-dest-borda: #b9cdee; --p-sobre-dest: #fff; }
+:root { --sobre-acc: var(--p-sobre-dest); --cor: var(--p-tit); --acc: var(--p-dest); --muted: #5b677c; --linha: #e3e7ee; --linha2: #cfd6e2; --fundo: #f4f6fa; --bg: #fff; --texto: #1b1b1b;
+  --caixa: #f1f3f6; --caixa2: #f6f6f6; --hover: var(--p-dest-hover); --hover-b: var(--p-dest-borda); --atual: var(--p-dest-claro); --nav-t: #28313f; --nav-t2: #4a5568; --vidro: rgba(255,255,255,.92); color-scheme: light; }
+/* paletas em teste (tema claro) */
+html[data-paleta="a"] { --p-tit: #1e293b; }
+html[data-paleta="b"] { --p-tit: #0b2a5b; --p-sec-1: #002058; --p-sec-2: #0a2d6e; --p-sec-3: #1a3d80;
+  --p-dest: #c2410c; --p-dest-claro: #fff1e6; --p-dest-hover: #ffedd5; --p-dest-borda: #fdba74; }
+html[data-paleta="coral"] { --p-tit: #12343b; --p-sec-1: #0b262b; --p-sec-2: #12343b; --p-sec-3: #28545c;
+  --p-dest: #c8402f; --p-dest-claro: #fff0ec; --p-dest-hover: #ffe4dd; --p-dest-borda: #ffa894; }
 html[data-tema="escuro"] { --sobre-acc: #0b1830; --cor: #a9c9ff; --acc: #86b4ff; --muted: #9aa6b8; --linha: #2c333e; --linha2: #3a4350; --fundo: #1a1f27; --bg: #12161c; --texto: #e3e6eb;
   --caixa: #1b2230; --caixa2: #1c2028; --hover: #232d3f; --hover-b: #3b5380; --atual: #1f2c44; --nav-t: #d9dde4; --nav-t2: #a9b3c3; --vidro: rgba(18,22,28,.92); color-scheme: dark; }
 html[data-tema="sepia"] { --cor: #6b3e1d; --acc: #874c18; --muted: #6e5a40; --linha: #e2d6bd; --linha2: #d4c4a3; --fundo: #efe5d0; --bg: #f6efdf; --texto: #3b2f22;
@@ -70,7 +82,7 @@ html { scroll-behavior: smooth; }
 .ltx_page_navbar, .ltx_page_footer, .ltx_page_main .ltx_TOC { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
 /* links do texto: sem sublinhado pesado */
-.ltx_page_content a { text-decoration: underline; text-decoration-color: rgba(21,88,176,.35); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.ltx_page_content a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--acc) 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .ltx_page_content a:hover { text-decoration-color: currentColor; }
 
 /* barra superior (celular) */
@@ -308,7 +320,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 
 /* ====================  Capa  ==================== */
 .capa-hero { position: relative; overflow: hidden; margin: 1rem 0 1.2rem; padding: 2rem 1.4rem 1.6rem; border-radius: 22px; text-align: center; color: #fff;
-  background: linear-gradient(135deg, #0a2650 0%, #123f80 55%, #1b5cb5 100%); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  background: linear-gradient(135deg, var(--p-sec-1) 0%, var(--p-sec-2) 55%, var(--p-sec-3) 100%); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b1830 0%, #14305e 60%, #1a4688 100%); }
 .capa-sup { display: block; position: relative; width: 12rem; max-width: 62%; height: auto; margin: 1rem auto .9rem; opacity: .93; }
 .capa-logo { position: relative; height: 3.4rem; width: auto; padding: .45rem .8rem; background: #fff; border-radius: 12px; margin-bottom: 1.1rem; }
@@ -322,7 +334,7 @@ html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b183
 .capa-stats span { padding: .3rem .75rem; border-radius: 999px; background: rgba(255,255,255,.14); font-size: .82rem; }
 .capa-stats b { font-size: 1rem; }
 .capa-acoes { position: relative; display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
-.btn { display: inline-block; padding: .8rem 1.5rem; border-radius: 999px; background: #fff; color: #0a2650 !important; font-weight: 700; text-decoration: none !important; font-size: 1rem; }
+.btn { display: inline-block; padding: .8rem 1.5rem; border-radius: 999px; background: #fff; color: var(--p-sec-1) !important; font-weight: 700; text-decoration: none !important; font-size: 1rem; }
 .btn-sec { background: transparent; color: #fff !important; border: 1.5px solid rgba(255,255,255,.7); }
 #continuar-slot .continuar { margin-top: 0; }
 .capa-partes { display: grid; gap: .6rem; margin: 1rem 0 1.4rem; }
