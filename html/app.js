@@ -459,10 +459,11 @@
                  ["fonte", "Fonte", [["serif", "Original"], ["sans", "Sem serifa"]]],
                  ["lh", "Linhas", [["normal", "Normal"], ["amplo", "Amplo"]]],
                  ["alin", "Alinhar", [["esq", "Esquerda"], ["just", "Justificado"]]],
-                 ["fig", "Figuras", [["p", "Pequenas"], ["m", "Médias"], ["g", "Grandes"]], "m"]];
+                 ["fig", "Figuras", [["p", "Pequenas"], ["m", "Médias"], ["g", "Grandes"]], "m"],
+                 ["form", "Fórmulas", [["encaixa", "Encaixar"], ["natural", "Tamanho real"]]]];
       function padrao(c) { return c[3] || c[2][0][0]; }
       function cfg(k) { return LS.get("gd-" + k) || padrao(CFG.filter(function (c) { return c[0] === k; })[0]); }
-      function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); if (k === "fig") escalaFig(); }
+      function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); if (k === "fig") escalaFig(); if (k === "form") dispatchEvent(new Event("gd-formulas")); }
       function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
       function setFs(v) { v = Math.max(0.82, Math.min(1.5, Math.round(v * 100) / 100)); root.style.setProperty("--fs", v); LS.set("gd-fs", v); }
       /* ---- ajuda ---- */
@@ -484,7 +485,7 @@
           '<li><span class="aj-b">' + IC.marc + '</span> seus <b>marcadores</b>, <b>grifos</b> e <b>notas</b>.</li>' +
           '<li><span class="aj-b">' + IC.busca + '</span> <b>busca</b> em definições, resultados, índice remissivo e texto; com o campo vazio, navega por tipo (todas as definições, teoremas…).</li>' +
           '<li><span class="aj-b">' + IC.livro + '</span> seu <b>estudo</b>: onde parou, <b>progresso</b> por aula, exercícios <b>pendentes</b> e com <b>dúvida</b>; e o <b>modo foco</b> (tela cheia, tela acesa, barra que some ao rolar). Com ele ligado, um botão redondo fica na borda (no computador, no canto): toque nele para sair. Sem cronômetro: o modo foco termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.</li>' +
-          '<li><span class="aj-b">' + IC.eng + '</span> tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas e alinhamento; e esta ajuda.</li>' +
+          '<li><span class="aj-b">' + IC.eng + '</span> tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas, alinhamento, tamanho das figuras e se as fórmulas largas encolhem para caber na tela; e esta ajuda.</li>' +
           '<li><span class="aj-b">' + IC.user + '</span> sua conta: entre com Google para sincronizar seus dados entre aparelhos. Depois de entrar, aparece sua foto ou suas iniciais.</li>' +
           '<li><span class="aj-b">' + IC.foco + '</span> no computador, esconde o índice lateral para focar na leitura.</li></ul>' +
           '<h3>No texto</h3><ul>' +
@@ -1374,10 +1375,11 @@
 
     /* equações largas: diminuem a letra até caber (no máximo até 72%); só o que ainda não couber rola para o lado */
     function encaixaEquacoes() {
+      var encaixa = LS.get("gd-form") !== "natural";   /* opção em Configurações → Fórmulas (padrão: encaixar) */
       document.querySelectorAll(".ltx_page_content table.ltx_eqn_table").forEach(function (t) {
         t.style.fontSize = ""; t.classList.remove("rola", "aperta");
         var w = t.clientWidth, sw = t.scrollWidth;
-        if (w > 0 && sw > w + 1) {
+        if (encaixa && w > 0 && sw > w + 1) {
           t.classList.add("aperta");              /* tira o recuo das colunas laterais antes de diminuir a letra */
           sw = t.scrollWidth;
           if (sw > w + 1) t.style.fontSize = Math.max(64, Math.floor(100 * w / sw) - 1) + "%";
@@ -1386,7 +1388,7 @@
       });
       /* fórmula em linha mais larga que o texto: diminui até caber (no máximo até 75%) */
       document.querySelectorAll(".ltx_page_content math[display='inline']").forEach(function (m) {
-        m.style.fontSize = "";
+        m.style.fontSize = ""; if (!encaixa) return;
         var p = m.closest(".ltx_p, .ltx_para, li"); if (!p) return;
         var w = p.clientWidth, mw = m.getBoundingClientRect().width;
         if (w > 0 && mw > w) m.style.fontSize = Math.max(75, Math.floor(100 * w / mw) - 2) + "%";
@@ -1395,6 +1397,7 @@
     encaixaEquacoes();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(encaixaEquacoes);
     var tmEq; addEventListener("resize", function () { clearTimeout(tmEq); tmEq = setTimeout(encaixaEquacoes, 200); });
+    addEventListener("gd-formulas", encaixaEquacoes);
     /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
     document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p").forEach(function (t) {
       if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Fórmula (role para o lado)"); }
