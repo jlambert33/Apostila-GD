@@ -617,3 +617,9 @@ html, body { overflow-x: clip; }
 .cfg-link { display: block; margin: .5rem auto 0; border: 0; background: none; color: var(--muted); font: 600 .82rem system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: .3rem; }
 .cfg-acao.perigo { background: none; color: #b3261e; font-weight: 600; margin-top: .9rem !important; }
 html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
+/* computador: o botão do modo estudo fica inteiro no canto inferior direito (sem recolher na borda) */
+@media (min-width: 64rem) {
+  .estudo-aba, .estudo-aba.recolhida { top: auto; bottom: 1.2rem; right: 1.2rem; transform: none; }
+  .estudo-aba.recolhida .ea-btn { opacity: 1; }
+  .estudo-aba .ea-painel { top: 50%; }
+}

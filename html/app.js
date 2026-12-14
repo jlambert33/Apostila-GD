@@ -1164,8 +1164,8 @@
       var tFecha;
       function recolheDepois(ms) { clearTimeout(tFecha); tFecha = setTimeout(function () { aba.classList.remove("aberta"); aba.classList.add("recolhida"); }, ms); }
       aba.querySelector(".ea-btn").onclick = function () {
-        if (aba.classList.contains("recolhida")) aba.classList.remove("recolhida");
-        else aba.classList.toggle("aberta");
+        if (aba.classList.contains("recolhida") && !matchMedia("(min-width: 64rem)").matches) aba.classList.remove("recolhida");
+        else aba.classList.toggle("aberta");   /* no computador o botão já está inteiro: um clique mostra o "Sair" */
         recolheDepois(4000);
       };
       aba.querySelector(".ea-sair").onclick = saiEstudo;
