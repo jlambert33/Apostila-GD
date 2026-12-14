@@ -797,3 +797,9 @@ table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; }
 @font-face { font-family: "Cal LM"; src: url(fonts/LatinModernMath-cal.woff2) format("woff2"); font-display: swap;
   unicode-range: U+1D49C-1D4CF, U+212C, U+2130, U+2131, U+210B, U+2110, U+2112, U+2133, U+211B; }
 .ltx_font_mathcaligraphic, math .ltx_font_mathcaligraphic { font-family: "Cal LM", "STIX Math Web", math !important; }
+
+/* raiz: no STIX o traço de cima não emenda certinho com o sinal (degrau visível com zoom).
+   O sinal vem do Latin Modern (emenda limpa, como no PDF); o que está dentro da raiz continua em STIX. */
+@font-face { font-family: "Raiz LM"; src: url(fonts/LatinModernMath-raiz.woff2) format("woff2"); font-display: swap; }
+math msqrt, math mroot { font-family: "Raiz LM", "STIX Math Web", math; }
+math msqrt > *, math mroot > * { font-family: "STIX Math Web", "STIX Two Math", math; }
