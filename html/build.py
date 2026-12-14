@@ -691,7 +691,8 @@ def gerar_capa(site):
     ano = datetime.date.today().year
     pdf = '<a class="btn btn-sec" href="Apostila-GD.pdf" download>Baixar o PDF</a>' if (site / "Apostila-GD.pdf").exists() else ""
     curva = ""
-    html_capa = f"""<section class="capa-hero">{curva}{ladrilho_svg()}
+    lad = ladrilho_svg()
+    html_capa = f"""<section class="capa-hero{' pdf' if lad else ''}">{curva}{lad}
 <img class="capa-logo" src="Images/uff-blue.svg" alt="UFF">
 <p class="capa-eyebrow">{esc(eyebrow)}</p>
 <h1 class="capa-titulo">{esc(principal)}</h1>
