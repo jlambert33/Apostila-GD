@@ -1355,6 +1355,25 @@
       }
     }
 
+    /* equações largas: diminuem a letra até caber (no máximo até 72%); só o que ainda não couber rola para o lado */
+    function encaixaEquacoes() {
+      document.querySelectorAll(".ltx_page_content table.ltx_eqn_table").forEach(function (t) {
+        t.style.fontSize = ""; t.classList.remove("rola");
+        var w = t.clientWidth, sw = t.scrollWidth;
+        if (w > 0 && sw > w + 1) t.style.fontSize = Math.max(72, Math.floor(100 * w / sw) - 1) + "%";
+        if (t.scrollWidth > t.clientWidth + 1) t.classList.add("rola");
+      });
+      /* fórmula em linha mais larga que o texto: diminui até caber (no máximo até 75%) */
+      document.querySelectorAll(".ltx_page_content math[display='inline']").forEach(function (m) {
+        m.style.fontSize = "";
+        var p = m.closest(".ltx_p, .ltx_para, li"); if (!p) return;
+        var w = p.clientWidth, mw = m.getBoundingClientRect().width;
+        if (w > 0 && mw > w) m.style.fontSize = Math.max(75, Math.floor(100 * w / mw) - 2) + "%";
+      });
+    }
+    encaixaEquacoes();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(encaixaEquacoes);
+    var tmEq; addEventListener("resize", function () { clearTimeout(tmEq); tmEq = setTimeout(encaixaEquacoes, 200); });
     /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
     document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p").forEach(function (t) {
       if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Fórmula (role para o lado)"); }

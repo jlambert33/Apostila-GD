@@ -182,6 +182,27 @@ def capa_textos():
     return g("titulo", "Geometria Diferencial"), g("sobretitulo"), g("subtitulo"), g("autor")
 
 
+def primes_sem_expoente(h):
+    """<msup>BASE<mo>′</mo></msup> vira <mrow>BASE<mo>′</mo></mrow> (a linha já é elevada na fonte).
+    Uma troca por vez, recalculando as posições (há msup com linha dentro de outro)."""
+    marca = re.compile(r"<mo>(\u2032+)</mo></msup>")
+    while True:
+        pilha, pares = [], {}
+        for m in re.finditer(r"<msup>|</msup>", h):
+            if m.group(0) == "<msup>":
+                pilha.append(m.start())
+            elif pilha:
+                pares[m.start()] = pilha.pop()
+        for m in marca.finditer(h):
+            abre = pares.get(m.end() - len("</msup>"))
+            if abre is not None:
+                h = (h[:abre] + "<mrow>" + h[abre + len("<msup>"):m.start()]
+                     + f'<mo lspace="0" rspace="0">{m.group(1)}</mo></mrow>' + h[m.end():])
+                break
+        else:
+            return h
+
+
 def front_matter():
     """Título, autor e prefácio. Título/subtítulo/autor vêm do bloco CAPA de main.tex."""
     src = (ROOT / "paginas_iniciais.tex").read_text(encoding="utf-8")
@@ -269,8 +290,12 @@ def pos_processar(site):
                 h = h.replace(toc, novo, 1)
         # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;
         # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
-        h = re.sub("<msup>(<mi[^>]*>[^<]*</mi>)<mo>(\u2032+)</mo></msup>",
-                   lambda m: '<mrow>' + m.group(1) + '<mo lspace="0" rspace="0">' + m.group(2) + '</mo></mrow>', h)
+        # Vale para qualquer base (letra, γ̃, (φ⁻¹), (v·w)): com a base alta o expoente subia demais.
+        h = primes_sem_expoente(h)
+        # \\qedhere dentro da fórmula: o LaTeXML marca o ∎ como itálico; deve ficar reto
+        h = re.sub(r'<mo class="ltx_mathvariant_italic"([^>]*?) mathvariant="italic"([^>]*)>∎</mo>', r'<mo\1\2>∎</mo>', h)
+        # pontuação colada na fórmula em linha: "… = 0." não deixa o ponto sozinho na linha de baixo
+        h = re.sub(r'(<math\b[^>]*display="inline"[^>]*>(?:(?!</math>).)*</math>)([.,;:])', r'<span class="nobr">\1\2</span>', h, flags=re.S)
         h = re.sub(r'<div class="ltx_page_logo">.*?</div>',
                    lambda m: DIREITOS.format(ano=datetime.date.today().year), h, count=1, flags=re.S)
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)

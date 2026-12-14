@@ -37,7 +37,7 @@ img, svg { max-width: 100%; height: auto; }
 .ltx_theorem_exampleT > .ltx_title_theorem::before { content: "\25A0"; color: var(--acc); font-size: .6em; vertical-align: .25em; margin-right: .45em; }
 .ltx_theorem_exerciseT { border-top: 1px solid var(--cor); border-radius: 0; }
 .ltx_theorem_obs { background: var(--caixa); border: 1px solid var(--linha2); }
-.ltx_theorem .ltx_title_theorem { font-family: system-ui, sans-serif; font-size: .85em; color: var(--cor); }
+.ltx_theorem .ltx_title_theorem { font-family: system-ui, sans-serif; font-size: .94em; color: var(--cor); }
 .ltx_proof { margin: .8em 0; }
 math { font-size: 1.08em; }
 @media (max-width: 40rem) {
@@ -64,8 +64,15 @@ math { font-size: 1.08em; }
 math { font-family: "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
 
 /* Equações largas rolam na horizontal (o número fica à direita, no fim da rolagem) */
-table.ltx_eqn_table { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+table.ltx_eqn_table { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--linha2) transparent; }
+table.ltx_eqn_table::-webkit-scrollbar { height: 4px; } table.ltx_eqn_table::-webkit-scrollbar-thumb { background: var(--linha2); border-radius: 4px; } table.ltx_eqn_table::-webkit-scrollbar-track { background: transparent; }
 table.ltx_eqn_table > tbody { display: table; width: 100%; }
+/* fórmulas em destaque: mesmo respiro antes e depois em todo lugar (texto, caixas, listas) */
+table.ltx_eqn_table { margin: .7em 0 !important; }
+.ltx_theorem table.ltx_eqn_table:last-child, .ltx_item table.ltx_eqn_table:last-child { margin-bottom: .2em !important; }
+.nobr { white-space: nowrap; }
+/* fórmula que rola para o lado: a barra fica abaixo dela, sem cobrir */
+table.ltx_eqn_table.rola { padding-bottom: 10px; }
 .ltx_eqn_eqno { padding-left: .8em; white-space: nowrap; }
 .ltx_para, .ltx_itemize, .ltx_enumerate { max-width: 100%; box-sizing: border-box; }
 
@@ -579,7 +586,7 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
 }
 /* rodapé anterior/próximo: colunas que encolhem e palavras longas quebram */
 .ltx_page_footer .ltx_align_center { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.ltx_page_footer a[rel] { overflow-wrap: anywhere; }
+.ltx_page_footer a[rel] { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 @media (min-width: 64rem) {
   body { grid-template-columns: 340px minmax(0, 1fr); }   /* barra lateral com largura fixa, mesmo com letra grande */
   .ltx_page_main, .ltx_page_footer { min-width: 0; width: 100%; }   /* margem automática faria o bloco crescer até o conteúdo */
@@ -597,8 +604,9 @@ html, body { overflow-x: clip; }
 /* sem recuo de parágrafo logo depois do rótulo "Definição 2.1." (o texto continua na mesma linha) */
 .ltx_theorem .ltx_runin + .ltx_para > .ltx_p:first-child { text-indent: 0 !important; }
 /* marcador dos teoremas no canto da caixa, sem abrir espaço no texto */
-.ltx_page_content .ltx_theorem { position: relative; padding-right: 2.4rem; }
-.ltx_theorem > .ltx_title_theorem > .mk-btn { position: absolute; top: .45rem; right: .35rem; margin: 0; }
+/* marcador flutua no canto: só a primeira linha cede espaço, o resto do texto usa a largura toda */
+.ltx_page_content .ltx_theorem { position: relative; }
+.ltx_theorem > .ltx_title_theorem > .mk-btn { position: static; float: right; margin: -.2rem -.45rem .1rem .4rem; }
 @media (min-width: 64rem) { .ltx_page_navbar > a, .ltx_page_navbar > details.sumario { align-self: stretch; flex: none; } }   /* o título não estica quando o sumário é curto (capa) */
 .tit-acoes { white-space: nowrap; }
 .est-l > span:last-child { white-space: nowrap; flex: none; }
