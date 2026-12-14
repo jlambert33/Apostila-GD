@@ -409,7 +409,10 @@ def pos_processar(site):
         # letra em itálico inclina para a direita: o acento centrado na caixa fica à esquerda do topo da letra
         def _acento(m):
             d = ".22em" if re.match(r"[A-Z]$", m.group(2)) else ".12em"
-            return f'{m.group(1)}<mo style="padding-left:{d}">{m.group(3)}</mo></mover>'
+            extra = ""
+            if m.group(3) == "\u02dc":   # til mais largo e um pouco acima, como no PDF
+                extra = f";transform:translateY(-.1em) scale(1.6,1.12);transform-origin:calc(50% + {d}) 100%"
+            return f'{m.group(1)}<mo style="padding-left:{d}{extra}">{m.group(3)}</mo></mover>'
         h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9])</mo></mover>', _acento, h)
         # ∇ é prefixo de f (∇f), não operador binário: sem espaço dos lados
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
