@@ -1,6 +1,8 @@
 % Figuras da capa e da abertura das aulas.
 % Escolha em main.tex:  \renewcommand{\figuracapa}{...}  e  \renewcommand{\figuraaula}{...}
 %   ladrilhos : ladrilhos gerados com a cor do modelo (padrão)
+%   chapeu, penrose, hexagonos : ladrilhamentos com toques do destaque (cabecalho/lad-*.tex,
+%               gerados por cabecalho/gerar_ladrilhos.py)
 %   toro, moebius : superfície desenhada com a cor do modelo (só capa)
 %   faixa     : faixa lisa na cor do modelo (só aulas)
 %   nenhuma   : sem figura
@@ -8,7 +10,6 @@
 \usetikzlibrary{fadings}
 
 % Ladrilhos: desenhados uma vez, no início do documento, com a cor atual de cormodelo.
-\newsavebox\fig@ladrilhos
 \newcommand{\fig@desenhaladrilhos}{%
   \pgfmathsetseed{2024}%
   \begin{tikzpicture}
@@ -37,11 +38,25 @@
   \fill[color=white, path fading=north] (0,-1) -- (\cols*\size+\size,-1) -- (\cols*\size+\size,10) -- (0,10);
   \end{tikzpicture}}
 % (não desenha nas compilações auxiliares das figuras externalizadas da versão HTML)
+% Cada padrão é desenhado uma vez por compilação, numa caixa, e reaproveitado em todas as páginas.
+% (não desenha nas compilações auxiliares das figuras externalizadas da versão HTML)
+\newcommand{\fig@desenho}[1]{%
+  \edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos\fig@desenhaladrilhos\else\input{cabecalho/lad-#1.tex}\fi}
+\newcommand{\fig@prepbox}[1]{% #1 = nome do padrão
+  \@ifundefined{fig@box@#1}{%
+    \expandafter\newsavebox\csname fig@box@#1\endcsname
+    \expandafter\sbox\csname fig@box@#1\endcsname{\resizebox{\paperwidth}{!}{\fig@desenho{#1}}}}{}}
+% \fig@sepadrao{nome}{se for padrão}{senão}
+\newcommand{\fig@sepadrao}[3]{\edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos #2\else\IfFileExists{cabecalho/lad-#1.tex}{#2}{#3}\fi}
+\newcommand{\fig@caixa}[1]{\usebox{\csname fig@box@#1\endcsname}}
+\newcommand{\fig@prepara}{%
+  \colorlet{fig@quente}{cordestaque!65!cormodelo}%
+  \edef\fig@a{\figuraaula}\expandafter\fig@sepadrao\expandafter{\fig@a}{\expandafter\fig@prepbox\expandafter{\fig@a}}{}%
+  \edef\fig@a{\figuracapa}\expandafter\fig@sepadrao\expandafter{\fig@a}{\expandafter\fig@prepbox\expandafter{\fig@a}}{}}
 \AtBeginDocument{%
   \ifdefined\tikzexternalrealjob
     \ifnum\pdfstrcmp{\jobname}{\tikzexternalrealjob}=0 \fig@prepara\fi
   \else\fig@prepara\fi}
-\newcommand{\fig@prepara}{\sbox\fig@ladrilhos{\resizebox{\paperwidth}{!}{\fig@desenhaladrilhos}}}
 
 \newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{cabecalho/#1.tex}}}
 
@@ -52,14 +67,14 @@
 \newcommand{\figuraabertura}[1]{%
   \edef\fig@x{#1}%
   \ifx\fig@x\@empty\else\ifx\fig@x\fig@w@nenhuma\else
-  \ifx\fig@x\fig@w@ladrilhos
-    \node[anchor=north west, inner sep=0pt] at (current page.north west) {\usebox\fig@ladrilhos};%
-  \else\ifx\fig@x\fig@w@faixa
+  \expandafter\fig@sepadrao\expandafter{\fig@x}{%
+    \node[anchor=north west, inner sep=0pt] at (current page.north west) {\fig@caixa{\fig@x}};}{%
+  \ifx\fig@x\fig@w@faixa
     \fill[cormodelo] (current page.north west) rectangle ([yshift=-2.55cm]current page.north east);%
     \fill[cordestaque] ([yshift=-2.55cm]current page.north west) rectangle ([yshift=-2.68cm]current page.north east);%
   \else
     \node[anchor=north west, inner sep=0pt] at (current page.north west) {\includegraphics[width=\paperwidth]{\fig@x}};%
-  \fi\fi\fi\fi}
+  \fi}\fi\fi}
 
 % ---------------------------------------------------------------- CAPA
 % \capa monta a capa inteira a partir das escolhas de main.tex:
@@ -84,16 +99,16 @@
   \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.30\paperheight}\else\def\fig@ys{-0.17\paperheight}\fi
   \begin{tikzpicture}[remember picture,overlay]
   % fundo
-  \ifx\fig@x\fig@w@ladrilhos
-    \node[anchor=north west,inner sep=0pt] at (current page.north west) {\usebox\fig@ladrilhos};
-    \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\usebox\fig@ladrilhos}};
-  \else\ifx\fig@x\fig@w@faixa
+  \expandafter\fig@sepadrao\expandafter{\fig@x}{%
+    \node[anchor=north west,inner sep=0pt] at (current page.north west) {\fig@caixa{\fig@x}};
+    \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\fig@caixa{\fig@x}}};
+  }{\ifx\fig@x\fig@w@faixa
     \fill[cormodelo] ([yshift=1.4cm]current page.south west) rectangle (current page.south east);
     \fill[cordestaque] ([yshift=1.4cm]current page.south west) rectangle ([yshift=1.55cm]current page.south east);
   \else\ifx\fig@x\fig@w@nenhuma
   \else
     \node[inner sep=0pt] at (current page.center) {\includegraphics[width=\paperwidth]{\fig@x}};
-  \fi\fi\fi
+  \fi\fi}
   % figura de destaque + texto
   \node[anchor=north, inner sep=0pt, text width=0.8\paperwidth, align=center, font=\sffamily]
     at ([yshift=\fig@ys]current page.north) {%
