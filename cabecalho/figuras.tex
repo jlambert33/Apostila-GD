@@ -61,23 +61,67 @@
     \node[anchor=north west, inner sep=0pt] at (current page.north west) {\includegraphics[width=\paperwidth]{\fig@x}};%
   \fi\fi\fi\fi}
 
-% Fundo da capa (primeiro argumento de \titlepage)
-\newcommand{\fundocapa}{%
-  \edef\fig@x{\figuracapa}%
+% ---------------------------------------------------------------- CAPA
+% \capa monta a capa inteira a partir das escolhas de main.tex:
+%   \figuracapa     fundo:      ladrilhos | faixa | nenhuma | arquivo
+%   \figuradestaque figura:     toro | moebius | nenhuma | arquivo
+%   \sobretitulo, \titulo, \subtitulo, \autor, \logocapa  (vazios = não aparecem)
+\newcommand{\fig@destaque}[1]{%
+  \edef\fig@y{#1}%
+  \ifx\fig@y\fig@w@toro \resizebox{#1}{!}{\input{cabecalho/toro.tex}}%
+  \else\ifx\fig@y\fig@w@moebius \resizebox{#1}{!}{\input{cabecalho/moebius.tex}}%
+  \else \includegraphics[width=#1]{\fig@y}\fi\fi}
+\newcommand{\fig@figura}[2]{% #1 = nome, #2 = largura
+  \edef\fig@y{#1}%
+  \ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{cabecalho/toro.tex}}%
+  \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{cabecalho/moebius.tex}}%
+  \else \includegraphics[width=#2]{\fig@y}\fi\fi}
+\newcommand{\fig@sevazio}[3]{\edef\fig@t{#1}\ifx\fig@t\@empty #2\else #3\fi}
+
+\newcommand{\capa}{%
+  \thispagestyle{empty}%
+  \edef\fig@x{\figuracapa}\edef\fig@d{\figuradestaque}%
+  \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.30\paperheight}\else\def\fig@ys{-0.17\paperheight}\fi
   \begin{tikzpicture}[remember picture,overlay]
-  \ifx\fig@x\fig@w@nenhuma
-  \else\ifx\fig@x\fig@w@ladrilhos
+  % fundo
+  \ifx\fig@x\fig@w@ladrilhos
     \node[anchor=north west,inner sep=0pt] at (current page.north west) {\usebox\fig@ladrilhos};
     \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\usebox\fig@ladrilhos}};
-  \else\ifx\fig@x\fig@w@toro
+  \else\ifx\fig@x\fig@w@faixa
     \fill[cormodelo] ([yshift=1.4cm]current page.south west) rectangle (current page.south east);
     \fill[cordestaque] ([yshift=1.4cm]current page.south west) rectangle ([yshift=1.55cm]current page.south east);
-    \node[anchor=north, inner sep=0pt] at ([yshift=-0.9cm]current page.north) {\fig@superficie{toro}};
-  \else\ifx\fig@x\fig@w@moebius
-    \fill[cormodelo] ([yshift=1.4cm]current page.south west) rectangle (current page.south east);
-    \fill[cordestaque] ([yshift=1.4cm]current page.south west) rectangle ([yshift=1.55cm]current page.south east);
-    \node[anchor=north, inner sep=0pt] at ([yshift=-0.9cm]current page.north) {\fig@superficie{moebius}};
+  \else\ifx\fig@x\fig@w@nenhuma
   \else
     \node[inner sep=0pt] at (current page.center) {\includegraphics[width=\paperwidth]{\fig@x}};
-  \fi\fi\fi\fi
-  \end{tikzpicture}}
+  \fi\fi\fi
+  % figura de destaque + texto
+  \node[anchor=north, inner sep=0pt, text width=0.8\paperwidth, align=center, font=\sffamily]
+    at ([yshift=\fig@ys]current page.north) {%
+    \ifx\fig@d\fig@w@nenhuma\else \fig@figura{\figuradestaque}{0.42\paperwidth}\par\vspace{14pt}\fi
+    \fig@sevazio{\logocapa}{}{\includegraphics[width=1.9cm]{\logocapa}\par\vspace{12pt}}%
+    \fig@sevazio{\sobretitulo}{}{{\large\color{cordestaque}\MakeUppercase{\sobretitulo}\par}\vspace{4pt}}%
+    {\Huge\bfseries\color{cormodelo}\titulo\par}%
+    \fig@sevazio{\subtitulo}{}{\vspace{8pt}{\large\subtitulo\par}}%
+    \vspace{16pt}{\LARGE\bfseries\autor\par}%
+    \vspace{5pt}{\small Versão: \today\par}};
+  \end{tikzpicture}%
+  \newpage}
+
+% ---------------------------------------------------- FIM DE AULA
+% Se a última página de uma aula ficar com mais de 45% em branco, põe a
+% figura \figurafimaula (clara) no pé da página. Ligado por \ativarfimdeaula.
+\newif\iffig@fimaula
+\newcommand{\fig@ornamento}{%
+  \iffig@fimaula\edef\fig@y{\figurafimaula}\ifx\fig@y\fig@w@nenhuma\else
+  \par
+  \ifdim\pagegoal<\maxdimen
+    \ifdim\dimexpr\pagegoal-\pagetotal\relax>0.45\textheight
+      \vfill
+      {\centering\colorlet{cormodelo}{cormodelo!45}\fig@figura{\figurafimaula}{0.38\textwidth}\par}%
+      \vspace*{0.04\textheight}%
+    \fi
+  \fi\fi\fi}
+\newcommand{\ativarfimdeaula}{\fig@fimaulatrue}
+% (cada aula está num \include, que já termina a página: o gancho fica no fim do arquivo)
+\AddToHook{include/end}{\fig@ornamento}
+\AtBeginDocument{\pretocmd{\chapter}{\fig@ornamento}{}{}}

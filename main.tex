@@ -42,7 +42,7 @@
 
 % Book information for PDF metadata, remove/comment this block if not required 
 \hypersetup{
-	pdftitle={Geometria Diferencial}, % Title field
+	pdftitle={Notas de aula de Geometria Diferencial}, % Title field
 	pdfauthor={Jordan Lambert}, % Author field
 	pdfsubject={Apostila}, % Subject field
 	pdfkeywords={Geometria diferencial}, % Keywords
@@ -57,11 +57,21 @@
 \definecolor{cordestaque}{HTML}{C2410C}  % destaque: números de seção, marcas, links
 \colorlet{corfundo}{cormodelo!5}         % fundo das caixas de teorema
 \definecolor{corexemplo}{HTML}{9AA3B2}   % filete dos exemplos
+%%% CAPA (a versão HTML lê daqui também) %%%
+\renewcommand{\sobretitulo}{Notas de aula}   % linha pequena acima do título (vazio = sem)
+\renewcommand{\titulo}{Geometria Diferencial}
+\renewcommand{\subtitulo}{Dep. Matemática -- ICEx -- Volta Redonda}   % (vazio = sem)
+\renewcommand{\autor}{Jordan Lambert}
+\renewcommand{\logocapa}{Images/logouff_vertical_azul.png}  % (vazio = sem logo)
 %%% FIGURAS %%%
-% capa: ladrilhos | toro | moebius | nenhuma | arquivo.pdf
-% aulas: ladrilhos | faixa | nenhuma | arquivo.pdf
+% fundo da capa:       ladrilhos | faixa | nenhuma | arquivo.pdf
+% figura da capa:      toro | moebius | nenhuma | arquivo.pdf
+% abertura das aulas:  ladrilhos | faixa | nenhuma | arquivo.pdf
+% fim de aula (só quando sobra mais de 45% da página): toro | moebius | nenhuma
 \renewcommand{\figuracapa}{ladrilhos}
+\renewcommand{\figuradestaque}{toro}
 \renewcommand{\figuraaula}{ladrilhos}
+\renewcommand{\figurafimaula}{toro}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \let\cleardoublepage\clearpage
@@ -205,6 +215,7 @@
 
 %% CAPA
 \include{paginas_iniciais}
+\ativarfimdeaula
 
 \pagestyle{fancy} % Enable default headers and footers again
 

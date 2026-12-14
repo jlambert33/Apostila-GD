@@ -897,8 +897,15 @@
 \usepackage{tikz} % Required for drawing custom shapes and positioning elements absolutely on the page
 
 % Figuras de capa e de abertura das aulas (redefina em main.tex):
-%   capa:   ladrilhos | toro | nenhuma | <arquivo.pdf>
+%   capa (fundo): ladrilhos | faixa | nenhuma | <arquivo.pdf>
 %   aulas:  ladrilhos | faixa | nenhuma | <arquivo.pdf>
 \newcommand{\figuracapa}{ladrilhos}
 \newcommand{\figuraaula}{ladrilhos}
+\newcommand{\figuradestaque}{nenhuma}
+\newcommand{\figurafimaula}{nenhuma}
+\newcommand{\sobretitulo}{}
+\newcommand{\titulo}{Título}
+\newcommand{\subtitulo}{}
+\newcommand{\autor}{}
+\newcommand{\logocapa}{}
 \input{cabecalho/figuras}

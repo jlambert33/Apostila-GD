@@ -171,15 +171,20 @@ def process_chapter(name, counter):
     return figs, web
 
 
+def capa_textos():
+    """(titulo, sobretitulo, subtitulo, autor) do bloco CAPA de main.tex."""
+    src = strip_comments((ROOT / "main.tex").read_text(encoding="utf-8"))
+    def g(nome, padrao=""):
+        m = re.search(r"\\renewcommand\{\\" + nome + r"\}\{((?:[^{}]|\{[^{}]*\})*)\}", src)
+        return m.group(1).strip() if m else padrao
+    return g("titulo", "Geometria Diferencial"), g("sobretitulo"), g("subtitulo"), g("autor")
+
+
 def front_matter():
-    """Título, autor e prefácio a partir de paginas_iniciais.tex."""
+    """Título, autor e prefácio. Título/subtítulo/autor vêm do bloco CAPA de main.tex."""
     src = (ROOT / "paginas_iniciais.tex").read_text(encoding="utf-8")
-    def grab(pattern, default):
-        m = re.search(pattern, src)
-        return m.group(1).strip() if m else default
-    title = grab(r"\{\\Huge\\bfseries\s*(.*?)\\par\}", "Geometria Diferencial")
-    sub = grab(r"\{\\LARGE\s*(.*?)\\par\}", "")
-    author = grab(r"\{\\huge\\bfseries\s*(.*?)\\par\}", "")
+    t, sobre, sub, author = capa_textos()
+    title = f"{sobre} de {t}" if sobre else t
     clean = strip_comments(src)
     m = re.search(r"(\\chapter\*\{Prefácio\}.*?)\\setcounter\{tocdepth\}", clean, re.S)
     preface = m.group(1) if m else ""
@@ -630,8 +635,7 @@ def gerar_capa(site):
     n_def = sum(1 for r in res if r["tp"] == "definitionT")
     n_teo = sum(1 for r in res if r["tp"] in ("theoremeT", "propT", "lemaT", "corollaryT"))
     title, sub, author, _ = front_matter()
-    pref = "Notas de aula de "
-    eyebrow, principal = ("Notas de aula", title[len(pref):]) if title.startswith(pref) else ("", title)
+    principal, eyebrow, _, _ = capa_textos()
     esc = _html.escape
     def txt(x): return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
 
