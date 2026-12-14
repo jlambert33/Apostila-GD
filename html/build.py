@@ -192,7 +192,7 @@ HEAD_TEMA = ('<script>try{var d=document.documentElement,L=localStorage,f=L.getI
              '["tema","fonte","lh","alin"].forEach(function(k){var v=L.getItem("gd-"+k);if(v)d.setAttribute("data-"+k,v)});'
              'f=parseFloat(f);if(f>=.8&&f<=1.6)d.style.setProperty("--fs",f)}catch(e){}</script>'
              '<script src="app.js" defer></script>'
-             '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#123f80">'
+             '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a2d6e">'
              '<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png">')
 
 
@@ -796,7 +796,7 @@ def gerar_pwa(site):
         "name": "Apostila GD — Geometria Diferencial", "short_name": "Apostila GD",
         "description": "Notas de aula de Geometria Diferencial (UFF Volta Redonda), de Jordan Lambert.",
         "lang": "pt-BR", "start_url": "./", "scope": "./", "display": "standalone",
-        "background_color": "#ffffff", "theme_color": "#123f80",
+        "background_color": "#ffffff", "theme_color": "#0a2d6e",
         "icons": [{"src": "icones/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
                   {"src": "icones/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                   {"src": "icones/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}

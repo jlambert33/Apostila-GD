@@ -3,18 +3,18 @@
   /* papéis de cor (60-30-10): uma paleta troca só estas variáveis.
      60% fundo (--bg, --fundo, --caixa: neutros) · 30% secundária (--p-tit: títulos, rótulos e bordas; --p-sec-*: capa e faixas)
      10% destaque (--p-dest*: links, botões, item atual, progresso). Status (feito, dúvida) têm cores próprias, seguras para daltonismo. */
-  --p-tit: #003366; --p-sec-1: #0a2650; --p-sec-2: #123f80; --p-sec-3: #1b5cb5;
-  --p-dest: #1558b0; --p-dest-claro: #e6eefb; --p-dest-hover: #e9f0fb; --p-dest-borda: #b9cdee; --p-sobre-dest: #fff; }
+  /* paleta escolhida: marinho (secundária) + laranja (destaque), par seguro para daltonismo */
+  --p-tit: #0b2a5b; --p-sec-1: #002058; --p-sec-2: #0a2d6e; --p-sec-3: #1a3d80;
+  --p-dest: #c2410c; --p-dest-claro: #fff1e6; --p-dest-hover: #ffedd5; --p-dest-borda: #fdba74; --p-sobre-dest: #fff; }
 :root { --sobre-acc: var(--p-sobre-dest); --cor: var(--p-tit); --acc: var(--p-dest); --muted: #5b677c; --linha: #e3e7ee; --linha2: #cfd6e2; --fundo: #f4f6fa; --bg: #fff; --texto: #1b1b1b;
   --caixa: #f1f3f6; --caixa2: #f6f6f6; --hover: var(--p-dest-hover); --hover-b: var(--p-dest-borda); --atual: var(--p-dest-claro); --nav-t: #28313f; --nav-t2: #4a5568; --vidro: rgba(255,255,255,.92); color-scheme: light; }
-/* paletas em teste (tema claro) */
-html[data-paleta="a"] { --p-tit: #1e293b; }
-html[data-paleta="b"] { --p-tit: #0b2a5b; --p-sec-1: #002058; --p-sec-2: #0a2d6e; --p-sec-3: #1a3d80;
-  --p-dest: #c2410c; --p-dest-claro: #fff1e6; --p-dest-hover: #ffedd5; --p-dest-borda: #fdba74; }
+/* outras paletas (para escolher depois): basta redefinir as variáveis --p-* */
+html[data-paleta="azul"] { --p-tit: #003366; --p-sec-1: #0a2650; --p-sec-2: #123f80; --p-sec-3: #1b5cb5;
+  --p-dest: #1558b0; --p-dest-claro: #e6eefb; --p-dest-hover: #e9f0fb; --p-dest-borda: #b9cdee; }
 html[data-paleta="coral"] { --p-tit: #12343b; --p-sec-1: #0b262b; --p-sec-2: #12343b; --p-sec-3: #28545c;
   --p-dest: #c8402f; --p-dest-claro: #fff0ec; --p-dest-hover: #ffe4dd; --p-dest-borda: #ffa894; }
-html[data-tema="escuro"] { --sobre-acc: #0b1830; --cor: #a9c9ff; --acc: #86b4ff; --muted: #9aa6b8; --linha: #2c333e; --linha2: #3a4350; --fundo: #1a1f27; --bg: #12161c; --texto: #e3e6eb;
-  --caixa: #1b2230; --caixa2: #1c2028; --hover: #232d3f; --hover-b: #3b5380; --atual: #1f2c44; --nav-t: #d9dde4; --nav-t2: #a9b3c3; --vidro: rgba(18,22,28,.92); color-scheme: dark; }
+html[data-tema="escuro"] { --sobre-acc: #1c0d04; --cor: #a9c9ff; --acc: #fb923c; --muted: #9aa6b8; --linha: #2c333e; --linha2: #3a4350; --fundo: #1a1f27; --bg: #12161c; --texto: #e3e6eb;
+  --caixa: #1b2230; --caixa2: #1c2028; --hover: #2a2119; --hover-b: #7c3d12; --atual: #33241a; --nav-t: #d9dde4; --nav-t2: #a9b3c3; --vidro: rgba(18,22,28,.92); color-scheme: dark; }
 html[data-tema="sepia"] { --cor: #6b3e1d; --acc: #874c18; --muted: #6e5a40; --linha: #e2d6bd; --linha2: #d4c4a3; --fundo: #efe5d0; --bg: #f6efdf; --texto: #3b2f22;
   --caixa: #efe4cc; --caixa2: #f1e8d4; --hover: #ebdfc5; --hover-b: #cdb88f; --atual: #ecdfc3; --nav-t: #3d3123; --nav-t2: #5f4e3a; --vidro: rgba(246,239,223,.92); color-scheme: light; }
 html[data-tema="sepia"] .ltx_graphics, html[data-tema="sepia"] .ltx_figure img { mix-blend-mode: multiply; }
@@ -169,7 +169,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
 .progresso { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--acc); z-index: 80; pointer-events: none; }
 .continuar { display: block; margin: 1.2rem 0 .4rem; padding: 1rem 1.1rem; border-radius: 14px; background: var(--acc); color: #fff !important; text-decoration: none !important;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-html[data-tema="escuro"] .continuar { background: #2a5bb0; }
+html[data-tema="escuro"] .continuar { background: #c2410c; color: #fff !important; }
 .continuar span { display: block; }
 .continuar-rot { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
 .continuar-tit { font-size: 1.1rem; font-weight: 700; margin: .15rem 0; }
@@ -183,7 +183,7 @@ html[data-tema="escuro"] .continuar { background: #2a5bb0; }
 
 /* modo escuro: figuras (traço preto, fundo transparente) ficam num cartão branco */
 html[data-tema="escuro"] .ltx_graphics, html[data-tema="escuro"] .ltx_figure img { background: #fff; border-radius: 10px; padding: .4rem; box-sizing: border-box; }
-html[data-tema="escuro"] .ltx_page_content a { text-decoration-color: rgba(134,180,255,.45); }
+html[data-tema="escuro"] .ltx_page_content a { text-decoration-color: rgba(251,146,60,.45); }
 html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 
 /* ---- ferramentas (busca, Aa, tema) ---- */
