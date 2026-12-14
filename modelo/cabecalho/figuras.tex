@@ -1,8 +1,8 @@
 % Figuras da capa e da abertura das aulas.
-% Escolha em main.tex:  \renewcommand{\figuracapa}{...}  e  \renewcommand{\figuraaula}{...}
+% Escolha em config.tex:  \renewcommand{\figuracapa}{...}  e  \renewcommand{\figuraaula}{...}
 %   ladrilhos : ladrilhos gerados com a cor do modelo (padrão)
-%   chapeu (monotile), penrose, hexagonos : ladrilhamentos com toques do destaque (cabecalho/lad-*.tex,
-%               gerados por cabecalho/gerar_ladrilhos.py)
+%   chapeu (monotile), penrose, hexagonos : ladrilhamentos com toques do destaque (modelo/cabecalho/lad-*.tex,
+%               gerados por modelo/cabecalho/gerar_ladrilhos.py)
 %   toro, moebius : superfície desenhada com a cor do modelo (só capa)
 %   faixa     : faixa lisa na cor do modelo (só aulas)
 %   nenhuma   : sem figura
@@ -41,13 +41,13 @@
 % Cada padrão é desenhado uma vez por compilação, numa caixa, e reaproveitado em todas as páginas.
 % (não desenha nas compilações auxiliares das figuras externalizadas da versão HTML)
 \newcommand{\fig@desenho}[1]{%
-  \edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos\fig@desenhaladrilhos\else\input{cabecalho/lad-#1.tex}\fi}
+  \edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos\fig@desenhaladrilhos\else\input{modelo/cabecalho/lad-#1.tex}\fi}
 \newcommand{\fig@prepbox}[1]{% #1 = nome do padrão
   \@ifundefined{fig@box@#1}{%
     \expandafter\newsavebox\csname fig@box@#1\endcsname
     \expandafter\sbox\csname fig@box@#1\endcsname{\resizebox{\paperwidth}{!}{\fig@desenho{#1}}}}{}}
 % \fig@sepadrao{nome}{se for padrão}{senão}
-\newcommand{\fig@sepadrao}[3]{\edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos #2\else\IfFileExists{cabecalho/lad-#1.tex}{#2}{#3}\fi}
+\newcommand{\fig@sepadrao}[3]{\edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos #2\else\IfFileExists{modelo/cabecalho/lad-#1.tex}{#2}{#3}\fi}
 \newcommand{\fig@caixa}[1]{\usebox{\csname fig@box@#1\endcsname}}
 \newcommand{\fig@prepara}{%
   \colorlet{fig@quente}{cordestaque!65!cormodelo}%
@@ -58,7 +58,7 @@
     \ifnum\pdfstrcmp{\jobname}{\tikzexternalrealjob}=0 \fig@prepara\fi
   \else\fig@prepara\fi}
 
-\newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{cabecalho/#1.tex}}}
+\newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{modelo/cabecalho/#1.tex}}}
 
 \def\fig@w@ladrilhos{ladrilhos}\def\fig@w@faixa{faixa}\def\fig@w@nenhuma{nenhuma}
 \def\fig@w@toro{toro}\def\fig@w@moebius{moebius}
@@ -77,19 +77,19 @@
   \fi}\fi\fi}
 
 % ---------------------------------------------------------------- CAPA
-% \capa monta a capa inteira a partir das escolhas de main.tex:
+% \capa monta a capa inteira a partir das escolhas de config.tex:
 %   \figuracapa     fundo:      ladrilhos | faixa | nenhuma | arquivo
 %   \figuradestaque figura:     toro | moebius | nenhuma | arquivo
 %   \sobretitulo, \titulo, \subtitulo, \autor, \logocapa  (vazios = não aparecem)
 \newcommand{\fig@destaque}[1]{%
   \edef\fig@y{#1}%
-  \ifx\fig@y\fig@w@toro \resizebox{#1}{!}{\input{cabecalho/toro.tex}}%
-  \else\ifx\fig@y\fig@w@moebius \resizebox{#1}{!}{\input{cabecalho/moebius.tex}}%
+  \ifx\fig@y\fig@w@toro \resizebox{#1}{!}{\input{modelo/cabecalho/toro.tex}}%
+  \else\ifx\fig@y\fig@w@moebius \resizebox{#1}{!}{\input{modelo/cabecalho/moebius.tex}}%
   \else \includegraphics[width=#1]{\fig@y}\fi\fi}
 \newcommand{\fig@figura}[2]{% #1 = nome, #2 = largura
   \edef\fig@y{#1}%
-  \ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{cabecalho/toro.tex}}%
-  \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{cabecalho/moebius.tex}}%
+  \ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{modelo/cabecalho/toro.tex}}%
+  \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{modelo/cabecalho/moebius.tex}}%
   \else \includegraphics[width=#2]{\fig@y}\fi\fi}
 \newcommand{\fig@sevazio}[3]{\edef\fig@t{#1}\ifx\fig@t\@empty #2\else #3\fi}
 

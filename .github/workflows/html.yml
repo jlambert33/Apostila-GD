@@ -38,13 +38,13 @@ jobs:
           ls -la /tmp/pdf/main.pdf
 
       - name: Gerar o HTML
-        run: python3 html/build.py --pdf /tmp/pdf/main.pdf
+        run: python3 modelo/html/build.py --pdf /tmp/pdf/main.pdf
 
       - name: Teste de fumaça (abre o site num navegador; falha se algo quebrou)
         run: |
           pip install --break-system-packages --quiet "playwright>=1.45"
           python3 -m playwright install --with-deps chromium
-          python3 html/teste_fumaca.py site
+          python3 modelo/html/teste_fumaca.py site
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

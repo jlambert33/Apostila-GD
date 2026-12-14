@@ -1,4 +1,4 @@
-"""Gera os ladrilhamentos das aberturas (cabecalho/lad-*.tex), em TikZ.
+"""Gera os ladrilhamentos das aberturas (modelo/cabecalho/lad-*.tex), em TikZ.
 
   chapeu     ladrilhamento aperiódico pelo "chapéu" (Smith, Myers, Kaplan, Goodman-Strauss, 2023);
              os chapéus refletidos da metade de cima ficam com o tom de destaque (não é sorteio).
@@ -9,7 +9,7 @@
 As cores são cormodelo e "fig@quente" (cordestaque misturado ao cormodelo, definido em figuras.tex),
 então seguem a paleta. As peças destacadas são sorteadas aqui, uma vez, com semente fixa:
 o desenho é o mesmo em toda compilação. Para sortear outro, rode com outra semente:
-    python3 cabecalho/gerar_ladrilhos.py 12
+    python3 modelo/cabecalho/gerar_ladrilhos.py 12
 Penrose e hexágonos só usam a biblioteca padrão; o chapéu precisa do pacote einstein-tiling
 (pip install einstein-tiling). A compilação do LaTeX não precisa de nada disso.
 """
@@ -27,7 +27,7 @@ def fade(y):              # y em cm a partir do topo: forte em cima, some embaix
 
 def tikz(nome, polys):
     """polys: lista de (pontos [(x, y a partir do topo)], intensidade 0..1, destacada?)"""
-    L = [f"% Gerado por cabecalho/gerar_ladrilhos.py ({nome}, semente {SEMENTE}). Não edite à mão.",
+    L = [f"% Gerado por modelo/cabecalho/gerar_ladrilhos.py ({nome}, semente {SEMENTE}). Não edite à mão.",
          r"\begin{tikzpicture}[x=1cm, y=1cm, line join=round]",
          rf"\clip (0,0) rectangle ({W},{-H});"]
     for P, p, dest in polys:

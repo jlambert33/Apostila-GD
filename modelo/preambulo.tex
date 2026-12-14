@@ -1,0 +1,42 @@
+% modelo/preambulo.tex — pacotes e ajustes do modelo Azulejo. Não edite na apostila:
+% as escolhas ficam em config.tex e os pacotes próprios em preambulo.tex.
+
+\let\cleardoublepage\clearpage
+
+%%%% idioma %%%%
+\usepackage[english,brazil]{babel}
+% (utf8 já é o padrão do LaTeX; carregar inputenc depois do biblatex só gerava aviso)
+\usepackage{csquotes}
+\usepackage{biblatex}
+\usepackage[T1]{fontenc}
+\usepackage{anyfontsize}
+
+%%%% links %%%%
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks=true,
+	urlcolor=cordestaque, % \url e \href
+	linkcolor=black, % \ref e \nameref
+	citecolor=cordestaque, % \cite
+	linktoc=all, % links no nome e no número de página do sumário
+	hypertexnames=false, % alvos de link únicos (exercícios suplementares repetiam o número da aula 5)
+}
+
+\usepackage{comment}
+\usepackage{graphicx}
+\usepackage{indentfirst}
+\usepackage{enumerate}
+
+%%%% índice remissivo %%%%
+\usepackage{makeidx}
+\usepackage{imakeidx}
+\makeindex[options=-s modelo/indice.ist, title=Índice Remissivo, columns=2, intoc]
+
+%%%% dicas e respostas dos exercícios (ver modelo/dicas.sty) %%%%
+\usepackage{modelo/dicas}
+
+\addto\captionsbrazil{\renewcommand{\chaptername}{Aula}} % "Aula 3" em vez de "Capítulo 3"
+
+\chapterimage{\figuraaula} % figura de abertura das aulas (escolha em config.tex)
+\chapterspaceabove{6.5cm}
+\chapterspacebelow{6.75cm}

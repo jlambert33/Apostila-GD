@@ -20,7 +20,7 @@
 %----------------------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{LegrandOrangeBook}[2022/01/26 The Legrand Orange Book Class v3.0]
+\ProvidesClass{modelo/azulejo}[2022/01/26 The Legrand Orange Book Class v3.0]
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}} % Pass through any options to the base class
 \ProcessOptions\relax % Process given options
@@ -39,7 +39,7 @@
 
 \usepackage[svgnames, table]{xcolor} % Required for defining and using custom colors
 
-% Cores padrão (redefina em main.tex, bloco "CORES"):
+% Cores padrão (redefina em config.tex, bloco "CORES"):
 %   cormodelo   = títulos, molduras, números de teorema   (cor principal)
 %   cordestaque = toques pequenos: números de seção, marcas, links  (destaque)
 %   corfundo    = fundo das caixas de teorema
@@ -158,7 +158,7 @@
 %-------------------------------------------
 
 % Command to create and output the parts pages
-% Abertura das partes. Estilo escolhido em main.tex: \renewcommand{\estiloparte}{...}
+% Abertura das partes. Estilo escolhido em config.tex: \renewcommand{\estiloparte}{...}
 %   lateral : faixa vertical na cor do modelo, com o número grande
 %   escura  : página inteira na cor do modelo, texto claro
 %   numeral : numeral grande e claro atrás do título (como o original), fundo branco
@@ -930,7 +930,7 @@
     \begin{obsBox} \hspace{7pt}
     \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
     % Botão
-    {\sffamily\bfseries\raisebox{-.3\height}{\includegraphics[height=1.4em]{Images/Geogebra.pdf}} \hspace{4pt} #2}
+    {\sffamily\bfseries\raisebox{-.3\height}{\includegraphics[height=1.4em]{modelo/imagens/geogebra.pdf}} \hspace{4pt} #2}
     \end{obsBox}
 }
 
@@ -967,7 +967,7 @@
 
 \usepackage{tikz} % Required for drawing custom shapes and positioning elements absolutely on the page
 
-% Figuras de capa e de abertura das aulas (redefina em main.tex):
+% Figuras de capa e de abertura das aulas (redefina em config.tex):
 %   capa (fundo): ladrilhos | faixa | nenhuma | <arquivo.pdf>
 %   aulas:  ladrilhos | faixa | nenhuma | <arquivo.pdf>
 \newcommand{\figuracapa}{ladrilhos}
@@ -979,4 +979,4 @@
 \newcommand{\subtitulo}{}
 \newcommand{\autor}{}
 \newcommand{\logocapa}{}
-\input{cabecalho/figuras}
+\input{modelo/cabecalho/figuras}

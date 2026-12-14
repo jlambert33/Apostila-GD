@@ -2,8 +2,8 @@
 """Gera a versão HTML da apostila a partir do main.tex.
 
 Uso (na raiz do repositório):
-    python3 html/build.py              # tudo (figuras + HTML)
-    python3 html/build.py --sem-figs   # reaproveita as figuras de build/figs
+    python3 modelo/html/build.py              # tudo (figuras + HTML)
+    python3 modelo/html/build.py --sem-figs   # reaproveita as figuras de build/figs
 
 Saída: pasta site/ (abra site/index.html).
 
@@ -26,8 +26,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-HTML = ROOT / "html"
+MODELO = Path(__file__).resolve().parent.parent   # pasta modelo/ (não editada na apostila)
+ROOT = MODELO.parent                              # raiz da apostila
+HTML = MODELO / "html"     # gerador do site (do modelo)
+PROPRIO = ROOT / "html"    # arquivos do site que são da apostila (renomeadas.json, privacidade.html)
 BUILD = ROOT / "build"
 SITE = ROOT / "site"
 FIGS = BUILD / "figs"      # compilação com LaTeX de verdade (para as figuras)
@@ -187,9 +189,15 @@ def process_chapter(name, counter):
     return figs, web
 
 
+def ler_config():
+    """Escolhas da apostila: config.tex (e, se ainda houver, o preâmbulo de main.tex), sem comentários."""
+    textos = [(ROOT / f).read_text(encoding="utf-8") for f in ("config.tex", "main.tex") if (ROOT / f).exists()]
+    return strip_comments("\n".join(textos))
+
+
 def capa_textos():
-    """(titulo, sobretitulo, subtitulo, autor) do bloco CAPA de main.tex."""
-    src = strip_comments((ROOT / "main.tex").read_text(encoding="utf-8"))
+    """(titulo, sobretitulo, subtitulo, autor) do bloco CAPA de config.tex."""
+    src = ler_config()
     def g(nome, padrao=""):
         m = re.search(r"\\renewcommand\{\\" + nome + r"\}\{((?:[^{}]|\{[^{}]*\})*)\}", src)
         return m.group(1).strip() if m else padrao
@@ -322,7 +330,7 @@ def primes_sem_expoente(h):
 
 
 def front_matter():
-    """Título, autor e prefácio. Título/subtítulo/autor vêm do bloco CAPA de main.tex."""
+    """Título, autor e prefácio. Título/subtítulo/autor vêm do bloco CAPA de config.tex."""
     src = (ROOT / "paginas_iniciais.tex").read_text(encoding="utf-8")
     t, sobre, sub, author = capa_textos()
     title = f"{sobre} de {t}" if sobre else t
@@ -717,7 +725,7 @@ def renomear(site):
     for velho, n in novo.items():
         (site / velho).rename(site / n)
     # mapa congelado dos nomes antigos (só da primeira publicação): migração das marcas e redirecionamentos
-    cong = HTML / "renomeadas.json"
+    cong = PROPRIO / "renomeadas.json"
     if not cong.exists():
         cong.write_text(json.dumps(novo, ensure_ascii=False, indent=1), encoding="utf-8")
     mapa = {k: v for k, v in json.loads(cong.read_text(encoding="utf-8")).items() if (site / v).exists() and not (site / k).exists()}
@@ -735,7 +743,7 @@ def gerar_privacidade(site):
     """privacidade.html no mesmo molde das outras páginas (barra, tema, sumário, rodapé),
     a partir do texto em html/privacidade.html. Fica fora da busca e dos índices."""
     base = (site / "bib.html").read_text(encoding="utf-8")
-    fonte = (HTML / "privacidade.html").read_text(encoding="utf-8")
+    fonte = (PROPRIO / "privacidade.html").read_text(encoding="utf-8")
     corpo = re.search(r"<body>(.*)</body>", fonte, re.S).group(1)
     corpo = re.sub(r'<p><a href="index.html">[^<]*</a></p>\s*', "", corpo, count=1)        # o "voltar" vira a barra do site
     corpo = re.sub(r"<h1>(.*?)</h1>", r'<h1 class="ltx_title ltx_title_document">\1</h1>', corpo, count=1)
@@ -793,11 +801,11 @@ def superficie_svg(tipo="toro", nu=34, nv=15):
             + "".join(out) + "</g></svg>")
 
 def ladrilho_svg():
-    """Faixa da capa com o mesmo ladrilhamento do PDF (\\figuracapa em main.tex), lido de cabecalho/lad-*.tex.
+    """Faixa da capa com o mesmo ladrilhamento do PDF (\\figuracapa em config.tex), lido de modelo/cabecalho/lad-*.tex.
     As cores vêm do CSS (--p-tit e --p-dest), então seguem a paleta e o tema."""
-    src = strip_comments((ROOT / "main.tex").read_text(encoding="utf-8"))
+    src = ler_config()
     m = re.search(r"\\renewcommand\{\\figuracapa\}\{([A-Za-z]+)\}", src)
-    arq = ROOT / "cabecalho" / f"lad-{m.group(1)}.tex" if m else None
+    arq = MODELO / "cabecalho" / f"lad-{m.group(1)}.tex" if m else None
     if not arq or not arq.exists():
         return ""
     tex = arq.read_text(encoding="utf-8")
@@ -1065,11 +1073,12 @@ def main():
     web_text = "\n".join(web_body)
 
     # ---- 2. documento das figuras (LaTeX de verdade, preâmbulo do PDF) ----------
-    for f in ("LegrandOrangeBook.cls", "biblio.bib", "macros.tex", "indice.ist", "dicas.sty"):
-        if (ROOT / f).exists():
-            shutil.copy(ROOT / f, FIGS / f)
-    for d in ("Images", "cabecalho"):
-        shutil.copytree(ROOT / d, FIGS / d, dirs_exist_ok=True)
+    # o preâmbulo de main.tex carrega config.tex, modelo/ e preambulo.tex: tudo vai junto
+    for f in ROOT.glob("*"):
+        if f.is_file() and f.suffix in (".tex", ".bib", ".sty", ".cls", ".ist") and f.name != "main.tex":
+            shutil.copy(f, FIGS / f.name)
+    shutil.copytree(ROOT / "Images", FIGS / "Images", dirs_exist_ok=True)
+    shutil.copytree(MODELO, FIGS / "modelo", dirs_exist_ok=True, ignore=shutil.ignore_patterns("html"))
     figs_tex = (
         pre
         + "\n\\usetikzlibrary{external}\n"

@@ -1,7 +1,7 @@
 # Versão HTML da apostila
 
 O GitHub gera o HTML sozinho: a cada push na `main`, o workflow
-`.github/workflows/html.yml` roda `html/build.py` e publica no GitHub Pages.
+`.github/workflows/html.yml` roda `modelo/html/build.py` e publica no GitHub Pages.
 Você só edita o LaTeX como sempre.
 
 ## Ativar (uma vez)
@@ -17,15 +17,15 @@ Você só edita o LaTeX como sempre.
   e viram SVG. Não precisa mudar nada.
 
 ## Só vale para o HTML
-- `html/preamble.tex`: equivalentes simples dos ambientes da classe
+- `modelo/html/preamble.tex`: equivalentes simples dos ambientes da classe
   (`teo`, `defic`, `exem`, `exer`, `obs`...). Se criar um ambiente novo na
-  `LegrandOrangeBook.cls`, declare um equivalente aqui.
-- `html/style.css`: aparência (celular e computador).
+  `modelo/azulejo.cls`, declare um equivalente aqui.
+- `modelo/html/style.css`: aparência (celular e computador).
 
 ## Rodar no seu computador
 Precisa de TeX Live completo, `latexml`, `biber`, `gnuplot`, `poppler-utils`:
 
-    python3 html/build.py              # tudo; resultado em site/index.html
-    python3 html/build.py --sem-figs   # reaproveita as figuras (mais rápido)
+    python3 modelo/html/build.py              # tudo; resultado em site/index.html
+    python3 modelo/html/build.py --sem-figs   # reaproveita as figuras (mais rápido)
 
 Avisos do LaTeXML ficam em `build/web/latexml.log`.

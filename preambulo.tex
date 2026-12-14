@@ -1,0 +1,51 @@
+% preambulo.tex — pacotes próprios desta apostila (o modelo carrega os dele em modelo/preambulo.tex).
+
+\usepackage{multicol}
+\usepackage{multirow}           % para tabelas, basicamente essencial
+\usepackage[normalem]{ulem}     %para riscar palavra usando \sout
+\usepackage{calrsfs}
+\usepackage{subfigure}           %para colocar figuras lado a lado
+\usepackage{xcolor}
+\usepackage{tikz,tkz-base,tkz-fct}              % para criar desenhos
+\usetikzlibrary{fit,shapes.geometric,arrows,shadows.blur, angles} 
+\usetikzlibrary{hobby, spath3}
+
+%pra fazer os diagramas de funções
+\usepackage{colortbl}
+\usepackage{cleveref}
+
+\usepackage{textcomp}
+\usepackage{gensymb} %usar comando \degree
+\usepackage{venndiagram}
+
+\usepackage{shadethm}
+\usepackage{bm}
+
+\usepackage{float}
+\usepackage{tasks}
+
+\usepackage{longtable}
+
+
+\usepackage{polynom} %divisão de polinômios
+\usepackage{tikz-3dplot}
+
+\usepackage{listings}
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    morekeywords={var, vector, diff, cross_product, full_simplify}, % Palavras-chave do Sage
+    moredelim=[is][\color{gray}\bfseries]{sage:}{}, % Formata o prompt 'sage:'
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{black!5}
+}
+
+\usetikzlibrary{arrows.meta, shapes.arrows, decorations.markings}
+
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}

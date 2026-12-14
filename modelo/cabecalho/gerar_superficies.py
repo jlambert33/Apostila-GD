@@ -1,7 +1,7 @@
-"""Gera cabecalho/toro.tex e cabecalho/moebius.tex: superfícies da capa em TikZ.
+"""Gera modelo/cabecalho/toro.tex e modelo/cabecalho/moebius.tex: superfícies da capa em TikZ.
 
 As faces usam a cor `cormodelo` misturada com branco, então mudam junto com a paleta.
-Rode uma vez (python3 cabecalho/gerar_superficies.py) se mudar a forma ou o ângulo.
+Rode uma vez (python3 modelo/cabecalho/gerar_superficies.py) se mudar a forma ou o ângulo.
 """
 import math, pathlib
 
@@ -38,7 +38,7 @@ def tikz(tipo):
     F = faces(tipo)
     xs = [p[0] for f in F for p in f[1]]; ys = [p[1] for f in F for p in f[1]]
     cx, cy = (min(xs)+max(xs))/2, (min(ys)+max(ys))/2
-    linhas = [f"% Gerado por cabecalho/gerar_superficies.py ({tipo}). Não edite à mão.",
+    linhas = [f"% Gerado por modelo/cabecalho/gerar_superficies.py ({tipo}). Não edite à mão.",
               r"\begin{tikzpicture}[line join=round, draw=cormodelo!70, line width=.25pt]"]
     for _, P, d in F:
         pct = round(90 - 78 * d ** 1.2)   # quanto de cormodelo (claro onde a luz bate)
