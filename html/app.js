@@ -167,8 +167,9 @@
       if (pedindo) { erro(new Error("aguarde a janela do Google")); return; }
       if (!(window.google && google.accounts && google.accounts.oauth2)) { carregaGIS(); erro(new Error("carregando… toque de novo")); return; }
       pedindo = true;
-      var c = google.accounts.oauth2.initTokenClient({
-        client_id: CLIENTE, scope: ESCOPO,
+      /* conta já usada neste aparelho: o Google pula a escolha de conta */
+      var u0 = obj(J(LS.get("gd-sinc-user"), {})), dica = typeof u0.emailAddress === "string" && u0.emailAddress.indexOf("@") > 0 ? u0.emailAddress : "";
+      var conf = { client_id: CLIENTE, scope: ESCOPO,
         callback: function (r) {
           pedindo = false;
           if (r.error) { erro(new Error(r.error)); return; }
@@ -176,8 +177,11 @@
           LS.set("gd-sinc", "1"); ok(r.access_token);
         },
         error_callback: function (e) { pedindo = false; erro(new Error(e && e.type === "popup_closed" ? "janela fechada" : "não foi possível entrar")); }
-      });
-      c.requestAccessToken({ prompt: primeira ? "consent" : "" });
+      };
+      if (dica) conf.login_hint = dica;
+      var c = google.accounts.oauth2.initTokenClient(conf);
+      /* prompt vazio: o Google só pede o consentimento se ainda não foi dado; depois a janela abre e fecha sozinha */
+      c.requestAccessToken({ prompt: "" });
     });
   }
   function api(metodo, url, corpo, tipo, cru, keep) {
