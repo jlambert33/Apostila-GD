@@ -728,12 +728,13 @@ li.fechado > .toc-seta svg { transform: rotate(0deg); }
 .capa-hero.pdf > :not(.capa-lad) { position: relative; z-index: 1; }
 .capa-hero.pdf .capa-eyebrow { order: 1; color: var(--acc); opacity: 1; }
 .capa-hero.pdf .capa-titulo { order: 2; color: var(--cor); }
-.capa-hero.pdf .capa-autor { order: 3; } .capa-hero.pdf .capa-versao { order: 4; }
-.capa-hero.pdf .capa-sup { order: 5; margin: 1.4rem auto 1rem; }
-.capa-hero.pdf .capa-stats { order: 6; } .capa-hero.pdf .capa-acoes { order: 7; }
-.capa-hero.pdf::after { content: ""; order: 8; width: 100%; height: 2px; margin-top: 1.4rem; background: var(--acc); }
-.capa-hero.pdf .capa-logo { order: 9; height: 2.4rem; padding: 0; background: none; margin: 1.6rem 0 0; }
-.capa-hero.pdf .capa-sub { order: 10; font-size: .85rem; color: var(--muted); margin-top: .3rem !important; }
+.capa-hero.pdf .capa-cont { order: 3; margin: 1rem 0 .2rem; }
+.capa-hero.pdf .capa-autor { order: 4; } .capa-hero.pdf .capa-versao { order: 5; }
+.capa-hero.pdf .capa-sup { order: 6; margin: 1.4rem auto 1rem; }
+.capa-hero.pdf .capa-stats { order: 7; } .capa-hero.pdf .capa-acoes:not(.capa-cont) { order: 8; }
+.capa-hero.pdf::after { content: ""; order: 9; width: 100%; height: 2px; margin-top: 1.4rem; background: var(--acc); }
+.capa-hero.pdf .capa-logo { order: 10; height: 2.4rem; padding: 0; background: none; margin: 1.6rem 0 0; }
+.capa-hero.pdf .capa-sub { order: 11; font-size: .85rem; color: var(--muted); margin-top: .3rem !important; }
 .capa-hero.pdf .capa-lad polygon { fill: var(--p-tit); fill-opacity: calc(var(--o) * .95); stroke: var(--bg); }
 .capa-hero.pdf .capa-lad polygon.q { fill: color-mix(in srgb, var(--p-dest) 65%, var(--p-tit)); fill-opacity: calc(var(--o) * .95); }
 .capa-hero.pdf .capa-stats span { background: var(--fundo); border: 1px solid var(--linha); color: var(--nav-t2); }
