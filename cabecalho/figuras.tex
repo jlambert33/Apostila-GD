@@ -96,6 +96,8 @@
 % \estilocapa: classica (padrão em cima e embaixo, tudo no centro)
 %              rodape    (padrão só em cima; logo e subtítulo num bloco no pé da página)
 \newcommand{\estilocapa}{classica}
+% no estilo rodape: altura da faixa do padrão no pé da página (0cm = sem faixa)
+\newcommand{\padraobaixo}{0cm}
 \def\fig@w@rodape{rodape}
 \newcommand{\capa}{%
   \thispagestyle{empty}%
@@ -109,7 +111,15 @@
   % fundo
   \expandafter\fig@sepadrao\expandafter{\fig@x}{%
     \node[anchor=north west,inner sep=0pt] at (current page.north west) {\fig@caixa{\fig@x}};
-    \ifx\fig@e\fig@w@rodape\else
+    \ifx\fig@e\fig@w@rodape
+      \ifdim\padraobaixo>0pt
+      \begin{scope}
+        \clip (current page.south west) rectangle ([yshift=\padraobaixo]current page.south east);
+        \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\fig@caixa{\fig@x}}};
+        \fill[white, path fading=south] ([yshift=-0.2pt]current page.south west) ++(0,0.35*\padraobaixo) rectangle ([yshift=\padraobaixo+1pt]current page.south east);
+      \end{scope}
+      \fi
+    \else
     \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\fig@caixa{\fig@x}}};
     \fi
   }{\ifx\fig@x\fig@w@faixa
@@ -135,10 +145,10 @@
     \vspace{5pt}{\small Versão: \today\par}};
   % bloco institucional no pé da página
   \ifx\fig@e\fig@w@rodape
-    \draw[cordestaque, line width=1pt] ([xshift=1.6cm, yshift=2.6cm]current page.south west) -- ([xshift=-1.6cm, yshift=2.6cm]current page.south east);
-    \node[anchor=north west, inner sep=0pt] at ([xshift=1.6cm, yshift=2.3cm]current page.south west)
+    \draw[cordestaque, line width=1pt] ([xshift=1.6cm, yshift=2.6cm+\padraobaixo]current page.south west) -- ([xshift=-1.6cm, yshift=2.6cm+\padraobaixo]current page.south east);
+    \node[anchor=north west, inner sep=0pt] at ([xshift=1.6cm, yshift=2.3cm+\padraobaixo]current page.south west)
       {\fig@sevazio{\logocapa}{}{\includegraphics[height=1.3cm]{\logocapa}}};
-    \node[anchor=north east, inner sep=0pt, align=right, font=\sffamily\small, text=cormodelo] at ([xshift=-1.6cm, yshift=2.25cm]current page.south east)
+    \node[anchor=north east, inner sep=0pt, align=right, font=\sffamily\small, text=cormodelo] at ([xshift=-1.6cm, yshift=2.25cm+\padraobaixo]current page.south east)
       {\subtitulo};
   \fi
   \end{tikzpicture}%
