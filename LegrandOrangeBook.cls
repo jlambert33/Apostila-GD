@@ -207,19 +207,39 @@
 	\fi\fi\fi\fi\fi
 	\end{tikzpicture}
 }
+% \filetepartepos (estilos mista/mista-lista): onde vai o filete laranja
+%   vertical : linha vertical à esquerda (usa \faixaparte, \afastafilete, \recuofilete)
+%   sob      : traço curto sob o número
+%   separa   : linha da largura do texto entre o título e a lista de aulas
+%   topo     : linha da largura do texto no alto da página, acima de "PARTE"
+%   moldura  : duas linhas finas, acima de "PARTE" e abaixo do título
+\newcommand{\filetepartepos}{vertical}
+\def\parte@w@vertical{vertical}\def\parte@w@sob{sob}\def\parte@w@separa{separa}\def\parte@w@topo{topo}\def\parte@w@moldura{moldura}
+\newcommand{\parte@fio}[1]{{\color{cordestaque}\rule{#1}{\fileteparte}\par}}
 \newcommand{\parte@mistadesenho}[3]{% #3 não vazio = com lista
+	\edef\parte@f{\filetepartepos}%
 	\if\relax\detokenize{#3}\relax\def\parte@ys{0.05\paperheight}\else\def\parte@ys{0.17\paperheight}\fi
 	\ifdim\faixaparte>0pt
 	\fill[cormodelo] (current page.south west) rectangle ([xshift=\faixaparte]current page.north west);
 	\fi
+	\ifx\parte@f\parte@w@vertical
 	\fill[cordestaque] ([xshift=\faixaparte+\afastafilete, yshift=\recuofilete]current page.south west) rectangle ([xshift=\faixaparte+\afastafilete+\fileteparte, yshift=-\recuofilete]current page.north west);
+	\fi
+	\ifx\parte@f\parte@w@topo
+	\fill[cordestaque] ([xshift=\Gm@lmargin, yshift=-2.2cm]current page.north west) rectangle ([xshift=-\Gm@rmargin, yshift=-2.2cm-\fileteparte]current page.north east);
+	\fi
 	\node[anchor=center, inner sep=0pt, text width=0.7\paperwidth, align=center] at ([xshift=0.5*\faixaparte, yshift=\parte@ys]current page.center) {%
+		\ifx\parte@f\parte@w@moldura\parte@fio{0.45\paperwidth}\vspace{16pt}\fi
 		{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}\par}\vspace{2pt}%
 		{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
-		{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
-		{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}};
+		\ifx\parte@f\parte@w@sob\parte@fio{2.4cm}\vspace{14pt}\else
+		\ifx\parte@f\parte@w@vertical{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}\else\vspace{6pt}\fi\fi
+		{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}%
+		\ifx\parte@f\parte@w@moldura\vspace{16pt}\parte@fio{0.45\paperwidth}\fi};
 	\if\relax\detokenize{#3}\relax\else
-	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.5*\faixaparte, yshift=0.13\paperheight]current page.south) {\small\mbox{}\par\vspace*{-\baselineskip}\parte@lista};
+	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.5*\faixaparte, yshift=0.13\paperheight]current page.south) {\small\mbox{}\par\vspace*{-\baselineskip}%
+		\ifx\parte@f\parte@w@separa{\centering\parte@fio{0.62\paperwidth}}\vspace{14pt}\fi
+		\parte@lista};
 	\fi}
 
 \titleformat
