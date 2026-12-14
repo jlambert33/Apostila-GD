@@ -1685,8 +1685,12 @@
       var t = el("div", "retomar", '<span>Você parou em ' + Math.round(reg.p * 100) + '%</span><button type="button" class="r-ir">Retomar</button><button type="button" class="r-x" aria-label="Fechar">×</button>');
       t.querySelector(".r-ir").onclick = function () { irPara(reg); t.remove(); };
       t.querySelector(".r-x").onclick = function () { t.remove(); };
+      /* some sozinho depois de alguns segundos; a barra embaixo mostra o tempo, e pausa com o mouse ou o dedo em cima */
+      t.appendChild(el("i", "r-tempo"));
       document.body.appendChild(t);
-      setTimeout(function () { if (t.parentNode) t.remove(); }, 15000);
+      var resta = 7000, ini0 = Date.now(), tR = setTimeout(function () { t.remove(); }, resta);
+      t.addEventListener("pointerenter", function () { clearTimeout(tR); resta -= Date.now() - ini0; t.classList.add("pausa"); });
+      t.addEventListener("pointerleave", function () { ini0 = Date.now(); t.classList.remove("pausa"); tR = setTimeout(function () { if (t.parentNode) t.remove(); }, Math.max(1500, resta)); });
     }
     barra.style.width = (pct() * 100) + "%";
     if (window.__rendeIni) { var ri = window.__rendeIni; window.__rendeIni = null; ri(); }

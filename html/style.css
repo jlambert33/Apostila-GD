@@ -695,3 +695,8 @@ li.fechado > .toc-seta svg { transform: rotate(0deg); }
 .previa.grifo-pop .previa-corpo { padding: .5rem .8rem .8rem; }
 .previa.grifo-pop .g-nota { font-size: .92rem; }
 .previa-fundo.transparente { background: transparent; }
+/* aviso "Você parou em…": barra de tempo */
+.retomar { overflow: hidden; }
+.r-tempo { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--bg); opacity: .75; transform-origin: left; animation: rTempo 7s linear forwards; }
+.retomar.pausa .r-tempo { animation-play-state: paused; }
+@keyframes rTempo { to { transform: scaleX(0); } }
