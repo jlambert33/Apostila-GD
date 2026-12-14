@@ -79,8 +79,11 @@ table.ltx_eqn_table.aperta .ltx_eqn_center_padleft, table.ltx_eqn_table.aperta .
 
 /* listas: marcador na margem, texto quebrando normalmente */
 .ltx_itemize, .ltx_enumerate { margin: .6em 0; padding-left: 0; }
-.ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { display: flex !important; align-items: baseline; gap: .55em; white-space: normal; margin: .25em 0 .25em .3em; }
-li.ltx_item > .ltx_tag { flex: none; margin-left: 0; min-width: 1.7em; text-align: right; display: block; color: var(--cor); }
+.ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { display: flex !important; align-items: baseline; gap: .45em; white-space: normal; margin: .25em 0 .25em 0; }
+li.ltx_item > .ltx_tag { flex: none; margin-left: 0; min-width: 1.3em; text-align: right; display: block; color: var(--cor); }
+@media (max-width: 40rem) { li.ltx_item > .ltx_tag { min-width: 1.1em; } .ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { gap: .4em; } }
+/* listas aninhadas: recuo pequeno */
+.ltx_item .ltx_itemize, .ltx_item .ltx_enumerate { margin-left: 0; }
 .ltx_item > .ltx_para, .ltx_item .ltx_tag + .ltx_para { display: block; flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; }
 .ltx_item .ltx_tag + .ltx_para .ltx_p { display: block; }
 
@@ -767,3 +770,5 @@ html[data-tema="escuro"] .capa-hero.pdf .capa-logo { filter: brightness(0) inver
 .ggb-quadro { position: relative; margin-top: .7rem; width: 100%; aspect-ratio: 4 / 3; max-height: 75vh; border-radius: 8px; overflow: hidden; background: #fff; }
 .ggb-quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @media print { .ggb-acoes, .ggb-quadro { display: none; } }
+/* exercícios: o enunciado começa sempre na linha de baixo do título e dos botões Feito/Dúvida */
+.ltx_theorem_exerciseT > .ltx_title_theorem::after, .ltx_theorem_exerciseT .ltx_para:first-of-type .ltx_title_theorem::after { content: ""; display: block; height: .2em; }
