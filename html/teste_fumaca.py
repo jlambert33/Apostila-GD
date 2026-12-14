@@ -88,6 +88,20 @@ def main():
             ex = pg.query_selector(".ltx_theorem_exerciseT .feito-btn:not(.duvida-btn)")
             if not ex:
                 falha("botões Feito/Dúvida não apareceram nos exercícios")
+            # navegação suave: troca de aula sem recarregar, sem duplicar a barra, e voltar funciona
+            pg.keyboard.press("Escape")
+            pg.evaluate("window.__suave = 1; document.querySelector('.ltx_page_footer a[rel=next]').click()")
+            pg.wait_for_timeout(1200)
+            if pg.evaluate("window.__suave") != 1:
+                falha("navegação suave recarregou a página")
+            if pg.evaluate("document.querySelectorAll('.ferramentas').length") != 1:
+                falha("navegação suave duplicou a barra de ferramentas")
+            if not pg.query_selector(".ltx_theorem_exerciseT .feito-btn:not(.duvida-btn)"):
+                falha("navegação suave: botões Feito/Dúvida não reapareceram")
+            pg.go_back()
+            pg.wait_for_timeout(1200)
+            if pg.evaluate("window.__suave") != 1 or "o-que-e-uma-curva" not in pg.url:
+                falha("navegação suave: voltar não funcionou")
         except Exception as e:  # um clique que não acha o botão já é falha
             falha(f"funções principais: {str(e).splitlines()[0]}")
         for e in erros:

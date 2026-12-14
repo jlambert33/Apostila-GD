@@ -246,6 +246,9 @@
       });
     return sincRodando;
   }
+  /* caches de dados: sobrevivem à troca de página (navegação suave) */
+  var capsProm = null, resProm = null, idxProm = null, indice = null, carregando = null;
+  var wl = null;   /* trava de tela do modo estudo: uma só, mesmo trocando de página */
   var root = document.documentElement;
   var wide = matchMedia("(min-width: 64rem)").matches;
   var arquivo = location.pathname.split("/").pop() || "index.html";
@@ -333,6 +336,9 @@
   }
 
   function iniciar() {
+    wide = matchMedia("(min-width: 64rem)").matches;
+    arquivo = location.pathname.split("/").pop() || "index.html";
+    ehCapa = arquivo === "index.html";
     escalaFig();
     titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
     /* ===== barra de ferramentas: busca, tamanho da fonte, tema ===== */
@@ -407,7 +413,8 @@
       }
       window.__lado = { ok: function () { return MQ.matches; }, mostra: mostraLado };
       bSum.addEventListener("click", function (e) { e.stopPropagation(); clicaLado("sumario"); });
-      new MutationObserver(pintaLado).observe(root, { attributes: true, attributeFilter: ["class"] });
+      var moLado = new MutationObserver(pintaLado); moLado.observe(root, { attributes: true, attributeFilter: ["class"] });
+      LIMPA.push(function () { moLado.disconnect(); });
       MQ.addEventListener && MQ.addEventListener("change", function () { pintaLado(); });
 
       /* ---- popups da barra (um aberto por vez) ---- */
@@ -658,7 +665,6 @@
       pintaSinc();
 
       /* ---- modo estudo ---- */
-      var capsProm = null;
       function caps() { if (!capsProm) capsProm = fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }); capsProm.catch(function () { capsProm = null; }); return capsProm; }
       popup(bEst, "est-pop", function montaEst(p) {
         var s2 = lerSess(), sessHtml;
@@ -724,7 +730,7 @@
       var kIni = LS.get("gd-lado") || "sumario";
       if (!LADO.hasOwnProperty(kIni)) kIni = "sumario";
       root.setAttribute("data-lado", kIni);
-      setTimeout(function () { rendeLado(kIni, null, true); }, 0);   /* depois do sumário rolar até a aula atual */
+      window.__rendeIni = function () { rendeLado(kIni, null, true); };   /* no fim de iniciar(): depois do sumário rolar até a aula atual */
     }
 
     /* ===== sumário ===== */
@@ -752,7 +758,7 @@
       else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "f" && window.__alternaFoco && matchMedia("(min-width: 64rem)").matches) { e.preventDefault(); window.__alternaFoco(); }
       else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         var a = document.querySelector('.ltx_page_footer a[rel="' + (e.key === "ArrowLeft" ? "prev" : "next") + '"]');
-        if (a) location.href = a.href;
+        if (a) irPara_(a.href);
       }
     });
 
@@ -834,10 +840,10 @@
       var rotulo = a.textContent.replace(/\s+/g, " ").trim();
       pegaPagina(arq && arq !== arquivo ? arq : "").then(function (doc) {
         var alvo = doc.getElementById(id);
-        if (!alvo || !alvo.matches(".ltx_theorem, table.ltx_equation, table.ltx_equationgroup, li.ltx_bibitem, figure.ltx_figure, .ltx_listing, .ltx_proof")) { location.href = href; return; }
+        if (!alvo || !alvo.matches(".ltx_theorem, table.ltx_equation, table.ltx_equationgroup, li.ltx_bibitem, figure.ltx_figure, .ltx_listing, .ltx_proof")) { irPara_(href); return; }
         var tit = alvo.querySelector(".ltx_title_theorem");
         mostraPrevia(alvo, href, tit ? tit.textContent.replace(/\s+/g, " ").trim() : (alvo.matches("li") ? "Referência" : rotulo));
-      }, function () { location.href = href; });
+      }, function () { irPara_(href); });
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechaPrevia(); });
 
@@ -845,18 +851,16 @@
     function abrirResultado(it, voltar) {
       pegaPagina(it.f === arquivo ? "" : it.f).then(function (doc) {
         var alvo = doc.getElementById(it.id);
-        if (!alvo) { location.href = it.f + "#" + it.id; return; }
+        if (!alvo) { irPara_(it.f + "#" + it.id); return; }
         mostraPrevia(alvo, it.f + "#" + it.id, it.r + (it.n ? " · " + it.n : ""), voltar);
-      }, function () { location.href = it.f + "#" + it.id; });
+      }, function () { irPara_(it.f + "#" + it.id); });
     }
-    var resProm = null;
     function carregaRes() {
       if (!resProm) resProm = fetch("resultados.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
         j.forEach(function (x) { x.nk = (x.k || []).map(norm); }); return j; });
       resProm.catch(function () { resProm = null; });
       return resProm;
     }
-    var idxProm = null;
     function carregaIdx() {
       if (!idxProm) idxProm = fetch("indice.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
         j.forEach(function (x) { x.nk = norm(x.k); }); return j; }, function () { idxProm = null; return []; });
@@ -1127,7 +1131,7 @@
     /* ===== modo estudo: tela cheia, tela acesa e barra que some ao rolar, sem cronômetro.
        A sessão termina ao sair ou após OCIOSO parado (também vale se a página foi fechada); então mostra a duração.
        Um site não consegue silenciar as notificações do sistema: só lembramos o leitor. ===== */
-    var sess = null, wl = null, tSess, focoAntes = false, OCIOSO = 15 * 60000, ultGrava = 0;
+    var sess = null, tSess, focoAntes = false, OCIOSO = 15 * 60000, ultGrava = 0;
     function lerSess() {
       var x = J(LS.get("gd-estudo"), null);
       if (!x || !num(x.ini)) return null;
@@ -1171,6 +1175,7 @@
         if (!sess) return;
         if (Date.now() - sess.ult > OCIOSO) { var x = sess; encerra(); toast("Sessão encerrada por inatividade: " + duracao(x)); return; }
         tSess = setTimeout(vigia, 60000);
+        LIMPA.push(function () { clearTimeout(tSess); });
       })();
     }
     function encerra() {
@@ -1388,7 +1393,6 @@
     }
 
     /* ===== busca ===== */
-    var indice = null, carregando = null;
     function abrirBusca(q0, host, restaura) {
       if (host && !q0 && typeof estLado().q === "string") q0 = estLado().q;
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("busca", [q0]); return; }
@@ -1503,6 +1507,71 @@
       setTimeout(function () { if (t.parentNode) t.remove(); }, 15000);
     }
     barra.style.width = (pct() * 100) + "%";
+    if (window.__rendeIni) { var ri = window.__rendeIni; window.__rendeIni = null; ri(); }
   }
+
+  /* ===== navegação suave: troca só o conteúdo da página, sem recarregar =====
+     Mantém a tela cheia, o modo estudo e a lateral. Cada página continua com seu endereço;
+     se algo falhar, faz a navegação normal. Os ouvintes de window/document de cada página são
+     registrados e removidos na troca, e iniciar() roda de novo sobre o conteúdo novo. */
+  var REG = [], LIMPA = [], navegando = false, caminho = location.pathname;
+  function irPara_(url) { if (window.__navega) window.__navega(url, true); else location.href = url; }
+  function gravaOuvintes() {
+    [window, document].forEach(function (alvo) {
+      var orig = alvo.addEventListener;
+      alvo.addEventListener = function (t, f, o) { REG.push([alvo, t, f, o]); return orig.call(alvo, t, f, o); };
+    });
+  }
+  function limpaPagina() {
+    REG.forEach(function (r) { try { r[0].removeEventListener(r[1], r[2], r[3]); } catch (e) {} }); REG = [];
+    LIMPA.forEach(function (f) { try { f(); } catch (e) {} }); LIMPA = [];
+  }
+  function mesmaApostila(u) {
+    var base = location.pathname.replace(/[^/]*$/, "");
+    if (u.origin !== location.origin || u.pathname.indexOf(base) !== 0) return false;
+    var nome = u.pathname.slice(base.length);
+    return !nome || /^[\w.-]+\.html$/.test(nome);
+  }
+  function navega(url, push) {
+    var u = new URL(url, location.href);
+    if (!mesmaApostila(u) || !window.fetch || !window.DOMParser) { location.href = u.href; return; }
+    if (navegando) return; navegando = true;
+    fetch(u.href.split("#")[0]).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
+      var d = new DOMParser().parseFromString(txt, "text/html");
+      if (!d.body || d.querySelector('meta[http-equiv="refresh"], meta[http-equiv="Refresh"]') || !d.querySelector(".ltx_page_main")) throw 0;
+      if (push) { try { history.replaceState({ y: scrollY }, ""); } catch (e) {} history.pushState({ y: 0 }, "", u.href); }
+      limpaPagina();
+      document.title = d.title;
+      ["data-tipo", "lang"].forEach(function (a) { var v = d.documentElement.getAttribute(a); if (v != null) root.setAttribute(a, v); else root.removeAttribute(a); });
+      root.classList.remove("estudo", "nav-oculta"); root.classList.toggle("foco", LS.get("gd-foco") === "1");
+      document.body.replaceWith(document.adoptNode(d.body));
+      caminho = location.pathname;
+      scrollTo(0, 0);
+      try { iniciar(); } catch (e) { location.reload(); return; }
+      var alvo = u.hash && document.getElementById(decodeURIComponent(u.hash.slice(1)));
+      if (alvo) alvo.scrollIntoView();
+      else if (!push && history.state && num(history.state.y)) scrollTo(0, history.state.y);
+    }).catch(function () { location.href = u.href; }).then(function () { navegando = false; });
+  }
+  window.__navega = navega;
+  /* links internos: ouvinte no window (roda depois dos da página, que podem cancelar o clique) */
+  window.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+    var u = new URL(a.href, location.href);
+    if (!mesmaApostila(u)) return;
+    if (u.pathname === location.pathname && u.search === location.search) return;   /* âncora na mesma página: o navegador cuida */
+    e.preventDefault(); navega(u.href, true);
+  });
+  window.addEventListener("popstate", function () { if (location.pathname !== caminho) navega(location.href, false); });
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  /* com a restauração manual, guardamos a rolagem no histórico: recarregar a página volta ao mesmo ponto */
+  var tHist; window.addEventListener("scroll", function () {
+    clearTimeout(tHist); tHist = setTimeout(function () { try { var st = history.state || {}; st.y = scrollY; history.replaceState(st, ""); } catch (e) {} }, 300);
+  }, { passive: true });
+  var yIni = history.state && num(history.state.y) && !location.hash ? history.state.y : 0;
+  gravaOuvintes();
+  if (yIni) window.addEventListener("load", function () { if (scrollY < 10) scrollTo(0, yIni); }, { once: true });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();
