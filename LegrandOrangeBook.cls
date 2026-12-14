@@ -38,6 +38,18 @@
 
 \usepackage[svgnames, table]{xcolor} % Required for defining and using custom colors
 
+% Cores padrão (redefina em main.tex, bloco "CORES"):
+%   cormodelo   = títulos, molduras, números de teorema   (cor principal)
+%   cordestaque = toques pequenos: números de seção, marcas, links  (destaque)
+%   corfundo    = fundo das caixas de teorema
+%   corexemplo  = filete dos exemplos
+\definecolor{cormodelo}{HTML}{0B2A5B}
+\definecolor{cordestaque}{HTML}{C2410C}
+\colorlet{corfundo}{cormodelo!5}
+\definecolor{corexemplo}{HTML}{9AA3B2}
+
+
+
 \usepackage{calc} % For simpler calculations - used for spacing the index letter headings correctly
 
 \usepackage{changepage} % Required for temporarily indenting text blocks
@@ -196,13 +208,7 @@
         %\tikzset{external/export=false}
 	\begin{tikzpicture}[remember picture, overlay, ]
 		% If a chapter image has been specified
-		\expandafter\ifstrequal\expandafter{\thechapterimage}{}{}{
-			% Output the chapter image
-			\node[
-				anchor=north west, % Anchor point on the image
-				inner sep=0pt, % Inner padding
-			] at (current page.north west) {\includegraphics[width=\paperwidth]{\thechapterimage}};
-		}
+		\figuraabertura{\thechapterimage}
 		% Box with the chapter title
 		\draw[anchor=west] (current page.north west) node [
 			anchor=north west, % Anchor point of the chapter box
@@ -211,7 +217,7 @@
 			line width=2pt, % Border line thickness
 			rounded corners=10pt, % Rounded corners amount
 			draw=cormodelo, % Border line color
-			fill=black!5, % Box background color
+			fill=white, % Box background color
 			fill opacity=0.6, % Background transparency
 			text opacity=1, % Text transparency
 			inner ysep=12.5pt, % Inner vertical padding
@@ -219,7 +225,7 @@
 			align=flush left, % Text alignment inside box
 			text width=1.2\linewidth, % Box width (wider than page to go off the right side)
 			font=\huge\sffamily\bfseries, % Font styling for chapter title
-		] {\parbox{0.85\linewidth}{\strut\raggedright\expandafter\ifstrequal\expandafter{#1}{}{}{#1. }#2\vspace{-3pt}}}; % Chapter title in a fixed width box for wrapping
+		] {\parbox{0.85\linewidth}{\strut\raggedright\expandafter\ifstrequal\expandafter{#1}{}{}{\textcolor{cordestaque}{#1.} }#2\vspace{-3pt}}}; % Chapter title in a fixed width box for wrapping
 	\end{tikzpicture}
 }
 
@@ -251,7 +257,7 @@
 	{\section} % Section type being modified
 	[block] % Shape type, can be: hang, block, display, runin, leftmargin, rightmargin, drop, wrap, frame
 	{\bfseries\sffamily\Large} % Format of the whole section
-	{{\textcolor{cormodelo}{\thesection}\hspace{.4em}}#1} % Format of the section label
+	{{\textcolor{cordestaque}{\thesection}\hspace{.4em}}#1} % Format of the section label
 	{0cm} % Space between the title and label
 	{} % Code before the label
 	[] % Code after the label
@@ -273,7 +279,7 @@
 	{\subsection} % Section type being modified
 	[block] % Shape type, can be: hang, block, display, runin, leftmargin, rightmargin, drop, wrap, frame
 	{\bfseries\sffamily\large} % Format of the whole section
-	{{\textcolor{cormodelo}{\thesubsection}\hspace{.4em}}#1} % Format of the section label
+	{{\textcolor{cordestaque}{\thesubsection}\hspace{.4em}}#1} % Format of the section label
 	{0cm} % Space between the title and label
 	{} % Code before the label
 	[] % Code after the label
@@ -615,7 +621,7 @@
 	{} % Theorem head font
 	{} % Punctuation after theorem head
 	{0.25em} % Space after theorem head
-	{\small\sffamily\bfseries{\raisebox{1.25pt}{\tiny\ensuremath{\blacksquare}}}~\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
+	{\small\sffamily\bfseries{\color{cordestaque}\raisebox{1.25pt}{\tiny\ensuremath{\blacksquare}}}~\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
 	\thmnote{\the\thm@notefont\sffamily\bfseries---~#3.\hspace{0.25em}}} % Optional theorem note
 
 %------------------------------------------------
@@ -670,7 +676,7 @@
 \newmdenv[
 	skipabove=10pt, % Whitespace above box
 	skipbelow=10pt, % Whitespace below box
-	backgroundcolor=black!5, % Background color
+	backgroundcolor=corfundo, % Background color
 	linecolor=cormodelo, % Border color
 	innerleftmargin=7pt, % Inside left margin width
 	innerrightmargin=7pt, % Inside right margin width
@@ -738,13 +744,12 @@
 	leftline=true, % Left line visible
 	topline=false, % Top line visible
 	bottomline=false, % Bottom line visible
-	linecolor=gray, % Line color
-	linewidth=4pt, % Line width
-	backgroundcolor=black!5, % Background color
-	innerleftmargin=5pt, % Inside left margin width
-	innerrightmargin=5pt, % Inside right margin width
+	linecolor=corexemplo, % Line color
+	linewidth=1pt, % Line width
+	innerleftmargin=8pt, % Inside left margin width
+	innerrightmargin=0pt, % Inside right margin width
 	innertopmargin=0pt, % Inside top margin height
-	innerbottommargin=5pt, % Inside bottom margin height
+	innerbottommargin=3pt, % Inside bottom margin height
 	leftmargin=0cm, % Outside left margin width
 	rightmargin=0cm % Outside right margin width
 ]{cBox}
@@ -849,13 +854,12 @@
     \end{obsBox}
 }
 
-\usepackage{svg}
 
 \newcommand{\geogebra}[2]{
     \begin{obsBox} \hspace{7pt}
     \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
     % Botão
-    {\sffamily\bfseries\includesvg{Images/Geogebra.svg} \hspace{4pt} #2}
+    {\sffamily\bfseries\raisebox{-.3\height}{\includegraphics[height=1.4em]{Images/Geogebra.pdf}} \hspace{4pt} #2}
     \end{obsBox}
 }
 
@@ -881,7 +885,7 @@
     \markboth{\sffamily\normalsize\bfseries #1}{\sffamily\normalsize\bfseries #1}%
     
     % 4. Restauração do padrão para os capítulos subsequentes
-    \chapterimage{cabecalho/img.pdf}%
+    \chapterimage{\figuraaula}%
     \chapterspaceabove{6.75cm}%
     \chapterspacebelow{7.25cm}%
 }
@@ -892,3 +896,9 @@
 
 \usepackage{tikz} % Required for drawing custom shapes and positioning elements absolutely on the page
 
+% Figuras de capa e de abertura das aulas (redefina em main.tex):
+%   capa:   ladrilhos | toro | nenhuma | <arquivo.pdf>
+%   aulas:  ladrilhos | faixa | nenhuma | <arquivo.pdf>
+\newcommand{\figuracapa}{ladrilhos}
+\newcommand{\figuraaula}{ladrilhos}
+\input{cabecalho/figuras}

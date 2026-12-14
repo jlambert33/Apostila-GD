@@ -51,10 +51,18 @@
 
 \addbibresource{biblio.bib} % Bibliography file
 
-%%%%%%%%%%%%%%%%%%%%%
-%%% DEFINA A COR %%%%
-\definecolor{cormodelo}{RGB}{0, 51, 102}
-%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% CORES (as mesmas da versão HTML; mude aqui para trocar a paleta) %%%
+\definecolor{cormodelo}{HTML}{0B2A5B}    % principal: títulos, molduras, números
+\definecolor{cordestaque}{HTML}{C2410C}  % destaque: números de seção, marcas, links
+\colorlet{corfundo}{cormodelo!5}         % fundo das caixas de teorema
+\definecolor{corexemplo}{HTML}{9AA3B2}   % filete dos exemplos
+%%% FIGURAS %%%
+% capa: ladrilhos | toro | moebius | nenhuma | arquivo.pdf
+% aulas: ladrilhos | faixa | nenhuma | arquivo.pdf
+\renewcommand{\figuracapa}{ladrilhos}
+\renewcommand{\figuraaula}{ladrilhos}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \let\cleardoublepage\clearpage
 
@@ -73,9 +81,9 @@
 \hypersetup{
 	colorlinks=true, % Whether to color links (a thin box is output around links if this is false)
 	%hidelinks, % Hide the default boxes around links
-	urlcolor=cormodelo, % Color for \url and \href links
+	urlcolor=cordestaque, % Color for \url and \href links
 	linkcolor=black, % Color for \ref/\nameref links
-	citecolor=cormodelo, % Color for reference citations like \cite{}
+	citecolor=cordestaque, % Color for reference citations like \cite{}
 	%hyperindex=true, % Adds links from the page numbers in the index to the relevant page
 	linktoc=all, % Link from section names and page numbers in the table of contents
 }
@@ -92,7 +100,7 @@
 %\fancyhead[LE,RO]{\thepage}
 
 %license footnote
-\cfoot{\tiny{Licença \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}.}}
+% (a licença fica só na página de direitos, no início)
 
 %\usepackage[fixlanguage]{babelbib}
 %\selectbiblanguage{brazil}
@@ -180,7 +188,7 @@
 \input{macros} % macros compartilhadas com a versão HTML
 \addto\captionsbrazil{\renewcommand{\chaptername}{Aula}} % "Aula 3" em vez de "Capítulo 3"
 
-\chapterimage{cabecalho/img.pdf} % Chapter heading image
+\chapterimage{\figuraaula} % Chapter heading image
 \chapterspaceabove{6.5cm} % Default whitespace from the top of the page to the chapter title on chapter pages
 \chapterspacebelow{6.75cm} % Default amount of vertical whitespace from the top margin to the start of the text on chapter pages
 
@@ -206,7 +214,7 @@
 %	PART
 %----------------------------------------------------------------------------------------
 
-\chapterimage{cabecalho/img.pdf}
+\chapterimage{\figuraaula}
 %\chapterimage{fundo_triang.png} % Chapter heading image
 \chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
 \chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
@@ -296,7 +304,7 @@
 %	APPENDICES
 %----------------------------------------------------------------------------------------
 
-\chapterimage{cabecalho/img.pdf} % Chapter heading image
+\chapterimage{\figuraaula} % Chapter heading image
 \chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
 \chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
 

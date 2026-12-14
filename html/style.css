@@ -31,9 +31,10 @@ img, svg { max-width: 100%; height: auto; }
 .ltx_graphics { max-width: 100%; height: auto; }
 .ltx_theorem { margin: 1.1em 0; padding: .55em .9em; border-radius: 4px; }
 .ltx_theorem_theoremeT, .ltx_theorem_propT, .ltx_theorem_lemaT { background: var(--caixa); border-left: 4px solid var(--cor); }
-.ltx_theorem_corollaryT { background: var(--caixa); border-left: 4px solid #888; }
+.ltx_theorem_corollaryT { background: var(--caixa); border-left: 4px solid var(--cor); }
 .ltx_theorem_definitionT { border-left: 4px solid var(--cor); padding-left: .9em; }
-.ltx_theorem_exampleT, .ltx_theorem_ferramentaT { background: var(--caixa2); border-left: 4px solid #888; }
+.ltx_theorem_exampleT, .ltx_theorem_ferramentaT { border-left: 1.5px solid var(--linha2); border-radius: 0; }
+.ltx_theorem_exampleT > .ltx_title_theorem::before { content: "\25A0"; color: var(--acc); font-size: .6em; vertical-align: .25em; margin-right: .45em; }
 .ltx_theorem_exerciseT { border-top: 1px solid var(--cor); border-radius: 0; }
 .ltx_theorem_obs { background: var(--caixa); border: 1px solid var(--linha2); }
 .ltx_theorem .ltx_title_theorem { font-family: system-ui, sans-serif; font-size: .85em; color: var(--cor); }

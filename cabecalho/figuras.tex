@@ -1,0 +1,83 @@
+% Figuras da capa e da abertura das aulas.
+% Escolha em main.tex:  \renewcommand{\figuracapa}{...}  e  \renewcommand{\figuraaula}{...}
+%   ladrilhos : ladrilhos gerados com a cor do modelo (padrão)
+%   toro, moebius : superfície desenhada com a cor do modelo (só capa)
+%   faixa     : faixa lisa na cor do modelo (só aulas)
+%   nenhuma   : sem figura
+%   qualquer outro texto: nome de um arquivo de imagem (largura da página)
+\usetikzlibrary{fadings}
+
+% Ladrilhos: desenhados uma vez, no início do documento, com a cor atual de cormodelo.
+\newsavebox\fig@ladrilhos
+\newcommand{\fig@desenhaladrilhos}{%
+  \pgfmathsetseed{2024}%
+  \begin{tikzpicture}
+  \def\rows{7}\def\cols{15}\def\size{2}
+  \foreach \i in {0,...,\cols} {
+    \foreach \j in {1,...,\rows} {
+      \ifodd\numexpr\j\relax
+        \pgfmathsetmacro{\x}{\i*\size}\pgfmathsetmacro{\y}{(\j-1)*\size}
+        \pgfmathsetmacro{\basePct}{(\j/\rows)*80+5}
+        \pgfmathsetmacro{\shadePct}{max(min(\basePct+(rnd*10-20),100),0)+7*rnd}
+        \fill[cormodelo!\shadePct] (\x,\y) -- ({\x+\size},\y) -- ({\x+\size},{\y+\size}) -- cycle;
+        \pgfmathsetmacro{\basePct}{(\j+0.5)/\rows*80+5}
+        \pgfmathsetmacro{\shadePct}{max(min(\basePct+(rnd*10-20),100),0)+7*rnd}
+        \fill[cormodelo!\shadePct] (\x,\y) -- (\x,{\y+\size}) -- ({\x+\size},{\y+\size}) -- cycle;
+      \else
+        \pgfmathsetmacro{\x}{\i*\size}\pgfmathsetmacro{\y}{\j*\size}
+        \pgfmathsetmacro{\basePct}{(\j+0.5)/\rows*80+5}
+        \pgfmathsetmacro{\shadePct}{max(min(\basePct+(rnd*10-20),100),0)+7*rnd}
+        \fill[cormodelo!\shadePct] (\x,\y) -- ({\x+\size},\y) -- ({\x+\size},{\y-\size}) -- cycle;
+        \pgfmathsetmacro{\basePct}{(\j)/\rows*80+5}
+        \pgfmathsetmacro{\shadePct}{max(min(\basePct+(rnd*10-20),100),0)+7*rnd}
+        \fill[cormodelo!\shadePct] (\x,\y) -- (\x,{\y-\size}) -- ({\x+\size},{\y-\size}) -- cycle;
+      \fi
+    }
+  }
+  \fill[color=white, path fading=north] (0,-1) -- (\cols*\size+\size,-1) -- (\cols*\size+\size,10) -- (0,10);
+  \end{tikzpicture}}
+% (não desenha nas compilações auxiliares das figuras externalizadas da versão HTML)
+\AtBeginDocument{%
+  \ifdefined\tikzexternalrealjob
+    \ifnum\pdfstrcmp{\jobname}{\tikzexternalrealjob}=0 \fig@prepara\fi
+  \else\fig@prepara\fi}
+\newcommand{\fig@prepara}{\sbox\fig@ladrilhos{\resizebox{\paperwidth}{!}{\fig@desenhaladrilhos}}}
+
+\newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{cabecalho/#1.tex}}}
+
+\def\fig@w@ladrilhos{ladrilhos}\def\fig@w@faixa{faixa}\def\fig@w@nenhuma{nenhuma}
+\def\fig@w@toro{toro}\def\fig@w@moebius{moebius}
+
+% Abertura das aulas (chamada dentro do tikzpicture do título)
+\newcommand{\figuraabertura}[1]{%
+  \edef\fig@x{#1}%
+  \ifx\fig@x\@empty\else\ifx\fig@x\fig@w@nenhuma\else
+  \ifx\fig@x\fig@w@ladrilhos
+    \node[anchor=north west, inner sep=0pt] at (current page.north west) {\usebox\fig@ladrilhos};%
+  \else\ifx\fig@x\fig@w@faixa
+    \fill[cormodelo] (current page.north west) rectangle ([yshift=-2.55cm]current page.north east);%
+    \fill[cordestaque] ([yshift=-2.55cm]current page.north west) rectangle ([yshift=-2.68cm]current page.north east);%
+  \else
+    \node[anchor=north west, inner sep=0pt] at (current page.north west) {\includegraphics[width=\paperwidth]{\fig@x}};%
+  \fi\fi\fi\fi}
+
+% Fundo da capa (primeiro argumento de \titlepage)
+\newcommand{\fundocapa}{%
+  \edef\fig@x{\figuracapa}%
+  \begin{tikzpicture}[remember picture,overlay]
+  \ifx\fig@x\fig@w@nenhuma
+  \else\ifx\fig@x\fig@w@ladrilhos
+    \node[anchor=north west,inner sep=0pt] at (current page.north west) {\usebox\fig@ladrilhos};
+    \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\usebox\fig@ladrilhos}};
+  \else\ifx\fig@x\fig@w@toro
+    \fill[cormodelo] ([yshift=1.4cm]current page.south west) rectangle (current page.south east);
+    \fill[cordestaque] ([yshift=1.4cm]current page.south west) rectangle ([yshift=1.55cm]current page.south east);
+    \node[anchor=north, inner sep=0pt] at ([yshift=-0.9cm]current page.north) {\fig@superficie{toro}};
+  \else\ifx\fig@x\fig@w@moebius
+    \fill[cormodelo] ([yshift=1.4cm]current page.south west) rectangle (current page.south east);
+    \fill[cordestaque] ([yshift=1.4cm]current page.south west) rectangle ([yshift=1.55cm]current page.south east);
+    \node[anchor=north, inner sep=0pt] at ([yshift=-0.9cm]current page.north) {\fig@superficie{moebius}};
+  \else
+    \node[inner sep=0pt] at (current page.center) {\includegraphics[width=\paperwidth]{\fig@x}};
+  \fi\fi\fi\fi
+  \end{tikzpicture}}
