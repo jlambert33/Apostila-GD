@@ -781,6 +781,10 @@ def sumario_completo(site):
         sub = ("".join(entrada(sa, "section", pag) for sa in secs))
         return f'<ol class="ltx_toclist ltx_toclist_chapter">{sub}</ol>' if sub else ""
 
+    # o que já está no nível de cima (Referências, Índice) não se repete dentro da última parte
+    no_topo = {href for tp, href in raiz_ordem if tp != "part"}
+    for k in filhos_parte:
+        filhos_parte[k] = [c for c in filhos_parte[k] if c not in no_topo]
     for nome, (h, m) in paginas.items():
         partes = []
         for tp, href in raiz_ordem:

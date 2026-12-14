@@ -163,7 +163,10 @@
 %   escura  : página inteira na cor do modelo, texto claro
 %   numeral : numeral grande e claro atrás do título (como o original), fundo branco
 %   centro  : tudo centrado, só número e título
+%   mista   : faixa lateral + número e título centrados no branco
+%   mista-lista : como mista, com a lista das aulas embaixo
 \newcommand{\estiloparte}{lateral}
+\def\parte@mista{mista}\def\parte@mistalista{mista-lista}
 \def\parte@lateral{lateral}\def\parte@escura{escura}\def\parte@numeral{numeral}\def\parte@centro{centro}
 \newcommand{\parte@lista}{\printcontents[part]{l}{0}{\setcounter{tocdepth}{0}}}
 \newcommand{\outputpartpage}[2]{%
@@ -186,6 +189,8 @@
 			{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
 			{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
 			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}};
+	\else\ifx\parte@x\parte@mista \parte@mistadesenho{#1}{#2}{}%
+	\else\ifx\parte@x\parte@mistalista \parte@mistadesenho{#1}{#2}{x}%
 	\else % lateral
 		\fill[cormodelo] (current page.south west) rectangle ([xshift=2.6cm]current page.north west);
 		\fill[cordestaque] ([xshift=2.6cm]current page.south west) rectangle ([xshift=2.75cm]current page.north west);
@@ -193,9 +198,21 @@
 		\node[anchor=north west, inner sep=0pt, xshift=3.6cm, yshift=-0.16\paperheight, text width=\paperwidth-4.8cm, align=left] at (current page.north west) {%
 			{\small\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}~#1\par}\vspace{4pt}%
 			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}\vspace{26pt}\parte@lista};
-	\fi\fi\fi
+	\fi\fi\fi\fi\fi
 	\end{tikzpicture}
 }
+\newcommand{\parte@mistadesenho}[3]{% #3 não vazio = com lista
+	\if\relax\detokenize{#3}\relax\def\parte@ys{0.05\paperheight}\else\def\parte@ys{0.17\paperheight}\fi
+	\fill[cormodelo] (current page.south west) rectangle ([xshift=1.1cm]current page.north west);
+	\fill[cordestaque] ([xshift=1.1cm]current page.south west) rectangle ([xshift=1.22cm]current page.north west);
+	\node[anchor=center, inner sep=0pt, text width=0.7\paperwidth, align=center] at ([xshift=0.6cm, yshift=\parte@ys]current page.center) {%
+		{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}\par}\vspace{2pt}%
+		{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
+		{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
+		{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}};
+	\if\relax\detokenize{#3}\relax\else
+	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.6cm, yshift=0.13\paperheight]current page.south) {\small\parte@lista};
+	\fi}
 
 \titleformat
 	{\part} % Section type being modified
