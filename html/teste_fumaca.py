@@ -71,8 +71,8 @@ def main():
             pg.wait_for_timeout(300)
             pg.click('.fbtn[aria-label^="Índice"]')
             pg.wait_for_timeout(600)
-            if not pg.query_selector(".lista-item"):
-                falha("painel de índice vazio")
+            if not pg.query_selector(".painel .marcar-aqui, .lado-vista .marcar-aqui"):
+                falha("painel de marcadores não abriu")
             pg.goto(base + "o-que-e-uma-curva.html")
             pg.wait_for_timeout(300)
             for rot in ("Configurações de leitura", "Modo estudo"):

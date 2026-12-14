@@ -661,3 +661,10 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .bc-rot { font-size: 1rem; }
 .bc-tit { font-size: .78rem; font-weight: 600; opacity: .75; max-width: 17rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .capa-cont { margin: 1rem 0 .2rem; }
+.painel-tit { flex: 1; align-self: center; font-size: 1.05rem; color: var(--cor); }
+.marc-chips { margin-bottom: .4rem; }
+.est-links button.on { background: var(--acc); color: var(--sobre-acc); }
+.est-lista { margin-top: .5rem; }
+.est-lista .lista-item { padding: .55rem .2rem; }
+.est-lista .prog-item { padding: .5rem .2rem; }
+.pop.est-pop { max-height: calc(100vh - 5rem); overflow-y: auto; overscroll-behavior: contain; }

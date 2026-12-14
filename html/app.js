@@ -466,9 +466,9 @@
           '<div class="busca-res ajuda-corpo">' +
           '<h3>Barra do topo</h3><ul>' +
           '<li><span class="aj-b">☰</span> sumário: aulas e seções; no topo, <b>Início</b> volta à capa.</li>' +
-          '<li><span class="aj-b">' + IC.marc + '</span> <b>Índice</b> de definições, teoremas, exemplos e exercícios (com filtros <i>Pendentes</i> e <i>Dúvidas</i>); <b>Meus</b>: marcadores, grifos e notas; <b>Progresso</b> por capítulo.</li>' +
-          '<li><span class="aj-b">' + IC.busca + '</span> busca no texto inteiro.</li>' +
-          '<li><span class="aj-b">' + IC.livro + '</span> seu estudo: onde parou, exercícios da aula e dúvidas; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque nele para sair. Sem cronômetro: a sessão termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.</li>' +
+          '<li><span class="aj-b">' + IC.marc + '</span> seus <b>marcadores</b>, <b>grifos</b> e <b>notas</b>.</li>' +
+          '<li><span class="aj-b">' + IC.busca + '</span> <b>busca</b> em definições, resultados, índice remissivo e texto; com o campo vazio, navega por tipo (todas as definições, teoremas…).</li>' +
+          '<li><span class="aj-b">' + IC.livro + '</span> seu <b>estudo</b>: onde parou, <b>progresso</b> por aula, exercícios <b>pendentes</b> e com <b>dúvida</b>; e a <b>sessão de estudo</b> (tela cheia, tela acesa, barra que some ao rolar). Durante a sessão, um botão redondo fica recolhido na borda direita: toque nele para sair. Sem cronômetro: a sessão termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.</li>' +
           '<li><span class="aj-b">' + IC.eng + '</span> tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas e alinhamento; e esta ajuda.</li>' +
           '<li><span class="aj-b">' + IC.user + '</span> sua conta: entre com Google para sincronizar seus dados entre aparelhos. Depois de entrar, aparece sua foto ou suas iniciais.</li>' +
           '<li><span class="aj-b">' + IC.foco + '</span> no computador, esconde o índice lateral para focar na leitura.</li></ul>' +
@@ -707,11 +707,33 @@
           }
           if (fe) h += '<div class="est-l"><span>Exercícios feitos até agora</span><span>' + fe + "</span></div>";
           if (du) h += '<div class="est-l"><span>Com dúvida</span><span class="prog-duv">' + du + "</span></div>";
-          h += '<div class="est-links">' + (du ? '<button type="button" data-ir="duv">Ver dúvidas</button>' : "") + '<button type="button" data-ir="prog">Ver progresso</button></div>';
+          h += '<div class="est-links"><button type="button" data-ir="prog">Progresso</button><button type="button" data-ir="pend">Pendentes</button>' +
+            '<button type="button" data-ir="duv">Dúvidas' + (du ? " · " + du : "") + '</button></div><div class="est-lista"></div>';
           var r = p.querySelector(".est-resumo"); if (!r) return; r.innerHTML = h;
-          r.querySelectorAll("[data-ir]").forEach(function (x) {
-            x.onclick = function () { p.hidden = true; if (x.getAttribute("data-ir") === "duv") abrirPainel("indice", "duv"); else abrirPainel("prog"); };
+          var lista = r.querySelector(".est-lista"), aberta = "";
+          function mostra(q) {
+            aberta = aberta === q ? "" : q;
+            r.querySelectorAll("[data-ir]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-ir") === aberta); });
+            if (!aberta) { lista.innerHTML = ""; return; }
+            if (aberta === "prog") { lista.innerHTML = progressoHTML(cs); return; }
+            lista.innerHTML = '<p class="busca-dica">Carregando…</p>';
+            carregaRes().then(function (res) {
+              fz = feitos();
+              var its = res.filter(function (it) { return it.tp === "exerciseT" && (aberta === "duv" ? fz[it.f + "#" + it.id] === "d" : !ehFeito(fz[it.f + "#" + it.id])); });
+              if (aberta === "pend") { var aqui = its.filter(function (it) { return it.f === arquivo; }); if (aqui.length) its = aqui.concat(its.filter(function (it) { return it.f !== arquivo; })); }
+              lista._itens = its;
+              lista.innerHTML = its.length ? (aberta === "pend" && its.length > 40 ? '<p class="busca-dica">' + its.length + " exercícios pendentes. Os desta aula vêm primeiro.</p>" : "") + its.slice(0, 80).map(linhaRes).join("")
+                : '<p class="busca-dica">' + (aberta === "duv" ? "Nenhum exercício marcado com dúvida." : "Nenhum exercício pendente.") + "</p>";
+            }, function () { lista.innerHTML = '<p class="busca-dica">Não consegui carregar. Verifique a conexão.</p>'; });
+          }
+          r.querySelectorAll("[data-ir]").forEach(function (x) { x.onclick = function (e) { e.stopPropagation(); mostra(x.getAttribute("data-ir")); }; });
+          lista.addEventListener("click", function (e) {
+            var li = e.target.closest(".lista-item"); if (!li) return;
+            var it = (lista._itens || []).find(function (x) { return x.f + "#" + x.id === li.getAttribute("data-k"); }); if (!it) return;
+            if (window.__lado && window.__lado.ok()) window.__lado.previa({ href: it.f + "#" + it.id, rot: it.r + (it.n ? " · " + it.n : "") }, "est");
+            else abrirResultado(it);
           });
+          if (estAbrir) { var q0 = estAbrir; estAbrir = ""; mostra(q0); }
         }, function () { var r = p.querySelector(".est-resumo"); if (r) r.remove(); });
       }, "est");
 
@@ -1337,13 +1359,15 @@
       pinta();
     });
 
-    /* ===== painel: índice de resultados + marcadores ===== */
-    /* host: no computador, a lateral (embutido); no celular, um balão sob a barra */
+    /* ===== 🔖 meus marcadores: marcadores, grifos e notas (sem abas) ===== */
+    /* host: no computador, a lateral (embutido); no celular, um balão sob a barra.
+       Progresso, pendentes e dúvidas ficam no 📖; o índice de resultados, na busca. */
     function abrirPainel(aba, filtro, host) {
-      if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("marc", [aba, filtro]); return; }
+      if (aba === "prog" || filtro) { abrirEstudo(filtro || "prog"); return; }
+      if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("marc"); return; }
       var ant = document.querySelector(".painel:not(.embutida)"); if (ant && !host) ant.remove();
       var b = el("div", "busca painel" + (host ? " embutida" : ""),
-        '<div class="busca-topo"><div class="abas"><button type="button" data-a="indice">Índice</button><button type="button" data-a="marc">Meus</button><button type="button" data-a="prog">Progresso</button></div><button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
+        '<div class="busca-topo"><b class="painel-tit">Meus marcadores</b><button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
       (host || document.body).appendChild(b);
       var corpo = b.querySelector(".busca-res");
       function fechar() { if (host) return; b.remove(); document.removeEventListener("click", fora); }
@@ -1352,69 +1376,32 @@
       if (!host) setTimeout(function () { document.addEventListener("click", fora); }, 0);
       b.querySelector(".busca-x").onclick = fechar;
       b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
-      var cap = root.getAttribute("data-tipo") === "cap" ? arquivo : "";
-      var est = { tipo: filtro || "", q: "", cap: filtro ? false : !!cap };
-      if (host && !filtro) {
-        var sv = obj(estLado().painel);
-        if (typeof sv.tipo === "string") est.tipo = sv.tipo;
-        if (typeof sv.q === "string") est.q = sv.q;
-        if (typeof sv.cap === "boolean") est.cap = sv.cap && !!cap;
-        if (!aba) aba = sv.aba;
-      }
-      aba = aba || "indice";
-      function guardaP() { if (host) salvaEst({ painel: { aba: est.aba, tipo: est.tipo, q: est.q, cap: est.cap } }); }
-      function marca(a) { est.aba = a; guardaP(); b.querySelectorAll(".abas button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-a") === a); }); }
+      var filtroM = (host && obj(estLado().painel).f) || "todos";
 
-      function telaIndice() {
-        marca("indice");
-        corpo.innerHTML = '<input type="search" class="filtro" placeholder="Filtrar por nome ou texto…" autocomplete="off" spellcheck="false">' +
-          '<div class="chips">' + [["", "Todos"]].concat(TIPOS).concat([["pend", "Pendentes"], ["duv", "Dúvidas"]]).map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (est.tipo === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
-          (cap ? '<label class="so-cap"><input type="checkbox" ' + (est.cap ? "checked" : "") + "> só esta aula</label>" : "") + '<div class="lista"></div>';
-        var lista = corpo.querySelector(".lista"), filtro = corpo.querySelector(".filtro"); filtro.value = est.q;
-        lista.innerHTML = '<p class="busca-dica">Carregando…</p>';
-        carregaRes().then(function (res) {
-          function mostra() {
-            fz = feitos();
-            var q = norm(est.q).trim(), out = res.filter(function (it) {
-              if (est.tipo === "pend") { if (it.tp !== "exerciseT" || ehFeito(fz[it.f + "#" + it.id])) return false; }
-              else if (est.tipo === "duv") { if (fz[it.f + "#" + it.id] !== "d") return false; }
-              else if (est.tipo && it.tp !== est.tipo) return false;
-              if (est.cap && it.f !== cap) return false;
-              return !q || norm(it.r + " " + it.n + " " + it.x).indexOf(q) >= 0;
-            });
-            lista.innerHTML = out.length ? out.slice(0, 250).map(linhaRes).join("") + (out.length > 250 ? '<p class="busca-dica">Mostrando 250 de ' + out.length + ". Use o filtro.</p>" : "") : '<p class="busca-dica">Nada encontrado.</p>';
-            lista._out = out;
-          }
-          mostra();
-          filtro.addEventListener("input", function () { est.q = filtro.value; guardaP(); mostra(); });
-          corpo.querySelector(".chips").addEventListener("click", function (e) {
-            var t = e.target.closest("button"); if (!t) return; est.tipo = t.getAttribute("data-t"); guardaP();
-            corpo.querySelectorAll(".chips button").forEach(function (x) { x.classList.toggle("on", x === t); }); mostra();
-          });
-          var sc = corpo.querySelector(".so-cap input"); if (sc) sc.onchange = function () { est.cap = sc.checked; guardaP(); mostra(); };
-          lista.addEventListener("click", function (e) {
-            var bt = e.target.closest(".lista-item"); if (!bt) return;
-            var it = res.find(function (x) { return x.f + "#" + x.id === bt.getAttribute("data-k"); }); abrirResultado(it);
-          });
-        }, function () { lista.innerHTML = '<p class="busca-dica">Não consegui carregar o índice. Verifique a conexão e tente de novo.</p>'; });
-      }
       function telaMarc() {
-        marca("marc");
         var a = marcs().filter(function (m) { return m && RX_ARQ.test(m.f) && RX_ID.test(m.id || ""); });
         var gr = grifos(), lst = [];
         Object.keys(gr).forEach(function (f) { if (RX_ARQ.test(f) && Array.isArray(gr[f])) gr[f].forEach(function (g) { if (g && RX_ID.test(g.id) && typeof g.t === "string") lst.push([f, g]); }); });
         lst.sort(function (x, y) { return y[1].ts - x[1].ts; });
-        corpo.innerHTML = '<h4 class="sec-t">Marcadores</h4><button type="button" class="marcar-aqui">' + MARC + ' Marcar onde estou</button>' +
+        var grifosN = lst.length;
+        var nNotas = lst.filter(function (x) { return x[1].nota; }).length, muitos = a.length + lst.length > 8;
+        if (!muitos) filtroM = "todos";
+        var verM = filtroM === "todos" || filtroM === "marc", verG = filtroM === "todos" || filtroM === "grifos" || filtroM === "notas";
+        if (filtroM === "notas") lst = lst.filter(function (x) { return x[1].nota; });
+        corpo.innerHTML = (muitos ? '<div class="chips marc-chips">' + [["todos", "Todos"], ["marc", "Marcadores · " + a.length], ["grifos", "Grifos · " + grifosN], ["notas", "Notas · " + nNotas]].map(function (c) {
+            return '<button type="button" data-fm="' + c[0] + '" class="' + (filtroM === c[0] ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>" : "") +
+          (verM ? '<h4 class="sec-t">Marcadores</h4><button type="button" class="marcar-aqui">' + MARC + ' Marcar onde estou</button>' +
           (a.length ? "" : '<p class="busca-dica">Nenhum marcador. Toque no marcador ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.</p>') +
           a.map(function (m, i) {
             return '<div class="marc-item"><a href="' + esc(m.f + (m.id ? "#" + m.id : "")) + '"><span class="busca-ctx">' + esc(m.c || "") + '</span><span class="busca-tit">' + esc(m.t) + '</span></a><button type="button" data-i="' + i + '" aria-label="Remover">×</button></div>';
           }).join("") +
-          '<h4 class="sec-t">Grifos e notas</h4>' +
+          "" : "") + (verG ? '<h4 class="sec-t">' + (filtroM === "notas" ? "Notas" : "Grifos e notas") + '</h4>' +
           (lst.length ? lst.map(function (x, i) {
             return '<div class="marc-item"><a href="' + esc(x[0] + "#" + x[1].id) + '" data-f="' + esc(x[0]) + '" data-gid="' + esc(String(x[1].ts)) + '"><span class="busca-ctx">' + esc(x[1].ch || "") +
               '</span><span class="g-trecho"><mark class="grifo g-' + (CORES[x[1].c] === 1 ? x[1].c : "amarelo") + '">' + esc(x[1].t.slice(0, 140)) + '</mark></span>' + (x[1].nota ? '<span class="g-nota-t">' + esc(x[1].nota) + "</span>" : "") +
               '</a><button type="button" data-gi="' + i + '" aria-label="Remover">×</button></div>';
-          }).join("") : '<p class="busca-dica">Nenhum grifo. Selecione um trecho do texto e escolha uma cor ou “Nota”.</p>');
+          }).join("") : '<p class="busca-dica">Nenhum grifo. Selecione um trecho do texto e escolha uma cor ou “Nota”.</p>') : "");
+        corpo.querySelectorAll("[data-fm]").forEach(function (x) { x.onclick = function (e) { e.stopPropagation(); filtroM = x.getAttribute("data-fm"); if (host) salvaEst({ painel: { f: filtroM } }); telaMarc(); }; });
         corpo.querySelectorAll("button[data-gi]").forEach(function (x) {
           x.onclick = function () {
             var par = lst[parseInt(x.getAttribute("data-gi"), 10)], all = grifos();
@@ -1429,7 +1416,7 @@
             if (m) { e.preventDefault(); fechar(); m.scrollIntoView({ block: "center" }); }
           });
         });
-        corpo.querySelector(".marcar-aqui").onclick = function () {
+        var ma = corpo.querySelector(".marcar-aqui"); if (ma) ma.onclick = function () {
           var id = ancora(), e = id && document.getElementById(id), h = e && (e.closest("section") || e).querySelector("h1, h2, h3");
           var rot = h ? h.textContent.replace(/\s+/g, " ").trim() : titulo;
           if (!id) { toast("Role um pouco antes de marcar"); return; }
@@ -1441,25 +1428,27 @@
         });
         corpo.querySelectorAll(".marc-item a").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
       }
-      function telaProg() {
-        marca("prog"); corpo.innerHTML = '<p class="busca-dica">Carregando…</p>';
-        fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (cs) {
-          var f = feitos(), tot = 0, fe = 0, du = 0;
-          var linhas = cs.map(function (c) {
-            var feitoC = Object.keys(f).filter(function (k) { return k.indexOf(c.f + "#") === 0 && ehFeito(f[k]); }).length; feitoC = Math.min(feitoC, c.ex);
-            var duC = Object.keys(f).filter(function (k) { return k.indexOf(c.f + "#") === 0 && f[k] === "d"; }).length; du += duC;
-            tot += c.ex; fe += feitoC;
-            var rd = mapa[c.f] ? Math.round(mapa[c.f].p * 100) : 0, pe = c.ex ? Math.round(100 * feitoC / c.ex) : 0;
-            return '<a class="prog-item" href="' + esc(c.f) + '"><span class="pi-t">' + esc(c.t) + '</span>' +
-              (c.ex ? '<span class="pi-b"><i style="width:' + pe + '%"></i></span>' : "") +
-              '<span class="pi-n">' + (c.ex ? feitoC + "/" + c.ex + " exercícios · " + (duC ? duC + (duC > 1 ? " dúvidas · " : " dúvida · ") : "") : "") + (rd ? "leitura " + rd + "%" : "não iniciado") + "</span></a>";
-          }).join("");
-          corpo.innerHTML = '<div class="prog-total"><b>' + fe + " de " + tot + '</b> exercícios feitos' + (du ? ' · <span class="prog-duv">' + du + (du > 1 ? " dúvidas" : " dúvida") + "</span>" : "") + '<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
-          corpo.querySelectorAll(".prog-item").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
-        }, function () { corpo.innerHTML = '<p class="busca-dica">Não consegui carregar o progresso. Verifique a conexão e tente de novo.</p>'; });
-      }
-      b.querySelector(".abas").addEventListener("click", function (e) { var t = e.target.closest("button"); if (!t) return; var a2 = t.getAttribute("data-a"); (a2 === "marc" ? telaMarc : a2 === "prog" ? telaProg : telaIndice)(); });
-      (aba === "marc" ? telaMarc : aba === "prog" ? telaProg : telaIndice)();
+      telaMarc();
+    }
+    /* abre o 📖 já mostrando o progresso, os pendentes ou as dúvidas */
+    var estAbrir = "";
+    function abrirEstudo(qual) {
+      estAbrir = qual;
+      if (window.__lado && window.__lado.ok()) window.__lado.mostra("est");
+      else { var be = document.querySelector('.fbtn[aria-label="Modo estudo"]'); if (be) be.click(); }
+    }
+    function progressoHTML(cs) {
+      var f = feitos(), tot = 0, fe = 0, du = 0;
+      var linhas = cs.map(function (c) {
+        var feitoC = Object.keys(f).filter(function (k) { return k.indexOf(c.f + "#") === 0 && ehFeito(f[k]); }).length; feitoC = Math.min(feitoC, c.ex);
+        var duC = Object.keys(f).filter(function (k) { return k.indexOf(c.f + "#") === 0 && f[k] === "d"; }).length; du += duC;
+        tot += c.ex; fe += feitoC;
+        var rd = mapa[c.f] ? Math.round(mapa[c.f].p * 100) : 0, pe = c.ex ? Math.round(100 * feitoC / c.ex) : 0;
+        return '<a class="prog-item" href="' + esc(c.f) + '"><span class="pi-t">' + esc(c.t) + '</span>' +
+          (c.ex ? '<span class="pi-b"><i style="width:' + pe + '%"></i></span>' : "") +
+          '<span class="pi-n">' + (c.ex ? feitoC + "/" + c.ex + " exercícios · " + (duC ? duC + (duC > 1 ? " dúvidas · " : " dúvida · ") : "") : "") + (rd ? "leitura " + rd + "%" : "não iniciado") + "</span></a>";
+      }).join("");
+      return '<div class="prog-total"><b>' + fe + " de " + tot + '</b> exercícios feitos' + (du ? ' · <span class="prog-duv">' + du + (du > 1 ? " dúvidas" : " dúvida") + "</span>" : "") + '<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
     }
 
     /* ===== busca ===== */
@@ -1479,7 +1468,6 @@
       b.querySelector(".busca-x").onclick = fechar;
       b.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".previa")) { e.stopPropagation(); fechar(); } });
       res.addEventListener("click", function (e) { if (e.target.closest("a")) setTimeout(fechar, 0); });
-      res.innerHTML = '<p class="busca-dica">Procura em definições, resultados, índice remissivo e no texto. Ex.: “curvatura gaussiana”, “Frenet”. Atalho: tecla /</p>';
       function carregaBusca() {
         if (!carregando) {
           carregando = fetch("busca.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
@@ -1509,8 +1497,22 @@
         return '<a class="busca-item" href="' + esc(r.u) + '"><span class="busca-ctx">' + (r.c === r.t ? "" : esc(r.c)) + '</span><span class="busca-tit">' + esc(r.t) + '</span><span class="busca-trecho">' + (ini > 0 ? "… " : "") + h + " …</span></a>";
       }
       var ORDEM = { theoremeT: 0, propT: 1, lemaT: 2, corollaryT: 3, exampleT: 4, obs: 5, exerciseT: 6 };
+      /* campo vazio: navegar por tipo (o antigo "Índice"): todas as definições, teoremas… da apostila ou só desta aula */
+      var capAqui = root.getAttribute("data-tipo") === "cap" ? arquivo : "";
+      var nav0 = obj(host ? estLado().nav : null), tipoN = typeof nav0.t === "string" ? nav0.t : "", soAqui = typeof nav0.c === "boolean" ? nav0.c : !!capAqui;
+      function navegaTipos() {
+        if (!resDados) { res.innerHTML = '<p class="busca-dica">Carregando…</p>'; carregaRes().then(navegaTipos, function () { res.innerHTML = '<p class="busca-dica">Não consegui carregar. Verifique a conexão.</p>'; }); return; }
+        var its = tipoN ? resDados.filter(function (it) { return it.tp === tipoN && (!soAqui || !capAqui || it.f === capAqui); }) : [];
+        fz = feitos();
+        res.innerHTML = '<p class="busca-dica">Digite para buscar em definições, resultados, índice remissivo e texto. Ou navegue por tipo:</p>' +
+          '<div class="chips">' + TIPOS.map(function (t) { return '<button type="button" data-nt="' + t[0] + '" class="' + (tipoN === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+          (capAqui ? '<label class="so-cap"><input type="checkbox" ' + (soAqui ? "checked" : "") + "> só esta aula</label>" : "") +
+          (tipoN ? (its.length ? its.map(linhaRes).join("") : '<p class="busca-dica">Nada deste tipo' + (soAqui && capAqui ? " nesta aula" : "") + ".</p>") : "");
+        res._itens = its;
+        var sc = res.querySelector(".so-cap input"); if (sc) sc.onchange = function () { soAqui = sc.checked; if (host) salvaEst({ nav: { t: tipoN, c: soAqui } }); navegaTipos(); };
+      }
       function buscar() {
-        var q = norm(inp.value).trim(); if (!q) { res.innerHTML = '<p class="busca-dica">Digite uma ou mais palavras.</p>'; return; }
+        var q = norm(inp.value).trim(); if (!q) { navegaTipos(); return; }
         if (!indice || !resDados || !idxDados) {
           res.innerHTML = '<p class="busca-dica">Carregando…</p>';
           Promise.all([carregaBusca(), carregaRes(), carregaIdx()]).then(buscar, function () { res.innerHTML = '<p class="busca-dica">Não consegui carregar a busca. Verifique a conexão e tente de novo.</p>'; });
@@ -1553,6 +1555,7 @@
       }
       res.addEventListener("click", function (e) {
         var m = e.target.closest(".bg-mais"); if (m) { abertos[m.getAttribute("data-g")] = 1; buscar(); return; }
+        var nt = e.target.closest("[data-nt]"); if (nt) { e.stopPropagation(); tipoN = tipoN === nt.getAttribute("data-nt") ? "" : nt.getAttribute("data-nt"); if (host) salvaEst({ nav: { t: tipoN, c: soAqui } }); navegaTipos(); return; }
         var li = e.target.closest(".lista-item"); if (!li) return;
         var it = (res._itens || []).find(function (x) { return x.f + "#" + x.id === li.getAttribute("data-k"); });
         if (!it) return;
@@ -1561,7 +1564,7 @@
       });
       var tm; inp.addEventListener("input", function () { abertos = {}; clearTimeout(tm); tm = setTimeout(buscar, 120); if (host) salvaEst({ q: inp.value }); });
       if (!restaura) inp.focus();
-      if (q0) { inp.value = q0; buscar(); }
+      if (q0) { inp.value = q0; buscar(); } else buscar();
     }
 
     /* ===== migração dos endereços antigos (Ch3.html → nome fixo) ===== */
