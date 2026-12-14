@@ -44,7 +44,8 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
 
 ## 4. O repositório do modelo
 
-- **Nome:** a decidir (ideia: "Livro Azul" / "The Lambert Blue Book").
+- **Nome:** **Azulejo** (decidido em 14/12/2026). Repositório novo e público criado pelo Jordan; o antigo será arquivado.
+  Nome técnico em minúsculas: repositório `azulejo`, classe `azulejo.cls`. O jogo "azul" fica no logotipo, não na grafia.
 - **Licença:** CC BY-NC-SA 4.0, obrigatória por derivar do Legrand Orange Book. Dar crédito a Mathias Legrand e Goro Akechi.
 - **Conteúdo:**
   - `modelo/`;
@@ -55,10 +56,9 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
   - como começar no Overleaf;
   - como publicar o site no GitHub Pages;
   - como mudar cores, capa e ladrilhamento.
-- **Decidir antes de começar:**
-  - nome;
-  - se o site entra no modelo ou só o PDF;
-  - se o repositório será público.
+- **Decidido:** site incluído, mas **opcional** — o modelo compila só o PDF no Overleaf sem tocar no site;
+  o site (LaTeXML + Python + GitHub Actions) se liga com um passo a passo. O diferencial é PDF + site de estudo
+  a partir do mesmo LaTeX, com a mesma identidade visual.
 
 ## 5. Ordem sugerida
 
