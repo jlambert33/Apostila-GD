@@ -1,5 +1,7 @@
 """Gera os ladrilhamentos das aberturas (cabecalho/lad-*.tex), em TikZ.
 
+  chapeu     ladrilhamento aperiódico pelo "chapéu" (Smith, Myers, Kaplan, Goodman-Strauss, 2023);
+             os chapéus refletidos da metade de cima ficam com o tom de destaque (não é sorteio).
   penrose    losangos de Penrose; parte dos losangos finos com o tom de destaque.
   hexagonos  colmeia; alguns hexágonos com o tom de destaque.
 
@@ -7,7 +9,8 @@ As cores são cormodelo e "fig@quente" (cordestaque misturado ao cormodelo, defi
 então seguem a paleta. As peças destacadas são sorteadas aqui, uma vez, com semente fixa:
 o desenho é o mesmo em toda compilação. Para sortear outro, rode com outra semente:
     python3 cabecalho/gerar_ladrilhos.py 12
-Só usa a biblioteca padrão do Python.
+Penrose e hexágonos só usam a biblioteca padrão; o chapéu precisa do pacote einstein-tiling
+(pip install einstein-tiling). A compilação do LaTeX não precisa de nada disso.
 """
 import sys, math, random, cmath, pathlib
 
@@ -45,6 +48,24 @@ def dentro(P, margem=1.0):
 
 def centro_y(P):
     return sum(y for _, y in P) / len(P)
+
+
+def chapeu():
+    from einstein_tiling import supertile, hat_polygons, label_violations
+    tiles = supertile("H", 3)
+    assert not label_violations(tiles), "o pedaço gerado quebra as regras de encaixe"
+    polys = list(hat_polygons(tiles))
+    xs = [x for _, _, P in polys for x, _ in P]; ys = [y for _, _, P in polys for _, y in P]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2; sc = 0.23
+    rnd = random.Random(SEMENTE); out = []
+    for name, refl, P in polys:
+        Q = [(W / 2 + (x - cx) * sc, H * 0.15 + (y - cy) * sc) for x, y in P]
+        if not dentro(Q):
+            continue
+        f = fade(centro_y(Q)); base = {"H": 0.80, "T": 0.62, "P": 0.70, "F": 0.55}[name]
+        dest = refl and centro_y(Q) < 0.5 * H
+        out.append((Q, f * base + rnd.uniform(-0.04, 0.04), dest))
+    tikz("chapeu", out)
 
 
 def penrose():
@@ -101,3 +122,7 @@ def hexagonos():
 
 penrose()
 hexagonos()
+try:
+    chapeu()
+except ImportError:
+    print("chapeu: não gerado (instale einstein-tiling)")
