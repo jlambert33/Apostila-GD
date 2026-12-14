@@ -720,3 +720,40 @@ li.fechado > .toc-seta svg { transform: rotate(0deg); }
 .r-tempo { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--bg); opacity: .75; transform-origin: left; animation: rTempo 7s linear forwards; }
 .retomar.pausa .r-tempo { animation-play-state: paused; }
 @keyframes rTempo { to { transform: scaleX(0); } }
+
+/* ====== capa no estilo do PDF (variantes em teste: html[data-capa="a|b|c"]) ====== */
+html[data-capa] .capa-hero { display: flex; flex-direction: column; align-items: center; }
+html[data-capa] .capa-lad { z-index: 0; }
+html[data-capa] .capa-hero > :not(.capa-lad) { position: relative; z-index: 1; }
+html[data-capa] .capa-eyebrow { order: 1; } html[data-capa] .capa-titulo { order: 2; }
+html[data-capa] .capa-autor { order: 3; } html[data-capa] .capa-versao { order: 4; }
+html[data-capa] .capa-sup { order: 5; } html[data-capa] .capa-stats { order: 6; } html[data-capa] .capa-acoes { order: 7; }
+html[data-capa] .capa-logo { order: 9; } html[data-capa] .capa-sub { order: 10; }
+/* A: cartão claro, padrão azul no topo, logo e departamento no pé com filete laranja */
+html[data-capa="a"] .capa-hero, html[data-capa="b"] .capa-hero { background: var(--bg); color: var(--texto); border: 1px solid var(--linha); padding-top: max(7.5rem, 33%); }
+html[data-capa="a"] .capa-lad polygon, html[data-capa="b"] .capa-lad polygon { fill: var(--p-tit); fill-opacity: calc(var(--o) * .95); stroke: var(--bg); }
+html[data-capa="a"] .capa-lad polygon.q, html[data-capa="b"] .capa-lad polygon.q { fill: color-mix(in srgb, var(--p-dest) 65%, var(--p-tit)); fill-opacity: calc(var(--o) * .95); }
+html[data-capa="a"] .capa-eyebrow, html[data-capa="b"] .capa-eyebrow { color: var(--acc); opacity: 1; }
+html[data-capa="a"] .capa-titulo, html[data-capa="b"] .capa-titulo { color: var(--cor); }
+html[data-capa="a"] .capa-sup, html[data-capa="b"] .capa-sup { margin: 1.4rem auto 1rem; }
+html[data-capa="a"] .capa-stats span, html[data-capa="b"] .capa-stats span { background: var(--fundo); border: 1px solid var(--linha); color: var(--nav-t2); }
+html[data-capa="a"] .capa-stats b, html[data-capa="b"] .capa-stats b { color: var(--cor); }
+html[data-capa="a"] .btn, html[data-capa="b"] .btn { background: var(--cor); color: var(--bg) !important; }
+html[data-capa="a"] .btn-sec, html[data-capa="b"] .btn-sec { background: transparent; color: var(--cor) !important; border-color: var(--cor); }
+html[data-capa="a"] .capa-logo { height: 2.6rem; padding: 0; background: none; margin: 1.6rem 0 .2rem; padding-top: 1rem; border-top: 2px solid var(--acc); width: 100%; object-fit: contain; }
+html[data-capa="a"] .capa-sub { font-size: .85rem; color: var(--muted); }
+/* B: como A, mas o logo e o departamento lado a lado num rodapé, como no PDF */
+html[data-capa="b"] .capa-logo { order: 9; height: 2.4rem; padding: 0; background: none; margin: 1.6rem 0 0; }
+html[data-capa="b"] .capa-sub { order: 10; font-size: .85rem; color: var(--muted); margin-top: .3rem !important; }
+html[data-capa="b"] .capa-hero::after { content: ""; order: 8; width: 100%; height: 2px; margin-top: 1.4rem; background: var(--acc); }
+/* C: topo azul com o padrão e o título em branco; parte de baixo clara com o toro */
+html[data-capa="c"] .capa-hero { background: linear-gradient(var(--p-sec-1) 0, var(--p-sec-2) 15.5rem, var(--bg) 15.5rem); color: var(--texto); border: 1px solid var(--linha); padding-top: 3.2rem; }
+html[data-capa="c"] .capa-eyebrow { color: #fff; } html[data-capa="c"] .capa-titulo { color: #fff; }
+html[data-capa="c"] .capa-autor { color: #fff; } html[data-capa="c"] .capa-versao { color: rgba(255,255,255,.8); }
+html[data-capa="c"] .capa-sup { margin: 2.4rem auto 1rem; }
+html[data-capa="c"] .capa-lad { -webkit-mask-image: linear-gradient(#000 20%, transparent 80%); mask-image: linear-gradient(#000 20%, transparent 80%); }
+html[data-capa="c"] .capa-stats span { background: var(--fundo); border: 1px solid var(--linha); color: var(--nav-t2); }
+html[data-capa="c"] .capa-stats b { color: var(--cor); }
+html[data-capa="c"] .btn { background: var(--cor); color: var(--bg) !important; }
+html[data-capa="c"] .capa-logo { height: 2.4rem; padding: 0; background: none; margin: 1.4rem 0 0; }
+html[data-capa="c"] .capa-sub { font-size: .85rem; color: var(--muted); margin-top: .3rem !important; }
