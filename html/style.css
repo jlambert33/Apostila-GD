@@ -53,15 +53,15 @@ math { font-size: 1.08em; }
 .ltx_title_chapter .ltx_tag, .ltx_title_part .ltx_tag { display: block; font-size: .8em; opacity: .75; }
 .ltx_title_part .ltx_tag { font-size: .55em; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .3em; }
 
-/* ---- Fontes: XCharter (a mesma do PDF) no texto; fonte matemática embutida,
-        para não depender das fontes do celular ---- */
-@font-face { font-family: "XCharter"; src: url(fonts/XCharter-Roman.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "XCharter"; src: url(fonts/XCharter-Italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "XCharter"; src: url(fonts/XCharter-Bold.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "XCharter"; src: url(fonts/XCharter-BoldItalic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
-@font-face { font-family: "LM Math Web"; src: url(fonts/LatinModernMath.woff2) format("woff2"); font-display: swap; }
-.ltx_page_content, .ltx_page_main { font-family: "XCharter", "Charter", "Bitstream Charter", Georgia, serif; }
-math { font-family: "LM Math Web", "Latin Modern Math", math; font-size: 1.08em; }
+/* ---- Fontes: Charis SIL no texto (da família Charter, como o XCharter do PDF, mas com traço mais firme na tela)
+        e STIX Two Math nas fórmulas (mais encorpada que a Latin Modern). Licença OFL (fonts/OFL-*.txt). ---- */
+@font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-Regular.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-Italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-Bold.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-BoldItalic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "STIX Math Web"; src: url(fonts/STIXTwoMath.woff2) format("woff2"); font-display: swap; }
+.ltx_page_content, .ltx_page_main { font-family: "Charis Web", "Charis SIL", "Charter", Georgia, serif; }
+math { font-family: "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
 
 /* Equações largas rolam na horizontal (o número fica à direita, no fim da rolagem) */
 table.ltx_eqn_table { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
@@ -220,7 +220,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 .previa-rot { flex: 1; font-weight: 700; color: var(--cor); font-size: .95rem; }
 .previa-ir { font-size: .85rem; font-weight: 600; text-decoration: none !important; padding: .35rem .8rem; border-radius: 999px; background: var(--acc); color: var(--sobre-acc) !important; }
 .previa-x { border: 0; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 0 .3rem; }
-.previa-corpo { overflow: auto; padding: .4rem 1rem 1.4rem; font-family: "XCharter", Georgia, serif; line-height: 1.55; }
+.previa-corpo { overflow: auto; padding: .4rem 1rem 1.4rem; font-family: "Charis Web", Georgia, serif; line-height: 1.55; }
 .previa-corpo .ltx_theorem { margin: .6rem 0 0; }
 
 /* busca */
