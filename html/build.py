@@ -141,6 +141,8 @@ def drop_commands(text):
                     if depth == 0:
                         break
             text = text[:m.start()] + text[j:]
+    # \ornamento[figura]: enfeite do PDF, sem lugar no HTML
+    text = re.sub(r"\\ornamento(?![A-Za-z])(\s*\[[^\]]*\])?", "", text)
     return text
 
 

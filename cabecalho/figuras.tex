@@ -121,6 +121,12 @@
       \vspace*{0.04\textheight}%
     \fi
   \fi\fi\fi}
+% \ornamento[figura]: a figura (clara, centrada) onde você quiser; padrão: toro.
+% Ex.: \vfill\ornamento  (no pé da página)  ou  \ornamento[moebius]. A versão HTML ignora.
+\newcommand{\ornamento}[1][toro]{%
+  \par\vspace{1.2em}%
+  {\centering\colorlet{cormodelo}{cormodelo!45}\fig@figura{#1}{0.38\textwidth}\par}%
+  \vspace{1.2em}}
 \newcommand{\ativarfimdeaula}{\fig@fimaulatrue}
 % (cada aula está num \include, que já termina a página: o gancho fica no fim do arquivo)
 \AddToHook{include/end}{\fig@ornamento}

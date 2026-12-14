@@ -1658,6 +1658,9 @@
       var e = reg.id && document.getElementById(reg.id);
       if (e) e.scrollIntoView(); else scrollTo(0, reg.p * (root.scrollHeight - innerHeight));
     }
+    /* o aviso "Você parou em X%" só aparece na primeira página aberta na sessão (abrir o app ou um link de fora),
+       se a posição salva estiver entre 10% e 95% e for de mais de 20 minutos atrás. Navegando dentro da apostila, nunca. */
+    var primeiraDaSessao = !SSget("gd-sessao"); SSset("gd-sessao", "1");
     var ult = typeof mapa._ultimo === "string" && RX_ARQ.test(mapa._ultimo) && mapa[mapa._ultimo];
     if (ult && (typeof ult !== "object" || !num(ult.p) || !RX_ID.test(ult.id || ""))) ult = null;
     if (ehCapa && ult) {
@@ -1680,7 +1683,8 @@
         c.querySelector(".continuar-pct").textContent = Math.round(ult.p * 100) + "% da aula";
         if (slot) slot.appendChild(c); else alvo.parentNode.insertBefore(c, alvo);
       }
-    } else if (!ehCapa && mapa[arquivo] && !location.hash && mapa[arquivo].p > 0.03 && scrollY < 50) {
+    } else if (!ehCapa && primeiraDaSessao && mapa[arquivo] && !location.hash && scrollY < 50 &&
+               mapa[arquivo].p > 0.10 && mapa[arquivo].p < 0.95 && Date.now() - (mapa[arquivo].ts || 0) > 20 * 60 * 1000) {
       var reg = mapa[arquivo];
       var t = el("div", "retomar", '<span>Você parou em ' + Math.round(reg.p * 100) + '%</span><button type="button" class="r-ir">Retomar</button><button type="button" class="r-x" aria-label="Fechar">×</button>');
       t.querySelector(".r-ir").onclick = function () { irPara(reg); t.remove(); };
