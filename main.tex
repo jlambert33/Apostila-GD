@@ -65,15 +65,16 @@
 \renewcommand{\logocapa}{Images/logouff_vertical_azul.png}  % (vazio = sem logo)
 %%% FIGURAS %%%
 % fundo da capa:       ladrilhos | faixa | nenhuma | arquivo.pdf
-% figura da capa:      toro | moebius | nenhuma | arquivo.pdf
+% figura da capa:      toro | bitoro | moebius | nenhuma | arquivo.pdf
 % abertura das aulas:  ladrilhos | faixa | nenhuma | arquivo.pdf
-% fim de aula (só quando sobra mais de 45% da página): toro | moebius | nenhuma
+% fim de aula (só quando sobra mais de 45% da página): toro | bitoro | moebius | nenhuma
+% \ornamento[toro|bitoro|moebius] põe a figura onde você quiser
 \renewcommand{\figuracapa}{ladrilhos}
 \renewcommand{\figuradestaque}{toro}
 \renewcommand{\figuraaula}{ladrilhos}
 \renewcommand{\figurafimaula}{toro}
-% página das partes: lateral | escura | numeral | centro
-\renewcommand{\estiloparte}{lateral}
+% página das partes: mista-lista | mista | lateral | escura | numeral | centro
+\renewcommand{\estiloparte}{mista-lista}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \let\cleardoublepage\clearpage
@@ -82,7 +83,7 @@
 %   Opcões de Linguagem
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage[english,brazil]{babel} %fazemos com que o compilador traduza expressões como “table of contents”
-\usepackage[utf8]{inputenc}
+% (utf8 já é o padrão do LaTeX; carregar inputenc depois do biblatex só gerava aviso)
 \usepackage{csquotes}
 \usepackage{biblatex}
 \usepackage[T1]{fontenc}
@@ -98,6 +99,7 @@
 	citecolor=cordestaque, % Color for reference citations like \cite{}
 	%hyperindex=true, % Adds links from the page numbers in the index to the relevant page
 	linktoc=all, % Link from section names and page numbers in the table of contents
+	hypertexnames=false, % alvos de link únicos (exercícios suplementares repetiam o número da aula 5)
 }
 
 %\usepackage{fix-cm}

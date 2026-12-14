@@ -211,7 +211,7 @@
 		{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
 		{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}};
 	\if\relax\detokenize{#3}\relax\else
-	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.6cm, yshift=0.13\paperheight]current page.south) {\small\parte@lista};
+	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.6cm, yshift=0.13\paperheight]current page.south) {\small\mbox{}\par\vspace*{-\baselineskip}\parte@lista};
 	\fi}
 
 \titleformat

@@ -1,7 +1,7 @@
 % Figuras da capa e da abertura das aulas.
 % Escolha em main.tex:  \renewcommand{\figuracapa}{...}  e  \renewcommand{\figuraaula}{...}
 %   ladrilhos : ladrilhos gerados com a cor do modelo (padrão)
-%   toro, moebius : superfície desenhada com a cor do modelo (só capa)
+%   toro, bitoro, moebius : superfície desenhada com a cor do modelo (só capa)
 %   faixa     : faixa lisa na cor do modelo (só aulas)
 %   nenhuma   : sem figura
 %   qualquer outro texto: nome de um arquivo de imagem (largura da página)
@@ -46,7 +46,7 @@
 \newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{cabecalho/#1.tex}}}
 
 \def\fig@w@ladrilhos{ladrilhos}\def\fig@w@faixa{faixa}\def\fig@w@nenhuma{nenhuma}
-\def\fig@w@toro{toro}\def\fig@w@moebius{moebius}
+\def\fig@w@toro{toro}\def\fig@w@moebius{moebius}\def\fig@w@bitoro{bitoro}
 
 % Abertura das aulas (chamada dentro do tikzpicture do título)
 \newcommand{\figuraabertura}[1]{%
@@ -75,7 +75,8 @@
   \edef\fig@y{#1}%
   \ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{cabecalho/toro.tex}}%
   \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{cabecalho/moebius.tex}}%
-  \else \includegraphics[width=#2]{\fig@y}\fi\fi}
+  \else\ifx\fig@y\fig@w@bitoro \resizebox{#2}{!}{\input{cabecalho/bitoro.tex}}%
+  \else \includegraphics[width=#2]{\fig@y}\fi\fi\fi}
 \newcommand{\fig@sevazio}[3]{\edef\fig@t{#1}\ifx\fig@t\@empty #2\else #3\fi}
 
 \newcommand{\capa}{%

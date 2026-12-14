@@ -51,3 +51,35 @@ aqui = pathlib.Path(__file__).parent
 for t, nome in (("toro", "toro.tex"), ("moebius", "moebius.tex")):
     (aqui / nome).write_text(tikz(t), encoding="utf-8")
 print("ok")
+
+# ---- bitoro (superfície de gênero 2): malha por marching cubes da superfície implícita
+#      (x(x-1)^2(x-2) + y^2)^2 + z^2 = c.  Precisa de numpy e scikit-image.
+def bitoro_tex(c=0.02, n=56, zs=1.6, a=-50, b=8):
+    import numpy as np
+    from skimage import measure
+    x = np.linspace(-0.35, 2.35, n); y = np.linspace(-1.0, 1.0, int(n*0.75)); z = np.linspace(-0.45, 0.45, int(n*0.35))
+    X, Y, Z = np.meshgrid(x, y, z, indexing="ij")
+    F = (X*(X-1)**2*(X-2) + Y**2)**2 + Z**2 - c
+    v, f, _, _ = measure.marching_cubes(F, 0, spacing=(x[1]-x[0], y[1]-y[0], z[1]-z[0]))
+    v = v + np.array([x[0], y[0], z[0]]); v[:, 0] -= 1; v[:, 2] *= zs
+    a, b = math.radians(a), math.radians(b)
+    px, py, pz = v[:, 0], v[:, 1], v[:, 2]
+    px, py = px*math.cos(b) - py*math.sin(b), px*math.sin(b) + py*math.cos(b)
+    py, pz = py*math.cos(a) - pz*math.sin(a), py*math.sin(a) + pz*math.cos(a)
+    P = np.stack([px, py, pz], 1) * 2.2
+    L = np.array([-.35, .55, .76]); L /= np.linalg.norm(L)
+    T = P[f]; N = np.cross(T[:, 1]-T[:, 0], T[:, 2]-T[:, 0]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    d = np.abs(N @ L); ordem = np.argsort(T[:, :, 2].mean(1))
+    linhas = ["% Gerado por cabecalho/gerar_superficies.py (bitoro). Não edite à mão.",
+              r"\begin{tikzpicture}[line join=round, line width=.15pt]"]
+    for i in ordem:
+        pct = round(90 - 78 * d[i] ** 1.2)
+        pts = " -- ".join(f"({p[0]:.3f},{p[1]:.3f})" for p in T[i])
+        linhas.append(rf"\filldraw[cormodelo!{pct}] {pts} -- cycle;")
+    linhas.append(r"\end{tikzpicture}")
+    return "\n".join(linhas) + "\n"
+
+try:
+    (aqui / "bitoro.tex").write_text(bitoro_tex(), encoding="utf-8"); print("bitoro ok")
+except ImportError:
+    print("bitoro: instale numpy e scikit-image para gerar")
