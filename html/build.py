@@ -406,6 +406,11 @@ def pos_processar(site):
         h = qed_a_direita(h)
         # til: o "~" ASCII fica alto demais sobre letras altas (Ũ, T̃); o acento ˜ (U+02DC) encosta por igual
         h = h.replace("<mo>~</mo></mover>", "<mo>\u02dc</mo></mover>")
+        # letra em itálico inclina para a direita: o acento centrado na caixa fica à esquerda do topo da letra
+        def _acento(m):
+            d = ".22em" if re.match(r"[A-Z]$", m.group(2)) else ".12em"
+            return f'{m.group(1)}<mo style="padding-left:{d}">{m.group(3)}</mo></mover>'
+        h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9])</mo></mover>', _acento, h)
         # ∇ é prefixo de f (∇f), não operador binário: sem espaço dos lados
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
         # pontuação colada na fórmula em linha: "… = 0." não deixa o ponto sozinho na linha de baixo

@@ -21,6 +21,8 @@ html[data-tema="sepia"] .ltx_graphics, html[data-tema="sepia"] .ltx_figure img {
 html[data-fonte="sans"] .ltx_page_content, html[data-fonte="sans"] .ltx_page_main { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 html[data-lh="amplo"] .ltx_page_content { line-height: 1.9; }
 html[data-alin="just"] .ltx_page_content .ltx_p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+/* nos ambientes (teorema, demonstração...) o título e o 1º parágrafo ficam na mesma linha: o parágrafo vira "inline" e quem justifica é a caixa do ambiente */
+html[data-alin="just"] .ltx_page_content :is(.ltx_theorem, .ltx_proof) { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 html { font-size: calc(112.5% * var(--fs, 1)); }
 body { background: var(--bg); color: var(--texto); }
 .ltx_page_main { max-width: 46rem; margin: 0 auto; padding: 0 1rem 4rem; }
@@ -77,6 +79,8 @@ table.ltx_eqn_table.real { cursor: zoom-out; }
 /* fórmula que rola para o lado: a barra fica abaixo dela, sem cobrir */
 table.ltx_eqn_table.rola { padding-bottom: 10px; }
 table.ltx_eqn_table.aperta .ltx_eqn_center_padleft, table.ltx_eqn_table.aperta .ltx_eqn_center_padright, table.ltx_eqn_table.aperta .ltx_eqn_eqno { padding: 0 !important; width: 0 !important; }
+/* as colunas vazias de centralizar ainda ganhavam ~22px cada; na fórmula apertada elas somem */
+table.ltx_eqn_table.aperta .ltx_eqn_center_padleft, table.ltx_eqn_table.aperta .ltx_eqn_center_padright { display: none; }
 .ltx_eqn_eqno { padding-left: .8em; white-space: nowrap; }
 .ltx_para, .ltx_itemize, .ltx_enumerate { max-width: 100%; box-sizing: border-box; }
 
