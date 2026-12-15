@@ -868,8 +868,8 @@ td.ltx_eqn_cell:has(> .mml-ml) { width: 100%; }
 /* code blocks: a light background sets them apart from the text */
 .ltx_page_content pre.ltx_verbatim { background: var(--fundo); border: 1px solid var(--linha); border-radius: 8px; padding: .6em .8em; font-size: .88em; line-height: 1.45; }
 /* hyperbolic cover figure: in the dark theme the dark blue of the tiles would vanish into the background */
-html[data-tema="escuro"] .capa-hip { --p-tit: var(--p-noite-hip, #7aa2e3); }
-html[data-tema="escuro"] .capa-fig { --fm: var(--p-noite-hip, #7aa2e3); }
+html[data-tema="escuro"] .capa-hip { --p-tit: var(--p-noite-hip, #7aa2e3); --p-dest: var(--acc); }
+html[data-tema="escuro"] .capa-fig { --fm: var(--p-noite-hip, #7aa2e3); --fa: var(--acc); }
 
 /* accessibility: "Skip to content" link, visible only with keyboard focus */
 .pular { position: absolute; left: .5rem; top: -4rem; z-index: 1000; padding: .55rem .9rem; border-radius: 10px;
