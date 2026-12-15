@@ -106,10 +106,17 @@ def main():
                 if not pg.query_selector(".pop:not([hidden])"):
                     falha(f"popup '{rot}' did not open")
                 pg.keyboard.press("Escape")
-            pg.click(".fbtn-conta")
-            pg.wait_for_timeout(300)
-            if not pg.query_selector(".conta-pop:not([hidden])"):
-                falha("account popup did not open")
+            if pg.query_selector(".fbtn-conta"):
+                pg.click(".fbtn-conta")
+                pg.wait_for_timeout(300)
+                if not pg.query_selector(".conta-pop:not([hidden])"):
+                    falha("account popup did not open")
+            else:   # no account button: Export and Import must be in the settings
+                pg.click(f'.fbtn[aria-label="{L("Reading settings")}"]')
+                pg.wait_for_timeout(300)
+                if not pg.query_selector('.pop:not([hidden]) [data-s="exp"]'):
+                    falha("no account button and no Export in the settings")
+                pg.keyboard.press("Escape")
             ex = pg.query_selector(".ltx_theorem_exerciseT .feito-btn:not(.duvida-btn)")
             if not ex:
                 falha("Done/Question buttons did not appear on the exercises")

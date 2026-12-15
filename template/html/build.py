@@ -255,6 +255,7 @@ SITE_PADRAO = {
     "storage_prefix": "az",           # prefix of the data saved in the browser: use a different one per site on the same domain
     "id": "azulejo",                  # name of the Drive file, of the exported backup and of the offline cache
     "google_client_id": "",           # sync through Google Drive (empty: no sign-in button)
+    "account": "sync",                # account button: "sync" (only with google_client_id) or "always"
     "correction_form": None,          # {"url": ".../formResponse", "fields": {"excerpt", "location", "suggestion", "contact"}} (empty: no "Suggest a correction")
     "privacy_page": "privacy.html",   # html/<this file> becomes the privacy page (missing file: no page and no link)
 }
@@ -1377,7 +1378,7 @@ def escrever_app(site):
     import json
     cfg = ler_site()
     t, _, _, autor = capa_textos()
-    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "correction_form", "privacy_page")}
+    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page")}
     az.update({"title": t, "author": autor, "language": idioma_doc(), "booktype": "book" if livro() else "lectures"})
     # all interface translations (the reader can change the app language in the settings)
     i18n = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HTML / "i18n").glob("*.json"))}

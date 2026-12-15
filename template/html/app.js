@@ -214,7 +214,10 @@
   }
 
   /* ===== Google Drive (hidden app folder; drive.appdata scope) ===== */
-  var CLIENTE = cfgSite("google_client_id", "");   /* empty: no sync (the account button disappears) */
+  var CLIENTE = cfgSite("google_client_id", "");   /* empty: no sync */
+  /* site.json "account": "sync" (default) shows the account button only when sync exists; "always" keeps it.
+     Without the button, Export and Import live in Settings. */
+  var CONTA = !!CLIENTE || cfgSite("account", "sync") === "always";
   var ESCOPO = "https://www.googleapis.com/auth/drive.appdata", ARQ = ID_APP + ".json";
   function tok() { var t = J(LS.get("gd-tok"), null); return t && typeof t.a === "string" && t.exp > Date.now() ? t.a : null; }
   function sincLigada() { return !!CLIENTE && LS.get("gd-sinc") === "1"; }
@@ -490,13 +493,13 @@
       var bSum = el("button", "fbtn sum-btn", '<svg ' + SVG + '><path d="M4 6h16M4 12h16M4 18h16"/></svg>');
       bSum.type = "button"; bSum.setAttribute("aria-label", T("Contents")); bSum.title = T("Contents");
       bNav.title = T("Index and bookmarks"); bBusca.title = T("Search (/)"); bEst.title = T("Study"); bCfg.title = T("Settings");
-      [bFoco, bSum, bNav, bBusca, bEst, bCfg, bConta].forEach(function (x) { fer.appendChild(x); });
+      [bFoco, bSum, bNav, bBusca, bEst, bCfg].concat(CONTA ? [bConta] : []).forEach(function (x) { fer.appendChild(x); });
       nav.appendChild(fer);
 
       /* ---- computer: fixed rail of buttons on the left; each button switches the sidebar content.
          The buttons never move; collapsing hides only the sidebar. On the phone, each button opens a popover. ---- */
       var MQ = matchMedia("(min-width: 64rem)"), vista = el("div", "lado-vista"), LADO = { sumario: null };
-      var BOTS = [["sumario", bSum], ["marc", bNav], ["busca", bBusca], ["est", bEst], ["cfg", bCfg], ["conta", bConta]];
+      var BOTS = [["sumario", bSum], ["marc", bNav], ["busca", bBusca], ["est", bEst], ["cfg", bCfg]].concat(CONTA ? [["conta", bConta]] : []);
       nav.appendChild(vista);
       function pintaLado() {
         var k = root.getAttribute("data-lado"), f = root.classList.contains("foco");
@@ -598,8 +601,8 @@
           '<li><span class="aj-b">' + IC.busca + '</span> ' + T("<b>search</b> in definitions, results, index and text; with the field empty, browse by type (all definitions, theorems…).") + '</li>' +
           '<li><span class="aj-b">' + IC.livro + '</span> ' + (LIVRO ? T("your <b>study</b>: where you stopped, <b>progress</b> per chapter, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.") : T("your <b>study</b>: where you stopped, <b>progress</b> per lecture, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.")) + '</li>' +
           '<li><span class="aj-b">' + IC.eng + '</span> ' + T("text size and font, theme (light, sepia, dark), line spacing, alignment, figure size and whether wide formulas shrink to fit the screen; and this help.") + '</li>' +
-          '<li><span class="aj-b">' + IC.user + '</span> ' + (CLIENTE ? T("your account: sign in with Google to sync your data across devices. Once signed in, your photo or initials appear.") :
-            T("your data: export and import a file to take highlights, notes and progress to another device.")) + '</li>' +
+          (!CONTA ? "" : '<li><span class="aj-b">' + IC.user + '</span> ' + (CLIENTE ? T("your account: sign in with Google to sync your data across devices. Once signed in, your photo or initials appear.") :
+            T("your data: export and import a file to take highlights, notes and progress to another device.")) + '</li>') +
           '<li><span class="aj-b">' + IC.foco + '</span> ' + T("on a computer, hides the side panel so you can focus on reading.") + '</li></ul>' +
           '<h3>' + T("In the text") + '</h3><ul>' +
           '<li>' + T("<b>Tap a reference</b> such as “Theorem 3.2” or “(2.1)”: the statement opens in a box, without leaving your place.") + '</li>' +
@@ -612,7 +615,7 @@
           '<h3>' + T("Your data") + '</h3><ul>' +
           '<li>' + T("Highlights, notes, bookmarks and progress are saved <b>in this browser</b>.") + '</li>' +
           '<li>' + (CLIENTE ? T("To have them on other devices: {user} → <b>Sign in with Google</b> (stored in a hidden folder of your Drive) or <b>Export</b> and <b>Import</b> a file.", { user: IC.user }) :
-            T("To have them on other devices: {user} → <b>Export</b> and <b>Import</b> a file.", { user: IC.user })) + '</li>' +
+            T("To have them on other devices: {user} → <b>Export</b> and <b>Import</b> a file.", { user: CONTA ? IC.user : IC.eng })) + '</li>' +
           '<li>' + T("The full PDF can be downloaded from the <a href=\"index.html\">cover page</a>.") + '</li></ul>' +
           '<h3>' + T("Keyboard (computer)") + '</h3><ul class="aj-teclas">' +
           '<li>' + T("<kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> search") + '</li><li>' + (LIVRO ? T("<kbd>←</kbd> <kbd>→</kbd> previous and next chapter") : T("<kbd>←</kbd> <kbd>→</kbd> previous and next lecture")) + '</li><li>' + T("<kbd>F</kbd> hides or shows the side panel") + '</li><li>' + T("<kbd>Esc</kbd> closes windows") + '</li></ul>' +
@@ -789,7 +792,8 @@
           }).join("") +
           (IDIOMAS.length > 1 ? '<div class="cfg-l"><span>' + T("Language") + '</span><div class="seg">' + IDIOMAS.map(function (o) {
             return '<button type="button" data-idioma="' + esc(o[0]) + '" title="' + esc(o[1]) + '" aria-label="' + esc(o[1]) + '" lang="' + esc(o[0]) + '" class="' + (idiomaUI() === o[0] ? "on" : "") + '">' + esc(o[0].toUpperCase()) + "</button>"; }).join("") + "</div></div>" : "") +
-          '<button type="button" class="cfg-reset">' + T("Restore defaults") + '</button>' + secaoApp();
+          '<button type="button" class="cfg-reset">' + T("Restore defaults") + '</button>' + secaoApp() +
+          (CONTA ? "" : '<div class="cfg-l cfg-app"><span>' + T("Your study data") + '</span>' + secaoDados() + '</div>');
         p.onclick = function (e) {
           e.stopPropagation();
           var b = e.target.closest("button"); if (!b) return;
