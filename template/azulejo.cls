@@ -15,6 +15,7 @@
 %
 % Modified by Jordan Lambert (2025-2026) as the Azulejo class: options in config.tex,
 % languages, tile patterns, hints and answers, and an HTML version (see template/LICENSE.md).
+% Made into a reusable template with the help of Claude (Anthropic), under his direction and review.
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
