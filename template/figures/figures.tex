@@ -97,6 +97,26 @@
   \begin{minipage}[t]{.245\linewidth}\centering
     \parbox[c][2.2cm][c]{2.2cm}{\centering\fig@figura{\fig@n}{2.1cm}}\\[1pt]{\scriptsize\ttfamily\fig@n}\par\medskip
   \end{minipage}\hskip 0pt plus 1fill\relax}\par}
+% \colorpalettes: the ready-made palettes, each as a 60-30-10 bar (background, main color, accent)
+\def\az@paletas{azulejo,forest,graphite,wine,petrol,plum}
+\newcommand{\colorpalettes}{\par\noindent\@for\az@n:=\az@paletas\do{%
+  \begin{minipage}[t]{.32\linewidth}\centering
+    {\@nameuse{az@pal@\az@n}%
+     \begin{tikzpicture}[x=1cm, y=1cm]
+       \fill[maincolor!6] (0,0) rectangle (2.1,.8); \fill[maincolor] (2.1,0) rectangle (3.15,.8);
+       \fill[accentcolor] (3.15,0) rectangle (3.5,.8); \draw[black!15, line width=.4pt] (0,0) rectangle (3.5,.8);
+       \node[anchor=west, font=\sffamily\bfseries, text=maincolor] at (.15,.4) {Aa};
+       \node[anchor=west, font=\sffamily\bfseries\small, text=accentcolor] at (.75,.4) {1.1};
+     \end{tikzpicture}}\\[1pt]{\scriptsize\ttfamily\az@n}\par\medskip
+  \end{minipage}\hskip 0pt plus 1fill\relax}\par}
+% \tilepatterns: the tile patterns of \coverpattern and \chapterpattern, with their names
+\def\az@ladrilhos{triangles,hat,penrose,hexagons,girih,truchet,cubes,cairo}
+\newcommand{\tilepatterns}{\par\noindent\@for\az@n:=\az@ladrilhos\do{%
+  \begin{minipage}[t]{.48\linewidth}\centering
+    {\colorlet{fig@quente}{accentcolor!65!maincolor}\resizebox{\linewidth}{!}{\fig@desenho{\az@n}}}\\[1pt]{\scriptsize\ttfamily\az@n}\par\medskip
+  \end{minipage}\hskip 0pt plus 1fill\relax}\par}
+% \templatepreview: on the website, a small cover that changes when the reader clicks a palette, pattern or figure
+\newcommand{\templatepreview}{}
 % the version line of the cover (\bookversion): date | none | any text
 \newcommand{\fig@versao}{%
   \ifnum\pdfstrcmp{\detokenize\expandafter{\bookversion}}{date}=0 \vspace{5pt}{\small \termversion: \today\par}%

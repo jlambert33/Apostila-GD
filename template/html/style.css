@@ -888,3 +888,39 @@ html[data-tema="sepia"] .ltx_title_part .ltx_tag { opacity: .9; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ====== samples of the reference page (\colorpalettes, \tilepatterns, \coverfigures, \templatepreview) ====== */
+.amostra { display: block; width: 100%; margin: 0; padding: .35rem; background: none; border: 1px solid transparent; border-radius: .6rem;
+  color: inherit; font: inherit; cursor: pointer; }
+.amostra:hover { background: var(--fundo); }
+.amostra[aria-pressed="true"] { border-color: var(--acc); background: var(--fundo); }
+.figgrade .amostra figure { margin: 0; }
+.palgrade { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .5rem; margin: 1rem 0 .4rem; }
+.pal { text-align: center; }
+.pal-barra { display: flex; height: 2.3rem; border: 1px solid var(--linha); border-radius: .3rem; overflow: hidden; margin-bottom: .25rem; }
+.pal-barra > span:nth-child(1) { flex: 6; display: flex; align-items: center; gap: .3rem; padding-left: .5rem; font: 700 .9rem/1 system-ui, sans-serif; }
+.pal-barra > span:nth-child(2) { flex: 3; } .pal-barra > span:nth-child(3) { flex: 1; }
+.pal code, .ladgrade code { font-size: .8rem; color: var(--muted); }
+.pal-volta { display: block; margin: .3rem auto 1rem; padding: .5rem 1rem; border: 1px solid var(--cor); border-radius: 999px;
+  background: none; color: var(--cor); font: inherit; cursor: pointer; }
+.pal-volta[hidden] { display: none; }
+.ladgrade { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+.ladgrade .capa-lad, .capinha .capa-lad { position: static; display: block; width: 100%; min-width: 0; height: auto; aspect-ratio: 2.4;
+  -webkit-mask-image: none; mask-image: none; }
+.ladgrade .capa-lad polygon, .capinha .capa-lad polygon { fill: var(--p-tit); fill-opacity: calc(var(--o) * .95); stroke: var(--bg); stroke-width: .6; }
+.ladgrade .capa-lad polygon.q, .capinha .capa-lad polygon.q { fill: color-mix(in srgb, var(--p-dest) 65%, var(--p-tit)); }
+.ladgrade .capa-lad path.a, .capinha .capa-lad path.a { stroke: var(--bg); stroke-opacity: 1; }
+html[data-tema="escuro"] .ladgrade .capa-lad polygon, html[data-tema="escuro"] .capinha .capa-lad polygon { fill: var(--cor); }
+html[data-tema="escuro"] .ladgrade .capa-lad polygon.q, html[data-tema="escuro"] .capinha .capa-lad polygon.q { fill: var(--acc); }
+.capinha { position: relative; width: min(100%, 17rem); margin: 1rem auto; padding-bottom: 1rem; border: 1px solid var(--linha); border-radius: .8rem;
+  background: var(--bg); text-align: center; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.capinha-lad { height: 5.5rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.capinha-tit { margin: .2rem 1rem .4rem; color: var(--cor); font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+.capinha-fig .capa-sup { width: 6.5rem; height: 6.5rem; margin: 0 auto; }
+.capinha-fig .capa-fig, .capinha-fig .capa-hip { --fb: var(--bg); }
+.capinha-linha { display: block; height: 2px; margin: .8rem 1.5rem 0; background: var(--acc); }
+.capinha-fecha { display: none; position: absolute; top: .3rem; right: .3rem; width: 2rem; height: 2rem; border: 0; border-radius: 50%;
+  background: var(--fundo); color: var(--texto); font-size: 1.2rem; cursor: pointer; }
+.capinha.flutua { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; width: 12rem; margin: 0; }
+.capinha.flutua .capinha-fecha { display: block; }
+.capinha.flutua .capinha-lad { height: 4rem; } .capinha.flutua .capinha-fig .capa-sup { width: 4.5rem; height: 4.5rem; }

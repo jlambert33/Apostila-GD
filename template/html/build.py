@@ -437,6 +437,9 @@ def _drop_fora(text):
                   lambda m: r"\begin{equation*}" + m.group(1) + r"\end{equation*}", text, flags=re.S)
     # \coverfigures: the grid of the template's figures, drawn in SVG after LaTeXML
     text = re.sub(r"\\coverfigures(?![A-Za-z])", r"\\par\\textbf{@coverfigures:}\\par", text)
+    # \colorpalettes, \tilepatterns, \templatepreview: samples drawn in HTML after LaTeXML (clickable on the site)
+    for mac in ("colorpalettes", "tilepatterns", "templatepreview"):
+        text = re.sub(r"\\" + mac + r"(?![A-Za-z])", r"\\par\\textbf{@" + mac + r":}\\par", text)
     # \ornament[figure]: PDF decoration, no place in the HTML
     text = re.sub(r"\\ornament(?![A-Za-z])(\s*\[[^\]]*\])?", "", text)
     return text
@@ -662,8 +665,36 @@ def geogebra_cartoes(h):
                  "cayley", "riemann", "saddle", "pythagoras", "cone", "sierpinski", "commutative", "predatorprey"]
         grade = "".join(f'<figure>{hiperbolico_svg() if n == "hyperbolic" else tikz_svg(MODELO / "figures" / f"{n}.tex")}'
                         f'<figcaption><code>{n}</code></figcaption></figure>' for n in nomes)
+        grade = "".join(f'<button type="button" class="amostra" data-fig="{n}"><figure>'
+                        f'{hiperbolico_svg() if n == "hyperbolic" else tikz_svg(MODELO / "figures" / f"{n}.tex")}'
+                        f'<figcaption><code>{n}</code></figcaption></figure></button>' for n in nomes)
         h = re.sub(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">@coverfigures:</span></p>',
                    lambda m: f'<div class="figgrade">{grade}</div>', h)
+    marca = lambda mac: f'<p class="ltx_p"><span class="ltx_text ltx_font_bold">@{mac}:</span></p>'
+    if marca("colorpalettes") in h:
+        import json as _json
+        bot = []
+        for n, (mc, ac) in PALETAS.items():
+            barra = (f'<span class="pal-barra"><span style="background:color-mix(in srgb,#{mc} 6%,#fff)"><b style="color:#{mc}">Aa</b>'
+                     f' <b style="color:#{ac}">1.1</b></span><span style="background:#{mc}"></span><span style="background:#{ac}"></span></span>')
+            bot.append(f'<button type="button" class="amostra pal" data-pal="{n}" data-css="{_h.escape(css_de(mc, ac), quote=True)}">'
+                       f'{barra}<code>{n}</code></button>')
+        reset = f'<button type="button" class="pal-volta" hidden>{T("Back to the colors of the book")}</button>'
+        h = h.replace(marca("colorpalettes"), f'<div class="palgrade">{"".join(bot)}</div>{reset}')
+    if marca("tilepatterns") in h:
+        grade = "".join(f'<button type="button" class="amostra" data-lad="{n}"><figure>{ladrilho_svg(n)}'
+                        f'<figcaption><code>{n}</code></figcaption></figure></button>'
+                        for n in ("triangles", "hat", "penrose", "hexagons", "girih", "truchet", "cubes", "cairo"))
+        h = h.replace(marca("tilepatterns"), f'<div class="figgrade ladgrade">{grade}</div>')
+    if marca("templatepreview") in h:
+        titulo = _h.escape(re.sub(r"\\[A-Za-z]+|[{}]", "", capa_textos()[0]).strip())
+        m = re.search(r"\\renewcommand\{\\coverfigure\}\{([a-z]+)\}", ler_config())
+        fig = m.group(1) if m else "hyperbolic"
+        fsvg = hiperbolico_svg() if fig == "hyperbolic" else (tikz_svg(MODELO / "figures" / f"{fig}.tex") if (MODELO / "figures" / f"{fig}.tex").exists() else "")
+        m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", ler_config())
+        previa = (f'<div class="capinha" aria-live="polite"><div class="capinha-lad">{ladrilho_svg(m.group(1) if m else "hat")}</div>'
+                  f'<p class="capinha-tit">{titulo}</p><div class="capinha-fig">{fsvg}</div><span class="capinha-linha"></span></div>')
+        h = h.replace(marca("templatepreview"), previa)
     # \\link and \\video: the same card, with one button that opens the page
     rot_video = termos().get("termvideo", "Video")
     rx2 = re.compile(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">(@link|' + re.escape(rot_video) + r'):</span>\s*'
@@ -1458,12 +1489,37 @@ def hiperbolico_svg():
     return ('<svg class="capa-sup capa-hip" viewBox="-102 -102 204 204" aria-hidden="true"><circle r="100" class="f"/>'
             + "".join(out) + '<circle r="100" class="b"/></svg>')
 
-def ladrilho_svg():
-    """Cover strip with the same tiling as the PDF (\\coverpattern in config.tex), read from template/figures/tiles-*.tex.
-    The colors come from the CSS (--p-tit and --p-dest), so they follow the palette and the theme."""
-    src = ler_config()
-    m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", src)
-    arq = MODELO / "figures" / f"tiles-{m.group(1)}.tex" if m else None
+def triangulos_svg():
+    """The "triangles" pattern of the PDF (drawn by TikZ with random shades) as an SVG strip of the same kind."""
+    import random
+    rnd = random.Random(2024); polis = []; rows, cols, s = 7, 15, 2
+    def tri(pts, pct):
+        pct = max(5, min(100, pct))
+        polis.append(f'<polygon style="--o:{pct / 100:.2f}" points="{" ".join(f"{x * 10:.0f},{(14 - y) * 10:.0f}" for x, y in pts)}"/>')
+    for i in range(cols + 1):
+        for j in range(1, rows + 1):
+            x = i * s
+            if j % 2:
+                y = (j - 1) * s
+                tri([(x, y), (x + s, y), (x + s, y + s)], (j / rows) * 80 + 5 + rnd.random() * 10 - 20 + 7 * rnd.random())
+                tri([(x, y), (x, y + s), (x + s, y + s)], ((j + .5) / rows) * 80 + 5 + rnd.random() * 10 - 20 + 7 * rnd.random())
+            else:
+                y = j * s
+                tri([(x, y), (x + s, y), (x + s, y - s)], ((j + .5) / rows) * 80 + 5 + rnd.random() * 10 - 20 + 7 * rnd.random())
+                tri([(x, y), (x, y - s), (x + s, y - s)], (j / rows) * 80 + 5 + rnd.random() * 10 - 20 + 7 * rnd.random())
+    return ('<svg class="capa-lad tri" viewBox="0 0 300 140" preserveAspectRatio="xMidYMin slice" aria-hidden="true">'
+            + "".join(polis) + "</svg>")
+
+
+def ladrilho_svg(nome=None):
+    """Cover strip with the same tiling as the PDF (\\coverpattern in config.tex, or the pattern named), read from
+    template/figures/tiles-*.tex. The colors come from the CSS (--p-tit and --p-dest): they follow the palette and the theme."""
+    if nome is None:
+        m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", ler_config())
+        nome = m.group(1) if m else None
+    if nome == "triangles":
+        return triangulos_svg()
+    arq = MODELO / "figures" / f"tiles-{nome}.tex" if nome else None
     if not arq or not arq.exists():
         return ""
     tex = arq.read_text(encoding="utf-8")
@@ -1810,6 +1866,11 @@ def css_paleta():
     main, acc = cores_livro()
     if (main, acc) == PALETAS["azulejo"]:
         return ""
+    return "/* book colors (config.tex) */\n" + css_de(main, acc)
+
+
+def css_de(main, acc):
+    """The site's color variables (light and dark themes) for a main color and an accent (RRGGBB)."""
     escuro = "12161C"
     claro = (":root { --p-tit: #%s; --p-sec-1: %s; --p-sec-2: #%s; --p-sec-3: %s;\n"
              "  --p-dest: #%s; --p-dest-claro: %s; --p-dest-hover: %s; --p-dest-borda: %s; --p-sobre-dest: #fff; }\n"
@@ -1823,7 +1884,7 @@ def css_paleta():
                 _hex(_mistura(escuro, a, .13)), _hex(_mistura(escuro, a, .45)), _hex(_mistura(escuro, a, .18)),
                 _hex(_mistura(main, "000000", .45)), _hex(_mistura(main, "000000", .1)), _hex(_mistura(main, "FFFFFF", .12)),
                 _hex(_clareia(main, escuro, 4.5)), _hex(_clareia(main, escuro, 7))))
-    return "/* book colors (config.tex) */\n" + claro + noite
+    return claro + noite
 
 
 def iniciais(cfg):

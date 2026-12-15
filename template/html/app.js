@@ -1536,6 +1536,48 @@
       }
     }
 
+    /* samples on the reference page: a palette is tried on the whole site (only while the page is open),
+       a pattern or a figure on the small cover (it floats at the corner when the cover is off the screen) */
+    (function () {
+      var prev = document.querySelector(".ltx_page_content .capinha"), volta = document.querySelector(".pal-volta"), st = null;
+      function marca(sel, b) { document.querySelectorAll(sel).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); }
+      function mostra() {
+        if (!prev) return;
+        var r = (prev.parentNode.querySelector(".capinha-lugar") || prev).getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) {
+          if (!prev.parentNode.querySelector(".capinha-lugar")) {
+            var l = document.createElement("div"); l.className = "capinha-lugar"; l.style.height = prev.offsetHeight + "px";
+            prev.parentNode.insertBefore(l, prev);
+          }
+          prev.classList.add("flutua");
+        }
+      }
+      if (prev) {
+        var x = document.createElement("button"); x.type = "button"; x.className = "capinha-fecha"; x.textContent = "×";
+        x.setAttribute("aria-label", T("Close")); prev.appendChild(x);
+        x.addEventListener("click", function () { prev.classList.remove("flutua"); var l = prev.parentNode.querySelector(".capinha-lugar"); if (l) l.remove(); });
+      }
+      document.querySelectorAll(".palgrade .pal").forEach(function (b) {
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", function () {
+          if (!st) { st = document.createElement("style"); st.id = "az-experimente"; document.head.appendChild(st); }
+          st.textContent = b.getAttribute("data-css") || ""; marca(".palgrade .pal", b);
+          if (volta) volta.hidden = false;
+        });
+      });
+      if (volta) volta.addEventListener("click", function () { if (st) st.textContent = ""; marca(".palgrade .pal", null); volta.hidden = true; });
+      [["data-lad", ".capinha-lad"], ["data-fig", ".capinha-fig"]].forEach(function (p) {
+        document.querySelectorAll(".ltx_page_content .amostra[" + p[0] + "]").forEach(function (b) {
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", function () {
+            var alvo = prev && prev.querySelector(p[1]), svg = b.querySelector("svg");
+            if (!alvo || !svg) return;
+            alvo.innerHTML = ""; alvo.appendChild(svg.cloneNode(true)); marca(".amostra[" + p[0] + "]", b); mostra();
+          });
+        });
+      });
+    })();
+
     /* GeoGebra and videos (YouTube, Vimeo): the frame only loads when the reader asks ("Open here", "Play here") */
     document.querySelectorAll(".ltx_page_content .ggb[data-ggb], .ltx_page_content .ggb[data-video]").forEach(function (c) {
       var b = c.querySelector(".ggb-abrir"); if (!b || b.tagName !== "BUTTON") return;
