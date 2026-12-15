@@ -229,7 +229,11 @@ SITE_PADRAO = {
                                       # or {"name": ..., "url": ...} (empty: no license shown, all rights reserved)
     "license_note": "",               # extra sentence after the license text
     "logo": "", "logo_alt": "",       # logo on the site cover (a path inside Images/)
+    "logo_height": "",                # height of the logo on the site cover, e.g. "1.5rem" (empty: the default)
     "theme_color": "#0a2d6e",         # color of the browser bar and of the installable app
+    "icon": "",                       # icon of the site and of the installable app: one square PDF or PNG, e.g. "Images/icon.pdf"
+                                      # (empty: up to 2 initials of the title in the book's colors; html/icons/ with all sizes wins over both)
+    "icon_text": "",                  # the initials of that default icon, 1 or 2 characters (empty: from the title)
     "pdf": "",                        # file name of the PDF to download (empty: document.pdf)
     "storage_prefix": "az",           # prefix of the data saved in the browser: use a different one per site on the same domain
     "id": "azulejo",                  # name of the Drive file, of the exported backup and of the offline cache
@@ -260,6 +264,12 @@ def ler_site():
     return cfg
 
 
+def livro():
+    """True with \\renewcommand{\\booktype}{book} in config.tex: chapters, not lectures."""
+    m = re.search(r"\\renewcommand\{\\booktype\}\{(\w+)\}", ler_config())
+    return bool(m and m.group(1) == "book")
+
+
 def idioma_doc():
     """Code of the language chosen in config.tex (\\doclanguage{pt}); default en."""
     m = re.search(r"\\doclanguage\{([A-Za-z-]+)\}", ler_config())
@@ -276,6 +286,8 @@ def termos():
     proprios = {m.group(1): m.group(2) for m in re.finditer(rx, ler_config())}   # config.tex comes first and wins
     for m in re.finditer(rx, strip_comments((MODELO / "languages" / f"{idioma_doc()}.tex").read_text(encoding="utf-8"))):
         out[m.group(1)] = m.group(2)
+    if livro() and "termlecture" not in proprios:
+        out["termlecture"] = out.get("termchapter", out.get("termlecture", ""))
     out.update(proprios)
     return out
 
@@ -299,6 +311,12 @@ def T(s, **v):
     for k, x in v.items():
         r = r.replace("{" + k + "}", str(x))
     return r
+
+
+def TT(s, **v):
+    """T() inside a span that app.js translates again when the reader chose another interface language."""
+    import json
+    return f'<span data-t="{html.escape(s)}" data-a="{html.escape(json.dumps(v, ensure_ascii=False))}">{T(s, **v)}</span>'
 
 
 def data_doc():
@@ -613,6 +631,10 @@ def pos_processar(site):
             corpo = re.sub(r"</?tbody>", "", corpo)
             return m.group(1) + "<tbody>" + corpo + "</tbody></table>"
         h = re.sub(r'(<table\b[^>]*\bltx_eqn_table\b[^>]*>)(.*?)</table>', _uma_tbody, h, flags=re.S)
+        # \text{span}\{…\}: in the PDF the brace keeps a little room from the word; the STIX brace touches it
+        h = h.replace('</mtext><mo>\u2062</mo><mrow><mo stretchy="false">{</mo>', '</mtext><mo lspace="0.08em">\u2062</mo><mrow><mo stretchy="false">{</mo>')
+        # ± ∓ come from the text font (see style.css), whose glyphs have wide side bearings: pull them in
+        h = re.sub(r'<mo((?: (?!style)[a-z]+="[^"]*")*)>([\u00b1\u2213])</mo>', r'<mo\1 style="margin:0 -.07em">\2</mo>', h)
         # fraction rule of exactly 1px: with the font's thickness (about 1.4px) the browser rounds some rules
         # to 1 pixel and others to 2, so fractions on the same page looked different
         h = h.replace("<mfrac>", '<mfrac linethickness="1px">')
@@ -947,10 +969,34 @@ def gerar_privacidade(site):
 
 
 
-def capa_sup():
-    """Cover surface of the site: \\coverfigure of config.tex when it is torus or moebius (default: torus)."""
-    m = re.search(r"\\renewcommand\{\\coverfigure\}\{(\w+)\}", ler_config())
-    return "mobius" if m and m.group(1) == "moebius" else "toro"
+def figura_capa():
+    """Figure of the site cover, the same as \\coverfigure of config.tex: torus, moebius, hyperbolic,
+    none, or an image file (shown if an .svg of the same name exists in the book)."""
+    m = re.search(r"\\renewcommand\{\\coverfigure\}\{([^{}]*)\}", ler_config())
+    nome = m.group(1).strip() if m else "none"
+    if nome in ("torus", "moebius"):
+        return superficie_svg("mobius" if nome == "moebius" else "toro")
+    if nome == "hyperbolic":
+        return hiperbolico_svg()
+    if nome in ("none", ""):
+        return ""
+    svg = (ROOT / nome).with_suffix(".svg")
+    if svg.exists():
+        return f'<img class="capa-sup" src="{html.escape(svg.relative_to(ROOT).as_posix())}" alt="">'
+    return ""
+
+
+def hiperbolico_svg():
+    """The hyperbolic tiling of the cover (template/figures/hyperbolic.tex) in SVG, colored by the CSS palette."""
+    tex = (MODELO / "figures" / "hyperbolic.tex").read_text(encoding="utf-8")
+    out = []
+    for mm in re.finditer(r"\\filldraw\[fill=(maincolor|accentcolor)!(\d+)[^\]]*\] (.*?) -- cycle;", tex):
+        cor, pct = mm.group(1), int(mm.group(2))
+        pts = " ".join(f"{float(x)*100:.1f},{-float(y)*100:.1f}" for x, y in re.findall(r"\((-?[\d.]+),(-?[\d.]+)\)", mm.group(3)))
+        cls = "a" if cor == "accentcolor" else ("e" if pct >= 50 else "c")
+        out.append(f'<polygon class="{cls}" points="{pts}"/>')
+    return ('<svg class="capa-sup capa-hip" viewBox="-102 -102 204 204" aria-hidden="true"><circle r="100" class="f"/>'
+            + "".join(out) + '<circle r="100" class="b"/></svg>')
 
 def superficie_svg(tipo="toro", nu=34, nv=15):
     """Cover surface (torus or Möbius strip), drawn in SVG with the painter's algorithm."""
@@ -1048,7 +1094,7 @@ def gerar_capa(site):
     cards = []
     for arq, romano, nome, capsp in partes:
         nums = [int(n) for n, _ in capsp if n.isdigit()]
-        faixa = (T('Lectures {a}–{b}', a=min(nums), b=max(nums)) if len(nums) > 1 else f"{tm['termlecture']} {nums[0]}") if nums else ""
+        faixa = ((T('Chapters {a}–{b}', a=min(nums), b=max(nums)) if livro() else T('Lectures {a}–{b}', a=min(nums), b=max(nums))) if len(nums) > 1 else f"{tm['termlecture']} {nums[0]}") if nums else ""
         titulos = " · ".join(dict.fromkeys(t for n, t in capsp if (n or not nums) and t != pref))
         if len(titulos) > 110: titulos = titulos[:107].rsplit(" ", 1)[0] + "…"
         cards.append(f'<a class="parte-card" href="{arq}"><span class="parte-num">{esc(romano)}</span><span class="parte-corpo"><span class="parte-tit">{esc(nome)}</span>'
@@ -1063,7 +1109,8 @@ def gerar_capa(site):
     ano = datetime.date.today().year
     cfg = ler_site()
     pdf = f'<a class="btn btn-sec" href="{esc(cfg["pdf"])}" download>{T('Download the PDF')}</a>' if (site / cfg["pdf"]).exists() else ""
-    logo = f'<img class="capa-logo" src="{esc(cfg["logo"])}" alt="{esc(cfg["logo_alt"])}">\n' if cfg["logo"] else ""
+    alt_logo = f' style="height:{esc(cfg["logo_height"])}"' if re.fullmatch(r"[\d.]+(rem|em|px)", cfg.get("logo_height") or "") else ""
+    logo = f'<img class="capa-logo" src="{esc(cfg["logo"])}" alt="{esc(cfg["logo_alt"])}"{alt_logo}>\n' if cfg["logo"] else ""
     creditos = esc(cfg["credits"] or principal)
     nota_lic = " " + esc(cfg["license_note"]) if cfg["license_note"] else ""
     lic_nome, lic_url = licenca(cfg)
@@ -1081,27 +1128,27 @@ def gerar_capa(site):
 {logo}<p class="capa-eyebrow">{esc(eyebrow)}</p>
 <h1 class="capa-titulo">{esc(principal)}</h1>
 <p class="capa-sub">{esc(txt(sub).replace("--", "–")) if sub else ""}</p>
-{superficie_svg(capa_sup())}
+{figura_capa()}
 <p class="capa-autor">{esc(author)}</p>
-<p class="capa-versao">{T('Version of {data}', data=data)}</p>
-<div class="capa-stats"><span><b>{n_cap}</b> {T('lectures')}</span><span><b>{n_def}</b> {T('definitions')}</span><span><b>{n_teo}</b> {T('theorems and propositions')}</span><span><b>{n_exem}</b> {T('examples')}</span><span><b>{n_exer}</b> {T('exercises')}</span></div>
-<div class="capa-acoes"><a class="btn" href="Chx1.html">{T('Start reading')}</a>{pdf}</div>
+<p class="capa-versao">{TT('Version of {data}', data=data)}</p>
+<div class="capa-stats"><span><b>{n_cap}</b> {TT('chapters') if livro() else TT('lectures')}</span><span><b>{n_def}</b> {TT('definitions')}</span><span><b>{n_teo}</b> {TT('theorems and propositions')}</span><span><b>{n_exem}</b> {TT('examples')}</span><span><b>{n_exer}</b> {TT('exercises')}</span></div>
+<div class="capa-acoes"><a class="btn" href="Chx1.html">{TT('Start reading')}</a>{pdf}</div>
 </section>
 <div id="continuar-slot"></div>
-<nav class="ltx_TOC capa-partes"><a class="parte-card parte-pref" href="Chx1.html"><span class="parte-num">★</span><span class="parte-corpo"><span class="parte-tit">{esc(pref)}</span><span class="parte-desc">{T('Goals, prerequisites and how the material is organized.')}</span></span></a>
+<nav class="ltx_TOC capa-partes"><a class="parte-card parte-pref" href="Chx1.html"><span class="parte-num">★</span><span class="parte-corpo"><span class="parte-tit">{esc(pref)}</span><span class="parte-desc">{TT('Goals, prerequisites and how the material is organized.')}</span></span></a>
 {chr(10).join(cards)}{extras_capa}</nav>
-<section class="capa-dicas"><h2>{T('How to use this site')}</h2><ul>
-<li>{T('<b>Tap a reference</b> such as “{ref}” to see the statement in a box, without leaving your place.', ref=tm["termlemma"] + " 13.1")}</li>
-<li>{T('<b>Select a passage</b> to look up the definition, highlight it or add a note.')}</li>
-<li>{T('Mark exercises as <b>Done</b> or <b>Question</b>; the <b>book</b> button at the top shows your study and opens a study session.')}</li>
-<li>{T('Under the <b>gear</b>: font size and typeface, light, sepia or dark theme, and the <b>full help</b>.')}{(" " + T('With the <b>account</b> button, sign in with Google to have your highlights and progress on all your devices.')) if google else ""}</li>
+<section class="capa-dicas"><h2>{TT('How to use this site')}</h2><ul>
+<li>{TT('<b>Tap a reference</b> such as “{ref}” to see the statement in a box, without leaving your place.', ref=tm["termlemma"] + " 13.1")}</li>
+<li>{TT('<b>Select a passage</b> to look up the definition, highlight it or add a note.')}</li>
+<li>{TT('Mark exercises as <b>Done</b> or <b>Question</b>; the <b>book</b> button at the top shows your study and opens a study session.')}</li>
+<li>{TT('Under the <b>gear</b>: font size and typeface, light, sepia or dark theme, and the <b>full help</b>.')}{(" " + T('With the <b>account</b> button, sign in with Google to have your highlights and progress on all your devices.')) if google else ""}</li>
 </ul></section>
-<div class="capa-direitos" id="direitos"><h2>{T('Copyright')}</h2>
+<div class="capa-direitos" id="direitos"><h2>{TT('Copyright')}</h2>
 <p>© {ano} {esc(author)}. {creditos}</p>
 {texto_lic}
-<p>{T('The PDF is based on the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>; this HTML version adapts the same template for reading on the web.')}</p>
-<p>{T('Highlights, notes and progress are stored in your browser.') if not google else T('Highlights, notes and progress are stored in your browser; syncing with Google Drive is optional.')}{priv}</p>
-<p class="capa-nota">{T('Last updated: {data}. Web version generated automatically from the LaTeX source with <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.', data=data)}</p></div>
+<p>{TT('The PDF is based on the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>; this HTML version adapts the same template for reading on the web.')}</p>
+<p>{TT('Highlights, notes and progress are stored in your browser.') if not google else T('Highlights, notes and progress are stored in your browser; syncing with Google Drive is optional.')}{priv}</p>
+<p class="capa-nota">{TT('Last updated: {data}. Web version generated automatically from the LaTeX source with <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.', data=data)}</p></div>
 """
     h = re.sub(r'<h1 class="ltx_title ltx_title_document".*?</nav>', lambda m: html_capa, h, count=1, flags=re.S)
     f.write_text(h, encoding="utf-8")
@@ -1209,9 +1256,11 @@ def gerar_pwa(site):
     """Installable app: manifest, icons, service worker (offline reading) and the file list for "Download everything"."""
     import hashlib, json
     cfg = ler_site()
-    shutil.copytree(HTML / "icons", site / "icons", dirs_exist_ok=True)
-    if (PROPRIO / "icons").is_dir():          # the book's own icons replace the template's
+    shutil.copytree(HTML / "icons", site / "icons", dirs_exist_ok=True)   # fallback if the icons cannot be made
+    if (PROPRIO / "icons").is_dir():          # the book's own icons, every size, replace everything
         shutil.copytree(PROPRIO / "icons", site / "icons", dirs_exist_ok=True)
+    else:
+        gerar_icones(site / "icons", cfg)
     manifesto = {
         "name": cfg["name"], "short_name": cfg["short_name"],
         "description": cfg["description"],
@@ -1235,6 +1284,63 @@ CSS_LABELS = {"--t-prev": "Previous", "--t-next": "Next", "--t-done": "Done", "-
               "--t-has-question": "Has a question"}   # labels drawn by style.css (app.js swaps them for the reader's language)
 
 
+def cor_config(nome, padrao):
+    """Color \\definecolor{<nome>}{HTML|RGB}{...} of config.tex as RRGGBB (padrao if absent)."""
+    m = re.search(r"\\definecolor\{" + nome + r"\}\{(HTML|RGB)\}\{([^}]*)\}", ler_config())
+    if not m:
+        return padrao
+    if m.group(1) == "HTML":
+        return m.group(2).strip().upper()
+    return "".join("%02X" % int(x) for x in m.group(2).split(","))
+
+
+def iniciais(cfg):
+    """1 or 2 letters for the default icon: icon_text, or the first letters of the first two words of the title."""
+    txt = cfg.get("icon_text") or ""
+    if not txt:
+        t = re.sub(r"\\[A-Za-z]+\*?|[{}~]", " ", capa_textos()[0])
+        stop = {w.strip().lower() for w in termos().get("urlstopwords", "").split(",") if w.strip()}
+        pal = [w for w in re.findall(r"[^\W_]+", t) if w.lower() not in stop] or re.findall(r"[^\W_]+", t) or ["A"]
+        txt = "".join(w[0] for w in pal[:2]).upper()
+    return "".join(c for c in txt if c.isalnum())[:2] or "A"
+
+
+def gerar_icones(dest, cfg):
+    """The 5 PNG icons, made with LaTeX and pdftoppm: from site.json "icon" (square PDF/PNG), or initials in the book's colors.
+    Page 1 is the normal icon; page 2 the "maskable" one (content inside the central 80%, for Android)."""
+    tmp = WEB / "icon"
+    tmp.mkdir(parents=True, exist_ok=True)
+    fundo = cor_config("maincolor", cfg["theme_color"].lstrip("#").upper())
+    if cfg["icon"]:
+        arq = (ROOT / cfg["icon"]).resolve()
+        if not arq.exists():
+            sys.exit(f'site.json: icon "{cfg["icon"]}" not found')
+        img = arq.as_posix()
+        pag = lambda e: (r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[white] (0,0) rectangle (4,4);"
+                         r"\node at (2,2) {\includegraphics[width=%scm,height=%scm,keepaspectratio]{%s}};\end{tikzpicture}" % (4 * e, 4 * e, img))
+    else:
+        letras = iniciais(cfg)
+        pag = lambda e: (r"\sbox\letras{\color{white}\fontsize{100}{100}\selectfont\bfseries %s}" % letras +
+                         r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[fundo] (0,0) rectangle (4,4);"
+                         r"\begin{scope}[shift={(2,2)},scale=%s,shift={(-2,-2)}]" % e +
+                         r"\foreach \x/\y/\a in {0/0/0,4/0/90,4/4/180,0/4/270}"
+                         r"{\draw[destaque,line width=5pt] (\x,\y) ++(\a:0.9) arc[start angle=\a,end angle=\a+90,radius=0.9];}"
+                         r"\pgfmathsetmacro\s{min(2.7cm/\wd\letras,2.1cm/\ht\letras)}"
+                         r"\node[white,scale=\s] at (2,1.97) {\usebox\letras};\end{scope}\end{tikzpicture}")
+    tex = (r"\documentclass[tikz,border=0pt]{standalone}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{XCharter}"
+           r"\usepackage{graphicx}\newsavebox\letras\definecolor{fundo}{HTML}{%s}\definecolor{destaque}{HTML}{%s}\begin{document}%s%s\end{document}"
+           % (fundo, cor_config("accentcolor", "C2410C"), pag(1), pag(0.78)))
+    (tmp / "icon.tex").write_text(tex, encoding="utf-8")
+    r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "icon.tex"], cwd=tmp, capture_output=True, text=True)
+    if r.returncode != 0 or not (tmp / "icon.pdf").exists():
+        print("warning: could not make the icons (see build/icon/icon.log); using the template's")
+        return
+    for nome, tam, p in (("icon-192", 192, 1), ("icon-512", 512, 1), ("apple-touch-icon", 180, 1),
+                         ("favicon-32", 32, 1), ("maskable-512", 512, 2)):
+        subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-scale-to", str(tam), "-png", "-singlefile",
+                        str(tmp / "icon.pdf"), str(dest / nome)], check=True)
+
+
 def css_vars(author):
     """CSS variables used by style.css: sidebar title and line, and the labels in CSS content."""
     def q(x):
@@ -1252,7 +1358,7 @@ def escrever_app(site):
     cfg = ler_site()
     t, _, _, autor = capa_textos()
     az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "correction_form", "privacy_page")}
-    az.update({"title": t, "author": autor, "language": idioma_doc()})
+    az.update({"title": t, "author": autor, "language": idioma_doc(), "booktype": "book" if livro() else "lectures"})
     # all interface translations (the reader can change the app language in the settings)
     i18n = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HTML / "i18n").glob("*.json"))}
     js = (HTML / "app.js").read_text(encoding="utf-8")
@@ -1384,7 +1490,10 @@ def main():
     )
     (WEB / "web.tex").write_text(web_doc, encoding="utf-8")
     (WEB / "style.css").write_text(css_vars(author) + (HTML / "style.css").read_text(encoding="utf-8"), encoding="utf-8")
-    shutil.copy(MODELO / "languages" / f"{idioma_doc()}.tex", WEB / "language.tex")
+    lang = (MODELO / "languages" / f"{idioma_doc()}.tex").read_text(encoding="utf-8")
+    if livro():  # \booktype{book}: chapters are "Chapter", as in template/preamble.tex
+        lang += "\n\\renewcommand{\\termlecture}{%s}\n" % termos()["termlecture"]
+    (WEB / "language.tex").write_text(lang, encoding="utf-8")
 
     if SITE.exists():
         shutil.rmtree(SITE)

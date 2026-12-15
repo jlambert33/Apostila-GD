@@ -316,5 +316,15 @@
   "Question": "Dúvida",
   "Previous": "Anterior",
   "Next": "Próximo",
-  "This work is licensed under {license}.": "Esta obra está licenciada sob {license}."
+  "This work is licensed under {license}.": "Esta obra está licenciada sob {license}.",
+  "contents: chapters and sections; at the top, <b>Home</b> goes back to the cover.": "sumário: capítulos e seções; no topo, <b>Início</b> volta à capa.",
+  "<kbd>←</kbd> <kbd>→</kbd> previous and next chapter": "<kbd>←</kbd> <kbd>→</kbd> capítulo anterior e próximo",
+  "Exercises in this chapter": "Exercícios deste capítulo",
+  "{n} pending exercises. Those in this chapter come first.": "{n} exercícios pendentes. Os deste capítulo vêm primeiro.",
+  "this chapter only": "só este capítulo",
+  "Nothing of this type in this chapter.": "Nada deste tipo neste capítulo.",
+  "{p}% of the chapter": "{p}% do capítulo",
+  "Chapters {a}–{b}": "Capítulos {a}–{b}",
+  "chapters": "capítulos",
+  "your <b>study</b>: where you stopped, <b>progress</b> per chapter, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.": "seu <b>estudo</b>: onde parou, <b>progresso</b> por capítulo, exercícios <b>pendentes</b> e com <b>dúvida</b>; e o <b>modo foco</b> (tela cheia, tela acesa, barra que some ao rolar). Com ele ligado, um botão redondo fica na borda (no computador, no canto): toque nele para sair. Sem cronômetro: o modo foco termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou."
 }

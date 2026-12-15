@@ -5,6 +5,9 @@
 
 %%%% language %%%%
 % \doclanguage{..} in config.tex selects template/languages/<code>.tex (default: en)
+% \booktype{book}: chapters are called \termchapter instead of \termlecture (unless config.tex defines \termlecture)
+\def\azWordBook{book}\edef\azBookType{\booktype}
+\ifx\azBookType\azWordBook\providecommand{\termlecture}{\termchapter}\fi
 \input{template/languages/\thedoclanguage}
 \newcommand{\englishbabel}{english}
 \ifx\babellanguage\englishbabel

@@ -26,6 +26,8 @@
   }
   /* keys saved in the browser: in the code they are "gd-…"; in the browser they get the site prefix
      (two sites built from the template on the same domain don't mix their data) */
+  /* \booktype{book}: the interface says "chapter" instead of "lecture" */
+  var LIVRO = cfgSite("booktype", "lectures") === "book";
   var PFX = cfgSite("storage_prefix", "gd") + "-", ID_APP = cfgSite("id", "apostila-gd");
   function K(k) { return /^gd-/.test(k) ? PFX + k.slice(3) : k; }
   var LS = {
@@ -591,10 +593,10 @@
           '<b class="ajuda-tit">' + T("How to use the site") + '</b>' + (host ? "" : '<button type="button" class="busca-x" aria-label="' + T("Close") + '">×</button>') + '</div>' +
           '<div class="busca-res ajuda-corpo">' +
           '<h3>' + T("Toolbar") + '</h3><ul>' +
-          '<li><span class="aj-b">☰</span> ' + T("contents: lectures and sections; at the top, <b>Home</b> goes back to the cover.") + '</li>' +
+          '<li><span class="aj-b">☰</span> ' + (LIVRO ? T("contents: chapters and sections; at the top, <b>Home</b> goes back to the cover.") : T("contents: lectures and sections; at the top, <b>Home</b> goes back to the cover.")) + '</li>' +
           '<li><span class="aj-b">' + IC.marc + '</span> ' + T("your <b>bookmarks</b>, <b>highlights</b> and <b>notes</b>.") + '</li>' +
           '<li><span class="aj-b">' + IC.busca + '</span> ' + T("<b>search</b> in definitions, results, index and text; with the field empty, browse by type (all definitions, theorems…).") + '</li>' +
-          '<li><span class="aj-b">' + IC.livro + '</span> ' + T("your <b>study</b>: where you stopped, <b>progress</b> per lecture, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.") + '</li>' +
+          '<li><span class="aj-b">' + IC.livro + '</span> ' + (LIVRO ? T("your <b>study</b>: where you stopped, <b>progress</b> per chapter, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.") : T("your <b>study</b>: where you stopped, <b>progress</b> per lecture, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.")) + '</li>' +
           '<li><span class="aj-b">' + IC.eng + '</span> ' + T("text size and font, theme (light, sepia, dark), line spacing, alignment, figure size and whether wide formulas shrink to fit the screen; and this help.") + '</li>' +
           '<li><span class="aj-b">' + IC.user + '</span> ' + (CLIENTE ? T("your account: sign in with Google to sync your data across devices. Once signed in, your photo or initials appear.") :
             T("your data: export and import a file to take highlights, notes and progress to another device.")) + '</li>' +
@@ -613,7 +615,7 @@
             T("To have them on other devices: {user} → <b>Export</b> and <b>Import</b> a file.", { user: IC.user })) + '</li>' +
           '<li>' + T("The full PDF can be downloaded from the <a href=\"index.html\">cover page</a>.") + '</li></ul>' +
           '<h3>' + T("Keyboard (computer)") + '</h3><ul class="aj-teclas">' +
-          '<li>' + T("<kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> search") + '</li><li>' + T("<kbd>←</kbd> <kbd>→</kbd> previous and next lecture") + '</li><li>' + T("<kbd>F</kbd> hides or shows the side panel") + '</li><li>' + T("<kbd>Esc</kbd> closes windows") + '</li></ul>' +
+          '<li>' + T("<kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> search") + '</li><li>' + (LIVRO ? T("<kbd>←</kbd> <kbd>→</kbd> previous and next chapter") : T("<kbd>←</kbd> <kbd>→</kbd> previous and next lecture")) + '</li><li>' + T("<kbd>F</kbd> hides or shows the side panel") + '</li><li>' + T("<kbd>Esc</kbd> closes windows") + '</li></ul>' +
           (cfgSite("privacy_page", "privacy.html") ? '<p class="aj-priv"><a href="' + esc(cfgSite("privacy_page", "")) + '">' + T("Privacy policy") + '</a></p>' : "") + '</div>');
 
         if (host) {
@@ -853,7 +855,7 @@
               '<span class="pi-b"><i style="width:' + Math.round(pAtual * 100) + '%"></i></span>';
             if (atual.ex) {
               var feCap = Object.keys(f).filter(function (k) { return k.indexOf(atual.f + "#") === 0 && typeof f[k] === "number"; }).length;
-              h += '<div class="est-l"><span>' + T("Exercises in this lecture") + '</span><span>' + T("{feitos} of {total}", { feitos: Math.min(feCap, atual.ex), total: atual.ex }) + "</span></div>";
+              h += '<div class="est-l"><span>' + (LIVRO ? T("Exercises in this chapter") : T("Exercises in this lecture")) + '</span><span>' + T("{feitos} of {total}", { feitos: Math.min(feCap, atual.ex), total: atual.ex }) + "</span></div>";
             }
           }
           if (fe) h += '<div class="est-l"><span>' + T("Exercises done so far") + '</span><span>' + fe + "</span></div>";
@@ -873,7 +875,7 @@
               var its = res.filter(function (it) { return it.tp === "exerciseT" && (aberta === "duv" ? fz[it.f + "#" + it.id] === "d" : !ehFeito(fz[it.f + "#" + it.id])); });
               if (aberta === "pend") { var aqui = its.filter(function (it) { return it.f === arquivo; }); if (aqui.length) its = aqui.concat(its.filter(function (it) { return it.f !== arquivo; })); }
               lista._itens = its;
-              lista.innerHTML = its.length ? (aberta === "pend" && its.length > 40 ? '<p class="busca-dica">' + T("{n} pending exercises. Those in this lecture come first.", { n: its.length }) + "</p>" : "") + its.slice(0, 80).map(linhaRes).join("")
+              lista.innerHTML = its.length ? (aberta === "pend" && its.length > 40 ? '<p class="busca-dica">' + (LIVRO ? T("{n} pending exercises. Those in this chapter come first.", { n: its.length }) : T("{n} pending exercises. Those in this lecture come first.", { n: its.length })) + "</p>" : "") + its.slice(0, 80).map(linhaRes).join("")
                 : '<p class="busca-dica">' + (aberta === "duv" ? T("No exercise marked as question.") : T("No pending exercises.")) + "</p>";
             }, function () { lista.innerHTML = '<p class="busca-dica">' + T("Could not load. Check your connection.") + '</p>'; });
           }
@@ -1747,8 +1749,8 @@
         fz = feitos();
         res.innerHTML = '<p class="busca-dica">' + T("Type to search definitions, results, index and text. Or browse by type:") + '</p>' +
           '<div class="chips">' + TIPOS.map(function (t) { return '<button type="button" data-nt="' + t[0] + '" class="' + (tipoN === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
-          (capAqui ? '<label class="so-cap"><input type="checkbox" ' + (soAqui ? "checked" : "") + "> " + T("this lecture only") + "</label>" : "") +
-          (tipoN ? (its.length ? its.map(linhaRes).join("") : '<p class="busca-dica">' + (soAqui && capAqui ? T("Nothing of this type in this lecture.") : T("Nothing of this type.")) + "</p>") : "");
+          (capAqui ? '<label class="so-cap"><input type="checkbox" ' + (soAqui ? "checked" : "") + "> " + (LIVRO ? T("this chapter only") : T("this lecture only")) + "</label>" : "") +
+          (tipoN ? (its.length ? its.map(linhaRes).join("") : '<p class="busca-dica">' + (soAqui && capAqui ? (LIVRO ? T("Nothing of this type in this chapter.") : T("Nothing of this type in this lecture.")) : T("Nothing of this type.")) + "</p>") : "");
         res._itens = its;
         var sc = res.querySelector(".so-cap input"); if (sc) sc.onchange = function () { soAqui = sc.checked; if (host) salvaEst({ nav: { t: tipoN, c: soAqui } }); navegaTipos(); };
       }
@@ -1847,6 +1849,11 @@
     }
     /* the "You stopped at X%" notice only appears on the first page opened in the session (opening the app or an outside link),
        if the saved position is between 10% and 95% and is more than 20 minutes old. Never while navigating within the book. */
+    /* texts written by build.py in the document language (cover): in the reader's language if they chose another */
+    if (idiomaUI() !== codIdioma(cfgSite("language", "en"))) document.querySelectorAll("[data-t]").forEach(function (e) {
+      var a = {}; try { a = JSON.parse(e.getAttribute("data-a") || "{}"); } catch (x) {}
+      e.innerHTML = T(e.getAttribute("data-t"), a);
+    });
     var primeiraDaSessao = !SSget("gd-sessao"); SSset("gd-sessao", "1");
     var ult = typeof mapa._ultimo === "string" && RX_ARQ.test(mapa._ultimo) && mapa[mapa._ultimo];
     if (ult && (typeof ult !== "object" || !num(ult.p) || !RX_ID.test(ult.id || ""))) ult = null;
@@ -1867,7 +1874,7 @@
         var c = el("a", "continuar", '<span class="continuar-rot">' + T("Continue reading") + '</span><span class="continuar-tit"></span><span class="continuar-pct"></span>');
         c.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
         c.querySelector(".continuar-tit").textContent = String(ult.t || "");
-        c.querySelector(".continuar-pct").textContent = T("{p}% of the lecture", { p: Math.round(ult.p * 100) });
+        c.querySelector(".continuar-pct").textContent = (LIVRO ? T("{p}% of the chapter", { p: Math.round(ult.p * 100) }) : T("{p}% of the lecture", { p: Math.round(ult.p * 100) }));
         if (slot) slot.appendChild(c); else alvo.parentNode.insertBefore(c, alvo);
       }
     } else if (!ehCapa && primeiraDaSessao && mapa[arquivo] && !location.hash && scrollY < 50 &&

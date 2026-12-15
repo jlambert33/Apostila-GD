@@ -111,10 +111,10 @@ RX_PT = re.compile(r"[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]|\b(?:de|
 
 
 def build_keys():
-    """Literal first argument of every T(...) call in build.py."""
+    """Literal first argument of every T(...) and TT(...) call in build.py."""
     keys = []
     for node in ast.walk(ast.parse(BUILD.read_text(encoding="utf-8"))):
-        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "T"
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("T", "TT")
                 and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
             keys.append(node.args[0].value)
     return keys

@@ -1008,6 +1008,8 @@
 % Document language (terms in template/languages/<code>.tex; choose it in config.tex)
 \newcommand{\doclanguage}[1]{\def\thedoclanguage{#1}}
 \def\thedoclanguage{en}
+% Kind of book: lectures (each chapter is a "Lecture") or book (each chapter is a "Chapter")
+\newcommand{\booktype}{lectures}
 \newcommand{\coverpattern}{triangles}
 \newcommand{\chapterpattern}{triangles}
 \newcommand{\coverfigure}{none}
@@ -1017,4 +1019,5 @@
 \newcommand{\booksubtitle}{}
 \newcommand{\bookauthor}{}
 \newcommand{\coverlogo}{}
+\newcommand{\coverlogosize}{1.3cm} % height of the logo (footer cover); width on the classic cover: 19/13 of this
 \input{template/figures/figures}
