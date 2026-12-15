@@ -349,6 +349,11 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, var(--p-noite-1, #0b1830) 0%, var(--p-noite-2, #14305e) 60%, var(--p-noite-3, #1a4688) 100%); }
 .capa-sup { display: block; position: relative; width: 12rem; max-width: 62%; height: auto; margin: 1rem auto .9rem; opacity: .93; }
 .capa-hip { width: 10rem; }
+.figgrade { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .9rem .6rem; margin: 1rem 0; }
+.figgrade figure { margin: 0; text-align: center; }
+.figgrade .capa-sup { width: 100%; max-width: 7rem; height: auto; aspect-ratio: 1; margin: 0 auto .2rem; opacity: 1; }
+.figgrade .capa-fig, .figgrade .capa-hip { --fb: var(--bg); }
+.figgrade figcaption { font-size: .8rem; color: var(--muted); }
 .capa-fig { --fm: var(--p-tit); --fa: var(--p-dest); --fb: var(--bg); width: 11rem; }
 .capa-hip polygon { stroke: var(--p-tit); stroke-opacity: .7; stroke-width: .3; }
 .capa-hip .e { fill: var(--p-tit); fill-opacity: .8; }

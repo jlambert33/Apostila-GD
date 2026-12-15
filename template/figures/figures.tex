@@ -91,6 +91,12 @@
   \IfFileExists{template/figures/\fig@y.tex}%
     {\resizebox{#2}{!}{\input{template/figures/\fig@y.tex}}}%   a figure of the template
     {\includegraphics[width=#2]{\fig@y}}\fi\fi}
+% \coverfigures: all the figures of the template, with their names (a sample page)
+\def\fig@todas{hyperbolic,torus,moebius,koch,petersen,fourier,binomial,lorenz,cayley,riemann,saddle,pythagoras,cone}
+\newcommand{\coverfigures}{\par\noindent\@for\fig@n:=\fig@todas\do{%
+  \begin{minipage}[t]{.245\linewidth}\centering
+    \parbox[c][2.2cm][c]{2.2cm}{\centering\fig@figura{\fig@n}{2.1cm}}\\[1pt]{\scriptsize\ttfamily\fig@n}\par\medskip
+  \end{minipage}\hskip 0pt plus 1fill\relax}\par}
 % the version line of the cover (\bookversion): date | none | any text
 \newcommand{\fig@versao}{%
   \ifnum\pdfstrcmp{\detokenize\expandafter{\bookversion}}{date}=0 \vspace{5pt}{\small \termversion: \today\par}%

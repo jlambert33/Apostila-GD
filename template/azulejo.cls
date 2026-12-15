@@ -184,7 +184,7 @@
 			{\fontsize{26pt}{30pt}\selectfont\sffamily\bfseries\color{white}#2\par}\vspace{28pt}%
 			{\color{white}\def\parte@cor{white}\hypersetup{linkcolor=white}\colorlet{maincolor}{white}\parte@lista}};
 	\else\ifx\parte@x\parte@numeral
-		\node[anchor=north east, inner sep=0pt, xshift=-0.4cm, yshift=-0.4cm] at (current page.north east) {\fontsize{200pt}{200pt}\selectfont\sffamily\bfseries\textcolor{maincolor!10}{#1}};
+		\node[anchor=north east, inner sep=0pt, xshift=-1.1cm, yshift=-0.9cm] at (current page.north east) {\fontsize{200pt}{200pt}\selectfont\sffamily\bfseries\textcolor{maincolor!10}{#1}};
 		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-0.22\paperheight, text width=\textwidth, align=left] at (current page.north west) {%
 			{\fontsize{26pt}{30pt}\selectfont\sffamily\bfseries\color{maincolor}#2\par}\vspace{10pt}%
 			{\color{accentcolor}\rule{\textwidth}{1pt}\par}\vspace{22pt}\parte@lista};

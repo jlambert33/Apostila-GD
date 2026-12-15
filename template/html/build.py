@@ -424,6 +424,8 @@ def _drop_fora(text):
     # \[ ... \tag{...} \]: LaTeXML drops the tag there, but keeps it in equation*
     text = re.sub(r"\\\[((?:(?!\\\]).)*?\\tag\*?\{(?:(?!\\\]).)*?)\\\]",
                   lambda m: r"\begin{equation*}" + m.group(1) + r"\end{equation*}", text, flags=re.S)
+    # \coverfigures: the grid of the template's figures, drawn in SVG after LaTeXML
+    text = re.sub(r"\\coverfigures(?![A-Za-z])", r"\\par\\textbf{@coverfigures:}\\par", text)
     # \ornament[figure]: PDF decoration, no place in the HTML
     text = re.sub(r"\\ornament(?![A-Za-z])(\s*\[[^\]]*\])?", "", text)
     return text
@@ -644,6 +646,13 @@ def geogebra_cartoes(h):
                 f'<div class="ggb-acoes"><button type="button" class="ggb-abrir">{T('Open here')}</button>'
                 f'<a class="ggb-ext" href="{_h.escape(url)}" target="_blank" rel="noopener">{T('Open in GeoGebra')} ↗</a></div></div>')
     h = rx.sub(card, h)
+    if "@coverfigures:" in h:
+        nomes = ["hyperbolic", "torus", "moebius", "koch", "petersen", "fourier", "binomial", "lorenz",
+                 "cayley", "riemann", "saddle", "pythagoras", "cone"]
+        grade = "".join(f'<figure>{hiperbolico_svg() if n == "hyperbolic" else tikz_svg(MODELO / "figures" / f"{n}.tex")}'
+                        f'<figcaption><code>{n}</code></figcaption></figure>' for n in nomes)
+        h = re.sub(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">@coverfigures:</span></p>',
+                   lambda m: f'<div class="figgrade">{grade}</div>', h)
     # \\link and \\video: the same card, with one button that opens the page
     rot_video = termos().get("termvideo", "Video")
     rx2 = re.compile(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">(@link|' + re.escape(rot_video) + r'):</span>\s*'
