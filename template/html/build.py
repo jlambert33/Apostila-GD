@@ -18,6 +18,7 @@ How it works
 """
 import argparse
 import datetime
+import functools
 import html
 import json
 import math
@@ -473,6 +474,7 @@ def process_chapter(name, counter):
     return figs, web
 
 
+@functools.lru_cache(maxsize=None)   # read once per build
 def ler_config():
     """The book's choices: config.tex (and, if still present, the preamble of main.tex), without comments."""
     textos = [(ROOT / f).read_text(encoding="utf-8") for f in ("config.tex", "main.tex") if (ROOT / f).exists()]
@@ -505,6 +507,7 @@ SITE_PADRAO = {
 }
 
 
+@functools.lru_cache(maxsize=None)   # read once per build
 def ler_site():
     """The book's html/site.json over the template defaults (keys starting with _ are comments)."""
     import json

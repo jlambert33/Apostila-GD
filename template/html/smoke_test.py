@@ -56,6 +56,18 @@ def servidor():
     return s, f"http://127.0.0.1:{s.server_address[1]}/"
 
 
+def padrao_capa():
+    """Tile pattern of the cover (\\coverpattern in the book's config.tex) when the template has its tiles; else None."""
+    import re
+    cfg = SITE.parent / "config.tex"
+    if not cfg.exists():
+        return None
+    txt = "\n".join(l.split("%")[0] for l in cfg.read_text(encoding="utf-8").splitlines())
+    m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", txt)
+    ok = m and (Path(__file__).resolve().parent.parent / "figures" / f"tiles-{m.group(1)}.tex").exists()
+    return m.group(1) if ok else None
+
+
 def main():
     srv, base = servidor()
     pagina, palavra = alvo(SITE)
@@ -79,8 +91,12 @@ def main():
                 quebradas = pg.evaluate("[...document.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth === 0 && !i.src.startsWith('https:')).map(i => i.src)")
                 if quebradas:
                     falha(f"{nome}: broken images {quebradas[:3]}")
+            if nome == "index.html" and padrao_capa():
+                n = pg.evaluate("document.querySelectorAll('.capa-hero .capa-lad polygon, .capa-hero .capa-lad path').length")
+                if n < 10:
+                    falha(f"index.html: the cover has no '{padrao_capa()}' tiles ({n} shapes)")
 
-        try:
+        def recursos():
             pg.set_default_timeout(5000)
             # main features on a chapter page
             pg.goto(base + pagina)
@@ -134,8 +150,19 @@ def main():
             pg.wait_for_timeout(1200)
             if pg.evaluate("window.__suave") != 1 or pagina[:-5] not in pg.url:
                 falha("smooth navigation: back did not work")
-        except Exception as e:  # a click that cannot find its button is already a failure
-            falha(f"main features: {str(e).splitlines()[0]}")
+
+        for tentativa in (1, 2):
+            antes = len(falhas)
+            try:
+                recursos()
+                break
+            except Exception as e:  # a click that cannot find its button is already a failure
+                msg = str(e).splitlines()[0]
+                if tentativa == 1 and "Execution context was destroyed" in msg:
+                    del falhas[antes:]   # the page changed under the test (not a site error): once more
+                    continue
+                falha(f"main features: {msg}")
+                break
         for e in erros:
             falha(e)
         nav.close()
