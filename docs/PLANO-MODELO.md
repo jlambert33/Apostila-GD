@@ -46,6 +46,30 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
   - Começar com inglês e português; outro idioma = um `.tex` + um `.json` novos (contribuição fácil).
 - **Teste:** compilar o exemplo em `en` e em `pt` e conferir que nenhum texto fixo sobrou (busca por palavras em português no `app.js`).
 
+## 2a. Feito no passo 2 (15/12/2026)
+
+- **Tudo o que o autor vê está em inglês** (decisão de 15/12/2026): a pasta `modelo/` virou `template/`
+  (`azulejo.cls`, `preamble.tex`, `hints.sty`, `index.ist`, `languages/`, `figures/`, `images/`, `html/`);
+  comandos do `config.tex` (`\doclanguage`, `\booktitle`, `\supertitle`, `\booksubtitle`, `\bookauthor`,
+  `\coverlogo`, `\coverpattern`, `\coverstyle`, `\coverfigure`, `\chapterpattern`, `\partstyle`...), valores
+  das opções (`triangles | hat | penrose | hexagons | band | none`, `torus | moebius`, `classic | footer`,
+  `above | below`, `mixed-list | mixed | side | dark | numeral | center`), cores (`maincolor`, `accentcolor`,
+  `boxcolor`, `examplecolor`), chaves do `html/site.json`, comentários e mensagens. Os nomes internos do
+  código (variáveis do `build.py`/`app.js`, classes CSS, chaves `gd-` do navegador) ficaram como estavam.
+- **Ambientes do modelo em inglês:** `theorem`, `proposition`, `lemma`, `corollary`, `definition`, `example`,
+  `exercise`, `remark`, `hint`, `answer`. A apostila mantém `teo`, `prop`, `lema`, `coro`, `defic`, `exem`,
+  `exer`, `obs` como apelidos em `macros.tex` (vale para o PDF e o site); os capítulos não mudaram.
+- **Idioma:** `\doclanguage{pt}` no `config.tex`; termos em `template/languages/<código>.tex` (`\termlecture`...),
+  que o `config.tex` pode sobrescrever. Interface do site: textos-fonte em inglês no código, traduções em
+  `template/html/i18n/<código>.json` (hoje `pt.json`); o leitor troca em Configurações → Idioma.
+  `python3 template/html/i18n/check_i18n.py` confere se falta tradução.
+- **Site configurável** em `html/site.json`: nome do app, linha da lateral, créditos, nota da licença, logo,
+  cor do tema, nome do PDF, prefixo dos dados no navegador (`storage_prefix`; um por site no mesmo domínio),
+  `id` (Drive/backup/cache), `google_client_id` e `correction_form` (opcionais: sem eles somem o login e o lápis),
+  `privacy_page` (sem o arquivo, some a página e o link). O endereço do site não aparece no código.
+- Conferido: PDF em português idêntico (248 páginas, pixel a pixel), páginas HTML idênticas fora o caminho dos
+  ícones, capturas do site iguais, teste de fumaça sem falhas; PDF e site compilados também em inglês.
+
 ## 2c. O que já existe parecido (busca feita em 14/12/2026)
 
 - **BookML** (V. L. Mantova, Leeds): o mais próximo. LaTeX → HTML pelo LaTeXML, modelo no Overleaf, GitHub,

@@ -1,8 +1,8 @@
-/* Apostila de GD: tema, tamanho da fonte, busca, prévia de referências, copiar link,
-   sumário no celular, retomar leitura e barra de progresso. Sem dependências. */
+/* Book site: theme, font size, search, reference previews, copy link,
+   contents on the phone, resume reading and progress bar. No dependencies. */
 (function () {
   "use strict";
-  /* configuração do site: o build.py troca o objeto entre os marcadores pelo de html/site.json + idioma */
+  /* site configuration: build.py replaces the object between the markers with the one from html/site.json + language */
   var AZ = /*AZ*/{}/*AZ*/;
   function cfgSite(k, p) { return AZ[k] != null ? AZ[k] : p; }
   /* interface texts: the English text in the code is the key; translations come from template/html/i18n/<language>.json */
@@ -24,8 +24,8 @@
     if (v) r = r.replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(v, k) ? String(v[k]) : m; });
     return r;
   }
-  /* chaves salvas no navegador: no código são "gd-…"; no navegador levam o prefixo do site
-     (dois sites do modelo no mesmo domínio não misturam os dados) */
+  /* keys saved in the browser: in the code they are "gd-…"; in the browser they get the site prefix
+     (two sites built from the template on the same domain don't mix their data) */
   var PFX = cfgSite("storage_prefix", "gd") + "-", ID_APP = cfgSite("id", "apostila-gd");
   function K(k) { return /^gd-/.test(k) ? PFX + k.slice(3) : k; }
   var LS = {
@@ -37,9 +37,9 @@
     }
   };
 
-  /* ===== dados de estudo sincronizáveis =====
-     Cada chave vira um conjunto de itens; cada item tem a hora da última mudança (gd-sinc-meta),
-     inclusive remoções ("lápides"), para juntar dois aparelhos sem ressuscitar o que foi apagado. */
+  /* ===== syncable study data =====
+     Each key becomes a set of items; each item records the time of its last change (gd-sinc-meta),
+     including removals ("tombstones"), so two devices can be merged without resurrecting what was deleted. */
   function J(t, d) { try { var v = JSON.parse(t); return v == null ? d : v; } catch (e) { return d; } }
   function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
   var SINC = {
@@ -53,10 +53,10 @@
     "gd-pos": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify }
   };
   function lerMeta() { return obj(J(LS.get("gd-sinc-meta"), {})); }
-  /* ===== configurações por aparelho =====
-     Cada aparelho tem as suas (tema, letra, fonte...). A sincronização guarda as de todos no Drive,
-     mas não aplica as de um aparelho no outro. Só um aparelho "zerado" (sem nenhuma configuração mudada)
-     recupera as do último aparelho do mesmo tipo (ex.: celular Android), como depois de limpar o navegador. */
+  /* ===== per-device settings =====
+     Each device has its own (theme, text size, font...). Sync stores those of every device in Drive,
+     but does not apply one device's settings on another. Only a "blank" device (no setting changed)
+     recovers those of the last device of the same kind (e.g. Android phone), as after clearing the browser. */
   var CFG_K = ["tema", "fonte", "lh", "alin", "fig", "form", "fs"], RX_AP = /^[a-z0-9]{8,16}$/;
   function aparelhoId() { var id = LS.get("gd-aparelho"); if (!RX_AP.test(id || "")) { id = Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, "x"); while (id.length < 8) id += "0"; LS.set("gd-aparelho", id); } return id; }
   function aparelhoTipo() {
@@ -79,7 +79,7 @@
       if (!todos[id] || todos[id].t < r.t) todos[id] = { tipo: r.tipo, t: r.t, v: v };
     });
     try { localStorage.setItem(K("gd-aparelhos"), JSON.stringify(todos)); } catch (e) {}
-    if (parseInt(LS.get("gd-cfg-ts"), 10) > 0) return false;      /* este aparelho já tem as suas */
+    if (parseInt(LS.get("gd-cfg-ts"), 10) > 0) return false;      /* this device already has its own */
     var tipo = aparelhoTipo(), melhor = null;
     Object.keys(todos).forEach(function (id) { var r = todos[id]; if (r.tipo === tipo && (!melhor || r.t > melhor.t)) melhor = r; });
     if (!melhor || !Object.keys(melhor.v).length) return false;
@@ -87,7 +87,7 @@
     LS.set("gd-cfg-ts", String(melhor.t));
     return true;
   }
-  /* a hora de um item nunca anda para trás (vale mesmo se outro aparelho tinha o relógio adiantado) */
+  /* an item's time never goes backwards (holds even if another device's clock was ahead) */
   function registra(k, velho, novo) {
     var a = SINC[k].para(velho), b = SINC[k].para(novo), m = lerMeta(), agora = Date.now(), mk = m[k] = obj(m[k]);
     function hora(i) { return Math.max(agora, ((mk[i] || [0])[0] || 0) + 1); }
@@ -95,7 +95,7 @@
     Object.keys(a).forEach(function (i) { if (!(i in b)) mk[i] = [hora(i), 0]; });
     try { localStorage.setItem(K("gd-sinc-meta"), JSON.stringify(m)); } catch (e) {}
   }
-  /* documento portátil (Drive e exportação): { app, v, ts, dados: { chave: { item: {t, v} | {t, x: 1} } } } */
+  /* portable document (Drive and export): { app, v, ts, dados: { chave: { item: {t, v} | {t, x: 1} } } } */
   function montaDoc() {
     var m = lerMeta(), d = {};
     Object.keys(SINC).forEach(function (k) {
@@ -105,8 +105,8 @@
     });
     return { app: ID_APP, v: 1, ts: Date.now(), dados: d, aparelhos: aparelhosDoc() };
   }
-  /* Um arquivo importado ou vindo do Drive é tratado como não confiável: cada item é conferido
-     (nomes de página, ids, tipos e tamanhos) antes de entrar; o que não passa é ignorado. */
+  /* A file imported or coming from Drive is treated as untrusted: each item is checked
+     (page names, ids, types and sizes) before it gets in; whatever fails is ignored. */
   var RX_ARQ = /^[A-Za-z0-9_.-]{1,40}\.html$/, RX_ID = /^[A-Za-z0-9_.:-]{0,80}$/, CORES = { amarelo: 1, verde: 1, rosa: 1 };
   function txt(v, max) { return typeof v === "string" && v.length <= max; }
   function num(v) { return typeof v === "number" && isFinite(v) && v >= 0; }
@@ -131,8 +131,8 @@
     "gd-feitos": chaveEx, "gd-dicas": chaveEx,
     "gd-pos": function (i) { return i === "_ultimo" || RX_ARQ.test(i); }
   };
-  /* junta um documento aos dados locais: vence a mudança mais recente; empate se desfaz
-     de forma igual nos dois aparelhos. Calcula tudo antes e só então grava. Devolve as chaves alteradas. */
+  /* merges a document into the local data: the most recent change wins; ties are broken
+     the same way on both devices. Computes everything first and only then writes. Returns the changed keys. */
   function junta(doc) {
     if (!doc || typeof doc !== "object" || doc.app !== ID_APP || !doc.dados || typeof doc.dados !== "object") throw new Error(T("invalid file"));
     var m = lerMeta(), mud = [], gravar = [], agora = Date.now();
@@ -141,8 +141,8 @@
       var rem = Object.create(null), n = 0;
       Object.keys(bruto).forEach(function (i) {
         var r = bruto[i]; if (++n > 20000 || !r || typeof r !== "object" || !num(r.t) || !CHAVE_OK[k](i)) return;
-        /* guarda a hora como veio (a próxima edição local passa dela: ver registra), mas limita a
-           1 dia no futuro, para que um relógio muito errado ou um arquivo forjado não trave o item */
+        /* keep the time as received (the next local edit goes past it: see registra), but cap it at
+           1 day in the future, so a badly wrong clock or a forged file can't lock the item */
         var t = Math.min(r.t, agora + 864e5);
         if (r.x) rem[i] = { t: t, x: 1 }; else if (VALIDA[k](i, r.v)) rem[i] = { t: t, v: r.v };
       });
@@ -153,7 +153,7 @@
         var tl = (mk[i] || [0])[0] || 0, vivoL = i in it, r = rem[i], ganha = false;
         if (r) {
           if (r.t > tl) ganha = true;
-          else if (r.t === tl) {  /* empate: lápide vence; entre valores, o de maior JSON */
+          else if (r.t === tl) {  /* tie: tombstone wins; between values, the one with the larger JSON */
             if (r.x) ganha = vivoL; else if (vivoL) ganha = JSON.stringify(r.v) > JSON.stringify(it[i]);
           }
         }
@@ -171,8 +171,8 @@
     if (juntaAparelhos(doc.aparelhos)) mud.push("cfg");
     return mud;
   }
-  /* As páginas trocaram Ch3.html etc. por nomes fixos (renamed.json). Renomeia as marcas
-     guardadas com os nomes antigos; roda ao abrir e depois de juntar dados de outro aparelho. */
+  /* Pages replaced Ch3.html etc. with fixed names (renamed.json). Renames the marks
+     saved under the old names; runs on open and after merging data from another device. */
   function migraNomes() {
     var m = obj(J(LS.get("gd-renomeadas"), {})), velhos = Object.keys(m).filter(function (k) { return RX_ARQ.test(k) && RX_ARQ.test(m[k]); });
     if (!velhos.length) return false;
@@ -190,7 +190,7 @@
     Object.keys(g).forEach(function (f) { rg[nv(f)] = (rg[nv(f)] || []).concat(Array.isArray(g[f]) ? g[f] : []); }); grava("gd-grifos", JSON.stringify(rg));
     return mudou;
   }
-  /* dados de cada conta separados neste aparelho: ao trocar de conta, os da anterior ficam guardados à parte */
+  /* each account's data kept separate on this device: when switching accounts, the previous one's is stored aside */
   var LOCAIS = Object.keys(SINC).concat(["gd-sinc-meta"]);
   function guardaPerfil(id) {
     if (!id) return; var o = {};
@@ -206,8 +206,8 @@
     Object.keys(SINC).concat(["gd-sinc-meta", "gd-sinc-conta", "gd-sinc-user", "gd-sinc-ult"]).forEach(function (k) { try { localStorage.removeItem(K(k)); } catch (e) {} });
   }
 
-  /* ===== Google Drive (pasta oculta do app; escopo drive.appdata) ===== */
-  var CLIENTE = cfgSite("google_client_id", "");   /* vazio: sem sincronização (o botão de conta some) */
+  /* ===== Google Drive (hidden app folder; drive.appdata scope) ===== */
+  var CLIENTE = cfgSite("google_client_id", "");   /* empty: no sync (the account button disappears) */
   var ESCOPO = "https://www.googleapis.com/auth/drive.appdata", ARQ = ID_APP + ".json";
   function tok() { var t = J(LS.get("gd-tok"), null); return t && typeof t.a === "string" && t.exp > Date.now() ? t.a : null; }
   function sincLigada() { return !!CLIENTE && LS.get("gd-sinc") === "1"; }
@@ -221,14 +221,14 @@
     });
     return gisProm;
   }
-  /* precisa ser chamada direto do toque do usuário (abre uma janela do Google) */
+  /* must be called directly from the user's tap (opens a Google window) */
   var pedindo = false;
   function pedeToken(primeira) {
     return new Promise(function (ok, erro) {
       if (pedindo) { erro(new Error(T("wait for the Google window"))); return; }
       if (!(window.google && google.accounts && google.accounts.oauth2)) { carregaGIS(); erro(new Error(T("loading… tap again"))); return; }
       pedindo = true;
-      /* conta já usada neste aparelho: o Google pula a escolha de conta */
+      /* account already used on this device: Google skips the account chooser */
       var u0 = obj(J(LS.get("gd-sinc-user"), {})), dica = typeof u0.emailAddress === "string" && u0.emailAddress.indexOf("@") > 0 ? u0.emailAddress : "";
       var conf = { client_id: CLIENTE, scope: ESCOPO,
         callback: function (r) {
@@ -241,7 +241,7 @@
       };
       if (dica) conf.login_hint = dica;
       var c = google.accounts.oauth2.initTokenClient(conf);
-      /* prompt vazio: o Google só pede o consentimento se ainda não foi dado; depois a janela abre e fecha sozinha */
+      /* empty prompt: Google only asks for consent if not yet given; afterwards the window opens and closes by itself */
       c.requestAccessToken({ prompt: "" });
     });
   }
@@ -255,7 +255,7 @@
       return r.status === 204 ? null : cru ? r.text() : r.json();
     });
   }
-  /* confere de quem é o token: se for outra conta que a usada antes neste aparelho, para e pergunta */
+  /* checks whose token it is: if it's a different account from the one used before on this device, stop and ask */
   function confereConta() {
     var t = J(LS.get("gd-tok"), null);
     if (t && t.ok) return Promise.resolve();
@@ -287,7 +287,7 @@
       .then(function () { return api("GET", D + "?spaces=appDataFolder&orderBy=createdTime&fields=files(id)&q=" + encodeURIComponent("name='" + ARQ + "'")); })
       .then(function (r) {
         var ids = ((r && r.files) || []).map(function (f) { return f.id; }).filter(function (x) { return typeof x === "string" && /^[\w-]+$/.test(x); });
-        /* lê todos (normalmente um só); um arquivo estragado é guardado à parte e substituído */
+        /* reads them all (normally just one); a corrupted file is set aside and replaced */
         return ids.reduce(function (pr, id) {
           return pr.then(function () {
             return api("GET", D + "/" + id + "?alt=media", null, null, true).then(function (texto) {
@@ -299,7 +299,7 @@
         }, Promise.resolve()).then(function () {
           var corpo = JSON.stringify(montaDoc());
           var envio = ids.length ? api("PATCH", U + "/" + ids[0] + "?uploadType=media", corpo, "application/json", false, keep) : cria(ARQ, corpo);
-          return envio.then(function () {  /* arquivos duplicados (dois aparelhos criando ao mesmo tempo) já foram juntados: apaga */
+          return envio.then(function () {  /* duplicate files (two devices creating at the same time) have already been merged: delete */
             return Promise.all(ids.slice(1).map(function (id) { return api("DELETE", D + "/" + id).catch(function () {}); }));
           });
         });
@@ -311,9 +311,9 @@
       });
     return sincRodando;
   }
-  /* caches de dados: sobrevivem à troca de página (navegação suave) */
+  /* data caches: survive page changes (smooth navigation) */
   var capsProm = null, resProm = null, idxProm = null, indice = null, carregando = null, resDados = null, idxDados = null, cachePag = {};
-  var wl = null;   /* trava de tela do modo estudo: uma só, mesmo trocando de página */
+  var wl = null;   /* focus mode screen wake lock: just one, even across page changes */
   var root = document.documentElement;
   /* labels drawn by style.css: follow the interface language chosen by the reader */
   [["--t-prev", T("Previous")], ["--t-next", T("Next")], ["--t-done", T("Done")], ["--t-question", T("Question")], ["--t-has-question", T("Has a question")]].forEach(function (x) {
@@ -345,13 +345,13 @@
 
   var titulo = "";
 
-  /* estado da lateral (computador) nesta aba: vista, busca, filtros e rolagem sobrevivem à troca de página */
+  /* sidebar state (computer) in this tab: view, search, filters and scroll survive page changes */
   function SSget(k) { try { return sessionStorage.getItem(K(k)); } catch (e) { return null; } }
   function SSset(k, v) { try { sessionStorage.setItem(K(k), v); } catch (e) {} }
   function estLado() { return obj(J(SSget("gd-lado-est"), {})); }
   function salvaEst(m) { var e = estLado(); Object.keys(m).forEach(function (k) { e[k] = m[k]; }); SSset("gd-lado-est", JSON.stringify(e)); }
 
-  /* ===== app instalável e leitura sem internet ===== */
+  /* ===== installable app and offline reading ===== */
   var instPrompt = null, SW = "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost");
   addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instPrompt = e; });
   addEventListener("appinstalled", function () { instPrompt = null; toast(T("{nome} installed", { nome: cfgSite("short_name", "") })); });
@@ -363,7 +363,7 @@
     if (idiomaUI() !== "pt") try { return d.toLocaleDateString(localeUI(), { day: "numeric", month: "short" }); } catch (e) {}
     return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2);
   }
-  /* cópia offline desatualizada? compara a versão baixada com a publicada (versao.json), uma vez por sessão */
+  /* outdated offline copy? compares the downloaded version with the published one (versao.json), once per session */
   var offVelha = false;
   function versaoSite() {
     var c = null; try { c = sessionStorage.getItem(K("gd-versao")); } catch (e) {}
@@ -422,9 +422,9 @@
     }
   }
 
-  /* tamanho das figuras: as do LaTeX saem pequenas em tela (tamanho em pontos do PDF); "Médias" acompanha a proporção do PDF */
-  /* Mesma proporção do PDF: a figura ocupa na coluna de texto a mesma fração que ocupa na largura do texto
-     do PDF (A5, 335 pt), nunca passando da coluna. Pequenas/Médias/Grandes multiplicam essa fração. */
+  /* figure size: LaTeX figures come out small on screen (size in PDF points); "Medium" follows the PDF proportion */
+  /* Same proportion as the PDF: the figure takes the same fraction of the text column as it takes of the text width
+     in the PDF (A5, 335 pt), never wider than the column. Small/Medium/Large multiply that fraction. */
   var FIG = { p: 0.8, m: 1, g: 1.25 }, LARG_PDF = 335;
   function escalaFig() {
     var cont = document.querySelector(".ltx_page_content"), W = cont ? cont.clientWidth : 0;
@@ -432,7 +432,7 @@
     document.querySelectorAll(".ltx_page_content .ltx_graphics").forEach(function (g) {
       var w = parseFloat(g.getAttribute("width") || g.getAttribute("data-w")), h = parseFloat(g.getAttribute("height") || g.getAttribute("data-h"));
       if (!(w > 0 && h > 0)) {
-        /* sem tamanho no HTML: descobre pelo próprio arquivo (SVG dentro do <object> ou imagem) e aplica depois de carregar */
+        /* no size in the HTML: find it from the file itself (SVG inside the <object> or image) and apply after loading */
         if (g.__esperando) return; g.__esperando = 1;
         var mede = function () {
           var ww = 0, hh = 0;
@@ -440,7 +440,7 @@
           if (!(ww > 0 && hh > 0) && g.naturalWidth) { ww = g.naturalWidth; hh = g.naturalHeight; }
           if (ww > 0 && hh > 0 && !g.getAttribute("data-w")) { g.setAttribute("data-w", ww); g.setAttribute("data-h", hh); g.removeEventListener("load", mede); escalaFig(); }
         };
-        g.addEventListener("load", mede); mede();   /* já carregado: mede agora; senão, ao carregar */
+        g.addEventListener("load", mede); mede();   /* already loaded: measure now; otherwise, on load */
         return;
       }
       g.style.width = Math.round(W > 0 ? Math.min(w * f, W) : w * f) + "px"; g.style.height = "auto"; g.style.aspectRatio = w + " / " + h;
@@ -454,7 +454,7 @@
     escalaFig();
     var tmFig; addEventListener("resize", function () { clearTimeout(tmFig); tmFig = setTimeout(escalaFig, 200); });
     titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
-    /* ===== barra de ferramentas: busca, tamanho da fonte, tema ===== */
+    /* ===== toolbar: search, font size, theme ===== */
     var nav = document.querySelector(".ltx_page_navbar");
     if (nav) {
       var fer = el("div", "ferramentas");
@@ -485,8 +485,8 @@
       [bFoco, bSum, bNav, bBusca, bEst, bCfg, bConta].forEach(function (x) { fer.appendChild(x); });
       nav.appendChild(fer);
 
-      /* ---- computador: trilho fixo de botões à esquerda; cada botão troca o conteúdo da lateral.
-         Os botões nunca mudam de lugar; recolher esconde só a lateral. No celular, cada botão abre um balão. ---- */
+      /* ---- computer: fixed rail of buttons on the left; each button switches the sidebar content.
+         The buttons never move; collapsing hides only the sidebar. On the phone, each button opens a popover. ---- */
       var MQ = matchMedia("(min-width: 64rem)"), vista = el("div", "lado-vista"), LADO = { sumario: null };
       var BOTS = [["sumario", bSum], ["marc", bNav], ["busca", bBusca], ["est", bEst], ["cfg", bCfg], ["conta", bConta]];
       nav.appendChild(vista);
@@ -500,12 +500,12 @@
         root.setAttribute("data-lado", k); LS.set("gd-lado", k);
         vista.innerHTML = "";
         nav.scrollTop = 0;
-        if (args) { var r0 = obj(estLado().rol); r0[k] = 0; salvaEst({ rol: r0 }); }   /* pedido novo (atalho, filtro): começa do topo */
+        if (args) { var r0 = obj(estLado().rol); r0[k] = 0; salvaEst({ rol: r0 }); }   /* new request (shortcut, filter): start from the top */
         if (LADO[k]) LADO[k](vista, args, restaura);
         pintaLado();
         if (!args) voltaRolagem(k);
       }
-      /* devolve a rolagem da lateral; tenta de novo enquanto o conteúdo (resultados, índice) termina de carregar */
+      /* restores the sidebar scroll; retries while the content (results, index) finishes loading */
       function voltaRolagem(k) {
         var y = obj(estLado().rol)[k]; if (!num(y) || y <= 0) return;
         var mexeu = false, para = function () { mexeu = true; };
@@ -530,7 +530,7 @@
       LIMPA.push(function () { moLado.disconnect(); });
       MQ.addEventListener && MQ.addEventListener("change", function () { pintaLado(); });
 
-      /* ---- popups da barra (um aberto por vez) ---- */
+      /* ---- toolbar popups (one open at a time) ---- */
       var pops = [];
       function popup(botao, cls, monta, k) {
         var p = el("div", "pop " + cls); p.hidden = true; fer.appendChild(p); pops.push(p);
@@ -552,14 +552,14 @@
       document.addEventListener("click", function () { pops.forEach(function (q) { q.hidden = true; }); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") pops.forEach(function (q) { q.hidden = true; }); });
 
-      /* ---- configurações de leitura: cada uma vira um atributo data-* no <html> ---- */
+      /* ---- reading settings: each one becomes a data-* attribute on <html> ---- */
       var CFG = [["tema", T("Theme"), [["claro", T("Light")], ["sepia", T("Sepia")], ["escuro", T("Dark")]]],
                  ["fonte", T("Font"), [["serif", T("Original")], ["sans", T("Sans serif")]]],
                  ["lh", T("Lines"), [["normal", T("Normal")], ["amplo", T("Wide")]]],
                  ["alin", T("Align"), [["esq", T("Left")], ["just", T("Justified")]]],
                  ["fig", T("Figures"), [["p", T("Small")], ["m", T("Medium")], ["g", T("Large")]], "m"],
                  ["form", T("Formulas"), [["encaixa", T("Fit")], ["leve", T("Shrink a little")], ["natural", T("Actual size")]]]];
-      /* idioma da interface (só deste aparelho; não entra nas configurações sincronizadas): "" segue o documento */
+      /* interface language (this device only; not part of the synced settings): "" follows the document */
       var IDIOMAS = [["", T("Document language")], ["en", "English"]].concat(Object.keys(I18N).filter(function (k) { return k !== "en" && temIdioma(k); }).sort().map(function (k) {
         return [k, typeof I18N[k]._nome === "string" && I18N[k]._nome ? I18N[k]._nome : k]; }));
       function idiomaEscolhido() { var v = LS.get("gd-idioma") || ""; return IDIOMAS.some(function (o) { return o[0] === v; }) ? v : ""; }
@@ -569,18 +569,18 @@
       function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); if (k === "fig") escalaFig(); if (k === "form") dispatchEvent(new Event("gd-formulas")); }
       function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
       function setFs(v) { v = Math.max(0.82, Math.min(1.5, Math.round(v * 100) / 100)); root.style.setProperty("--fs", v); LS.set("gd-fs", v); }
-      /* ---- ajuda ---- */
+      /* ---- help ---- */
       function ico(path) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + "</svg>"; }
       var IC = { marc: ico('<path d="M6 3h12v18l-6-4-6 4z"/>'), busca: ico('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
         livro: ico('<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'),
         eng: ico('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
         foco: ico('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>'), user: ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>') };
-      /* computador: a ajuda abre na lateral, com "← Voltar"; celular: tela própria com × */
+      /* computer: help opens in the sidebar, with "← Back"; phone: its own screen with × */
       function abreAjuda(host) {
         if (!host && window.__lado && window.__lado.ok()) { window.__lado.ajuda(); return; }
         var ant = document.querySelector(".ajuda:not(.embutida)"); if (ant && !host) ant.remove();
         var antes = host ? estLado().antesAj : "";
-        /* só fala do que está ligado neste site: conta Google (CLIENTE), lápis de correção (FORM) e privacidade */
+        /* only mentions what is enabled on this site: Google account (CLIENTE), correction pencil (FORM) and privacy */
         var b = el("div", "busca ajuda" + (host ? " embutida" : ""), '<div class="busca-topo">' + (host && antes ? '<button type="button" class="lp-volta aj-volta">' + T("← Back") + '</button>' : "") +
           '<b class="ajuda-tit">' + T("How to use the site") + '</b>' + (host ? "" : '<button type="button" class="busca-x" aria-label="' + T("Close") + '">×</button>') + '</div>' +
           '<div class="busca-res ajuda-corpo">' +
@@ -623,7 +623,7 @@
         b.querySelector(".busca-x").focus();
       }
 
-      /* ---- seus dados: sincronização pelo Google Drive, exportar e importar ---- */
+      /* ---- your data: sync via Google Drive, export and import ---- */
       function hora(ts) {
         var d = new Date(ts), h = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
         if (idiomaUI() !== "pt") try {
@@ -669,7 +669,7 @@
         pintaSinc();
         toast(e && e.message === "reconectar" ? T("Tap the account button to reconnect") : T("Sync failed: {erro}", { erro: (e && e.message) || T("error") }));
       }
-      /* diálogo simples com botões; devolve a chave escolhida (ou "" ao fechar) */
+      /* simple dialog with buttons; returns the chosen key (or "" when closed) */
       function dialogo(tit, texto, botoes) {
         return new Promise(function (ok) {
           var fundo = el("div", "dlg-fundo"), cx = el("div", "dlg"); cx.setAttribute("role", "dialog"); cx.setAttribute("aria-modal", "true");
@@ -685,7 +685,7 @@
         });
       }
       function nomeConta(u) { return (u && (u.emailAddress || u.displayName)) || T("another account"); }
-      /* entrou com uma conta diferente da usada antes neste aparelho: o aluno decide */
+      /* signed in with a different account from the one used before on this device: the student decides */
       function trataOutraConta(e) {
         if (!e || e.message !== "outra-conta") return Promise.reject(e);
         return dialogo(T("Different Google account"),
@@ -714,7 +714,7 @@
             [["manter", T("Disconnect")], ["", T("Cancel"), "sec"], ["apagar", T("Disconnect and erase the data on this device…"), "perigo"]]
           ).then(function (v) {
             if (v !== "apagar") return v;
-            /* apagar é irreversível neste aparelho: segunda confirmação, com Cancelar em destaque */
+            /* erasing is irreversible on this device: second confirmation, with Cancel highlighted */
             return dialogo(T("Erase the data on this device?"), T("Bookmarks, highlights, notes, exercises and reading position will be removed from this device. This cannot be undone here. A copy on Google Drive only exists if this device has already synced."),
               [["", T("Cancel")], ["exp", T("Export a copy first"), "sec"], ["apagar", T("Erase"), "perigo"]]).then(function (v2) {
                 if (v2 === "exp") { acaoDados("exp", p, remonta); return ""; }
@@ -751,7 +751,7 @@
           inp.click();
         }
       }
-      /* envia mudanças locais alguns segundos depois; ao sair da página, envia logo */
+      /* sends local changes a few seconds later; when leaving the page, sends right away */
       var tSinc = null;
       window.__sincDepois = function () {
         if (!sincLigada()) return;
@@ -761,7 +761,7 @@
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "hidden" && (tSinc || sujo) && tok()) { clearTimeout(tSinc); tSinc = null; sincronizar(true).catch(function () {}); }
       });
-      /* ao abrir uma página: puxa o que veio de outros aparelhos */
+      /* on opening a page: pulls what came from other devices */
       if (sincLigada()) {
         carregaGIS().catch(function () {});
         pintaSinc();
@@ -786,7 +786,7 @@
           e.stopPropagation();
           var b = e.target.closest("button"); if (!b) return;
           if (b.hasAttribute("data-app")) { acaoApp(b.getAttribute("data-app"), p); return; }
-          if (b.hasAttribute("data-idioma")) {   /* troca o idioma da interface: recarrega para refazer todos os textos */
+          if (b.hasAttribute("data-idioma")) {   /* changes the interface language: reloads to redo all the texts */
             var vi = b.getAttribute("data-idioma");
             if (vi !== idiomaEscolhido()) { LS.set("gd-idioma", vi); location.reload(); }
             return;
@@ -796,12 +796,12 @@
           else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], padrao(c)); }); }
           else if (b.hasAttribute("data-s")) { acaoDados(b.getAttribute("data-s"), p, montaCfg); return; }
           else if (b.hasAttribute("data-ajuda")) { p.hidden = true; abreAjuda(); return; }
-          LS.set("gd-cfg-ts", String(Date.now())); if (window.__sincDepois) window.__sincDepois();   /* guarda as configurações deste aparelho no Drive */
+          LS.set("gd-cfg-ts", String(Date.now())); if (window.__sincDepois) window.__sincDepois();   /* saves this device's settings to Drive */
           montaCfg(p);
         };
       }, "cfg");
 
-      /* ---- conta: entrar com Google, sincronizar, exportar e importar ---- */
+      /* ---- account: sign in with Google, sync, export and import ---- */
       popup(bConta, "cfg-pop conta-pop", function montaConta(p) {
         p.innerHTML = '<div class="cfg-topo"><b>' + T("Your study data") + '</b></div>' + secaoDados();
         carregaGIS().catch(function () {});
@@ -812,7 +812,7 @@
       }, "conta");
       pintaSinc();
 
-      /* ---- modo estudo ---- */
+      /* ---- focus mode ---- */
       function caps() { if (!capsProm) capsProm = fetch("capitulos.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }); capsProm.catch(function () { capsProm = null; }); return capsProm; }
       var LIVRO_IC = '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
       popup(bEst, "est-pop", function montaEst(p) {
@@ -829,15 +829,15 @@
           x.onclick = function () {
             var ag = Date.now();
             LS.set("gd-estudo", JSON.stringify({ ini: ag, ult: ag }));
-            if (!MQ.matches) p.hidden = true;   /* no computador o conteúdo fica na lateral (escondida pelo foco) */
+            if (!MQ.matches) p.hidden = true;   /* on the computer the content lives in the sidebar (hidden by focus mode) */
             telaCheia(); iniciaEstudo(true);
           };
         });
         caps().then(function (cs) {
-          /* sem denominadores grandes (desestimulam no começo): alvo local, total só como soma */
+          /* no big denominators (discouraging at the start): local target, total only as a sum */
           var f = feitos(), fe = 0, du = 0;
           Object.keys(f).forEach(function (k) { if (typeof f[k] === "number") fe++; else if (f[k] === "d") du++; });
-          /* capítulo atual (ou o último lido, fora dos capítulos) */
+          /* current chapter (or the last one read, outside the chapters) */
           var atual = cs.filter(function (c) { return c.f === arquivo; })[0] || cs.filter(function (c) { return c.f === mapa._ultimo; })[0];
           var pAtual = atual ? (atual.f === arquivo ? pct() : (mapa[atual.f] || {}).p || 0) : 0;
           var h = "";
@@ -883,7 +883,7 @@
 
       LADO.busca = function (v, a, rest) { abrirBusca(a && a[0], v, rest); };
       LADO.marc = function (v, a) { abrirPainel(a ? a[0] : null, a && a[1], v); };
-      /* prévia na lateral (computador): definição, teorema, equação… com "Voltar" para a vista anterior */
+      /* preview in the sidebar (computer): definition, theorem, equation… with "Back" to the previous view */
       LADO.previa = function (v, a) {
         var e0 = estLado(), d = a ? a[0] : e0.previa;
         if (!d || typeof d.href !== "string" || d.href.indexOf("#") < 0) { rendeLado("sumario"); return; }
@@ -898,7 +898,7 @@
           var alvo = doc.getElementById(id), c = cx.querySelector(".lp-corpo");
           if (!alvo) { c.innerHTML = '<p class="busca-dica">' + T("Could not find this passage.") + '</p>'; return; }
           c.innerHTML = ""; c.appendChild(clonaPrevia(alvo));
-          if (c.querySelector(".ltx_title_theorem")) cx.querySelector(".lp-rot").hidden = true;   /* o próprio teorema já tem título */
+          if (c.querySelector(".ltx_title_theorem")) cx.querySelector(".lp-rot").hidden = true;   /* the theorem already has its own title */
         }, function () { cx.querySelector(".lp-corpo").innerHTML = '<p class="busca-dica">' + T("Could not load. Check your connection.") + '</p>'; });
 
       };
@@ -922,7 +922,7 @@
         if (!document.querySelector(".painel:not(.embutida)")) { e.stopPropagation(); fechaBaloes(); window.__fechaBalao(); abrirPainel("indice"); }
       });
       function fechaBaloes() { pops.forEach(function (q) { q.hidden = true; }); }
-      /* celular: o botão cujo balão está aberto fica em destaque */
+      /* phone: the button whose popover is open is highlighted */
       function pintaAbertos() {
         if (MQ.matches) return;
         var aberto = function (sel) { return !!document.querySelector(sel); };
@@ -958,27 +958,27 @@
         document.querySelectorAll(".busca:not(.embutida):not(.ajuda)").forEach(function (x) { if (x._fechar) x._fechar(); });
         if (!MQ.matches) document.querySelectorAll("details.sumario[open]").forEach(function (d) { d.open = false; });
       };
-      /* primeira vista da lateral: a última usada (sumário ou marcadores) */
+      /* first sidebar view: the last one used (contents or bookmarks) */
       var kIni = LS.get("gd-lado") || "sumario";
       if (!LADO.hasOwnProperty(kIni)) kIni = "sumario";
       root.setAttribute("data-lado", kIni);
-      window.__rendeIni = function () { rendeLado(kIni, null, true); };   /* no fim de iniciar(): depois do sumário rolar até a aula atual */
+      window.__rendeIni = function () { rendeLado(kIni, null, true); };   /* at the end of iniciar(): after the contents scroll to the current lecture */
     }
 
-    /* ===== sumário ===== */
+    /* ===== table of contents ===== */
     document.querySelectorAll("details.sumario").forEach(function (d) {
       if (wide) d.open = true;
-      /* celular: o sumário abre com o cabeçalho da apostila (no computador ele já está no topo da lateral) */
+      /* phone: the contents open with the book's header (on the computer it is already at the top of the sidebar) */
       var toc = d.querySelector(".ltx_TOC");
       if (toc && !toc.querySelector(".toc-cab")) toc.insertBefore(el("a", "toc-cab", "<b>" + esc(cfgSite("title", "")) + "</b><span>" + esc(cfgSite("author", "")) + "</span>" + (cfgSite("sidebar_line", "") ? "<span>" + esc(cfgSite("sidebar_line", "")) + "</span>" : "")), toc.firstChild).href = "./";
       d.addEventListener("click", function (e) {
         if (!wide && e.target.closest('a[href^="#"]')) d.open = false;
       });
-      /* Esc fecha o sumário só no celular (no computador ele é a barra lateral fixa) */
+      /* Esc closes the contents only on the phone (on the computer it is the fixed sidebar) */
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !matchMedia("(min-width: 64rem)").matches) d.open = false; });
       document.addEventListener("click", function (e) { if (d.open && !matchMedia("(min-width: 64rem)").matches && !d.contains(e.target)) d.open = false; });
       d.addEventListener("toggle", function () { if (d.open && !matchMedia("(min-width: 64rem)").matches) { document.querySelectorAll(".busca:not(.embutida):not(.ajuda)").forEach(function (x) { if (x._fechar) x._fechar(); }); document.querySelectorAll(".pop").forEach(function (q) { q.hidden = true; }); } });
-      /* setas para abrir e fechar partes e aulas sem sair da página; o estado vale para a aba toda */
+      /* arrows to expand and collapse parts and lectures without leaving the page; the state holds for the whole tab */
       var abertos = obj(J(SSget("gd-toc"), {}));
       d.querySelectorAll("li.ltx_tocentry_part, li.ltx_tocentry_chapter").forEach(function (li) {
         var ol = li.querySelector(":scope > ol"); if (!ol || !ol.children.length) return;
@@ -995,10 +995,10 @@
         li.insertBefore(bt, li.firstChild); pinta();
       });
       var cur = d.querySelector("span.ltx_ref_self");
-      if (cur && wide) cur.scrollIntoView({ block: "nearest" });   /* só rola a lateral se a aula atual estiver fora de vista */
+      if (cur && wide) cur.scrollIntoView({ block: "nearest" });   /* only scrolls the sidebar if the current lecture is out of view */
     });
 
-    /* ===== atalhos ===== */
+    /* ===== shortcuts ===== */
     document.addEventListener("keydown", function (e) {
       var tag = (e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || e.altKey) return;
@@ -1010,7 +1010,7 @@
       }
     });
 
-    /* ===== título do ambiente/seção é o próprio link; marcador ao lado ===== */
+    /* ===== the environment/section title is the link itself; bookmark next to it ===== */
     function copiaLink(id) {
       var url = location.href.split("#")[0] + "#" + id;
       function ok() { toast(T("Link copied")); }
@@ -1022,7 +1022,7 @@
       var teo = alvo.matches(".ltx_theorem"), cont = teo ? alvo : alvo.parentNode;
       var id = cont.id; if (!id) return;
       var alvoB = teo ? (alvo.querySelector(".ltx_title_theorem") || alvo) : alvo;
-      /* o link envolve o rótulo ("Definição 3.1", "3.2 Curvatura…"); se o título já tem link dentro, só o número */
+      /* the link wraps the label ("Definition 3.1", "3.2 Curvature…"); if the title already contains a link, just the number */
       var lk = el("a", "tit-link"); lk.href = "#" + id; lk.title = T("Copy link to here");
       lk.addEventListener("click", function (e) { e.preventDefault(); copiaLink(id); });
       var tag = alvoB.querySelector(".ltx_tag");
@@ -1037,7 +1037,7 @@
         mk.classList.toggle("on", novo); toast(novo ? T("Bookmark added") : T("Bookmark removed"));
       });
       if (teo) { alvoB.appendChild(mk); return; }
-      /* marcador preso à última palavra do título: nunca desce sozinho para a linha de baixo */
+      /* bookmark attached to the title's last word: never drops alone to the next line */
       var gr = el("span", "tit-acoes"), tw = document.createTreeWalker(alvoB, NodeFilter.SHOW_TEXT), ult = null, nd;
       while ((nd = tw.nextNode())) if (nd.nodeValue.trim()) ult = nd;
       if (ult && !ult.parentNode.closest("math")) {
@@ -1049,7 +1049,7 @@
       } else alvoB.appendChild(mk);
     });
 
-    /* ===== prévia de referências (teoremas, equações, bibliografia) ===== */
+    /* ===== reference previews (theorems, equations, bibliography) ===== */
     function pegaPagina(arq) {
       if (!arq) return Promise.resolve(document);
       if (!cachePag[arq]) cachePag[arq] = fetch(arq).then(function (r) { if (!r.ok) throw 0; return r.text(); })
@@ -1062,7 +1062,7 @@
     function fechaPrevia() { var p = document.querySelector(".previa"); if (p) p.remove(); var f = document.querySelector(".previa-fundo"); if (f) f.remove(); }
     function clonaPrevia(alvo) {
       var clone = alvo.cloneNode(true);
-      clone.removeAttribute("id");   /* o próprio elemento também: senão "Ir para" achava a cópia na lateral, e não o original */
+      clone.removeAttribute("id");   /* the element itself too: otherwise "Go to" found the copy in the sidebar instead of the original */
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
       clone.querySelectorAll(".tit-acoes, .link-btn, .feito-grp, .feito-btn, .dicas-bar, .ltx_theorem_dicaT, .ltx_theorem_respostaT").forEach(function (n) { n.remove(); });
       return clone;
@@ -1070,7 +1070,7 @@
     window.__clonaPrevia = clonaPrevia; window.__pegaPagina = pegaPagina;
     function mostraPrevia(alvo, href, rotulo, voltar) {
       fechaPrevia(); limpaSel();
-      /* computador: a prévia abre na lateral, com "Voltar" para o que ela mostrava antes */
+      /* computer: the preview opens in the sidebar, with "Back" to what it showed before */
       if (window.__lado && window.__lado.ok()) { window.__lado.previa({ href: href, rot: rotulo }); return; }
       var clone = clonaPrevia(alvo);
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
@@ -1102,7 +1102,7 @@
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechaPrevia(); });
 
-    /* abre um resultado (definição, teorema…) numa caixa, sem sair do lugar */
+    /* opens a result (definition, theorem…) in a box, without leaving the spot */
     function abrirResultado(it, voltar) {
       pegaPagina(it.f === arquivo ? "" : it.f).then(function (doc) {
         var alvo = doc.getElementById(it.id);
@@ -1143,7 +1143,7 @@
       });
     }
 
-    /* palavra selecionada -> definição / resultado com esse nome */
+    /* selected word -> definition / result with that name */
     function sig(t, min) { return norm(t).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function (w) { return w.length >= min; }); }
     function wm(a, b) { if (a === b) return true; var m = Math.min(a.length, b.length); return m >= 5 && (a.indexOf(b) === 0 || b.indexOf(a) === 0) && Math.abs(a.length - b.length) <= 3; }
     function procuraTermo(t) {
@@ -1182,7 +1182,7 @@
       }, function () { toast(T("Only available when the site is online")); });
     }
     var bar = null, barT, rgSel = null;
-    /* perto da seleção, fora da região do menu nativo (acima) e do painel de pesquisa do Chrome (rodapé) */
+    /* near the selection, away from the native menu area (above) and Chrome's search panel (bottom) */
     function posBar() {
       if (!bar || !rgSel) return;
       var r = rgSel.getBoundingClientRect(), vh = innerHeight, vw = innerWidth, w = bar.offsetWidth, h = bar.offsetHeight;
@@ -1223,8 +1223,8 @@
       }, 350);
     });
 
-    /* ===== sugerir correção: vai para um Formulário Google do autor, sem sair da página ===== */
-    var FORMC = cfgSite("correction_form", null) || {}, FORM = FORMC.url || "", CAMPOS = FORMC.fields || {};   /* sem url: sem o botão */
+    /* ===== suggest a correction: goes to the author's Google Form, without leaving the page ===== */
+    var FORMC = cfgSite("correction_form", null) || {}, FORM = FORMC.url || "", CAMPOS = FORMC.fields || {};   /* no url: no button */
     function localDe(rg) {
       var n = rg && rg.commonAncestorContainer; n = n && (n.nodeType === 1 ? n : n.parentNode);
       var teo = n && n.closest(".ltx_theorem[id]"), sec = n && n.closest("section[id]"), alvo = teo || sec || n && n.closest("[id]");
@@ -1266,16 +1266,16 @@
         var sug = ta.value.trim();
         if (sug.length < 8 || sug.split(/\s+/).length < 2) { err.textContent = T("Please describe the problem in at least a few words."); err.hidden = false; ta.focus(); return; }
         fecha();
-        if (cx.querySelector(".corr-isca").value) { toast(T("Thank you! Suggestion sent.")); return; }   /* robô: descarta */
+        if (cx.querySelector(".corr-isca").value) { toast(T("Thank you! Suggestion sent.")); return; }   /* bot: discard */
         env.push(Date.now()); LS.set("gd-corr", JSON.stringify(env));
-        var d = { trecho: t.slice(0, 1500), local: loc.txt + " — " + loc.url, sug: sug.replace(/\s*\n+\s*/g, " / "), contato: ct.value.trim() };   /* campos de texto curto: sem quebras de linha */
+        var d = { trecho: t.slice(0, 1500), local: loc.txt + " — " + loc.url, sug: sug.replace(/\s*\n+\s*/g, " / "), contato: ct.value.trim() };   /* short text fields: no line breaks */
         if (!navigator.onLine) { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast(T("No internet: it will be sent once you are online.")); return; }
         enviaCorr(d).then(function () { toast(T("Thank you! Suggestion sent.")); }, function () { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast(T("Could not send now; will try again later.")); });
       };
       document.body.appendChild(fundo); document.body.appendChild(cx); ta.focus();
     }
 
-    /* ===== grifos e notas ===== */
+    /* ===== highlights and notes ===== */
     function grifos() { var g = obj(J(LS.get("gd-grifos"), {})); Object.keys(g).forEach(function (f) { if (!Array.isArray(g[f])) delete g[f]; }); return g; }
     function salvaGrifos(o) { LS.set("gd-grifos", JSON.stringify(o)); }
     function criaGrifo(rg, cor) {
@@ -1294,7 +1294,7 @@
       var ok = cont && (g.n <= 300 ? full.substr(o, g.n) === g.t : full.substr(o, 300) === g.t);
       if (!ok) {
         var i = cont ? full.indexOf(g.t) : -1;
-        /* o texto foi editado e o parágrafo mudou de número: procura o trecho no capítulo inteiro */
+        /* the text was edited and the paragraph number changed: search for the passage in the whole chapter */
         if (i < 0 && g.t.length >= 12) {
           var ps = document.querySelectorAll(".ltx_page_content .ltx_para[id]");
           for (var q = 0; q < ps.length && i < 0; q++) { var k2 = ps[q].textContent.indexOf(g.t); if (k2 >= 0) { cont = ps[q]; full = cont.textContent; i = k2; } }
@@ -1317,13 +1317,13 @@
         var m = document.createElement("mark"); m.className = "grifo g-" + cor; m.setAttribute("data-gid", g.ts);
         mid.parentNode.insertBefore(m, mid); m.appendChild(mid); ultimo = m;
       });
-      if (g.nota && ultimo) ultimo.setAttribute("data-nota", "1");   /* o ✎ só no fim do trecho, não em cada pedaço */
+      if (g.nota && ultimo) ultimo.setAttribute("data-nota", "1");   /* the ✎ only at the end of the passage, not on every piece */
     }
     function renderGrifos() {
       document.querySelectorAll("mark.grifo").forEach(function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
       document.querySelectorAll("math.grifo-m").forEach(function (m) { m.classList.remove("grifo-m", "g-amarelo", "g-verde", "g-rosa"); m.removeAttribute("data-gid"); });
       var lg = grifos()[arquivo];
-      (Array.isArray(lg) ? lg : []).forEach(function (g) { try { aplicaGrifo(g); } catch (e) {} });  /* um grifo ruim não derruba os outros */
+      (Array.isArray(lg) ? lg : []).forEach(function (g) { try { aplicaGrifo(g); } catch (e) {} });  /* one bad highlight doesn't break the others */
     }
     function abrirGrifo(g, foco) {
       fechaPrevia(); limpaSel();
@@ -1335,7 +1335,7 @@
       corpo.querySelector(".g-cit").textContent = g.t + (g.n > 300 ? "…" : "");
       var ta = corpo.querySelector(".g-nota"); ta.value = g.nota || "";
       p.appendChild(topo); p.appendChild(corpo); document.body.appendChild(fundo); document.body.appendChild(p);
-      /* computador: um cartão junto do trecho grifado, sem escurecer a página */
+      /* computer: a card next to the highlighted passage, without dimming the page */
       if (matchMedia("(min-width: 64rem)").matches) {
         p.classList.add("grifo-pop"); fundo.classList.add("transparente");
         var mk = document.querySelector('mark[data-gid="' + g.ts + '"], math[data-gid="' + g.ts + '"]');
@@ -1371,9 +1371,9 @@
     });
     renderGrifos();
 
-    /* ===== exercícios feitos ===== */
+    /* ===== completed exercises ===== */
     function feitos() { return obj(J(LS.get("gd-feitos"), {})); }
-    /* valor: número = feito (data); "d" = dúvida */
+    /* value: number = done (date); "d" = question */
     function ehFeito(v) { return typeof v === "number"; }
     document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
       var k = arquivo + "#" + ex.id;
@@ -1399,14 +1399,14 @@
     });
 
 
-    /* ===== modo estudo: tela cheia, tela acesa e barra que some ao rolar, sem cronômetro.
-       A sessão termina ao sair ou após OCIOSO parado (também vale se a página foi fechada); então mostra a duração.
-       Um site não consegue silenciar as notificações do sistema: só lembramos o leitor. ===== */
+    /* ===== focus mode: full screen, screen kept on and a toolbar that hides on scroll, no timer.
+       The session ends on leaving or after OCIOSO idle (also if the page was closed); then it shows the duration.
+       A site can't silence system notifications: we just remind the reader. ===== */
     var sess = null, tSess, focoAntes = false, OCIOSO = 15 * 60000, ultGrava = 0;
     function lerSess() {
       var x = J(LS.get("gd-estudo"), null);
       if (!x || !num(x.ini)) return null;
-      if (!num(x.ult)) x.ult = x.ini;   /* sessões do formato antigo (com temporizador) */
+      if (!num(x.ult)) x.ult = x.ini;   /* sessions in the old format (with a timer) */
       return x;
     }
     function duracao(x) { var m = Math.round((x.ult - x.ini) / 60000); return m < 1 ? T("less than 1 min") : T("{n} min", { n: m }); }
@@ -1423,8 +1423,8 @@
       focoAntes = root.classList.contains("foco");
       root.classList.add("estudo"); if (wide) root.classList.add("foco");
       pedeWL(); atividade();
-      /* botão flutuante na borda direita (o mesmo ícone do modo estudo):
-         aparece inteiro ao começar e recolhe na borda; um toque o traz de volta, outro mostra o "Sair" */
+      /* floating button on the right edge (the same icon as focus mode):
+         shows fully at start and tucks into the edge; one tap brings it back, another shows "Leave" */
       var LIVRO = '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
       var aba = document.querySelector(".estudo-aba") || document.body.appendChild(el("div", "estudo-aba recolhida",
         '<div class="ea-painel"><span class="ea-t">' + T("Focus mode") + '</span><button type="button" class="ea-sair">' + T("Leave") + '</button></div>' +
@@ -1433,7 +1433,7 @@
       function recolheDepois(ms) { clearTimeout(tFecha); tFecha = setTimeout(function () { aba.classList.remove("aberta"); aba.classList.add("recolhida"); }, ms); }
       aba.querySelector(".ea-btn").onclick = function () {
         if (aba.classList.contains("recolhida") && !matchMedia("(min-width: 64rem)").matches) aba.classList.remove("recolhida");
-        else aba.classList.toggle("aberta");   /* no computador o botão já está inteiro: um clique mostra o "Sair" */
+        else aba.classList.toggle("aberta");   /* on the computer the button is already fully shown: one click shows "Leave" */
         recolheDepois(4000);
       };
       aba.querySelector(".ea-sair").onclick = saiEstudo;
@@ -1449,7 +1449,7 @@
     function encerra() {
       LS.set("gd-estudo", "null"); sess = null; clearTimeout(tSess);
       root.classList.remove("estudo", "nav-oculta"); if (!focoAntes) root.classList.remove("foco");
-      if (window.__lado && window.__lado.ok() && window.__lado.rende) window.__lado.rende();   /* redesenha a lateral que estava escondida */
+      if (window.__lado && window.__lado.ok() && window.__lado.rende) window.__lado.rende();   /* redraws the sidebar that was hidden */
       var p = document.querySelector(".estudo-aba"); if (p) p.remove();
       try { if (wl) wl.release(); } catch (e) {}
       try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
@@ -1467,7 +1467,7 @@
       if (y > ultY + 8 && y > 80) root.classList.add("nav-oculta"); else if (y < ultY - 8) root.classList.remove("nav-oculta");
       ultY = y;
     }, { passive: true });
-    /* sessão continua ao mudar de capítulo; a tela cheia volta no primeiro toque (o navegador exige um gesto) */
+    /* the session continues across chapter changes; full screen returns on the first tap (the browser requires a gesture) */
     if (lerSess()) {
       iniciaEstudo();
       if (sess) {
@@ -1478,7 +1478,7 @@
       }
     }
 
-    /* GeoGebra: o applet só carrega quando o leitor pede ("Abrir aqui") */
+    /* GeoGebra: the applet only loads when the reader asks ("Open here") */
     document.querySelectorAll(".ltx_page_content .ggb").forEach(function (c) {
       var b = c.querySelector(".ggb-abrir"); if (!b) return;
       b.addEventListener("click", function () {
@@ -1495,16 +1495,16 @@
       });
     });
 
-    /* equações largas: diminuem a letra até caber (no máximo até 72%); só o que ainda não couber rola para o lado */
+    /* wide equations: shrink the text until they fit (down to 72% at most); only what still doesn't fit scrolls sideways */
     function encaixaEquacoes() {
-      /* Configurações → Fórmulas: encaixar (até 64%), reduzir pouco (até 85%) ou tamanho real.
-         Tocar numa fórmula reduzida mostra ela no tamanho real (rolando para o lado); tocar de novo volta. */
+      /* Settings → Formulas: fit (down to 64%), shrink a little (down to 85%) or actual size.
+         Tapping a shrunk formula shows it at actual size (scrolling sideways); tapping again goes back. */
       var modo = LS.get("gd-form") || "encaixa", encaixa = modo !== "natural", MIN = modo === "leve" ? 85 : 64;
       document.querySelectorAll(".ltx_page_content table.ltx_eqn_table").forEach(function (t) {
         t.style.fontSize = ""; t.classList.remove("rola", "aperta", "reduzida");
         var w = t.clientWidth, sw = t.scrollWidth;
         if (encaixa && w > 0 && sw > w + 1) {
-          t.classList.add("aperta");              /* tira o recuo das colunas laterais antes de diminuir a letra */
+          t.classList.add("aperta");              /* removes the side columns' indent before shrinking the text */
           sw = t.scrollWidth;
           if (sw > w + 1 && !t.classList.contains("real")) {
             var f = Math.max(MIN, Math.floor(100 * w / sw) - 1);
@@ -1514,7 +1514,7 @@
         }
         if (t.scrollWidth > t.clientWidth + 4) t.classList.add("rola");
       });
-      /* fórmula em linha mais larga que o texto: diminui até caber (no máximo até 75%) */
+      /* inline formula wider than the text: shrinks until it fits (down to 75% at most) */
       document.querySelectorAll(".ltx_page_content math[display='inline']").forEach(function (m) {
         m.style.fontSize = ""; if (!encaixa) return;
         var p = m.closest(".ltx_p, .ltx_para, li"); if (!p) return;
@@ -1533,14 +1533,14 @@
         t.classList.toggle("real"); encaixaEquacoes();
       });
     });
-    /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
+    /* wide equations and items (with sideways scroll) get keyboard focus */
     document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p").forEach(function (t) {
       if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", T("Formula (scroll sideways)")); }
     });
 
-    /* ===== dicas em camadas =====
-       uma camada por vez; a 1ª dica e a resposta pedem confirmação; cada camada só libera
-       ESPERA ms depois da anterior. Estado em gd-dicas: { "pagina.html#Thm…": { n: abertas, t: hora da última } } */
+    /* ===== layered hints =====
+       one layer at a time; the 1st hint and the answer ask for confirmation; each layer only unlocks
+       ESPERA ms after the previous one. State in gd-dicas: { "pagina.html#Thm…": { n: opened, t: time of the last } } */
     var ESPERA = 30000;
     function dicasSalvas() { return obj(J(LS.get("gd-dicas"), {})); }
     document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
@@ -1593,9 +1593,9 @@
       pinta();
     });
 
-    /* ===== 🔖 meus marcadores: marcadores, grifos e notas (sem abas) ===== */
-    /* host: no computador, a lateral (embutido); no celular, um balão sob a barra.
-       Progresso, pendentes e dúvidas ficam no 📖; o índice de resultados, na busca. */
+    /* ===== 🔖 my bookmarks: bookmarks, highlights and notes (no tabs) ===== */
+    /* host: on the computer, the sidebar (embedded); on the phone, a popover under the toolbar.
+       Progress, pending items and questions live in 📖; the index of results, in search. */
     function abrirPainel(aba, filtro, host) {
       if (aba === "prog" || filtro) { abrirEstudo(filtro || "prog"); return; }
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("marc"); return; }
@@ -1664,7 +1664,7 @@
       }
       telaMarc();
     }
-    /* abre o 📖 já mostrando o progresso, os pendentes ou as dúvidas */
+    /* opens 📖 already showing the progress, the pending items or the questions */
     var estAbrir = "";
     function abrirEstudo(qual) {
       estAbrir = qual;
@@ -1685,7 +1685,7 @@
       return '<div class="prog-total">' + T("<b>{feitos} of {total}</b> exercises done", { feitos: fe, total: tot }) + (du ? ' · <span class="prog-duv">' + (du > 1 ? T("{n} questions", { n: du }) : T("{n} question", { n: du })) + "</span>" : "") + '<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
     }
 
-    /* ===== busca ===== */
+    /* ===== search ===== */
     function abrirBusca(q0, host, restaura) {
       if (host && !q0 && typeof estLado().q === "string") q0 = estLado().q;
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("busca", [q0]); return; }
@@ -1712,7 +1712,7 @@
         return carregando;
       }
       carregaBusca();
-      /* busca em camadas: definições, resultados, índice remissivo e, por fim, o texto */
+      /* layered search: definitions, results, subject index and, finally, the text */
       var abertos = {};
       function casa(hay, tks) { var ws = hay.split(/[^a-z0-9]+/); return tks.every(function (t) { return ws.some(function (w) { return w.indexOf(t) === 0 || wm(t, w); }); }); }
       function grupo(g, tit, itens, lim, linha) {
@@ -1731,7 +1731,7 @@
         return '<a class="busca-item" href="' + esc(r.u) + '"><span class="busca-ctx">' + (r.c === r.t ? "" : esc(r.c)) + '</span><span class="busca-tit">' + esc(r.t) + '</span><span class="busca-trecho">' + (ini > 0 ? "… " : "") + h + " …</span></a>";
       }
       var ORDEM = { theoremeT: 0, propT: 1, lemaT: 2, corollaryT: 3, exampleT: 4, obs: 5, exerciseT: 6 };
-      /* campo vazio: navegar por tipo (o antigo "Índice"): todas as definições, teoremas… da apostila ou só desta aula */
+      /* empty field: browse by type (the old "Index"): all definitions, theorems… of the book or just this lecture */
       var capAqui = root.getAttribute("data-tipo") === "cap" ? arquivo : "";
       var nav0 = obj(host ? estLado().nav : null), tipoN = typeof nav0.t === "string" ? nav0.t : "", soAqui = typeof nav0.c === "boolean" ? nav0.c : !!capAqui;
       function navegaTipos() {
@@ -1801,18 +1801,18 @@
       if (q0) { inp.value = q0; buscar(); } else buscar();
     }
 
-    /* ===== migração dos endereços antigos (Ch3.html → nome fixo) ===== */
+    /* ===== migration of old addresses (Ch3.html → fixed name) ===== */
     if (LS.get("gd-renomeadas") === null) {
       fetch("renamed.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) {
         LS.set("gd-renomeadas", JSON.stringify(obj(m)));
-        if (migraNomes()) location.reload();   /* idempotente: na segunda vez não muda nada */
+        if (migraNomes()) location.reload();   /* idempotent: the second time changes nothing */
       }).catch(function () {});
     }
 
-    /* ===== barra de progresso ===== */
+    /* ===== progress bar ===== */
     var barra = el("div", "progresso"); document.body.appendChild(barra);
 
-    /* ===== retomar leitura ===== */
+    /* ===== resume reading ===== */
     var mapa = {};
     mapa = obj(J(LS.get("gd-pos"), {}));
     function pct() { var h = root.scrollHeight - innerHeight; return h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0; }
@@ -1823,7 +1823,7 @@
     }
     function salvar() {
       var p = pct(); if (p < 0.01) return;
-      /* relê o que está salvo (outra aba ou a sincronização podem ter mudado) e só altera esta página */
+      /* re-reads what is saved (another tab or sync may have changed it) and only updates this page */
       mapa = J(LS.get("gd-pos"), {}); if (typeof mapa !== "object" || Array.isArray(mapa)) mapa = {};
       mapa[arquivo] = { id: ancora(), p: Math.round(p * 1000) / 1000, t: titulo, ts: Date.now() };
       mapa._ultimo = arquivo; LS.set("gd-pos", JSON.stringify(mapa));
@@ -1838,13 +1838,13 @@
       var e = reg.id && document.getElementById(reg.id);
       if (e) e.scrollIntoView(); else scrollTo(0, reg.p * (root.scrollHeight - innerHeight));
     }
-    /* o aviso "Você parou em X%" só aparece na primeira página aberta na sessão (abrir o app ou um link de fora),
-       se a posição salva estiver entre 10% e 95% e for de mais de 20 minutos atrás. Navegando dentro da apostila, nunca. */
+    /* the "You stopped at X%" notice only appears on the first page opened in the session (opening the app or an outside link),
+       if the saved position is between 10% and 95% and is more than 20 minutes old. Never while navigating within the book. */
     var primeiraDaSessao = !SSget("gd-sessao"); SSset("gd-sessao", "1");
     var ult = typeof mapa._ultimo === "string" && RX_ARQ.test(mapa._ultimo) && mapa[mapa._ultimo];
     if (ult && (typeof ult !== "object" || !num(ult.p) || !RX_ID.test(ult.id || ""))) ult = null;
     if (ehCapa && ult) {
-      /* capa: "Continuar lendo" vira o botão principal da capa; "Começar a ler" passa a "Do início" */
+      /* cover: "Continue reading" becomes the cover's main button; "Start reading" becomes "From the start" */
       var acoes = document.querySelector(".capa-acoes"), b1 = acoes && acoes.querySelector(".btn:not(.btn-sec)");
       var slot = document.getElementById("continuar-slot"), alvo = slot || document.querySelector(".ltx_page_main .ltx_TOC");
       if (b1) {
@@ -1852,7 +1852,7 @@
         bc.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
         var tt = String(ult.t || ""), mA = tt.match(/^Aula (\d+)\s+(.*)$/);
         bc.querySelector(".bc-tit").textContent = (mA ? "Aula " + mA[1] + " · " + Math.round(ult.p * 100) + "% · " + mA[2] : tt + " · " + Math.round(ult.p * 100) + "%");
-        /* logo abaixo do título, para aparecer sem rolar */
+        /* right below the title, so it shows without scrolling */
         var sub = document.querySelector(".capa-sub"), cx2 = el("div", "capa-acoes capa-cont"); cx2.appendChild(bc);
         if (sub) sub.parentNode.insertBefore(cx2, sub.nextSibling); else acoes.insertBefore(bc, acoes.firstChild);
         b1.textContent = T("From the start"); b1.classList.add("btn-sec");
@@ -1869,7 +1869,7 @@
       var t = el("div", "retomar", '<span>' + T("You stopped at {p}%", { p: Math.round(reg.p * 100) }) + '</span><button type="button" class="r-ir">' + T("Resume") + '</button><button type="button" class="r-x" aria-label="' + T("Close") + '">×</button>');
       t.querySelector(".r-ir").onclick = function () { irPara(reg); t.remove(); };
       t.querySelector(".r-x").onclick = function () { t.remove(); };
-      /* some sozinho depois de alguns segundos; a barra embaixo mostra o tempo, e pausa com o mouse ou o dedo em cima */
+      /* disappears by itself after a few seconds; the bar at the bottom shows the time, and pauses with the mouse or finger over it */
       t.appendChild(el("i", "r-tempo"));
       document.body.appendChild(t);
       var resta = 7000, ini0 = Date.now(), tR = setTimeout(function () { t.remove(); }, resta);
@@ -1880,13 +1880,13 @@
     if (window.__rendeIni) { var ri = window.__rendeIni; window.__rendeIni = null; ri(); }
   }
 
-  /* ===== navegação suave: troca só o conteúdo da página, sem recarregar =====
-     Mantém a tela cheia, o modo estudo e a lateral. Cada página continua com seu endereço;
-     se algo falhar, faz a navegação normal. Os ouvintes de window/document de cada página são
-     registrados e removidos na troca, e iniciar() roda de novo sobre o conteúdo novo. */
+  /* ===== smooth navigation: swaps only the page content, without reloading =====
+     Keeps full screen, focus mode and the sidebar. Each page keeps its own address;
+     if anything fails, falls back to normal navigation. Each page's window/document listeners are
+     registered and removed on the swap, and iniciar() runs again on the new content. */
   var REG = [], LIMPA = [], navegando = false, caminho = location.pathname;
-  /* celular: com um menu aberto, o gesto/botão Voltar fecha o menu em vez de sair da página.
-     Ao abrir, criamos uma entrada no histórico; ao fechar por toque, a desfazemos. */
+  /* phone: with a menu open, the Back gesture/button closes the menu instead of leaving the page.
+     On opening, we push a history entry; on closing by tap, we undo it. */
   var menuNoHist = false, fechaMenus = null;
   function menuAbriu(fecha) { fechaMenus = fecha; if (menuNoHist) return; menuNoHist = true; try { history.pushState(Object.assign({}, history.state, { menu: 1 }), ""); } catch (e) { menuNoHist = false; } }
   function menuFechou() { if (!menuNoHist) return; menuNoHist = false; history.back(); }
@@ -1907,9 +1907,9 @@
     var nome = u.pathname.slice(base.length);
     return !nome || /^[\w.-]+\.html$/.test(nome);
   }
-  /* sem animação: o CSS tem rolagem suave para cliques dentro da página, mas na troca de página ela fazia o texto "rolar" até o lugar */
+  /* no animation: the CSS has smooth scrolling for clicks within the page, but on page changes it made the text "scroll" to the spot */
   function pula(y) { try { scrollTo({ top: y, left: 0, behavior: "instant" }); } catch (e) { scrollTo(0, y); } }
-  /* enquanto figuras e fontes terminam de carregar, a altura acima do alvo pode mudar: mantém o alvo no mesmo ponto da tela */
+  /* while figures and fonts finish loading, the height above the target may change: keeps the target at the same point on screen */
   function seguraAlvo(alvo) {
     if (!window.ResizeObserver) return;
     var topo = alvo.getBoundingClientRect().top, mexeu = false, fim = Date.now() + 2500;
@@ -1929,7 +1929,7 @@
       var d = new DOMParser().parseFromString(txt, "text/html");
       if (!d.body || d.querySelector('meta[http-equiv="refresh"], meta[http-equiv="Refresh"]') || !d.querySelector(".ltx_page_main")) throw 0;
       if (push) {
-        if (menuNoHist) { menuNoHist = false; history.replaceState({ y: 0 }, "", u.href); }   /* a entrada do menu vira a página nova */
+        if (menuNoHist) { menuNoHist = false; history.replaceState({ y: 0 }, "", u.href); }   /* the menu's entry becomes the new page */
         else { try { history.replaceState({ y: scrollY }, ""); } catch (e) {} history.pushState({ y: 0 }, "", u.href); }
       }
       limpaPagina();
@@ -1946,14 +1946,14 @@
     }).catch(function () { location.href = u.href; }).then(function () { navegando = false; });
   }
   window.__navega = navega;
-  /* links internos: ouvinte no window (roda depois dos da página, que podem cancelar o clique) */
+  /* internal links: listener on window (runs after the page's, which may cancel the click) */
   window.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
     var u = new URL(a.href, location.href);
     if (!mesmaApostila(u)) return;
-    if (u.pathname === location.pathname && u.search === location.search) return;   /* âncora na mesma página: o navegador cuida */
+    if (u.pathname === location.pathname && u.search === location.search) return;   /* anchor on the same page: the browser handles it */
     e.preventDefault(); navega(u.href, true);
   });
   window.addEventListener("popstate", function () {
@@ -1961,7 +1961,7 @@
     if (location.pathname !== caminho) navega(location.href, false);
   });
   try { history.scrollRestoration = "manual"; } catch (e) {}
-  /* com a restauração manual, guardamos a rolagem no histórico: recarregar a página volta ao mesmo ponto */
+  /* with manual restoration, we save the scroll in the history: reloading the page returns to the same spot */
   var tHist; window.addEventListener("scroll", function () {
     clearTimeout(tHist); tHist = setTimeout(function () { try { var st = history.state || {}; st.y = scrollY; history.replaceState(st, ""); } catch (e) {} }, 300);
   }, { passive: true });

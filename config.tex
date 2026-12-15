@@ -1,4 +1,4 @@
-% config.tex — escolhas desta apostila (o modelo fica em modelo/ e não é editado aqui).
+% config.tex — escolhas desta apostila (o modelo fica em template/ e não é editado aqui).
 % O site (template/html/build.py) também lê a CAPA e as FIGURAS daqui.
 
 \doclanguage{pt}   % idioma do documento (PDF e site): en (padrão) | pt — termos em template/languages/
@@ -27,23 +27,23 @@
 \renewcommand{\bookauthor}{Jordan Lambert}
 \renewcommand{\coverlogo}{Images/logouff_vertical_azul.png}  % (vazio = sem logo)
 %%% FIGURAS %%%
-% fundo da capa:       ladrilhos | chapeu | penrose | hexagonos | faixa | nenhuma | arquivo.pdf
-% figura da capa:      toro | moebius | nenhuma | arquivo.pdf
-% abertura das aulas:  ladrilhos | chapeu | penrose | hexagonos | faixa | nenhuma | arquivo.pdf
-% (chapeu/penrose/hexagonos: template/figures/make_tiles.py; outro sorteio dos destaques: rode com outra semente)
-% fim de aula (só quando sobra mais de 45% da página): toro | moebius | nenhuma
-% \ornament[toro|moebius] põe a figura onde você quiser
+% fundo da capa:       triangles | hat | penrose | hexagons | band | none | arquivo.pdf
+% figura da capa:      torus | moebius | none | arquivo.pdf
+% abertura das aulas:  triangles | hat | penrose | hexagons | band | none | arquivo.pdf
+% (hat/penrose/hexagons: template/figures/make_tiles.py; outro sorteio dos destaques: rode com outra semente)
+% fim de aula (só quando sobra mais de 45% da página): torus | moebius | none
+% \ornament[torus|moebius] põe a figura onde você quiser
 \renewcommand{\coverpattern}{hat}
-\renewcommand{\coverstyle}{footer}      % classica | rodape (padrão só em cima, logo e subtítulo no pé)
-\renewcommand{\coverbottompattern}{0cm}          % estilo rodape: faixa do padrão no pé da página (ex.: 2.5cm; 0cm = sem)
+\renewcommand{\coverstyle}{footer}      % classic | footer (padrão só em cima, logo e subtítulo no pé)
+\renewcommand{\coverbottompattern}{0cm}          % estilo footer: faixa do padrão no pé da página (ex.: 2.5cm; 0cm = sem)
 \renewcommand{\coverfigure}{torus}
-\renewcommand{\coverfigureposition}{below}   % acima | abaixo (do título)
+\renewcommand{\coverfigureposition}{below}   % above | below (do título)
 \renewcommand{\chapterpattern}{hat}
 \renewcommand{\chapterendfigure}{torus}
-% página das partes: mista-lista | mista | lateral | escura | numeral | centro
+% página das partes: mixed-list | mixed | side | dark | numeral | center
 \renewcommand{\partstyle}{mixed-list}
-\renewcommand{\partruleposition}{between}   % filete laranja: vertical | sob | separa | topo | moldura
-\renewcommand{\partband}{0cm}            % mista/mista-lista: largura da faixa azul (0cm = só o filete laranja)
+\renewcommand{\partruleposition}{between}   % filete laranja: vertical | under | between | top | frame
+\renewcommand{\partband}{0cm}            % mixed/mixed-list: largura da faixa azul (0cm = só o filete laranja)
 \renewcommand{\partrulewidth}{0.05cm}        % espessura do filete laranja
 \renewcommand{\partruleoffset}{1.3cm}        % distância do filete à borda esquerda
 \renewcommand{\partruleinset}{1.6cm}         % recuo do filete em cima e embaixo (0cm = página toda)

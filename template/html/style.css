@@ -1,14 +1,14 @@
-/* Ajustes sobre o CSS padrão do LaTeXML (ltx-book.css). */
+/* Adjustments on top of LaTeXML's default CSS (ltx-book.css). */
 :root {
-  /* papéis de cor (60-30-10): uma paleta troca só estas variáveis.
-     60% fundo (--bg, --fundo, --caixa: neutros) · 30% secundária (--p-tit: títulos, rótulos e bordas; --p-sec-*: capa e faixas)
-     10% destaque (--p-dest*: links, botões, item atual, progresso). Status (feito, dúvida) têm cores próprias, seguras para daltonismo. */
-  /* paleta escolhida: marinho (secundária) + laranja (destaque), par seguro para daltonismo */
+  /* color roles (60-30-10): a palette changes only these variables.
+     60% background (--bg, --fundo, --caixa: neutrals) · 30% secondary (--p-tit: titles, labels and borders; --p-sec-*: cover and bands)
+     10% accent (--p-dest*: links, buttons, current item, progress). Statuses (done, question) have their own colorblind-safe colors. */
+  /* chosen palette: navy (secondary) + orange (accent), a colorblind-safe pair */
   --p-tit: #0b2a5b; --p-sec-1: #002058; --p-sec-2: #0a2d6e; --p-sec-3: #1a3d80;
   --p-dest: #c2410c; --p-dest-claro: #fff1e6; --p-dest-hover: #ffedd5; --p-dest-borda: #fdba74; --p-sobre-dest: #fff; }
 :root { --sobre-acc: var(--p-sobre-dest); --cor: var(--p-tit); --acc: var(--p-dest); --muted: #5b677c; --linha: #e3e7ee; --linha2: #cfd6e2; --fundo: #f4f6fa; --bg: #fff; --texto: #1b1b1b;
   --caixa: #f1f3f6; --caixa2: #f6f6f6; --hover: var(--p-dest-hover); --hover-b: var(--p-dest-borda); --atual: var(--p-dest-claro); --nav-t: #28313f; --nav-t2: #4a5568; --vidro: rgba(255,255,255,.92); color-scheme: light; }
-/* outras paletas (para escolher depois): basta redefinir as variáveis --p-* */
+/* other palettes (to pick later): just redefine the --p-* variables */
 html[data-paleta="azul"] { --p-tit: #003366; --p-sec-1: #0a2650; --p-sec-2: #123f80; --p-sec-3: #1b5cb5;
   --p-dest: #1558b0; --p-dest-claro: #e6eefb; --p-dest-hover: #e9f0fb; --p-dest-borda: #b9cdee; }
 html[data-paleta="coral"] { --p-tit: #12343b; --p-sec-1: #0b262b; --p-sec-2: #12343b; --p-sec-3: #28545c;
@@ -21,10 +21,10 @@ html[data-tema="sepia"] .ltx_graphics, html[data-tema="sepia"] .ltx_figure img {
 html[data-fonte="sans"] .ltx_page_content, html[data-fonte="sans"] .ltx_page_main { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 html[data-lh="amplo"] .ltx_page_content { line-height: 1.9; }
 html[data-alin="just"] .ltx_page_content .ltx_p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
-/* nos ambientes (teorema, demonstração...) o título e o 1º parágrafo ficam na mesma linha: o parágrafo vira "inline" e quem justifica é a caixa do ambiente */
+/* in environments (theorem, proof...) the title and the 1st paragraph share a line: the paragraph becomes "inline" and the environment box does the justifying */
 html[data-alin="just"] .ltx_page_content :is(.ltx_theorem, .ltx_proof) { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 html { font-size: 112.5%; }
-/* tamanho da letra (Configurações) vale só para o texto; menus e painéis ficam do mesmo tamanho */
+/* text size (Settings) applies only to the text; menus and panels keep the same size */
 .ltx_page_content { font-size: calc(1rem * var(--fs, 1)); }
 body { background: var(--bg); color: var(--texto); }
 .ltx_page_main { max-width: calc(46rem * var(--fs, 1)); margin: 0 auto; padding: 0 1rem 4rem; }
@@ -50,74 +50,74 @@ math { font-size: 1.08em; }
   .ltx_theorem { padding: .45em .6em; }
 }
 
-/* ---- Navegação e títulos ---- */
+/* ---- Navigation and titles ---- */
 .ltx_title_chapter, .ltx_title_part { font-size: 1.9em; line-height: 1.2; }
 .ltx_title_section { font-size: 1.4em; line-height: 1.25; }
 .ltx_title_subsection { font-size: 1.15em; line-height: 1.3; }
 .ltx_title_chapter .ltx_tag, .ltx_title_part .ltx_tag { display: block; font-size: .8em; opacity: .75; }
 .ltx_title_part .ltx_tag { font-size: .55em; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .3em; }
 
-/* ---- Fontes: Charis SIL no texto (da família Charter, como o XCharter do PDF, mas com traço mais firme na tela)
-        e STIX Two Math nas fórmulas (mais encorpada que a Latin Modern). Licença OFL (fonts/OFL-*.txt). ---- */
+/* ---- Fonts: Charis SIL for the text (Charter family, like the PDF's XCharter, but with a firmer stroke on screen)
+        and STIX Two Math for formulas (heavier than Latin Modern). OFL license (fonts/OFL-*.txt). ---- */
 @font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-Regular.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-Italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-Bold.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Charis Web"; src: url(fonts/CharisSIL-BoldItalic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "STIX Math Web"; src: url(fonts/STIXTwoMath.woff2) format("woff2"); font-display: swap; }
 .ltx_page_content, .ltx_page_main { font-family: "Charis Web", "Charis SIL", "Charter", Georgia, serif; }
-/* letras da matemática (x, y, σ, γ...) e algarismos iguais aos do PDF (XCharter / Charter);
-   sinais, parênteses e a montagem das fórmulas seguem no STIX (que tem a tabela MATH) */
+/* math letters (x, y, σ, γ...) and digits match the PDF's (XCharter / Charter);
+   symbols, parentheses and formula layout stay in STIX (which has the MATH table) */
 @font-face { font-family: "XCharter Math It"; src: url(fonts/XCharterMath-italic.woff2) format("woff2"); font-display: swap; unicode-range: U+1D434-1D71B, U+210E; }
 math { font-family: "XCharter Math It", "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
 math mn { font-family: "Charis Web", "STIX Math Web", math; }
 
-/* Equações largas rolam na horizontal (o número fica à direita, no fim da rolagem) */
+/* Wide equations scroll horizontally (the number sits on the right, at the end of the scroll) */
 table.ltx_eqn_table { display: block; max-width: 100%; overflow-x: hidden; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--linha2) transparent; }
 table.ltx_eqn_table::-webkit-scrollbar { height: 4px; } table.ltx_eqn_table::-webkit-scrollbar-thumb { background: var(--linha2); border-radius: 4px; } table.ltx_eqn_table::-webkit-scrollbar-track { background: transparent; }
 table.ltx_eqn_table > tbody { display: table; width: 100%; }
-/* fórmulas em destaque: mesmo respiro antes e depois em todo lugar (texto, caixas, listas) */
+/* display formulas: same spacing before and after everywhere (text, boxes, lists) */
 table.ltx_eqn_table { margin: .7em 0 !important; }
 .ltx_theorem table.ltx_eqn_table:last-child, .ltx_item table.ltx_eqn_table:last-child { margin-bottom: .2em !important; }
 .nobr { white-space: nowrap; }
-/* fórmula reduzida: toque mostra no tamanho real */
+/* shrunk formula: a tap shows it at actual size */
 table.ltx_eqn_table.reduzida, table.ltx_eqn_table.real { cursor: zoom-in; }
 table.ltx_eqn_table.real { cursor: zoom-out; }
-/* fórmula que rola para o lado: a barra fica abaixo dela, sem cobrir */
+/* formula that scrolls sideways: the scrollbar sits below it, without covering it */
 table.ltx_eqn_table.rola { padding-bottom: 10px; }
 table.ltx_eqn_table.aperta .ltx_eqn_center_padleft, table.ltx_eqn_table.aperta .ltx_eqn_center_padright, table.ltx_eqn_table.aperta .ltx_eqn_eqno { padding: 0 !important; width: 0 !important; }
-/* as colunas vazias de centralizar ainda ganhavam ~22px cada; na fórmula apertada elas somem */
+/* the empty centering columns still got ~22px each; in a tight formula they disappear */
 table.ltx_eqn_table.aperta .ltx_eqn_center_padleft, table.ltx_eqn_table.aperta .ltx_eqn_center_padright { display: none; }
 .ltx_eqn_eqno { padding-left: .8em; white-space: nowrap; }
 .ltx_para, .ltx_itemize, .ltx_enumerate { max-width: 100%; box-sizing: border-box; }
 
-/* listas: marcador na margem, texto quebrando normalmente */
+/* lists: marker in the margin, text wrapping normally */
 .ltx_itemize, .ltx_enumerate { margin: .6em 0; padding-left: 0; }
-/* item = rótulo numa coluna e TODO o conteúdo (parágrafos, figuras, sublistas) empilhado na outra;
-   com flex, um item com figura virava colunas lado a lado */
+/* item = label in one column and ALL the content (paragraphs, figures, sublists) stacked in the other;
+   with flex, an item with a figure turned into side-by-side columns */
 .ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { display: grid !important; grid-template-columns: max-content minmax(0, 1fr); column-gap: .45em; align-items: baseline; white-space: normal; margin: .25em 0 .25em 0; }
 .ltx_itemize .ltx_item > *, .ltx_enumerate .ltx_item > * { grid-column: 2; }
 .ltx_itemize .ltx_item > .ltx_tag, .ltx_enumerate .ltx_item > .ltx_tag { grid-column: 1; grid-row: 1; }
 li.ltx_item > .ltx_tag { flex: none; margin-left: 0; min-width: 1.3em; text-align: right; display: block; color: var(--cor); }
 @media (max-width: 40rem) { li.ltx_item > .ltx_tag { min-width: 1.1em; } .ltx_itemize .ltx_item, .ltx_enumerate .ltx_item { column-gap: .4em; } }
-/* listas aninhadas: recuo pequeno */
+/* nested lists: small indent */
 .ltx_item .ltx_itemize, .ltx_item .ltx_enumerate { margin-left: 0; }
 .ltx_item > .ltx_para, .ltx_item .ltx_tag + .ltx_para { display: block; flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; }
 .ltx_item .ltx_tag + .ltx_para .ltx_p { display: block; }
 
-/* =====================  Navegação moderna  ===================== */
+/* =====================  Modern navigation  ===================== */
 html { scroll-behavior: smooth; }
 [id] { scroll-margin-top: 4.5rem; }
-.ltx_page_header { display: none; }   /* links duplicados do topo */
+.ltx_page_header { display: none; }   /* duplicate links at the top */
 .ltx_page_navbar, .ltx_page_footer, .ltx_page_main .ltx_TOC { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
-/* links do texto: sem sublinhado pesado */
+/* text links: no heavy underline */
 .ltx_page_content a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--acc) 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .ltx_page_content a:hover { text-decoration-color: currentColor; }
 
-/* barra superior (celular) */
+/* top bar (phone) */
 .ltx_page_navbar { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: .8rem;
   height: 3.5rem; box-sizing: border-box; padding: 0 .8rem; border-bottom: 1px solid var(--linha); }
-/* o desfoque fica num pseudo-elemento: backdrop-filter no próprio nav prenderia a gaveta (position: fixed) dentro dele */
+/* the blur lives in a pseudo-element: backdrop-filter on the nav itself would trap the drawer (position: fixed) inside it */
 .ltx_page_navbar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--vidro);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .ltx_page_navbar > a { order: 2; flex: 1; min-width: 0; font-size: 0; text-decoration: none; color: var(--cor); white-space: nowrap; }
@@ -139,7 +139,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
 @supports (height: 100dvh) { details.sumario[open] > .ltx_TOC { max-height: calc(100dvh - 5rem); } }
 }
 
-/* lista do sumário (menu lateral e gaveta) */
+/* table of contents list (sidebar menu and drawer) */
 .ltx_page_navbar, .ltx_page_navbar * { white-space: normal; }
 .ltx_page_navbar > a { white-space: nowrap; }
 .ltx_page_footer { border-top: 0; }
@@ -154,7 +154,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
 .ltx_page_navbar .ltx_tocentry_section > a { font-size: .86rem; color: var(--nav-t2); padding: .35rem .6rem; }
 .ltx_page_navbar span.ltx_ref_self { background: var(--atual); color: var(--cor) !important; font-weight: 700; box-shadow: inset 3px 0 0 var(--acc); }
 
-/* cartões de capítulos nas páginas de parte / capa */
+/* chapter cards on part pages / cover */
 .ltx_page_main .ltx_TOC .ltx_toclist { list-style: none; margin: 1.2rem 0; padding: 0; display: grid; gap: .55rem; }
 .ltx_page_main .ltx_TOC .ltx_toclist .ltx_toclist { display: none; }
 .ltx_page_main .ltx_TOC .ltx_tocentry { margin: 0; padding: 0; }
@@ -165,7 +165,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
 .ltx_page_main .ltx_TOC .ltx_tocentry > a:hover, .ltx_page_main .ltx_TOC .ltx_tocentry > a:active { background: var(--hover); border-color: var(--hover-b); }
 .ltx_page_main .ltx_TOC .ltx_tag_ref { flex: none; min-width: 1.6em; color: var(--acc); font-weight: 700; }
 
-/* anterior / próximo: cartões grandes embaixo */
+/* previous / next: large cards at the bottom */
 .ltx_page_footer { max-width: 46rem; margin: 0 auto; padding: 0 .8rem 2.5rem; box-sizing: border-box; }
 .ltx_page_footer .ltx_align_center { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; text-align: left; }
 .ltx_page_footer a[rel]:not([rel="prev"]):not([rel="next"]) { display: none !important; }
@@ -179,7 +179,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
 .ltx_page_footer a[rel="next"] { grid-column: 2; text-align: right; }
 .ltx_page_footer .ltx_tag_ref { color: var(--acc); font-weight: 700; }
 
-/* telas largas: menu lateral fixo */
+/* wide screens: fixed sidebar menu */
 @media (min-width: 64rem) {
   body { display: grid; grid-template-columns: 21rem minmax(0, 1fr); grid-template-rows: 1fr auto; }
   .ltx_page_navbar { display: block; height: 100vh; grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; padding: 1.3rem 1rem 2rem;
@@ -194,7 +194,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
   .ltx_page_footer { grid-column: 2; width: 100%; max-width: 48rem; padding: 0 1rem 3rem; }
 }
 
-/* ---- botão de tema, progresso, continuar/retomar ---- */
+/* ---- theme button, progress, continue/resume ---- */
 .progresso { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--acc); z-index: 80; pointer-events: none; }
 .continuar { display: block; margin: 1.2rem 0 .4rem; padding: 1rem 1.1rem; border-radius: 14px; background: var(--acc); color: #fff !important; text-decoration: none !important;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -210,12 +210,12 @@ html[data-tema="escuro"] .continuar { background: #c2410c; color: #fff !importan
 .retomar button { border: 0; border-radius: 999px; padding: .4rem .9rem; font: inherit; font-weight: 700; cursor: pointer; background: var(--bg); color: var(--cor); }
 .retomar .r-x { padding: .4rem .7rem; background: transparent; color: inherit; font-size: 1.2rem; line-height: 1; }
 
-/* modo escuro: figuras (traço preto, fundo transparente) ficam num cartão branco */
+/* dark mode: figures (black strokes, transparent background) sit on a white card */
 html[data-tema="escuro"] .ltx_graphics, html[data-tema="escuro"] .ltx_figure img { background: #fff; border-radius: 10px; padding: .4rem; box-sizing: border-box; }
 html[data-tema="escuro"] .ltx_page_content a { text-decoration-color: rgba(251,146,60,.45); }
 html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 
-/* ---- ferramentas (busca, Aa, tema) ---- */
+/* ---- tools (search, Aa, theme) ---- */
 .ferramentas { order: 3; flex: none; position: relative; display: flex; gap: .4rem; margin-left: auto; }
 .fbtn { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--linha2);
   border-radius: 50%; background: var(--bg); color: var(--cor); cursor: pointer; -webkit-tap-highlight-color: transparent; font: 700 1rem/1 Georgia, serif; }
@@ -228,7 +228,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
   details.sumario { order: 3; }
 }
 
-/* copiar link */
+/* copy link */
 .link-btn { display: inline-flex; vertical-align: middle; margin-left: .45em; padding: .15em; border: 0; background: none; color: var(--muted); opacity: .45; cursor: pointer; border-radius: 6px; }
 .link-btn:hover, .link-btn:focus-visible { opacity: 1; color: var(--acc); }
 .mk-btn.on { opacity: 1; color: var(--acc); }
@@ -240,7 +240,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
   font: .9rem system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-/* prévia de referência (folha inferior) */
+/* reference preview (bottom sheet) */
 .previa-fundo { position: fixed; inset: 0; z-index: 109; background: rgba(0,0,0,.35); }
 .previa { position: fixed; left: 0; right: 0; bottom: 0; z-index: 110; max-height: 70vh; display: flex; flex-direction: column; max-width: 46rem; margin: 0 auto;
   background: var(--bg); border: 1px solid var(--linha2); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.3); }
@@ -251,7 +251,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 .previa-corpo { overflow: auto; padding: .4rem 1rem 1.4rem; font-family: "Charis Web", Georgia, serif; line-height: 1.55; }
 .previa-corpo .ltx_theorem { margin: .6rem 0 0; }
 
-/* busca */
+/* search */
 .sem-rolagem { overflow: hidden; }
 .busca { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .busca-topo { display: flex; gap: .6rem; padding: .7rem .8rem; border-bottom: 1px solid var(--linha); max-width: 46rem; width: 100%; box-sizing: border-box; margin: 0 auto; }
@@ -268,7 +268,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 .busca mark { background: rgba(255,200,40,.45); color: inherit; border-radius: 3px; padding: 0 .1em; }
 @media print { .ltx_page_navbar, .ferramentas, .progresso, .link-btn, .retomar, .ltx_page_footer { display: none !important; } }
 
-/* painel: índice e marcadores */
+/* panel: index and bookmarks */
 .abas { flex: 1; display: flex; gap: .4rem; }
 .abas button { flex: 1; border: 1px solid var(--linha2); background: var(--fundo); color: var(--cor); font: 600 .95rem system-ui, sans-serif; padding: .6rem; border-radius: 12px; cursor: pointer; }
 .abas button.on { background: var(--acc); border-color: var(--acc); color: var(--sobre-acc); }
@@ -290,7 +290,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 .marc-item a { flex: 1; min-width: 0; padding: .7rem .3rem; text-decoration: none; color: var(--texto); }
 .marc-item button { border: 0; background: none; color: var(--muted); font-size: 1.5rem; padding: .3rem .7rem; cursor: pointer; }
 
-/* barra de seleção */
+/* selection bar */
 .sel-bar { position: fixed; left: 50%; top: 5rem; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: .2rem; padding: .35rem;
   background: var(--cor); border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,.3); max-width: calc(100% - 1.2rem); }
 .sel-bar > button { border: 0; background: none; color: var(--bg); font: 600 .92rem system-ui, sans-serif; padding: .55rem .9rem; border-radius: 999px; cursor: pointer; white-space: nowrap; }
@@ -299,7 +299,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 .sel-bar .sw button, .g-cores button { width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); cursor: pointer; padding: 0; }
 .c-amarelo { background: #ffd84a; } .c-verde { background: #7fdc8c; } .c-rosa { background: #ff9fc4; }
 
-/* grifos */
+/* highlights */
 mark.grifo { color: inherit; padding: 0; border-radius: 3px; }
 mark.grifo.g-amarelo, math.grifo-m.g-amarelo { background: rgba(255,214,0,.42); }
 mark.grifo.g-verde, math.grifo-m.g-verde { background: rgba(70,200,100,.35); }
@@ -319,7 +319,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 .g-trecho { display: block; line-height: 1.5; margin: .15rem 0; }
 .g-nota-t { display: block; font-size: .88rem; color: var(--nav-t2); border-left: 3px solid var(--acc); padding-left: .6rem; margin-top: .25rem; }
 
-/* exercícios feitos */
+/* completed exercises */
 .feito-btn { display: inline-flex; vertical-align: middle; margin-left: .5em; padding: .12em .7em; border: 1px solid var(--linha2); border-radius: 999px; background: var(--bg); color: var(--muted);
   cursor: pointer; font: 600 .72rem system-ui, sans-serif; letter-spacing: .02em; }
 .feito-grp { display: inline-flex; gap: .35rem; vertical-align: middle; margin-left: .5em; flex-wrap: wrap; }
@@ -335,7 +335,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 .ltx_theorem.feito { border-top-color: #2e9e5b !important; }
 @media (max-width: 30rem) { .feito-btn.duvida-btn.on::before { content: "?  " var(--t-question); } }
 
-/* progresso */
+/* progress */
 .prog-total { padding: .9rem .3rem 1rem; font: 1rem system-ui, sans-serif; }
 .prog-total b { font-size: 1.3rem; color: var(--cor); }
 .pi-b { display: block; height: 6px; border-radius: 99px; background: var(--linha); overflow: hidden; margin: .35rem 0; }
@@ -347,12 +347,12 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 .pi-n { display: block; font-size: .8rem; color: var(--muted); }
 .abas button { font-size: .85rem; padding: .6rem .3rem; }
 
-/* ====================  Capa  ==================== */
+/* ====================  Cover  ==================== */
 .capa-hero { position: relative; overflow: hidden; margin: 1rem 0 1.2rem; padding: 2rem 1.4rem 1.6rem; border-radius: 22px; text-align: center; color: #fff;
   background: linear-gradient(135deg, var(--p-sec-1) 0%, var(--p-sec-2) 55%, var(--p-sec-3) 100%); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b1830 0%, #14305e 60%, #1a4688 100%); }
 .capa-sup { display: block; position: relative; width: 12rem; max-width: 62%; height: auto; margin: 1rem auto .9rem; opacity: .93; }
-/* faixa com o ladrilhamento do PDF (monotile etc.), clara sobre o fundo escuro da capa; peças de destaque na cor de destaque */
+/* band with the PDF's tiling (monotile etc.), light over the cover's dark background; highlighted tiles in the accent color */
 .capa-lad { position: absolute; left: 0; top: 0; width: 100%; min-width: 34rem; height: auto; pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 30%, transparent 100%); mask-image: linear-gradient(#000 30%, transparent 100%); }
 .capa-lad polygon { fill: #fff; fill-opacity: calc(var(--o) * .22); stroke: var(--p-sec-1); stroke-width: .6; }
@@ -394,14 +394,14 @@ html[data-tema="escuro"] .capa-lad polygon.q { fill: #fb923c; }
 .direitos a { color: inherit; }
 @media (max-width: 30rem) { .capa-titulo { font-size: 1.9rem; } .capa-hero { padding: 1.6rem 1rem 1.3rem; } }
 
-/* celular: barra fixa (o sticky acompanha mal o recolhimento da barra de endereço do Chrome) */
+/* phone: fixed bar (sticky copes poorly with Chrome's address bar collapsing) */
 @media (max-width: 63.99rem) {
   html { scroll-padding-top: 4rem; }
   body { padding-top: 3.5rem; }
   .ltx_page_navbar { position: fixed; top: 0; left: 0; right: 0; }
   .foco-btn { display: none !important; }
 }
-/* computador: trilho fixo de botões à esquerda + lateral que muda de conteúdo; recolher esconde só a lateral */
+/* computer: fixed rail of buttons on the left + sidebar whose content changes; collapsing hides only the sidebar */
 .foco-btn, .sum-btn { display: none; }
 @media (min-width: 64rem) {
   body { padding-left: 4rem; }
@@ -426,7 +426,7 @@ html[data-tema="escuro"] .capa-lad polygon.q { fill: #fb923c; }
   .pop-lado > b { display: block; font-size: 1.1rem; color: var(--cor); margin-bottom: .5rem; }
   .pop-lado p { margin: 0 0 .75rem; }
 }
-/* celular: busca e painel em balão sob a barra, como os outros botões */
+/* phone: search and panel in a popover under the bar, like the other buttons */
 @media (max-width: 63.99rem) {
   .busca:not(.ajuda) { inset: auto; top: 3.9rem; left: .5rem; right: .5rem; max-height: calc(100dvh - 5rem); max-height: calc(100vh - 5rem);
     border: 1px solid var(--linha2); border-radius: 16px; box-shadow: 0 10px 32px rgba(0,0,0,.22); overflow: hidden; z-index: 95;
@@ -437,7 +437,7 @@ html[data-tema="escuro"] .capa-lad polygon.q { fill: #fb923c; }
   .busca:not(.ajuda) .busca-topo input { padding: .55rem .8rem; font-size: 1rem; }
 }
 
-/* ====================  Dicas em camadas  ==================== */
+/* ====================  Layered hints  ==================== */
 .ltx_theorem.camada { display: none; }
 .ltx_theorem.camada.aberta { display: block; margin: .7rem 0 0; padding: .6rem .85rem; border: 0 !important; border-left: 3px solid #d9a42b !important;
   border-radius: 0 10px 10px 0; background: rgba(217,164,43,.09); font-size: .95em; }
@@ -459,13 +459,13 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 .dicas-info::before { content: attr(data-l); }
 @media print { .ltx_theorem.camada, .dicas-bar { display: none !important; } }
 
-/* ====================  Modo estudo  ==================== */
+/* ====================  Focus mode  ==================== */
 .estudo-ops { display: flex; gap: .5rem; margin-bottom: .9rem; }
 .estudo-ops button { flex: 1; padding: .7rem .3rem; border: 0; border-radius: 12px; background: var(--acc); color: var(--sobre-acc); font: 700 .92rem system-ui, sans-serif; cursor: pointer; }
 .estudo-nota { font-size: .8rem !important; color: var(--muted); }
 .estudo-aba { position: fixed; right: .8rem; top: 50%; z-index: 85; transform: translate(0, -50%); transition: transform .4s cubic-bezier(.2,.8,.2,1);
   font: 600 .85rem system-ui, sans-serif; }
-.estudo-aba.recolhida { transform: translate(calc(100% + .8rem - 14px), -50%); }   /* só uma beirada fica à vista */
+.estudo-aba.recolhida { transform: translate(calc(100% + .8rem - 14px), -50%); }   /* only an edge stays visible */
 .ea-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 2.9rem; height: 2.9rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   color: var(--cor); -webkit-tap-highlight-color: transparent; box-shadow: 0 3px 12px rgba(0,0,0,.22);
   background: radial-gradient(closest-side, var(--bg) 82%, transparent 84%), conic-gradient(var(--acc) calc(var(--p, 0) * 1%), var(--linha2) 0); }
@@ -482,7 +482,7 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 }
 @media print { .estudo-aba { display: none !important; } }
 
-/* ====================  Popups da barra: modo estudo e configurações  ==================== */
+/* ====================  Toolbar popups: focus mode and settings  ==================== */
 .pop { position: absolute; top: calc(100% + .5rem); right: 0; z-index: 90; width: min(21rem, calc(100vw - 1.4rem)); box-sizing: border-box; padding: .9rem;
   background: var(--bg); color: var(--texto); border: 1px solid var(--linha2); border-radius: 16px; box-shadow: 0 10px 32px rgba(0,0,0,.22);
   font: .9rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; transform-origin: top right; animation: popIn .16s ease-out; }
@@ -501,9 +501,9 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 .est-pop .estudo-ops { margin-bottom: .7rem; }
 @media (min-width: 64rem) { .pop { right: auto; left: 0; } html.foco .pop { left: auto; right: 0; } }
 
-/* ====================  Cores seguras para daltonismo (paleta Okabe–Ito), sempre ativas  ====================
-   evita os pares verde × laranja/amarelo, que se confundem em deuteranopia e protanopia:
-   usa azul × laranja/vermelhão; os grifos têm também sublinhados diferentes. */
+/* ====================  Colorblind-safe colors (Okabe–Ito palette), always on  ====================
+   avoids green × orange/yellow pairs, which get confused in deuteranopia and protanopia:
+   uses blue × orange/vermilion; highlights also have different underlines. */
 html .feito-btn.on { background: #0072B2; border-color: #0072B2; }
 html .ltx_theorem.feito { border-top-color: #0072B2 !important; }
 html .feito-btn.duvida-btn.on { background: #D55E00; border-color: #D55E00; }
@@ -537,7 +537,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .est-links button { flex: 1; border: 0; border-radius: 10px; padding: .55rem .4rem; background: var(--fundo); color: var(--cor); font: 600 .82rem system-ui, sans-serif; cursor: pointer; }
 .est-sec { font-size: .85rem; color: var(--nav-t2); margin-bottom: .6rem; }
 
-/* seus dados (sincronização, exportar, importar) */
+/* your data (sync, export, import) */
 .cfg-dados { margin-top: .2rem; }
 .cfg-txt { margin: 0 0 .55rem !important; font-size: .82rem; color: var(--nav-t2); }
 .cfg-acao { display: block; width: 100%; border: 0; border-radius: 10px; padding: .6rem .5rem; background: var(--acc); color: var(--sobre-acc); font: 700 .86rem system-ui, sans-serif; cursor: pointer; }
@@ -547,7 +547,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .cfg-priv { display: inline-block; margin-top: .5rem; font-size: .78rem; color: var(--muted) !important; }
 .cfg-pop { max-height: calc(100vh - 6rem); overflow-y: auto; }
 
-/* configurações: topo e usuário conectado */
+/* settings: top and signed-in user */
 .cfg-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: .7rem; }
 .cfg-topo b { font-size: 1rem; color: var(--cor); }
 .cfg-ajuda { border: 1px solid var(--linha2); background: none; color: var(--cor); border-radius: 999px; padding: .3rem .75rem; font: 600 .8rem system-ui, sans-serif; cursor: pointer; }
@@ -557,7 +557,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .cfg-user b { display: block; font-size: .88rem; color: var(--texto); }
 .cfg-user small { display: block; font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 .cfg-user div { min-width: 0; }
-/* ajuda */
+/* help */
 .ajuda-tit { flex: 1; align-self: center; font-size: 1.05rem; color: var(--cor); }
 .ajuda-corpo { max-width: 46rem; width: 100%; box-sizing: border-box; margin: 0 auto; padding: .4rem 1.1rem 3rem; overflow-y: auto; line-height: 1.5; font-size: .93rem; color: var(--texto); }
 .ajuda-corpo h3 { margin: 1.3rem 0 .4rem; font-size: .76rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
@@ -568,15 +568,15 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .ajuda-corpo kbd { padding: .05em .4em; border: 1px solid var(--linha2); border-radius: 5px; background: var(--fundo); font-size: .85em; }
 .aj-priv { margin-top: 1.5rem; font-size: .85rem; }
 
-/* botão de conta: ícone, foto ou iniciais */
+/* account button: icon, photo or initials */
 .fbtn-conta.logado { padding: 0; overflow: visible; border-color: var(--acc); }
 .fbtn-conta img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .fbtn-conta span { font: 700 .85rem system-ui, sans-serif; color: var(--acc); }
-/* o botão do Sumário é só o ícone ☰ (o texto continua para leitores de tela) */
+/* the Contents button is just the ☰ icon (the text remains for screen readers) */
 details.sumario > summary { font-size: 0; gap: 0; width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; box-sizing: border-box; }
 @media (max-width: 24rem) { .ferramentas { gap: .3rem; } }
 
-/* estado da conta: selo no canto do botão (símbolo + cor, legível também com daltonismo) */
+/* account status: badge in the button's corner (symbol + color, readable with color blindness too) */
 .fbtn-conta { position: relative; }
 .fbtn-conta.ok::after, .fbtn-conta.alerta::after { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%;
   border: 2px solid var(--bg); color: #fff; font: 800 9px/12px system-ui, sans-serif; text-align: center; }
@@ -588,7 +588,7 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
 .st { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; color: #fff; font: 800 9px system-ui, sans-serif; }
 .st-ok { background: #0072B2; } .st-pausa { background: #D55E00; }
 
-/* diálogo (troca de conta, desconectar) */
+/* dialog (switch account, disconnect) */
 .dlg-fundo { position: fixed; inset: 0; z-index: 140; background: rgba(0,0,0,.45); }
 .dlg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 141; width: min(23rem, calc(100% - 2rem)); box-sizing: border-box;
   padding: 1.1rem; border-radius: 18px; background: var(--bg); color: var(--texto); box-shadow: 0 12px 40px rgba(0,0,0,.35); font: .92rem/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -596,7 +596,7 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
 .dlg p { margin: 0 0 .9rem; }
 .dlg .cfg-acao + .cfg-acao { margin-top: .45rem; }
 
-/* a barra do topo não cresce com o tamanho da letra (A+), para não estourar a tela */
+/* the top bar doesn't grow with the text size (A+), so it doesn't overflow the screen */
 .fbtn, details.sumario > summary { width: 44px; height: 44px; }
 .ferramentas { gap: 6px; }
 @media (max-width: 24rem) { .ferramentas { gap: 4px; } }
@@ -605,50 +605,50 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
   body { padding-top: 60px; }
   details.sumario[open] > .ltx_TOC { top: 60px; }
 }
-/* rodapé anterior/próximo: colunas que encolhem e palavras longas quebram */
+/* previous/next footer: columns that shrink and long words that break */
 .ltx_page_footer .ltx_align_center { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .ltx_page_footer a[rel] { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 @media (min-width: 64rem) {
-  body { grid-template-columns: 340px minmax(0, 1fr); }   /* barra lateral com largura fixa, mesmo com letra grande */
-  .ltx_page_main, .ltx_page_footer { min-width: 0; width: 100%; }   /* margem automática faria o bloco crescer até o conteúdo */
+  body { grid-template-columns: 340px minmax(0, 1fr); }   /* fixed-width sidebar, even with large text */
+  .ltx_page_main, .ltx_page_footer { min-width: 0; width: 100%; }   /* automatic margin would make the block grow to fit the content */
 }
 .ltx_page_main, .capa-partes .parte-card { box-sizing: border-box; }
 .capa-partes { grid-template-columns: minmax(0, 1fr); }
 
-/* página de privacidade (texto corrido, mesmo visual do site) */
+/* privacy page (running text, same look as the site) */
 .privacidade h1 { text-align: left; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cor); margin: 1.2rem 0 .4rem; }
 .privacidade h2 { font: 700 1.1rem system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cor); margin: 1.8rem 0 .4rem; }
 .privacidade .priv-sub { color: var(--muted); font: .9rem/1.45 system-ui, sans-serif; }
-/* fórmula longa no meio do texto: só o parágrafo rola para o lado, a página não */
+/* long formula in the middle of the text: only the paragraph scrolls sideways, not the page */
 .ltx_page_content .ltx_p { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
 html, body { overflow-x: clip; }
-/* sem recuo de parágrafo logo depois do rótulo "Definição 2.1." (o texto continua na mesma linha) */
+/* no paragraph indent right after the "Definition 2.1." label (the text continues on the same line) */
 .ltx_theorem .ltx_runin + .ltx_para > .ltx_p:first-child { text-indent: 0 !important; }
-/* marcador dos teoremas no canto da caixa, sem abrir espaço no texto */
-/* marcador flutua no canto: só a primeira linha cede espaço, o resto do texto usa a largura toda */
+/* theorem bookmark in the box's corner, without taking space in the text */
+/* bookmark floats in the corner: only the first line gives way, the rest of the text uses the full width */
 .ltx_page_content .ltx_theorem { position: relative; }
 .ltx_theorem > .ltx_title_theorem > .mk-btn { position: static; float: right; margin: -.2rem -.45rem .1rem .4rem; }
-@media (min-width: 64rem) { .ltx_page_navbar > a, .ltx_page_navbar > details.sumario { align-self: stretch; flex: none; } }   /* o título não estica quando o sumário é curto (capa) */
+@media (min-width: 64rem) { .ltx_page_navbar > a, .ltx_page_navbar > details.sumario { align-self: stretch; flex: none; } }   /* the title doesn't stretch when the contents are short (cover) */
 .tit-acoes { white-space: nowrap; }
 .est-l > span:last-child { white-space: nowrap; flex: none; }
 .est-l > span:first-child { min-width: 0; }
 @media (min-width: 64rem) { .ltx_page_navbar { overflow-x: hidden; } }
 @media (min-width: 64rem) { .lado-vista { align-self: stretch; min-width: 0; } }
 
-/* cabeçalho da apostila no topo do sumário (só celular) */
+/* book header at the top of the contents (phone only) */
 .toc-cab { display: block; padding: .3rem .65rem 1rem; margin-bottom: .6rem; border-bottom: 1px solid var(--linha); text-decoration: none !important; color: var(--muted); font-size: .85rem; line-height: 1.45; }
 .toc-cab b { display: block; font-size: 1.2rem; color: var(--cor); letter-spacing: -.01em; margin-bottom: .15rem; }
 .toc-cab span { display: block; }
 .toc-cab span:first-of-type { color: var(--nav-t2); font-weight: 600; }
 @media (min-width: 64rem) { .toc-cab { display: none; } }
 
-/* app instalável */
+/* installable app */
 .cfg-app { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--linha); }
 .app-btn { display: block; width: 100%; margin-bottom: .45rem; border: 0; border-radius: 12px; padding: .6rem; background: var(--acc); color: var(--sobre-acc); font: 700 .88rem system-ui, sans-serif; cursor: pointer; }
 .app-btn.sec { background: var(--fundo); color: var(--cor); }
 .app-st { margin: 0 0 .5rem !important; font-size: .82rem; color: var(--nav-t2); }
 
-/* sugerir correção */
+/* suggest a correction */
 .sb-corr { opacity: .85; }
 .dlg-corr { width: min(26rem, calc(100% - 1.6rem)); max-height: calc(100vh - 2rem); overflow-y: auto; }
 .dlg-corr label { display: block; margin: .55rem 0; font-size: .85rem; font-weight: 600; color: var(--nav-t2); }
@@ -666,13 +666,13 @@ html, body { overflow-x: clip; }
 .cfg-link { display: block; margin: .5rem auto 0; border: 0; background: none; color: var(--muted); font: 600 .82rem system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: .3rem; }
 .cfg-acao.perigo { background: none; color: #b3261e; font-weight: 600; margin-top: .9rem !important; }
 html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
-/* computador: o botão do modo estudo fica inteiro no canto inferior direito (sem recolher na borda) */
+/* computer: the focus mode button sits fully in the bottom-right corner (without tucking into the edge) */
 @media (min-width: 64rem) {
   .estudo-aba, .estudo-aba.recolhida { top: auto; bottom: 1.2rem; right: 1.2rem; transform: none; }
   .estudo-aba.recolhida .ea-btn { opacity: 1; }
   .estudo-aba .ea-painel { top: 50%; }
 }
-/* busca em camadas */
+/* layered search */
 .bg { margin: .2rem 0 1rem; }
 .bg-t { margin: .6rem 0 .3rem; font: 700 .72rem system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: .4rem; }
 .bg-t span { font-weight: 600; background: var(--fundo); border-radius: 999px; padding: .05rem .45rem; letter-spacing: 0; }
@@ -682,7 +682,7 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .idx-refs { display: flex; flex-wrap: wrap; gap: .3rem; }
 .idx-refs a { font-size: .8rem; padding: .1rem .5rem; border-radius: 999px; background: var(--fundo); color: var(--acc); text-decoration: none; }
 .busca .lista-item { width: 100%; text-align: left; }
-/* prévia na lateral (computador) */
+/* preview in the sidebar (computer) */
 .lado-previa .lp-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .6rem; }
 .lp-volta { border: 0; background: var(--fundo); color: var(--cor); border-radius: 999px; padding: .4rem .8rem; font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
 .lado-previa .previa-ir { flex: none; }
@@ -693,9 +693,9 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .lp-corpo .ltx_theorem, .lp-corpo table.ltx_equation, .lp-corpo table.ltx_equationgroup, .lp-corpo .ltx_p { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 .lp-corpo table.ltx_equation, .lp-corpo table.ltx_equationgroup { display: block; }
 .lp-rot[hidden] { display: none; }
-/* botão com balão aberto em destaque (celular) */
+/* button with an open popover highlighted (phone) */
 .fbtn.ativo { background: var(--atual); border-color: var(--acc); color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
-/* configurações compactas: rótulo e seletor na mesma linha */
+/* compact settings: label and selector on the same line */
 .cfg-pop .cfg-l, .pop-lado .cfg-l { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); align-items: center; gap: .5rem; margin-bottom: .4rem; }
 .cfg-pop .cfg-l > span, .pop-lado .cfg-l > span { margin: 0; font-size: .7rem; letter-spacing: .04em; }
 .cfg-pop .seg, .pop-lado .seg { padding: 2px; }
@@ -705,7 +705,7 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .cfg-app > span { display: block !important; margin-bottom: .35rem !important; }
 .cfg-app .app-btn { padding: .45rem; font-size: .82rem; margin-bottom: .35rem; }
 .cfg-topo { margin-bottom: .5rem; }
-/* capa: continuar lendo como botão principal */
+/* cover: continue reading as the main button */
 .btn-cont { display: inline-flex; flex-direction: column; align-items: center; padding: .65rem 1.4rem; line-height: 1.25; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 .bc-rot { font-size: 1rem; }
 .bc-tit { font-size: .78rem; font-weight: 600; opacity: .75; max-width: 17rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -717,7 +717,7 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .est-lista .lista-item { padding: .55rem .2rem; }
 .est-lista .prog-item { padding: .5rem .2rem; }
 .pop.est-pop { max-height: calc(100vh - 5rem); overflow-y: auto; overscroll-behavior: contain; }
-/* estudo: modo foco em destaque, antes do resumo */
+/* study: focus mode highlighted, before the summary */
 .est-foco { margin: .5rem 0 .8rem; }
 .ef-btn { display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left; border: 0; border-radius: 14px; padding: .75rem .9rem; background: var(--acc); color: var(--sobre-acc); cursor: pointer; font-family: system-ui, sans-serif; }
 .ef-btn svg { flex: none; width: 26px; height: 26px; }
@@ -727,7 +727,7 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .est-foco.on .ef-t { font-weight: 700; color: var(--acc); font-size: .9rem; }
 .est-foco.on .est-sair { width: auto; padding: .45rem .8rem; }
 .est-foco .estudo-nota { margin: .4rem 0 0 !important; font-size: .76rem; }
-/* sumário com setas: abrir/fechar partes e aulas */
+/* contents with arrows: expand/collapse parts and lectures */
 li.tem-filhos { position: relative; }
 li.tem-filhos > a, li.tem-filhos > span.ltx_ref { padding-right: 2.4rem !important; }
 li.tem-filhos.fechado > ol { display: none; }
@@ -738,19 +738,19 @@ li.tem-filhos.fechado > ol { display: none; }
 li.fechado > .toc-seta svg { transform: rotate(0deg); }
 .ltx_tocentry_part.tem-filhos > .toc-seta { top: .75rem; }
 .ltx_page_navbar .lado-vista li { white-space: normal; overflow: visible; }
-/* computador: editor de grifo como cartão junto do trecho */
+/* computer: highlight editor as a card next to the passage */
 .previa.grifo-pop { position: absolute; right: auto; bottom: auto; margin: 0; max-height: none; border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,.25); border: 1px solid var(--linha2); animation: popIn .14s ease-out; }
 .previa.grifo-pop .previa-topo { padding: .5rem .8rem; }
 .previa.grifo-pop .previa-corpo { padding: .5rem .8rem .8rem; }
 .previa.grifo-pop .g-nota { font-size: .92rem; }
 .previa-fundo.transparente { background: transparent; }
-/* aviso "Você parou em…": barra de tempo */
+/* "You stopped at…" notice: time bar */
 .retomar { overflow: hidden; }
 .r-tempo { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--bg); opacity: .75; transform-origin: left; animation: rTempo 7s linear forwards; }
 .retomar.pausa .r-tempo { animation-play-state: paused; }
 @keyframes rTempo { to { transform: scaleX(0); } }
 
-/* ====== capa no estilo do PDF: cartão claro, ladrilhamento no topo, toro abaixo do título, logo e departamento no pé ====== */
+/* ====== PDF-style cover: light card, tiling at the top, torus below the title, logo and department at the foot ====== */
 .capa-hero.pdf { display: flex; flex-direction: column; align-items: center; background: var(--bg); color: var(--texto);
   border: 1px solid var(--linha); padding-top: max(7.5rem, 33%); }
 .capa-hero.pdf .capa-lad { z-index: 0; }
@@ -775,7 +775,7 @@ html[data-tema="escuro"] .capa-hero.pdf .capa-lad polygon { fill: #5b7fbf; }
 html[data-tema="escuro"] .capa-hero.pdf .capa-lad polygon.q { fill: #fb923c; fill-opacity: calc(var(--o) * .8); }
 html[data-tema="escuro"] .capa-hero.pdf .capa-logo { filter: brightness(0) invert(.85); }
 
-/* GeoGebra: cartão com o applet sob demanda */
+/* GeoGebra: card with the on-demand applet */
 .ggb { margin: 1em 0; padding: .75em .9em; border: 1px solid var(--linha); border-radius: 12px; background: var(--fundo); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 .ggb-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
 .ggb-rot { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
@@ -787,30 +787,30 @@ html[data-tema="escuro"] .capa-hero.pdf .capa-logo { filter: brightness(0) inver
 .ggb-quadro { position: relative; margin-top: .7rem; width: 100%; aspect-ratio: 4 / 3; max-height: 75vh; border-radius: 8px; overflow: hidden; background: #fff; }
 .ggb-quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @media print { .ggb-acoes, .ggb-quadro { display: none; } }
-/* exercícios: o enunciado começa sempre na linha de baixo do título e dos botões Feito/Dúvida */
+/* exercises: the statement always starts on the line below the title and the Done/Question buttons */
 .ltx_theorem_exerciseT > .ltx_title_theorem::after, .ltx_theorem_exerciseT .ltx_para:first-of-type .ltx_title_theorem::after { content: ""; display: block; height: .2em; }
 
-/* fim de demonstração: ∎ encostado na margem direita */
+/* end of proof: ∎ flush against the right margin */
 .qed { float: right; margin-left: .6em; font-family: "STIX Math Web", serif; color: var(--texto); }
 table.ltx_eqn_table.com-qed { position: relative; padding-right: 1.4em; }
 .qed-eq { float: none; position: absolute; right: 0; bottom: .35em; }
 
-/* barra lateral só quando a fórmula realmente não cabe (sobra de 1–4 px não vira barra) */
+/* scrollbar only when the formula really doesn't fit (a 1–4 px overflow doesn't become a scrollbar) */
 table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; }
 
-/* \mathcal: o LaTeXML pede "Lucida Calligraphy"/cursiva (no Android vira letra manuscrita).
-   Usa as caligráficas do Latin Modern (as mesmas do PDF), só essas letras; o resto segue no STIX. */
+/* \mathcal: LaTeXML asks for "Lucida Calligraphy"/cursive (on Android it becomes handwriting).
+   Uses Latin Modern's calligraphic letters (the same as the PDF), only those letters; the rest stays in STIX. */
 @font-face { font-family: "Cal LM"; src: url(fonts/LatinModernMath-cal.woff2) format("woff2"); font-display: swap;
   unicode-range: U+1D49C-1D4CF, U+212C, U+2130, U+2131, U+210B, U+2110, U+2112, U+2133, U+211B; }
 .ltx_font_mathcaligraphic, math .ltx_font_mathcaligraphic { font-family: "Cal LM", "STIX Math Web", math !important; }
 
-/* raiz: no STIX o traço de cima não emenda certinho com o sinal (degrau visível com zoom).
-   O sinal vem do Latin Modern (emenda limpa, como no PDF); o que está dentro da raiz continua em STIX. */
+/* radical: in STIX the overbar doesn't join the sign cleanly (a visible step when zoomed).
+   The sign comes from Latin Modern (clean join, as in the PDF); what's inside the radical stays in STIX. */
 @font-face { font-family: "Raiz LM"; src: url(fonts/LatinModernMath-root.woff2) format("woff2"); font-display: swap; }
 math msqrt, math mroot { font-family: "Raiz LM", "STIX Math Web", math; }
 math msqrt > *, math mroot > * { font-family: "STIX Math Web", "STIX Two Math", math; }
 
-/* aviso: cópia offline mais antiga que a versão publicada */
+/* notice: offline copy older than the published version */
 .fbtn-cfg { position: relative; }
 .fbtn-cfg.tem-aviso::after { content: ""; position: absolute; top: 1px; right: 1px; width: .6rem; height: .6rem; border-radius: 50%; background: var(--acc); border: 2px solid var(--bg); }
 .app-st.app-velha { color: var(--acc); font-weight: 600; }

@@ -1,6 +1,6 @@
-/* service worker do site (modelo Azulejo): leitura sem internet.
-   Páginas, estilos e dados: busca na rede primeiro (as correções chegam logo) e guarda uma cópia;
-   sem rede, usa a cópia. Figuras e ícones: usa a cópia e atualiza por trás. */
+/* site service worker (Azulejo template): offline reading.
+   Pages, styles and data: network first (so corrections arrive quickly), keeping a copy;
+   offline, use the copy. Figures and icons: use the copy and refresh it in the background. */
 var VERSAO = "__VERSAO__";
 var CACHE = "__ID__-" + VERSAO;
 var BASICO = ["./", "index.html", "app.js", "style.css", "capitulos.json", "manifest.webmanifest",
@@ -12,7 +12,7 @@ self.addEventListener("install", function (e) {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    /* cópias de versões antigas: o que já foi baixado passa para o cache novo, para não perder a leitura offline */
+    /* copies from old versions: what was already downloaded moves to the new cache, so offline reading isn't lost */
     var velhos = ks.filter(function (k) { return k.indexOf("__ID__-") === 0 && k !== CACHE; });
     return caches.open(CACHE).then(function (novo) {
       return Promise.all(velhos.map(function (k) {
@@ -49,12 +49,12 @@ function copiaPrimeiro(req) {
 self.addEventListener("fetch", function (e) {
   var req = e.request, u = new URL(req.url);
   if (req.method !== "GET" || u.origin !== location.origin) return;
-  if (/\.pdf$/i.test(u.pathname)) return;   /* o PDF é grande: só pela rede */
+  if (/\.pdf$/i.test(u.pathname)) return;   /* the PDF is large: network only */
   if (req.mode === "navigate" || /\.(html|js|css|json|webmanifest)$/i.test(u.pathname) || u.pathname.slice(-1) === "/") e.respondWith(redePrimeiro(req));
   else e.respondWith(copiaPrimeiro(req));
 });
 
-/* "Baixar tudo para ler offline": baixa a lista do site, aos poucos, contando o progresso */
+/* "Download everything to read offline": downloads the site's list, a few at a time, reporting progress */
 self.addEventListener("message", function (e) {
   if (!e.data || e.data.tipo !== "baixar-tudo") return;
   var cli = e.source;
