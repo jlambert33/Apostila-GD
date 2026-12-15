@@ -13,6 +13,9 @@
 % License:
 % CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
 %
+% Modified by Jordan Lambert (2025-2026) as the Azulejo class: options in config.tex,
+% languages, tile patterns, hints and answers, and an HTML version (see template/LICENSE.md).
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %----------------------------------------------------------------------------------------

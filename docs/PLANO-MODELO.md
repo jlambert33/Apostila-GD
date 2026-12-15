@@ -131,7 +131,7 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
 
 - **Licenças separadas:** a classe deriva do Legrand Orange Book (CC BY-NC-SA 4.0, obrigatório); o gerador do site
   (`build.py`, `app.js`, `style.css`, `sw.js`) é código novo e pode ter licença de software (ex.: MIT), o que facilita
-  contribuições. Decidir antes da 1.0.
+  contribuições. **Decidido em 15/12/2026:** classe CC BY-NC-SA 4.0, gerador do site MIT (`template/LICENSE.md`, `template/html/LICENSE`).
 - **Fontes e créditos:** listar Charis SIL (OFL), STIX Two (OFL), XCharter (Bitstream/LPPL), Latin Modern (GUST)
   e o pacote do ladrilhamento chapéu (só para regenerar).
 - **Pacotes próprios no LaTeXML:** o que o LaTeXML não entende (ex.: `dicas.sty`) precisa de um arquivo `.ltxml`
