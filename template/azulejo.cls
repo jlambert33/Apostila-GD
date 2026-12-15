@@ -907,6 +907,10 @@
 %\setlength{\AnswerSkipBefore}{0pt}
 %\setlength{\AnswerSkipAfter}{0pt}
 
+% \closeparts: the last part ends here; what follows (references, appendix, index) is not
+% listed on its part page. Put it before the back matter.
+\newcommand{\closeparts}{\stopcontents[part]}
+
 % Supplementary exercises at the end of a part: an unnumbered chapter "Supplementary exercises I"
 % (the part numeral), in the contents, with the exercises numbered I.1, I.2...
 %   \begin{supplementaryexercises} ... \end{supplementaryexercises}

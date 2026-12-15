@@ -162,6 +162,59 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
 5. Na apostila, trocar `template/` pela versão do repositório e instalar a ação de atualização.
 6. Testar uma atualização de ponta a ponta: mudar algo no modelo, lançar a 1.0.1, ver o pull request chegar na apostila.
 
+## 6. Itens futuros: texto alternativo das figuras e pacote SCORM (plano, 15/12/2026)
+
+Ordem: primeiro o texto alternativo (pequeno, útil para todos), depois o SCORM (maior, só para quem usa Moodle).
+Os dois entram numa versão do modelo (1.2.0) e chegam à apostila pelo pull request de atualização.
+
+### 6.1 Texto alternativo das figuras
+
+- **Hoje:** cada figura do site vira `<object role="img" aria-label="Figure">`; o leitor de tela só diz "Figura".
+  O PDF não tem descrição nenhuma.
+- **Como o autor escreve:** `\figdescription{Parábola com o vetor tangente em um ponto}` logo antes do
+  `tikzpicture` ou do `\includegraphics` (ideia do `\bmlDescription` do BookML, escrita de novo, sem copiar código GPL).
+  Sem a descrição, o site usa a legenda (`\caption`) e, sem legenda, continua "Figure".
+- **PDF:** o comando não imprime nada. Opcional, mais tarde: `\pdftooltip` ou o texto como `/Alt` quando o
+  LaTeX marcado (tagpdf) estiver estável no Overleaf.
+- **Site:** o `build.py` lê a descrição junto com a figura (já numera cada `tikzpicture`) e põe no
+  `aria-label` e num `<title>` dentro do SVG.
+- **Verificação:** teste de fumaça novo: toda figura tem `aria-label` diferente de "Figure" quando há descrição;
+  o PDF não muda (comparar páginas). Na apostila: escrever as descrições das ~45 figuras é trabalho de texto
+  (pode ser feito aos poucos; sem descrição nada quebra).
+- **Esforço:** pequeno (1 sessão), mais o tempo de escrever as descrições.
+
+### 6.2 Pacote SCORM para Moodle
+
+- **Objetivo:** um arquivo `.zip` que o professor sobe no Moodle como atividade SCORM; o aluno lê o site dentro
+  do Moodle, e o Moodle registra que ele abriu e o progresso. Para quem não usa Moodle, nada muda.
+- **Formato:** SCORM 1.2 (o mais bem suportado pelo Moodle). Um único SCO: o livro inteiro.
+- **Como gerar:** `python3 template/html/build.py --scorm` (e um passo opcional no workflow) gera
+  `site-scorm.zip` com o site e um `imsmanifest.xml` na raiz (título, um item com o livro, a lista de arquivos).
+- **Comunicação com o Moodle:** uma página de entrada `scorm.html` encontra a API do Moodle (`LMSInitialize`,
+  `LMSSetValue`, `LMSCommit`, `LMSFinish`) e abre o livro num quadro interno. Assim a sessão é aberta uma vez
+  só, mesmo com o aluno passando de uma aula para outra (cada página nova do site não reabre a sessão).
+  O `app.js`, quando está dentro do pacote, avisa a página de entrada a cada mudança de progresso.
+- **O que o Moodle recebe:**
+  - `cmi.core.lesson_status`: `incomplete` ao abrir; `completed` quando todas as aulas foram lidas
+    (o site já mede leitura por aula);
+  - `cmi.core.score.raw`: porcentagem de exercícios marcados como feitos (opcional, configurável);
+  - `cmi.core.lesson_location`: a página onde o aluno parou (o Moodle reabre nela);
+  - `cmi.suspend_data` (limite de 4096 caracteres no 1.2): só o essencial do progresso; marcadores, grifos e
+    notas continuam no navegador.
+- **O que muda dentro do Moodle:** sem leitura offline (o service worker não funciona nos endereços do Moodle),
+  sem botão "instalar", sem sincronização com o Google (o login não funciona dentro do Moodle) e sem o
+  formulário de correções se o Moodle bloquear. Busca, dicas, temas e progresso continuam.
+- **Opções em `site.json`:** `"scorm": {"completion": "all-lectures" | "opened", "score": "exercises" | "none"}`.
+- **Verificação:**
+  1. teste automático com uma API SCORM falsa (página de teste no Playwright que imita o Moodle e registra as
+     chamadas): abrir, ler duas aulas, marcar um exercício, fechar; conferir os valores enviados;
+  2. validar o `imsmanifest.xml` contra o esquema SCORM 1.2;
+  3. teste real no Moodle de vocês (eu não tenho um Moodle aqui): subir o `.zip` numa disciplina de teste,
+     abrir como aluno, ver o relatório de notas e a conclusão.
+- **Riscos:** cada Moodle tem configurações diferentes (abrir na mesma janela ou em janela nova, tamanho do
+  quadro); páginas grandes dentro do quadro do Moodle no celular. Por isso o teste real (item 3) decide a versão.
+- **Esforço:** médio (2–3 sessões), mais o teste no Moodle.
+
 ## Em paralelo (outra conversa): revisão do texto
 
 - Uma aula por vez, num branch.

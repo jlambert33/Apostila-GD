@@ -52,13 +52,17 @@ def strip_comments(text):
     out, in_lst = [], False
     for line in text.split("\n"):
         original = line
-        if r"\begin{lstlisting}" in original:
+        if r"\begin{lstlisting}" in original or r"\begin{verbatim}" in original:
             in_lst = True
         if not in_lst:
-            line = re.sub(r"(?<!\\)%.*$", "", original)
+            # a % inside \verb|...| is code, not a comment
+            vs = [m.span() for m in re.finditer(r"\\verb(.).*?\1", original)]
+            corte = next((m.start() for m in re.finditer(r"(?<!\\)%", original)
+                          if not any(a <= m.start() < b for a, b in vs)), None)
+            line = original if corte is None else original[:corte]
             if line != original and not line.strip():
                 line = None
-        if r"\end{lstlisting}" in original:
+        if r"\end{lstlisting}" in original or r"\end{verbatim}" in original:
             in_lst = False
         if line is not None:
             out.append(line)
@@ -144,7 +148,7 @@ def map_blocks(text, macro, fn):
 # command -> number of brace arguments
 SO_PARA_O_PDF = {
     "tdplotsetmaincoords": 2, "pgfmathdeclarefunction": 3, "pgfmathsetmacro": 2,
-    "chapterimage": 1, "chapterspaceabove": 1, "chapterspacebelow": 1,
+    "chapterimage": 1, "chapterspaceabove": 1, "chapterspacebelow": 1, "closeparts": 0,
 }
 
 
