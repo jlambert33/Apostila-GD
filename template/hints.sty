@@ -32,8 +32,14 @@
 \gdef\hints@marcadic{}
 \gdef\hints@marcares{}
 
-% link "Hints, p. 241" (page number only, no double link)
+% \exercisehints (in config.tex): pages -> "Hints, p. 241" on a line of its own;
+% mark -> a small link at the end of the exercise ("Hints · Answer"), no page numbers
+\def\hints@w@pages{pages}
+\newif\ifhints@paginas
+\AtBeginDocument{\edef\hints@m{\exercisehints}\ifx\hints@m\hints@w@pages\hints@paginastrue\fi}
 \newcommand\hints@link[2]{\hyperref[#1]{#2,~p.~\pageref*{#1}}}
+\newcommand\hints@marca[2]{\mbox{\scriptsize\sffamily\color{maincolor!65}\hyperref[#1]{#2}}}
+\newcommand\hints@fim{\ifvmode\noindent\else\unskip\fi\nobreak\hskip 1em plus 1filll\relax}
 
 \NewEnviron{hint}{%
   \global\hints@temdicatrue
@@ -41,8 +47,12 @@
   \edef\hints@ex{\theexerciseT}%
   \ifx\hints@ex\hints@marcadic\else
     \xdef\hints@marcadic{\hints@ex}%
-    \par\smallskip\noindent\hypertarget{hintex:\hints@ex}{}%
-    {\footnotesize\sffamily\color{maincolor}$\triangleright$~\hints@link{hints:\hints@ex}{\termhints}}%
+    \ifhints@paginas
+      \par\smallskip\noindent\hypertarget{hintex:\hints@ex}{}%
+      {\footnotesize\sffamily\color{maincolor}$\triangleright$~\hints@link{hints:\hints@ex}{\termhints}}%
+    \else
+      \hints@fim\hypertarget{hintex:\hints@ex}{}\hints@marca{hints:\hints@ex}{\termhints}%
+    \fi
   \fi
   \xdef\hints@listadic{\unexpanded\expandafter{\hints@listadic}%
     \noexpand\hints@item{\hints@ex}{\arabic{hintN}}{\unexpanded\expandafter{\BODY}}}%
@@ -54,9 +64,14 @@
   \edef\hints@ex{\theexerciseT}%
   \ifx\hints@ex\hints@marcares\else
     \xdef\hints@marcares{\hints@ex}%
-    \ifx\hints@ex\hints@marcadic\quad\else\par\smallskip\noindent\fi
-    \hypertarget{answerex:\hints@ex}{}%
-    {\footnotesize\sffamily\color{maincolor}$\triangleright$~\hints@link{answer:\hints@ex}{\termanswer}}%
+    \ifhints@paginas
+      \ifx\hints@ex\hints@marcadic\quad\else\par\smallskip\noindent\fi
+      \hypertarget{answerex:\hints@ex}{}%
+      {\footnotesize\sffamily\color{maincolor}$\triangleright$~\hints@link{answer:\hints@ex}{\termanswer}}%
+    \else
+      \ifx\hints@ex\hints@marcadic\mbox{\scriptsize\sffamily\color{maincolor!65}~\textperiodcentered~}\else\hints@fim\fi
+      \hypertarget{answerex:\hints@ex}{}\hints@marca{answer:\hints@ex}{\termanswer}%
+    \fi
   \fi
   \xdef\hints@listares{\unexpanded\expandafter{\hints@listares}%
     \noexpand\hints@resp{\hints@ex}{\unexpanded\expandafter{\BODY}}}%

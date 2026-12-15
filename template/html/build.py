@@ -71,6 +71,7 @@ def _papel(name):
     if not f.exists():
         return ""
     t = strip_comments(f.read_text(encoding="utf-8"))
+    t = re.sub(r"\\begin\{verbatim\}.*?\\end\{verbatim\}|\\verb(.).*?\1", "", t, flags=re.S)   # code shown in the text does not count
     return "front" if "\\makecover" in t else "bib" if "\\printbibliography" in t else ""
 
 
@@ -148,7 +149,13 @@ SO_PARA_O_PDF = {
 
 
 def drop_commands(text):
-    """Removes commands that only matter for the PDF/figure layout (and their arguments)."""
+    """Removes commands that only matter for the PDF/figure layout (and their arguments),
+    outside verbatim and \\verb (code shown in the text stays as written)."""
+    partes = re.split(r"(\\begin\{verbatim\}.*?\\end\{verbatim\}|\\verb(.).*?\2)", text, flags=re.S)
+    return "".join(_drop_fora(x) if k % 3 == 0 else x for k, x in enumerate(partes) if k % 3 != 2)
+
+
+def _drop_fora(text):
     for name, nargs in SO_PARA_O_PDF.items():
         pat = re.compile(r"\\" + name + r"(?![A-Za-z])")
         while True:
@@ -168,6 +175,12 @@ def drop_commands(text):
                     if depth == 0:
                         break
             text = text[:m.start()] + text[j:]
+    # supplementary exercises: an unnumbered chapter, exercises numbered with the part (as in the PDF)
+    def _sup(m):
+        titulo = m.group(1) if m.group(1) is not None else r"\termsupplementary~\Roman{part}"
+        return (r"\chapter*{%s}\setcounter{exerciseT}{0}\renewcommand{\theexerciseT}{\Roman{part}.\arabic{exerciseT}}" % titulo)
+    text = re.sub(r"\\begin\{supplementaryexercises\}(?:\s*\[([^\]]*)\])?", _sup, text)
+    text = text.replace(r"\end{supplementaryexercises}", r"\renewcommand{\theexerciseT}{\thechapter.\arabic{exerciseT}}")
     # \ornament[figure]: PDF decoration, no place in the HTML
     text = re.sub(r"\\ornament(?![A-Za-z])(\s*\[[^\]]*\])?", "", text)
     return text

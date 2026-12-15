@@ -907,6 +907,17 @@
 %\setlength{\AnswerSkipBefore}{0pt}
 %\setlength{\AnswerSkipAfter}{0pt}
 
+% Supplementary exercises at the end of a part: an unnumbered chapter "Supplementary exercises I"
+% (the part numeral), in the contents, with the exercises numbered I.1, I.2...
+%   \begin{supplementaryexercises} ... \end{supplementaryexercises}
+%   \begin{supplementaryexercises}[Problems for Part I] ... (another title)
+\newenvironment{supplementaryexercises}[1][\termsupplementary~\thepart]{%
+  \chapterimage{}\chapterspaceabove{2.5cm}\chapterspacebelow{2cm}%
+  \chapter*{#1}\addcontentsline{toc}{chapter}{#1}%
+  \markboth{\sffamily\normalsize\bfseries #1}{\sffamily\normalsize\bfseries #1}%
+  \setcounter{exerciseT}{0}\renewcommand{\theexerciseT}{\thepart.\arabic{exerciseT}}%
+}{\par}
+
 \newenvironment{exercisesection}
 {\section{\termexercises}
 \begin{multicols*}{2}
@@ -1010,6 +1021,7 @@
 \def\thedoclanguage{en}
 % Kind of book: lectures (each chapter is a "Lecture") or book (each chapter is a "Chapter")
 \newcommand{\booktype}{lectures}
+\newcommand{\exercisehints}{mark} % hints and answers of an exercise: mark (a small link at the end) | pages ("Hints, p. 16")
 \newcommand{\coverpattern}{triangles}
 \newcommand{\chapterpattern}{triangles}
 \newcommand{\coverfigure}{none}

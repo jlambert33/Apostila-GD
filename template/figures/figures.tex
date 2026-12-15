@@ -65,7 +65,7 @@
 \newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{template/figures/#1.tex}}}
 
 \def\fig@w@ladrilhos{triangles}\def\fig@w@faixa{band}\def\fig@w@nenhuma{none}
-\def\fig@w@toro{torus}\def\fig@w@moebius{moebius}\def\fig@w@hiper{hyperbolic}
+\def\fig@w@toro{torus}\def\fig@w@moebius{moebius}\def\fig@w@hiper{hyperbolic}\def\fig@w@capa{cover}
 
 % Lecture opening (called inside the tikzpicture of the title)
 \newcommand{\chapteropening}[1]{%
@@ -91,12 +91,13 @@
   \else\ifx\fig@y\fig@w@moebius \resizebox{#1}{!}{\input{template/figures/moebius.tex}}%
   \else\ifx\fig@y\fig@w@hiper \resizebox{#1}{!}{\input{template/figures/hyperbolic.tex}}%
   \else \includegraphics[width=#1]{\fig@y}\fi\fi\fi}
-\newcommand{\fig@figura}[2]{% #1 = name, #2 = width
-  \edef\fig@y{#1}%
-  \ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{template/figures/torus.tex}}%
+\newcommand{\fig@figura}[2]{% #1 = name (cover = the same as \coverfigure), #2 = width
+  \edef\fig@y{#1}\ifx\fig@y\fig@w@capa\edef\fig@y{\coverfigure}\fi
+  \ifx\fig@y\fig@w@nenhuma
+  \else\ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{template/figures/torus.tex}}%
   \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{template/figures/moebius.tex}}%
   \else\ifx\fig@y\fig@w@hiper \resizebox{#2}{!}{\input{template/figures/hyperbolic.tex}}%
-  \else \includegraphics[width=#2]{\fig@y}\fi\fi\fi}
+  \else \includegraphics[width=#2]{\fig@y}\fi\fi\fi\fi}
 \newcommand{\fig@sevazio}[3]{\edef\fig@t{#1}\ifx\fig@t\@empty #2\else #3\fi}
 
 % \coverstyle: classic (pattern at top and bottom, everything centered)
@@ -170,6 +171,7 @@
 % ---------------------------------------------------- END OF LECTURE
 % If the last page of a lecture is more than 45% blank, puts the
 % figure \chapterendfigure (light) at the foot of the page. Enabled by \enablechapterend.
+% \chapterendfigure: cover (the same as \coverfigure) | torus | moebius | hyperbolic | none (no figure)
 \newif\iffig@fimaula
 \newcommand{\fig@ornamento}{%
   \iffig@fimaula\edef\fig@y{\chapterendfigure}\ifx\fig@y\fig@w@nenhuma\else
@@ -177,15 +179,15 @@
   \ifdim\pagegoal<\maxdimen
     \ifdim\dimexpr\pagegoal-\pagetotal\relax>0.45\textheight
       \vfill
-      {\centering\colorlet{maincolor}{maincolor!45}\fig@figura{\chapterendfigure}{0.38\textwidth}\par}%
+      {\centering\colorlet{maincolor}{maincolor!45}\colorlet{accentcolor}{accentcolor!45}\fig@figura{\chapterendfigure}{0.38\textwidth}\par}%
       \vspace*{0.04\textheight}%
     \fi
   \fi\fi\fi}
-% \ornament[figure]: the figure (light, centered) wherever you want; default: torus.
+% \ornament[figure]: the figure (light, centered) wherever you want; default: the cover figure.
 % E.g.: \vfill\ornament  (at the foot of the page)  or  \ornament[moebius]. The HTML version ignores it.
-\newcommand{\ornament}[1][torus]{%
+\newcommand{\ornament}[1][cover]{%
   \par\vspace{1.2em}%
-  {\centering\colorlet{maincolor}{maincolor!45}\fig@figura{#1}{0.38\textwidth}\par}%
+  {\centering\colorlet{maincolor}{maincolor!45}\colorlet{accentcolor}{accentcolor!45}\fig@figura{#1}{0.38\textwidth}\par}%
   \vspace{1.2em}}
 \newcommand{\enablechapterend}{\fig@fimaulatrue}
 % (each lecture is in an \include, which already ends the page: the hook runs at the end of the file)
