@@ -95,15 +95,16 @@ def cayley():    # algebra: Cayley table of the symmetric group S3, one shade pe
     return L
 
 
-def riemann():   # calculus: Riemann sums under a curve
-    f = lambda x: .35 + .45 * math.sin(2.2 * x) * math.exp(-.2 * x * x) + .15 * x
-    L = []; n = 12; a, b = -.9, .9; w = (b - a) / n
+def riemann():   # calculus: Riemann sums under a curve, centered
+    g = lambda x: .35 + .45 * math.sin(2.2 * x) * math.exp(-.2 * x * x) + .15 * x
+    vs = [g(-1 + 2 * k / 400) for k in range(401)]; lo, hi = min(vs), max(vs); f = lambda x: .12 + 1.43 * (g(x) - lo) / (hi - lo)
+    L = []; n = 12; a, b = -.9, .9; w = (b - a) / n; y0 = -.78
     for k in range(n):
         x0 = a + k * w; h = f(x0 + w / 2)
         L.append(rf"\filldraw[fill=maincolor!{35 + 4 * k}, draw=white, line width=.8pt] "
-                 rf"{P([(x0, -.8), (x0 + w, -.8), (x0 + w, -.8 + h), (x0, -.8 + h)])} -- cycle;")
-    L.append(rf"\draw[accentcolor, line width=1.8pt] {P([(-1 + 2 * k / 200, -.8 + f(-1 + 2 * k / 200)) for k in range(201)])};")
-    L.append(r"\draw[maincolor, line width=.8pt] (-1.000,-0.800) -- (1.000,-0.800);")
+                 rf"{P([(x0, y0), (x0 + w, y0), (x0 + w, y0 + h), (x0, y0 + h)])} -- cycle;")
+    L.append(rf"\draw[accentcolor, line width=1.8pt] {P([(-1 + 2 * k / 200, y0 + f(-1 + 2 * k / 200)) for k in range(201)])};")
+    L.append(rf"\draw[maincolor, line width=.8pt] (-1.000,{y0:.3f}) -- (1.000,{y0:.3f});")
     return L
 
 
@@ -145,15 +146,22 @@ def pythagoras():  # basic mathematics: the Pythagorean theorem, centered
 
 
 def cone():      # analytic geometry: a double cone cut by a plane; the section, an ellipse, in the accent color
-    def R(x, y, z, a=0.0, b=.42, s=.46):
-        X = x * math.cos(a) - y * math.sin(a); Y = x * math.sin(a) + y * math.cos(a)
-        return (X * s, (z * math.cos(b) + Y * math.sin(b)) * s, Y * math.cos(b) - z * math.sin(b))
+    al, be, sc = 0.0, .42, .46
+    def V(x, y, z):          # rotation into view coordinates (x right, y up, z depth: larger is farther)
+        X = x * math.cos(al) - y * math.sin(al); Y = x * math.sin(al) + y * math.cos(al)
+        return (X, z * math.cos(be) + Y * math.sin(be), Y * math.cos(be) - z * math.sin(be))
+    R = lambda x, y, z: tuple(c * sc for c in V(x, y, z))
+    Ld = (-.55, .25, -.8); nl = math.sqrt(sum(v * v for v in Ld)); Ld = [v / nl for v in Ld]
+    def tom(n, base=20, var=58):
+        n = V(*n); nn = math.sqrt(sum(v * v for v in n)) or 1; n = [v / nn for v in n]
+        dentro = n[2] > 0                             # the normal points away: we see the inner side
+        if dentro: n = [-v for v in n]
+        luz = max(0, sum(n[j] * Ld[j] for j in range(3))) * (.55 if dentro else 1)
+        return int(base + var * (1 - luz))
     h, k, a, c = 1.7, .7, .42, -.95                  # cone x^2 + y^2 = (k z)^2, plane z = a x + c
     X0, X1, Y0, Y1 = -1.75, 1.75, -1.35, 1.35
-    plano = [R(x, y, a * x + c)[:2] for x, y in ((X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1))]
-    Lt = (-.35, .55, .76); nl = math.sqrt(sum(v * v for v in Lt)); Lt = [v / nl for v in Lt]
-    nr, n = 20, 40
-    baixo, cima = [], []
+    itens = []                                        # (depth, kind, points, shade)
+    nr, n = 20, 44
     for zs in (-1, 1):
         for m in range(nr):
             for i in range(n):
@@ -161,27 +169,105 @@ def cone():      # analytic geometry: a double cone cut by a plane; the section,
                 z0, z1 = h * m / nr, h * (m + 1) / nr
                 q = [(k * z0 * math.cos(t0), k * z0 * math.sin(t0), zs * z0), (k * z0 * math.cos(t1), k * z0 * math.sin(t1), zs * z0),
                      (k * z1 * math.cos(t1), k * z1 * math.sin(t1), zs * z1), (k * z1 * math.cos(t0), k * z1 * math.sin(t0), zs * z1)]
-                N = (math.cos(tm), math.sin(tm), -zs * k); nn = math.sqrt(sum(v * v for v in N))
-                pct = int(85 - 65 * (abs(sum(N[j] * Lt[j] for j in range(3))) / nn) ** 1.1)
                 pr = [R(*p) for p in q]
-                xm = sum(p[0] for p in q) / 4; zm = sum(p[2] for p in q) / 4
-                (baixo if zm < a * xm + c else cima).append((sum(p[2] for p in pr) / 4, [p[:2] for p in pr], pct))
-    # the plane; the cone below it, seen through it (faded); the plane's edge; the cone above it
-    L = [rf"\fill[maincolor!8] {P(plano)} -- cycle;"]
-    for _, pts, pct in sorted(baixo, key=lambda f: -f[0]):
-        L.append(rf"\filldraw[fill=maincolor!{int(pct * .35)}, draw=maincolor!{int(pct * .35)}, line width=.15pt] {P(pts)} -- cycle;")
-    L.append(rf"\draw[maincolor!45, line width=.8pt] {P(plano)} -- cycle;")
-    for _, pts, pct in sorted(cima, key=lambda f: -f[0]):
-        L.append(rf"\filldraw[fill=maincolor!{pct}, draw=maincolor!{pct}, line width=.15pt] {P(pts)} -- cycle;")
+                itens.append((sum(p[2] for p in pr) / 4, "c", [p[:2] for p in pr], tom((math.cos(tm), math.sin(tm), -zs * k))))
+    np_ = 26
+    for i in range(np_):
+        for j in range(np_):
+            xs = [X0 + (X1 - X0) * (i + d) / np_ for d in (0, 1)]; ys = [Y0 + (Y1 - Y0) * (j + d) / np_ for d in (0, 1)]
+            q = [(xs[0], ys[0]), (xs[1], ys[0]), (xs[1], ys[1]), (xs[0], ys[1])]
+            pr = [R(x, y, a * x + c) for x, y in q]
+            itens.append((sum(p[2] for p in pr) / 4, "p", [p[:2] for p in pr], 9))
+    cantos = [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1), (X0, Y0)]
+    for (xa, ya), (xb, yb) in zip(cantos, cantos[1:]):
+        for m in range(np_):
+            p0 = R(xa + (xb - xa) * m / np_, ya + (yb - ya) * m / np_, 0); p1 = R(xa + (xb - xa) * (m + 1) / np_, ya + (yb - ya) * (m + 1) / np_, 0)
+            p0 = R(xa + (xb - xa) * m / np_, ya + (yb - ya) * m / np_, a * (xa + (xb - xa) * m / np_) + c)
+            p1 = R(xa + (xb - xa) * (m + 1) / np_, ya + (yb - ya) * (m + 1) / np_, a * (xa + (xb - xa) * (m + 1) / np_) + c)
+            itens.append(((p0[2] + p1[2]) / 2 - .01, "b", [p0[:2], p1[:2]], 0))
     E = []
     for i in range(241):
-        t = 2 * math.pi * i / 240; r = -c / (1 / k + a * math.cos(t)); E.append(R(r * math.cos(t), r * math.sin(t), -r / k)[:2])
-    L.append(rf"\draw[accentcolor, line width=2.2pt] {P(E)};")
+        t = 2 * math.pi * i / 240; r = -c / (1 / k + a * math.cos(t)); E.append(R(r * math.cos(t), r * math.sin(t), -r / k))
+    frente = []                                       # the ellipse is seen where the cone faces the viewer
+    for i in range(240):
+        t = 2 * math.pi * (i + .5) / 240
+        if V(math.cos(t), math.sin(t), k)[2] < 0: frente.append(i)
+    L = []
+    for _, tipo, pts, t in sorted(itens, key=lambda f: -f[0]):
+        if tipo == "b":
+            L.append(rf"\draw[maincolor!40, line width=.8pt] {P(pts)};")
+        else:
+            L.append(rf"\filldraw[fill=maincolor!{t}, draw=maincolor!{t}, line width=.15pt] {P(pts)} -- cycle;")
+    trechos, atual = [], []
+    for i in range(240):
+        if i in frente: atual.append(i)
+        elif atual: trechos.append(atual); atual = []
+    if atual: trechos.append(atual)
+    if len(trechos) > 1 and trechos[0][0] == 0 and trechos[-1][-1] == 239: trechos[0] = trechos.pop() + trechos[0]
+    for tr in trechos:
+        L.append(rf"\draw[accentcolor, line width=2.2pt] {P([E[i][:2] for i in tr] + [E[tr[-1] + 1][:2]])};")
+    return L
+
+
+def sierpinski():  # fractals: the Sierpinski triangle, one smaller copy in the accent color
+    L = []
+    def rec(a, b, c, n, path):
+        if n == 0:
+            col = "accentcolor!85" if path.startswith("21") else f"maincolor!{min(95, 55 + 8 * path.count('2') + 3 * path.count('1'))}"
+            L.append(rf"\fill[{col}] {P([a, b, c])} -- cycle;"); return
+        m = lambda p, q: ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        rec(a, m(a, b), m(a, c), n - 1, path + "0"); rec(m(a, b), b, m(b, c), n - 1, path + "1"); rec(m(a, c), m(b, c), c, n - 1, path + "2")
+    rec((-1, -.866), (1, -.866), (0, .866), 5, "")
+    return L
+
+
+def commutative():  # category theory: a commutative square and its diagonal, the composite, in the accent color
+    pos = {"A": (-.62, .55), "B": (.62, .55), "C": (-.62, -.55), "D": (.62, -.55)}
+    L = []
+    r, q = .14, 1.0                                  # the background: a square with rounded corners, as a polygon
+    canto = [(1 - r + r * math.cos(t), 1 - r + r * math.sin(t)) for t in [math.pi / 2 * k / 8 for k in range(9)]]
+    fundo = canto + [(-x, y) for x, y in reversed(canto)] + [(-x, -y) for x, y in canto] + [(x, -y) for x, y in reversed(canto)]
+    L.append(rf"\fill[maincolor!8] {P(fundo)} -- cycle;")
+    def seta(p, q, col, rot, w=1.6, sh=.2):
+        x0, y0 = pos[p]; x1, y1 = pos[q]; dx, dy = x1 - x0, y1 - y0; d = math.hypot(dx, dy); ux, uy = dx / d, dy / d
+        a = (x0 + ux * sh, y0 + uy * sh); b = (x1 - ux * sh, y1 - uy * sh); h = .11; px, py = -uy, ux
+        L.append(rf"\draw[{col}, line width={w}pt] {P([a, (b[0] - ux * .05, b[1] - uy * .05)])};")
+        L.append(rf"\fill[{col}] {P([b, (b[0] - ux * h + px * h * .45, b[1] - uy * h + py * h * .45), (b[0] - ux * h * .7, b[1] - uy * h * .7), (b[0] - ux * h - px * h * .45, b[1] - uy * h - py * h * .45)])} -- cycle;")
+        if rot:
+            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+            ox, oy = {"f": (0, .13), "g": (.14, 0), "h": (-.14, 0), "k": (0, -.14)}[rot]
+            L.append(rf"\node[{col}, font=\large] at ({mx + ox:.3f},{my + oy:.3f}) {{$\mathit{{{rot}}}$}};")
+    seta("A", "B", "maincolor", "f"); seta("B", "D", "maincolor", "g"); seta("A", "C", "maincolor", "h"); seta("C", "D", "maincolor", "k")
+    seta("A", "D", "accentcolor", "", 2.2, .22)
+    for nome, (x, y) in pos.items():
+        L.append(rf"\node[maincolor, font=\LARGE] at ({x:.3f},{y:.3f}) {{$\mathsf{{{nome}}}$}};")
+    return L
+
+
+def predatorprey():  # differential equations: closed orbits of the Lotka-Volterra system, one in the accent color
+    T = lambda x, y: (-.95 + 1.9 * x / 5.6, -.95 + 1.9 * y / 5.6)
+    def F(x, y): return (x * (1 - .5 * y), y * (-1 + .5 * x))
+    def orbita(x0):
+        x, y = x0, 2.0; pts = []; h = .004
+        for _ in range(20000):
+            k1 = F(x, y); k2 = F(x + h / 2 * k1[0], y + h / 2 * k1[1]); k3 = F(x + h / 2 * k2[0], y + h / 2 * k2[1]); k4 = F(x + h * k3[0], y + h * k3[1])
+            x += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); y += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
+            pts.append(T(x, y))
+            if len(pts) > 50 and abs(y - 2) < .01 and x > 2 and abs(x - x0) < .02: break
+        return pts[::6]
+    L = [r"\draw[maincolor!35, line width=.8pt] (-0.950,-0.950) -- (0.980,-0.950);",
+         r"\draw[maincolor!35, line width=.8pt] (-0.950,-0.950) -- (-0.950,0.980);"]
+    for k, x0 in enumerate((5.2, 4.5, 3.8, 3.2, 2.7, 2.3)):
+        o = orbita(x0)
+        L.append(rf"\filldraw[fill=maincolor!{6 + 7 * k}, draw=white, line width=2.6pt] {P(o)} -- cycle;")
+        L.append(rf"\draw[{'accentcolor' if k == 2 else f'maincolor!{35 + 11 * k}'}, line width={2 if k == 2 else 1.1}pt] {P(o)} -- cycle;")
+    ex, ey = T(2, 2); L.append(rf"\fill[maincolor] ({ex:.3f},{ey:.3f}) circle (.035);")
     return L
 
 
 FIGURAS = {"koch": koch, "petersen": petersen, "fourier": fourier, "binomial": binomial, "lorenz": lorenz,
-           "cayley": cayley, "riemann": riemann, "saddle": saddle, "pythagoras": pythagoras, "cone": cone}
+           "cayley": cayley, "riemann": riemann, "saddle": saddle, "pythagoras": pythagoras, "cone": cone,
+           "sierpinski": sierpinski, "commutative": commutative, "predatorprey": predatorprey}
 
 if __name__ == "__main__":
     aqui = pathlib.Path(__file__).parent

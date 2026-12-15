@@ -378,7 +378,7 @@ html[data-tema="escuro"] .capa-lad polygon.q { fill: var(--acc); }
 .capa-autor { margin-top: 1.1rem !important; font-size: 1.15rem; font-weight: 700; }
 .capa-versao { font-size: .85rem; opacity: .75; }
 .capa-stats { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .5rem; margin: 1.2rem 0 1.3rem; }
-.capa-stats span { padding: .3rem .75rem; border-radius: 999px; background: rgba(255,255,255,.14); font-size: .82rem; }
+.capa-stats > span { padding: .3rem .75rem; border-radius: 999px; background: rgba(255,255,255,.14); font-size: .82rem; }
 .capa-stats b { font-size: 1rem; }
 .capa-acoes { position: relative; display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
 .btn { display: inline-block; padding: .8rem 1.5rem; border-radius: 999px; background: #fff; color: var(--p-sec-1) !important; font-weight: 700; text-decoration: none !important; font-size: 1rem; }
@@ -768,7 +768,7 @@ li.fechado > .toc-seta svg { transform: rotate(0deg); }
 .capa-hero.pdf .capa-sub { order: 11; font-size: .85rem; color: var(--muted); margin-top: .3rem !important; }
 .capa-hero.pdf .capa-lad polygon { fill: var(--p-tit); fill-opacity: calc(var(--o) * .95); stroke: var(--bg); }
 .capa-hero.pdf .capa-lad polygon.q { fill: color-mix(in srgb, var(--p-dest) 65%, var(--p-tit)); fill-opacity: calc(var(--o) * .95); }
-.capa-hero.pdf .capa-stats span { background: var(--fundo); border: 1px solid var(--linha); color: var(--nav-t2); }
+.capa-hero.pdf .capa-stats > span { background: var(--fundo); border: 1px solid var(--linha); color: var(--nav-t2); }
 .capa-hero.pdf .capa-stats b { color: var(--cor); }
 .capa-hero.pdf .btn { background: var(--cor); color: var(--bg) !important; }
 .capa-hero.pdf .btn-sec { background: transparent; color: var(--cor) !important; border-color: var(--cor); }

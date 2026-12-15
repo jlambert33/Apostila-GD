@@ -648,7 +648,7 @@ def geogebra_cartoes(h):
     h = rx.sub(card, h)
     if "@coverfigures:" in h:
         nomes = ["hyperbolic", "torus", "moebius", "koch", "petersen", "fourier", "binomial", "lorenz",
-                 "cayley", "riemann", "saddle", "pythagoras", "cone"]
+                 "cayley", "riemann", "saddle", "pythagoras", "cone", "sierpinski", "commutative", "predatorprey"]
         grade = "".join(f'<figure>{hiperbolico_svg() if n == "hyperbolic" else tikz_svg(MODELO / "figures" / f"{n}.tex")}'
                         f'<figcaption><code>{n}</code></figcaption></figure>' for n in nomes)
         h = re.sub(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">@coverfigures:</span></p>',
@@ -1415,6 +1415,16 @@ def tikz_svg(arq):
         xs += [p[0] for p in pts]; ys += [p[1] for p in pts]
         tag = "polygon" if "cycle" in corpo else "polyline"
         out.append(f'<{tag} points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}"{estilo}/>')
+    tam = {"\\large": 14.4, "\\Large": 17.3, "\\LARGE": 20.7, "\\huge": 24.9}
+    for mm in re.finditer(r"\\node\[([^\]]*)\] at \(" + num + "," + num + r"\) \{(.*?)\};\s*$", tex, re.M):
+        opts, x, y, txt = mm.groups()
+        cor = next((o.strip() for o in opts.split(",") if o.strip() and "=" not in o), "maincolor")
+        fs = next((tam[v.strip()] for kk, v in (o.split("=", 1) for o in opts.split(",") if "=" in o) if kk.strip() == "font" and v.strip() in tam), 10)
+        mt = re.fullmatch(r"\$\\math(sf|it|rm)\{(.*?)\}\$", txt.strip())
+        fam, letra = (mt.group(1), mt.group(2)) if mt else ("rm", txt.strip("$ "))
+        fonte = "font-family:sans-serif" if fam == "sf" else "font-family:serif" + (";font-style:italic" if fam == "it" else "")
+        out.append(f'<text x="{float(x) * k:.1f}" y="{-float(y) * k:.1f}" text-anchor="middle" dominant-baseline="central" '
+                   f'style="fill:{_cor_svg(cor)};{fonte};font-size:{fs / 28.4528 * 100:.1f}px">{html.escape(letra)}</text>')
     mbb = re.search(r"\\useasboundingbox \(" + num + "," + num + r"\) rectangle \(" + num + "," + num + r"\)", tex)
     if mbb:
         x0, y0, x1, y1 = (float(v) * k for v in mbb.groups()); x0, x1, y0, y1 = x0, x1, -y1, -y0
