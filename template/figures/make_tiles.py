@@ -5,6 +5,8 @@
   penrose    Penrose rhombi; up to 11 thin rhombi in the accent tone.
   hexagons   honeycomb; up to 9 hexagons in the accent tone.
   girih      8-pointed stars and crosses (a classic Islamic pattern); up to 7 stars in the accent tone.
+  cubes      tumbling blocks (rhombi that read as cubes); up to 6 cubes in the accent tone.
+  cairo      Cairo pentagonal tiling; up to 9 pentagons in the accent tone.
   truchet    Truchet tiles: squares with two quarter-circle arcs, turned at random, that join into
              curves; no accent tone.
   (penrose, hexagons and girih: scattered highlights — they look random, but keep a minimum distance apart)
@@ -13,7 +15,7 @@ The colors are maincolor and "fig@quente" (accentcolor mixed into maincolor, def
 so they follow the palette. The highlighted pieces are drawn at random here, once, with a fixed seed:
 the picture is the same in every compilation. For a different draw, run with another seed:
     python3 template/figures/make_tiles.py 12
-Penrose, hexagons, girih and truchet use only the standard library; the hat needs the einstein-tiling package
+Penrose, hexagons, girih, truchet, cubes and cairo use only the standard library; the hat needs the einstein-tiling package
 (pip install einstein-tiling). Compiling the LaTeX needs none of this.
 """
 import sys, math, random, cmath, pathlib
@@ -189,10 +191,59 @@ def truchet():
     f.write_text("\n".join(L + [fim]) + "\n", encoding="utf-8")
 
 
+def cubos():
+    """Tumbling blocks: each hexagon split into three rhombi (light top, medium left, dark right)
+    that read as cubes; up to 6 cubes in the accent tone."""
+    r = 0.5; hw = r * 3 ** .5; rnd = random.Random(SEMENTE); cel = []
+    for j in range(-1, int(H / (1.5 * r)) + 2):
+        for i in range(-1, int(W / hw) + 2):
+            cel.append((i * hw + (hw / 2 if j % 2 else 0), j * 1.5 * r))
+    marc = espalhados([(k, cx, cy) for k, (cx, cy) in enumerate(cel)], 6, 2.4, rnd)
+    v = lambda cx, cy, a: (cx + r * math.cos(math.radians(a)), cy - r * math.sin(math.radians(a)))
+    out = []
+    for k, (cx, cy) in enumerate(cel):
+        c = (cx, cy); f = fade(cy)
+        top = [c, v(cx, cy, 30), v(cx, cy, 90), v(cx, cy, 150)]
+        esq = [c, v(cx, cy, 150), v(cx, cy, 210), v(cx, cy, 270)]
+        dir = [c, v(cx, cy, 270), v(cx, cy, 330), v(cx, cy, 30)]
+        for P, t in ((top, .35), (esq, .7), (dir, 1.0)):
+            out.append((P, f * t * 0.95, k in marc))
+    tikz("cubes", out)
+
+def cairo():
+    """Cairo pentagonal tiling: square lattice of 4-valent vertices; in each cell a short segment
+    (horizontal or vertical, alternating) of 3-valent vertices; one pentagon per lattice edge.
+    t = 0.274 makes all edges equal. Up to 9 pentagons in the accent tone."""
+    s = 0.78; t = 0.274 * s; rnd = random.Random(SEMENTE)
+    def seg(i, j):            # deg-3 endpoints in cell (i,j)
+        xc, yc = (i + .5) * s, (j + .5) * s
+        return ([(xc - t, yc), (xc + t, yc)], 'h') if (i + j) % 2 == 0 else ([(xc, yc - t), (xc, yc + t)], 'v')
+    def perto(i, j, alvo):
+        pts, _ = seg(i, j); return min(pts, key=lambda p: math.hypot(p[0] - alvo[0], p[1] - alvo[1]))
+    pecas = []
+    for i in range(-2, int(W / s) + 3):
+        for j in range(-2, int(H / s) + 3):
+            for horiz in (True, False):
+                a = (i * s, j * s); b = ((i + 1) * s, j * s) if horiz else (i * s, (j + 1) * s)
+                cels = [(i, j - 1), (i, j)] if horiz else [(i - 1, j), (i, j)]
+                pts = [a, b]; mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                for (ci, cj) in cels:
+                    sp, o = seg(ci, cj)
+                    if (o == 'h') == horiz: pts += sp
+                    else: pts.append(perto(ci, cj, mid))
+                mx = sum(p[0] for p in pts) / 5; my = sum(p[1] for p in pts) / 5
+                pts.sort(key=lambda p: math.atan2(p[1] - my, p[0] - mx))
+                if dentro(pts): pecas.append((pts, mx, my))
+    marc = espalhados([(k, x, y) for k, (_, x, y) in enumerate(pecas)], 9, 1.9, rnd)
+    tikz("cairo", [(P, fade(y) * 0.88 + rnd.uniform(-0.12, 0.05), k in marc) for k, (P, x, y) in enumerate(pecas)])
+
+
 penrose()
 hexagonos()
 girih()
 truchet()
+cubos()
+cairo()
 try:
     chapeu()
 except ImportError:
