@@ -138,13 +138,16 @@ def main():
                 falha("Done/Question buttons did not appear on the exercises")
             # smooth navigation: changes lecture without reloading, without duplicating the toolbar, and back works
             pg.keyboard.press("Escape")
+            if not pg.query_selector(".ltx_page_footer a[rel=next]"):
+                return   # the last page: nothing to navigate to
             pg.evaluate("window.__suave = 1; document.querySelector('.ltx_page_footer a[rel=next]').click()")
             pg.wait_for_timeout(1200)
             if pg.evaluate("window.__suave") != 1:
                 falha("smooth navigation reloaded the page")
             if pg.evaluate("document.querySelectorAll('.ferramentas').length") != 1:
                 falha("smooth navigation duplicated the toolbar")
-            if not pg.query_selector(".ltx_theorem_exerciseT .feito-btn:not(.duvida-btn)"):
+            tem_ex = "ltx_theorem_exerciseT" in pg.content()   # the next page may have no exercises (e.g. a one-chapter book)
+            if tem_ex and not pg.query_selector(".ltx_theorem_exerciseT .feito-btn:not(.duvida-btn)"):
                 falha("smooth navigation: Done/Question buttons did not reappear")
             pg.go_back()
             pg.wait_for_timeout(1200)

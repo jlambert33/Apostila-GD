@@ -484,18 +484,18 @@ def ler_config():
 SITE_PADRAO = {
     "name": "", "short_name": "",     # name of the installable app (empty: the document title)
     "description": "",                # description of the installable app (empty: title and author)
-    "sidebar_line": "",               # line under the author at the top of the sidebar (e.g. "Lecture notes · University X")
+    "sidebar_line": "",               # line under the author at the top of the sidebar (empty: \\supertitle of config.tex)
     "credits": "",                    # sentence after the © on the site cover (empty: the title)
     "license": "",                    # license of YOUR text: "CC BY-NC-SA 4.0", "CC BY-SA 4.0", "CC BY 4.0", "CC0 1.0",
                                       # or {"name": ..., "url": ...} (empty: no license shown, all rights reserved)
     "license_note": "",               # extra sentence after the license text
-    "logo": "", "logo_alt": "",       # logo on the site cover (a path inside Images/)
+    "logo": "", "logo_alt": "",       # logo on the site cover, a path inside Images/ (empty: \\coverlogo of config.tex)
     "logo_height": "",                # height of the logo on the site cover, e.g. "1.5rem" (empty: the default)
     "theme_color": "",                # browser bar and installed app; empty: the book's main color
     "icon": "",                       # icon of the site and of the installable app: one square PDF or PNG, e.g. "Images/icon.pdf"
                                       # (empty: up to 2 initials of the title, the second in the accent color; html/icons/ with all sizes wins over both)
     "icon_text": "",                  # the initials of that default icon, 1 or 2 characters (empty: from the title)
-    "pdf": "",                        # file name of the PDF to download (empty: document.pdf); false: website only, no PDF
+    "pdf": "",                        # file name of the PDF to download (empty: <repository name>.pdf); false: website only, no PDF
     "storage_prefix": "",             # prefix of the data saved in the browser (empty: from the repository name)
     "id": "",                         # name of the Drive file, of the exported backup and of the offline cache
                                       # (empty: the repository name). Books on the same domain (user.github.io/...)
@@ -527,12 +527,19 @@ def ler_site():
     if not cfg["theme_color"]:
         main = cores_livro()[0]
         cfg["theme_color"] = "#0a2d6e" if main == PALETAS["azulejo"][0] else "#" + main.lower()
-    if cfg["pdf"] is not False:
-        cfg["pdf"] = cfg["pdf"] or "document.pdf"
     # without storage_prefix/id: the repository name (GITHUB_REPOSITORY in the CI, otherwise the
     # book's folder), so two books made from the template never mix their readers' data
     repo = (os.environ.get("GITHUB_REPOSITORY", "").split("/")[-1] or ROOT.name).lower()
     slug = re.sub(r"[^a-z0-9]+", "-", repo).strip("-")[:40] or "book"
+    if cfg["pdf"] is not False:
+        cfg["pdf"] = cfg["pdf"] or slug + ".pdf"
+    # the same choices as the PDF, unless site.json says otherwise: one place to edit
+    cfg["sidebar_line"] = cfg["sidebar_line"] or sobre
+    if not cfg["logo"]:
+        m = re.search(r"\\renewcommand\{\\coverlogo\}\{([^{}]*)\}", ler_config())
+        lg = (m.group(1).strip() if m else "")
+        if re.fullmatch(r"Images/[\w\-]+\.(pdf|svg|png|jpe?g)", lg, re.I):   # Images/*.pdf become .svg on the site
+            cfg["logo"] = re.sub(r"\.pdf$", ".svg", lg, flags=re.I)
     cfg["id"] = cfg["id"] or slug
     cfg["storage_prefix"] = cfg["storage_prefix"] or (slug.replace("-", "")[:16] or "book")
     if not re.fullmatch(r"[a-z0-9]{1,16}", cfg["storage_prefix"] or ""):
@@ -601,6 +608,17 @@ def TT(s, **v):
 
 def data_doc():
     return datetime.date.today().strftime(T('%Y-%m-%d'))
+
+
+def versao_capa():
+    """\\bookversion of config.tex: "date" (default), "none", or a text such as "2nd edition, 2026" (as plain text)."""
+    m = re.search(r"\\renewcommand\{\\bookversion\}\{((?:[^{}]|\{[^{}]*\})*)\}", ler_config())
+    v = m.group(1).strip() if m else "date"
+    if v in ("date", "none"):
+        return v
+    v = re.sub(r"\\textsuperscript\{([ao])\}", lambda m: "ª" if m.group(1) == "a" else "º", v)   # 2\textsuperscript{a} → 2ª
+    v = re.sub(r"\\[A-Za-z]+\*?\s*", "", v.replace("~", " ").replace("---", "—").replace("--", "–"))
+    return re.sub(r"\s+", " ", v.replace("{", "").replace("}", "")).strip()
 
 
 def capa_textos():
@@ -1457,6 +1475,9 @@ def gerar_capa(site):
             extras_capa += (f'<a class="parte-card parte-pref" href="{arq}"><span class="parte-num">{rot}</span><span class="parte-corpo">'
                             f'<span class="parte-tit">{nome}</span><span class="parte-desc">{desc}</span></span></a>')
     data = data_doc()
+    v = versao_capa()
+    versao_html = ("" if v == "none" else f'<p class="capa-versao">{TT("Version of {data}", data=data)}</p>' if v == "date"
+                   else f'<p class="capa-versao">{esc(v)}</p>')
     ano = datetime.date.today().year
     cfg = ler_site()
     pdf = f'<a class="btn btn-sec" href="{esc(cfg["pdf"])}" download>{T('Download the PDF')}</a>' if tem_pdf(site) else ""
@@ -1481,7 +1502,7 @@ def gerar_capa(site):
 <p class="capa-sub">{esc(txt(sub).replace("--", "–")) if sub else ""}</p>
 {figura_capa()}
 <p class="capa-autor">{esc(author)}</p>
-<p class="capa-versao">{TT('Version of {data}', data=data)}</p>
+{versao_html}
 <div class="capa-stats"><span><b>{n_cap}</b> {TT('chapters') if livro() else TT('lectures')}</span><span><b>{n_def}</b> {TT('definitions')}</span><span><b>{n_teo}</b> {TT('theorems and propositions')}</span><span><b>{n_exem}</b> {TT('examples')}</span><span><b>{n_exer}</b> {TT('exercises')}</span></div>
 <div class="capa-acoes"><a class="btn" href="Chx1.html">{TT('Start reading')}</a>{pdf}</div>
 </section>

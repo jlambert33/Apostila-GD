@@ -967,6 +967,7 @@
 \newcommand{\booktitle}{Title}
 \newcommand{\booksubtitle}{}
 \newcommand{\bookauthor}{}
+\newcommand{\bookversion}{date} % line under the author: date ("Version: <today>") | none | any text, e.g. 2nd edition, 2026
 \newcommand{\coverlogo}{}
 \newcommand{\coverlogosize}{1.3cm} % height of the logo (footer cover); width on the classic cover: 19/13 of this
 \input{template/figures/figures}

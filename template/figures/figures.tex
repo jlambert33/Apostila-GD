@@ -90,6 +90,11 @@
   \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{template/figures/moebius.tex}}%
   \else\ifx\fig@y\fig@w@hiper \resizebox{#2}{!}{\input{template/figures/hyperbolic.tex}}%
   \else \includegraphics[width=#2]{\fig@y}\fi\fi\fi\fi}
+% the version line of the cover (\bookversion): date | none | any text
+\newcommand{\fig@versao}{%
+  \ifnum\pdfstrcmp{\detokenize\expandafter{\bookversion}}{date}=0 \vspace{5pt}{\small \termversion: \today\par}%
+  \else\ifnum\pdfstrcmp{\detokenize\expandafter{\bookversion}}{none}=0
+  \else \vspace{5pt}{\small\bookversion\par}\fi\fi}
 \newcommand{\fig@sevazio}[3]{\edef\fig@t{#1}\ifx\fig@t\@empty #2\else #3\fi}
 
 % \coverstyle: classic (pattern at top and bottom, everything centered)
@@ -147,7 +152,7 @@
     \fig@sevazio{\booksubtitle}{}{\vspace{8pt}{\large\booksubtitle\par}}%
     \fi
     \vspace{16pt}{\LARGE\bfseries\bookauthor\par}%
-    \vspace{5pt}{\small \termversion: \today\par}%
+    \fig@versao%
     \ifx\fig@dbaixo\fig@w@nenhuma\else\vspace{\fig@vb}\fig@figura{\fig@dbaixo}{0.38\paperwidth}\par\fi};
   % institutional block at the foot of the page
   \ifx\fig@e\fig@w@rodape
