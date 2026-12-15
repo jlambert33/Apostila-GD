@@ -1489,36 +1489,12 @@ def hiperbolico_svg():
     return ('<svg class="capa-sup capa-hip" viewBox="-102 -102 204 204" aria-hidden="true"><circle r="100" class="f"/>'
             + "".join(out) + '<circle r="100" class="b"/></svg>')
 
-def triangulos_svg():
-    """The "triangles" pattern of the PDF (drawn by TikZ with random shades) as an SVG strip of the same kind."""
-    import random
-    rnd = random.Random(2024); polis = []; rows, cols, s = 7, 15, 2
-    def tri(pts, pct):
-        pct = max(5, min(100, pct))
-        polis.append(f'<polygon style="--o:{pct / 100:.2f}" points="{" ".join(f"{x * 10:.0f},{(14 - y) * 10:.0f}" for x, y in pts)}"/>')
-    for i in range(cols + 1):
-        for j in range(1, rows + 1):
-            x = i * s
-            if j % 2:
-                y = (j - 1) * s
-                tri([(x, y), (x + s, y), (x + s, y + s)], (j / rows) * 80 + 5 + rnd.random() * 10 - 20 + 7 * rnd.random())
-                tri([(x, y), (x, y + s), (x + s, y + s)], ((j + .5) / rows) * 80 + 5 + rnd.random() * 10 - 20 + 7 * rnd.random())
-            else:
-                y = j * s
-                tri([(x, y), (x + s, y), (x + s, y - s)], ((j + .5) / rows) * 80 + 5 + rnd.random() * 10 - 20 + 7 * rnd.random())
-                tri([(x, y), (x, y - s), (x + s, y - s)], (j / rows) * 80 + 5 + rnd.random() * 10 - 20 + 7 * rnd.random())
-    return ('<svg class="capa-lad tri" viewBox="0 0 300 140" preserveAspectRatio="xMidYMin slice" aria-hidden="true">'
-            + "".join(polis) + "</svg>")
-
-
 def ladrilho_svg(nome=None):
     """Cover strip with the same tiling as the PDF (\\coverpattern in config.tex, or the pattern named), read from
     template/figures/tiles-*.tex. The colors come from the CSS (--p-tit and --p-dest): they follow the palette and the theme."""
     if nome is None:
         m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", ler_config())
         nome = m.group(1) if m else None
-    if nome == "triangles":
-        return triangulos_svg()
     arq = MODELO / "figures" / f"tiles-{nome}.tex" if nome else None
     if not arq or not arq.exists():
         return ""

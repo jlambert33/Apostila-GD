@@ -13,9 +13,10 @@
 % License:
 % CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
 %
-% Modified by Jordan Lambert (2025-2026) as the Azulejo class: options in config.tex,
-% languages, tile patterns, hints and answers, and an HTML version (see template/LICENSE.md).
-% Made into a reusable template with the help of Claude (Anthropic), under his direction and review.
+% Modified by Jordan Lambert (2025-2026) as the Azulejo class. He first adapted it by hand for his
+% Differential Geometry lecture notes; then he improved it (options in config.tex, languages, tile
+% patterns, hints and answers) and added an HTML version with Claude (Anthropic), an AI assistant
+% that wrote most of the new code under his direction and review (see template/LICENSE.md).
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

@@ -2,6 +2,10 @@
 
 Azulejo, by Jordan Lambert, has two parts with different licenses.
 
+Jordan Lambert first adapted *The Legrand Orange Book* by hand; he then improved the class and wrote the
+website generator with Claude (Anthropic), an AI assistant, which wrote most of the new code under his
+direction and review.
+
 | Part | Files | License |
 |---|---|---|
 | LaTeX class and PDF layout | `azulejo.cls`, `preamble.tex`, `hints.sty`, `index.ist`, `languages/`, `figures/*.tex`, `images/` | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |

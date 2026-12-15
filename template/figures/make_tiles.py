@@ -1,5 +1,6 @@
 """Generates the tilings for the openings (template/figures/tiles-*.tex), in TikZ.
 
+  triangles  right triangles in a square grid (the default); up to 8 triangles in the accent tone.
   hat        aperiodic tiling by the "hat" (Smith, Myers, Kaplan, Goodman-Strauss, 2023);
              the reflected hats in the upper half get the accent tone (not random).
   penrose    Penrose rhombi; up to 11 thin rhombi in the accent tone.
@@ -8,7 +9,7 @@
   cubes      tumbling blocks (rhombi that read as cubes); up to 6 cubes in the accent tone.
   cairo      Cairo pentagonal tiling; up to 9 pentagons in the accent tone.
   truchet    Truchet tiles: squares with two quarter-circle arcs, turned at random, that join into
-             curves; no accent tone.
+             curves; up to 7 tiles in the accent tone.
   (penrose, hexagons and girih: scattered highlights — they look random, but keep a minimum distance apart)
 
 The colors are maincolor and "fig@quente" (accentcolor mixed into maincolor, defined in figures.tex),
@@ -209,17 +210,20 @@ def girih():
 
 def truchet():
     """Truchet tiles: each square has two quarter-circle arcs on opposite corners, turned at random;
-    the arcs of neighbouring tiles join into continuous curves. One tone, no accent."""
-    s = 0.74; r = s / 2; rnd = random.Random(SEMENTE); out = []; arcos = []
+    the arcs of neighbouring tiles join into continuous curves; up to 7 tiles in the accent tone."""
+    s = 0.74; r = s / 2; rnd = random.Random(SEMENTE); out = []; arcos = []; centros = []
     for j in range(int(H / s) + 1):
         for i in range(int(W / s) + 1):
             x, y = i * s, j * s; p = fade(y + s / 2) * 0.85
             out.append(([(x, y), (x + s, y), (x + s, y + s), (x, y + s)], p, False))
+            centros.append((len(out) - 1, x + s / 2, y + s / 2))
             if rnd.random() < .5:      # (centre, start angle, end angle), y measured from the top
                 a = [((x, y), -90, 0), ((x + s, y + s), 90, 180)]
             else:
                 a = [((x + s, y), 180, 270), ((x, y + s), 0, 90)]
             arcos += [(c, a0, a1, p) for c, a0, a1 in a]
+    marc = espalhados(centros, 7, 2.2, random.Random(SEMENTE + 1))
+    out = [(P, p, k in marc) for k, (P, p, _) in enumerate(out)]
     tikz("truchet", out)
     # the arcs go after the tiles (white strokes, thinner where the picture fades out)
     f = aqui / "tiles-truchet.tex"
@@ -281,11 +285,31 @@ def cairo():
     tikz("cairo", [(P, fade(y) * 0.88 + rnd.uniform(-0.12, 0.05), k in marc) for k, (P, x, y) in enumerate(pecas)])
 
 
+def triangulos():
+    """Right triangles: a square grid with one diagonal per square, the diagonal turning from row to row
+    (the original pattern of the template); up to 8 triangles in the accent tone."""
+    s = 1.0; rnd = random.Random(SEMENTE); pecas = []
+    for j in range(int(H / s) + 1):
+        for i in range(int(W / s) + 1):
+            x, y = i * s, j * s
+            a, b, c, d = (x, y), (x + s, y), (x + s, y + s), (x, y + s)
+            tris = [(a, b, c), (a, c, d)] if j % 2 else [(a, b, d), (b, c, d)]
+            for T in tris:
+                pecas.append((list(T), sum(p[0] for p in T) / 3, sum(p[1] for p in T) / 3))
+    marc = espalhados([(k, x, y) for k, (_, x, y) in enumerate(pecas)], 8, 1.8, rnd)
+    tikz("triangles", [(P, fade(y) * 0.9 + rnd.uniform(-0.14, 0.06), k in marc) for k, (P, x, y) in enumerate(pecas)])
+
+
 if "--convert" in sys.argv:          # only turn the outlines of the existing files into gaps
     for f in sorted(aqui.glob("tiles-*.tex")):
         converte(f)
         print("converted", f.name)
     sys.exit()
+if "--only" in sys.argv:              # e.g. --only triangles: regenerate one pattern
+    {"triangles": triangulos, "penrose": penrose, "hexagons": hexagonos, "girih": girih,
+     "truchet": truchet, "cubes": cubos, "cairo": cairo}[sys.argv[sys.argv.index("--only") + 1]]()
+    sys.exit()
+triangulos()
 penrose()
 hexagonos()
 girih()
