@@ -1332,21 +1332,86 @@ def gerar_privacidade(site):
 
 
 def figura_capa():
-    """Figure of the site cover, the same as \\coverfigure of config.tex: torus, moebius, hyperbolic,
-    none, or an image file (shown if an .svg of the same name exists in the book)."""
+    """Figure of the site cover, the same as \\coverfigure of config.tex: a figure of the template
+    (template/figures/<name>.tex, drawn again in SVG), none, or an image file (shown if an .svg of the
+    same name exists in the book)."""
     m = re.search(r"\\renewcommand\{\\coverfigure\}\{([^{}]*)\}", ler_config())
     nome = m.group(1).strip() if m else "none"
-    if nome in ("torus", "moebius"):
-        return superficie_svg("mobius" if nome == "moebius" else "toro")
-    if nome == "hyperbolic":
-        return hiperbolico_svg()
     if nome in ("none", ""):
         return ""
+    if nome == "hyperbolic":
+        return hiperbolico_svg()
+    tex = MODELO / "figures" / f"{nome}.tex"
+    if re.fullmatch(r"[a-z]+", nome) and nome != "figures" and tex.exists():
+        return tikz_svg(tex)
     svg = (ROOT / nome).with_suffix(".svg")
     if svg.exists():
         return f'<img class="capa-sup" src="{html.escape(svg.relative_to(ROOT).as_posix())}" alt="">'
     return ""
 
+
+def _cor_svg(c):
+    """maincolor!40 -> a CSS color that follows the palette and the theme (white is the page background)"""
+    c = c.strip()
+    if c == "white":
+        return "var(--fb)"
+    m = re.fullmatch(r"(maincolor|accentcolor)(?:!(\d+))?", c)
+    if not m:
+        return "none"
+    v = "var(--fm)" if m.group(1) == "maincolor" else "var(--fa)"
+    return v if not m.group(2) or m.group(2) == "100" else f"color-mix(in srgb, {v} {m.group(2)}%, var(--fb))"
+
+
+def tikz_svg(arq):
+    """A figure of the template (the small TikZ subset that make_covers.py and make_surfaces.py write) in SVG."""
+    tex = arq.read_text(encoding="utf-8")
+    num = r"(-?[\d.]+)"
+    esc_ = float((re.search(r"\\begin\{tikzpicture\}\[[^\]]*scale=([\d.]+)", tex) or [0, 1])[1])
+    k = 100 * esc_                                   # 1 TikZ unit -> k SVG units
+    pt = k / 28.4528                                 # 1 pt
+    base = {}
+    mb = re.search(r"\\begin\{tikzpicture\}\[([^\]]*)\]", tex)
+    for opt in (mb.group(1).split(",") if mb else []):
+        if "=" in opt:
+            kk, vv = opt.split("=", 1); base[kk.strip()] = vv.strip()
+    out = []; xs = []; ys = []
+    for mm in re.finditer(r"\\(filldraw|fill|draw)\[([^\]]*)\]\s*(.*?);\s*$", tex, re.M):
+        cmd, opts, corpo = mm.groups()
+        o = dict(base); cor = None
+        for opt in opts.split(","):
+            opt = opt.strip()
+            if "=" in opt:
+                kk, vv = opt.split("=", 1); o[kk.strip()] = vv.strip()
+            elif opt:
+                cor = opt
+        if cmd == "fill":
+            o["fill"] = cor or o.get("fill"); stroke = None
+        elif cmd == "draw":
+            stroke = cor or o.get("draw"); o["fill"] = None
+        else:
+            stroke = o.get("draw")
+        lw = float(re.sub(r"pt$", "", o.get("line width", ".4pt"))) * pt
+        fill = _cor_svg(o["fill"]) if o.get("fill") else "none"
+        st = f";stroke:{_cor_svg(stroke)};stroke-width:{lw:.2f}" if stroke else ""
+        estilo = f' style="fill:{fill}{st}"'
+        pts = [(float(x) * k, -float(y) * k) for x, y in re.findall(r"\(" + num + "," + num + r"\)", corpo)]
+        mc = re.search(r"circle \(" + num + r"\)", corpo)
+        if mc and pts:
+            (x, y), r = pts[0], float(mc.group(1)) * k
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"{estilo}/>'); xs += [x - r, x + r]; ys += [y - r, y + r]
+            continue
+        if len(pts) < 2:
+            continue
+        xs += [p[0] for p in pts]; ys += [p[1] for p in pts]
+        tag = "polygon" if "cycle" in corpo else "polyline"
+        out.append(f'<{tag} points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}"{estilo}/>')
+    mbb = re.search(r"\\useasboundingbox \(" + num + "," + num + r"\) rectangle \(" + num + "," + num + r"\)", tex)
+    if mbb:
+        x0, y0, x1, y1 = (float(v) * k for v in mbb.groups()); x0, x1, y0, y1 = x0, x1, -y1, -y0
+    else:
+        m_ = 2 * pt; x0, x1, y0, y1 = min(xs) - m_, max(xs) + m_, min(ys) - m_, max(ys) + m_
+    return (f'<svg class="capa-sup capa-fig" viewBox="{x0:.0f} {y0:.0f} {x1 - x0:.0f} {y1 - y0:.0f}" aria-hidden="true" '
+            f'stroke-linejoin="round" stroke-linecap="round">' + "".join(out) + "</svg>")
 
 def hiperbolico_svg():
     """The hyperbolic tiling of the cover (template/figures/hyperbolic.tex) in SVG, colored by the CSS palette."""
@@ -1359,47 +1424,6 @@ def hiperbolico_svg():
         out.append(f'<polygon class="{cls}" points="{pts}"/>')
     return ('<svg class="capa-sup capa-hip" viewBox="-102 -102 204 204" aria-hidden="true"><circle r="100" class="f"/>'
             + "".join(out) + '<circle r="100" class="b"/></svg>')
-
-def superficie_svg(tipo="toro", nu=34, nv=15):
-    """Cover surface (torus or Möbius strip), drawn in SVG with the painter's algorithm."""
-    R, r = 2.2, 0.9
-    def X(u, v):
-        if tipo == "toro":
-            return ((R + r*math.cos(v))*math.cos(u), (R + r*math.cos(v))*math.sin(u), r*math.sin(v))
-        s = (v/math.pi - 1)*1.0  # v in [0,2pi] -> s in [-1,1]
-        return ((2 + s*math.cos(u/2))*math.cos(u), (2 + s*math.cos(u/2))*math.sin(u), s*math.sin(u/2))
-    if tipo != "toro": nu, nv = 40, 6
-    # rotation: tilt to view from above and from the side
-    a, b = (math.radians(-62), math.radians(24)) if tipo == "toro" else (math.radians(-55), math.radians(120))
-    def rot(p):
-        x, y, z = p
-        x, y = x*math.cos(b) - y*math.sin(b), x*math.sin(b) + y*math.cos(b)
-        y, z = y*math.cos(a) - z*math.sin(a), y*math.sin(a) + z*math.cos(a)
-        return (x, y, z)
-    L = (-.35, .55, .76); n = math.sqrt(sum(c*c for c in L)); L = tuple(c/n for c in L)
-    faces = []
-    for i in range(nu):
-        for j in range(nv):
-            us = (2*math.pi*i/nu, 2*math.pi*(i+1)/nu)
-            vs = (2*math.pi*j/nv, 2*math.pi*(j+1)/nv)
-            P = [rot(X(us[0], vs[0])), rot(X(us[1], vs[0])), rot(X(us[1], vs[1])), rot(X(us[0], vs[1]))]
-            e1 = [P[2][k]-P[0][k] for k in range(3)]; e2 = [P[3][k]-P[1][k] for k in range(3)]
-            N = (e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0])
-            nn = math.sqrt(sum(c*c for c in N)) or 1
-            d = abs(sum(N[k]*L[k] for k in range(3))/nn)
-            z = sum(p[2] for p in P)/4
-            faces.append((z, P, d))
-    faces.sort(key=lambda f: f[0])
-    xs = [p[0] for f in faces for p in f[1]]; ys = [p[1] for f in faces for p in f[1]]
-    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys); s = 40; m = 2
-    out = []
-    for z, P, d in faces:
-        g = int(80 + 175 * d ** 1.2)
-        pts = " ".join(f"{s*(p[0]-x0)+m:.1f},{s*(y1-p[1])+m:.1f}" for p in P)
-        out.append(f'<polygon points="{pts}" fill="rgb({g},{g},{g})"/>')
-    w, h = s * (x1 - x0) + 2 * m, s * (y1 - y0) + 2 * m
-    return (f'<svg class="capa-sup" viewBox="0 0 {w:.0f} {h:.0f}" aria-hidden="true"><g stroke="rgba(10,38,80,.55)" stroke-width=".5" stroke-linejoin="round">'
-            + "".join(out) + "</g></svg>")
 
 def ladrilho_svg():
     """Cover strip with the same tiling as the PDF (\\coverpattern in config.tex), read from template/figures/tiles-*.tex.

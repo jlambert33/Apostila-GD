@@ -349,6 +349,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, var(--p-noite-1, #0b1830) 0%, var(--p-noite-2, #14305e) 60%, var(--p-noite-3, #1a4688) 100%); }
 .capa-sup { display: block; position: relative; width: 12rem; max-width: 62%; height: auto; margin: 1rem auto .9rem; opacity: .93; }
 .capa-hip { width: 10rem; }
+.capa-fig { --fm: var(--p-tit); --fa: var(--p-dest); --fb: var(--bg); width: 11rem; }
 .capa-hip polygon { stroke: var(--p-tit); stroke-opacity: .7; stroke-width: .3; }
 .capa-hip .e { fill: var(--p-tit); fill-opacity: .8; }
 .capa-hip .c { fill: var(--p-tit); fill-opacity: .18; }
@@ -868,6 +869,7 @@ td.ltx_eqn_cell:has(> .mml-ml) { width: 100%; }
 .ltx_page_content pre.ltx_verbatim { background: var(--fundo); border: 1px solid var(--linha); border-radius: 8px; padding: .6em .8em; font-size: .88em; line-height: 1.45; }
 /* hyperbolic cover figure: in the dark theme the dark blue of the tiles would vanish into the background */
 html[data-tema="escuro"] .capa-hip { --p-tit: var(--p-noite-hip, #7aa2e3); }
+html[data-tema="escuro"] .capa-fig { --fm: var(--p-noite-hip, #7aa2e3); }
 
 /* accessibility: "Skip to content" link, visible only with keyboard focus */
 .pular { position: absolute; left: .5rem; top: -4rem; z-index: 1000; padding: .55rem .9rem; border-radius: 10px;

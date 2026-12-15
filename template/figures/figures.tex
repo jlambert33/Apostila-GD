@@ -81,15 +81,16 @@
 % ---------------------------------------------------------------- COVER
 % \makecover builds the whole cover from the choices in config.tex:
 %   \coverpattern     background: triangles | hat | penrose | hexagons | girih | truchet | cubes | cairo | band | none | file
-%   \coverfigure figure:     hyperbolic | torus | moebius | none | file
+%   \coverfigure figure:     hyperbolic | torus | moebius | koch | petersen | fourier | binomial | lorenz
+%                            | cayley | riemann | saddle | pythagoras | none | file
 %   \supertitle, \booktitle, \booksubtitle, \bookauthor, \coverlogo  (empty = not shown)
 \newcommand{\fig@figura}[2]{% #1 = name (cover = the same as \coverfigure), #2 = width
   \edef\fig@y{#1}\ifx\fig@y\fig@w@capa\edef\fig@y{\coverfigure}\fi
   \ifx\fig@y\fig@w@nenhuma
-  \else\ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{template/figures/torus.tex}}%
-  \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{template/figures/moebius.tex}}%
-  \else\ifx\fig@y\fig@w@hiper \resizebox{#2}{!}{\input{template/figures/hyperbolic.tex}}%
-  \else \includegraphics[width=#2]{\fig@y}\fi\fi\fi\fi}
+  \else\ifnum\pdfstrcmp{\fig@y}{figures}=0 \includegraphics[width=#2]{\fig@y}\else
+  \IfFileExists{template/figures/\fig@y.tex}%
+    {\resizebox{#2}{!}{\input{template/figures/\fig@y.tex}}}%   a figure of the template
+    {\includegraphics[width=#2]{\fig@y}}\fi\fi}
 % the version line of the cover (\bookversion): date | none | any text
 \newcommand{\fig@versao}{%
   \ifnum\pdfstrcmp{\detokenize\expandafter{\bookversion}}{date}=0 \vspace{5pt}{\small \termversion: \today\par}%
