@@ -67,7 +67,6 @@
 	{\@nameuse{az@pal@#1}\colorlet{boxcolor}{maincolor!5}}}
 
 
-
 \usepackage{calc} % For simpler calculations - used for spacing the index letter headings correctly
 
 \usepackage{changepage} % Required for temporarily indenting text blocks
@@ -101,28 +100,17 @@
 %----------------------------------------------------------------------------------------
 
 
-%\usepackage{newpxtext} % Palatino-based text
-%\usepackage{newpxmath} % Matching math
-
-%\usepackage[utf8]{inputenc} % Required for inputting international characters
 \usepackage[T1]{fontenc} % Output font encoding for international characters
 \usepackage{XCharter} % Main text font
-% Cleanly avoids the clash with amsthm and amssymb
-% The mathalfa package handles calligraphic and blackboard bold in a single slot
 
 % Loads math that matches XCharter
 \let\Bbbk\relax
 
-% bb=libus matches XCharter well
-%\usepackage[cal=euler, scr=rsfso, bb=libus]{mathalfa}
 \usepackage[xcharter]{newtxmath} 
 \let\openbox\relax
 
 \usepackage{avant} % Use the Avantgarde font for headings
 
-%\usepackage{mathptmx} % Use the Adobe Times Roman as the default text font together with math symbols from the Symbol, Chancery and Computer Modern fonts
-
-%\usepackage{lmodern}
 
 \usepackage{microtype} % Improve typography
 \linespread{1.1} % Slightly increases the line spacing
@@ -138,19 +126,13 @@
 
 \renewcommand{\headrulewidth}{0.5pt} % Top horizontal rule thickness
 
-% \renewcommand{\chaptermark}[1]{\markboth{\sffamily\normalsize\bfseries\chaptername\ \thechapter.~#1}{}} % 
 \renewcommand{\chaptermark}[1]{\markboth{\sffamily\normalsize\bfseries \thechapter.~#1}{}} % Redefine the styling of the current chapter name in the header
 \renewcommand{\sectionmark}[1]{\markright{\sffamily\normalsize\thesection~#1}{}} % Redefine the styling of the current section name in the header
 
 \fancyhf{} % Clear default headers and footers
 
-%\fancyhead[LE, RO]{\sffamily\thepage} % Header for left even pages and right odd pages
 \fancyhead[R]{\sffamily\thepage}
 
-%\fancyhead[LO, RE]{\includegraphics[width=1cm]{./Images/uff-blue.pdf}}
-%\fancyhead[LO, RE]{\includegraphics[width=1cm]{./Images/uff-blue.pdf}}
-
-%\fancyhead[L]{\rightmark} % Header for left odd pages
 
 \fancyhead[L]{\leftmark} % Header for right even pages
 
@@ -635,30 +617,6 @@
 \usepackage{booktabs} % Required for high quality horizontal rules in tables
 
 %----------------------------------------------------------------------------------------
-%	 LISTS
-%----------------------------------------------------------------------------------------
-
-%\usepackage{enumitem} % Required for list customization
-
-%\setlist{nolistsep, noitemsep} % Customize spacing inside and outside lists
-
-%\renewcommand{\labelenumi}{\arabic{enumi}.} % Customize the first level numbered list characters
-%\renewcommand{\labelenumii}{\alph{enumii}.} % Customize the second level numbered list characters
-%\renewcommand{\labelenumiii}{\roman{enumiii}.} % Customize the third level numbered list characters
-
-%------------------------------------------------
-
-%\renewcommand{\labelitemi}{\raisebox{-2pt}{\Large \textbullet}} % Customize the first level bullet point character
-%\renewcommand{\labelitemii}{--} % Customize the second level bullet point character
-%\renewcommand{\labelitemiii}{$\circ$} % Customize the third level bullet point character
-
-%----------------------------------------------------------------------------------------
-%	LINKS
-%----------------------------------------------------------------------------------------
-
-%\usepackage{hyperref}
-
-%----------------------------------------------------------------------------------------
 %	BOOKMARKS
 %----------------------------------------------------------------------------------------
 
@@ -726,7 +684,6 @@
 	{} % Punctuation after theorem head
 	{0.25em} % Space after theorem head
 	{\small\sffamily\bfseries\color{maincolor}\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
-	%\thmnote{\the\thm@notefont\sffamily\bfseries\color{maincolor}---~#3.\hspace{0.25em}}} % Optional theorem note
     \thmnote{\the\thm@notefont\sffamily\bfseries\color{maincolor}(\textbf{#3})\hspace{0.25em}}} % Changed: Optional theorem note now in bold and parentheses
 %------------------------------------------------
 
@@ -765,7 +722,6 @@
 \theoremstyle{cormodelonum}
 
 % Orange theorem number and optional black title with no padding above and below
-%\theoremstyle{cormodelonumbox}
 \newtheorem{theoremeT}{\termtheorem}[chapter] % Theorems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 \newtheorem{propT}[theoremeT]{\termproposition}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 \newtheorem{lemaT}[theoremeT]{\termlemma}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
@@ -873,10 +829,8 @@
 ]{cBox}
 
 
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%% Exercises and Answers %%%%
-%\usepackage[lastexercise]{exercise}
 \usepackage[answerdelayed,lastexercise]{exercise}
 \usepackage{chngcntr}
 \counterwithin{Exercise}{chapter}
@@ -885,13 +839,9 @@
 \renewcommand{\ExerciseHeaderTitle}{({\it \ExerciseTitle})}
 \renewcommand{\ExerciseName}{}
 \renewcommand{\ExerciseHeader}{}
-%\renewcounter{exerciseT}[part]
 
 % change font for answers header
 \renewcommand{\AnswerHeader}{\scriptsize\sffamily\bfseries\color{maincolor}{\ExerciseHeaderNB.}\smallskip}
-% change font for answers list header
-%\renewcommand{\AnswerListHeader}{{\small\textbf{\AnswerListName\
-%(\ExerciseListName\ \ExerciseHeaderNB)\ ---\ }}}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \usepackage{totcount}
@@ -913,13 +863,7 @@
 
 \newenvironment{corollary}{\begin{tBox}\begin{corollaryT}}{\end{corollaryT}\end{tBox}}
 
-\newenvironment{solution}{\begin{Answer}\begin{scriptsize}}{\end{scriptsize}\end{Answer}
-\vspace{-\dimexpr\parskip+1\baselineskip}\hfill {\color{maincolor!70}\fbox{\tiny R}}}%\Adds a mark showing the exercise has an answer
-
 \newenvironment{tool}{\begin{cBox}\begin{ferramentaT}}{\end{ferramentaT}\end{cBox}}
-
-%\setlength{\AnswerSkipBefore}{0pt}
-%\setlength{\AnswerSkipAfter}{0pt}
 
 % \closeparts: the last part ends here; what follows (references, appendix, index) is not
 % listed on its part page. Put it before the back matter.
@@ -934,41 +878,12 @@
   \setcounter{exerciseT}{0}\renewcommand{\theexerciseT}{\thepart.\arabic{exerciseT}}%
 }{\par}
 
-\newenvironment{exercisesection}
-{\section{\termexercises}
-\begin{multicols*}{2}
-\begin{Answer}[number=\termchapter\ \thechapter]
-\centering
-\end{Answer}}
-{\end{multicols*}}
 %----------------------------------------------------------------------------------------
 %	REMARK ENVIRONMENT
 %----------------------------------------------------------------------------------------
 
 \newenvironment{remark}{\begin{obsBox}\begin{adjustwidth}{10pt}{10pt}}{\end{adjustwidth}\end{obsBox}}
 
-
-\newenvironment{videoT}{%
-        \begin{cBox}
-	\par\small % Reduce font size for remarks
-	\vspace{4pt} % Vertical whitespace
-	\begin{adjustwidth}{5pt}{5pt} % Left and right padding
-		\hspace{-2.5pt}
-  %\tikzset{every picture/.style={line width=0.75pt}} %set default line width to 0.75pt  
-      \begin{tikzpicture}[x=0.75pt,y=0.75pt,yscale=-0.6,xscale=0.6]
-    %uncomment if require: \path (0,43); %set diagram left start at 0, and has height of 43
-    
-    %Rounded Rect [id:dp27102775168591675] 
-    \draw  [fill={rgb, 255:red, 255; green, 70; blue, 70 }  , fill opacity=1 ][blur shadow={shadow xshift=0.75pt,shadow yshift=-0.75pt, shadow blur radius=0.75pt, shadow blur steps=4 ,shadow opacity=100}] (0,6) .. controls (0,2.69) and (2.69,0) .. (6,0) -- (34,0) .. controls (37.31,0) and (40,2.69) .. (40,6) -- (40,24) .. controls (40,27.31) and (37.31,30) .. (34,30) -- (6,30) .. controls (2.69,30) and (0,27.31) .. (0,24) -- cycle ;
-    %Shape: Triangle [id:dp8628339000818188] 
-    \draw  [color={rgb, 255:red, 125; green, 3; blue, 19 }  ,draw opacity=1 ][fill={rgb, 255:red, 255; green, 255; blue, 255 }  ,fill opacity=1 ] (30.21,15.2) -- (14.18,22.57) -- (14.18,7.82) -- cycle ;
-    \end{tikzpicture}
-	\advance\baselineskip -1pt% Reduce line spacing
-        \hspace{3pt}
- }{%
-	\end{adjustwidth}
-        \end{cBox}
-}
 
 \usepackage{qrcode}
 

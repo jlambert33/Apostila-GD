@@ -631,6 +631,15 @@ def geogebra_cartoes(h):
         video = tipo != "@link"
         rot = rot_video if video else re.sub(r"^www\.", "", re.sub(r"^[a-z]+://([^/]+).*$", r"\1", url))
         botao = T("Watch") if video else T("Open")
+        yt = re.search(r"(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})", url)
+        vm = re.search(r"vimeo\.com/(?:video/)?(\d+)", url)
+        if video and (yt or vm):
+            # YouTube/Vimeo: played on the page, but only when the reader asks (privacy, light page)
+            fonte, vid, nome = ("yt", yt.group(1), "YouTube") if yt else ("vimeo", vm.group(1), "Vimeo")
+            return (f'<div class="ggb lnk lnk-video" data-video="{fonte}:{vid}"><div class="ggb-topo"><span class="ggb-rot">{_h.escape(rot)}</span>'
+                    f'<span class="ggb-tit">{txt}</span></div>'
+                    f'<div class="ggb-acoes"><button type="button" class="ggb-abrir">{T("Play here")}</button>'
+                    f'<a class="ggb-ext" href="{_h.escape(url)}" target="_blank" rel="noopener">{T("Open on")} {nome} ↗</a></div></div>')
         return (f'<div class="ggb lnk{" lnk-video" if video else ""}"><div class="ggb-topo"><span class="ggb-rot">{_h.escape(rot)}</span>'
                 f'<span class="ggb-tit">{txt}</span></div>'
                 f'<div class="ggb-acoes"><a class="ggb-abrir" href="{_h.escape(url)}" target="_blank" rel="noopener">{botao} ↗</a></div></div>')
@@ -790,7 +799,7 @@ def csp(cfg, head):
             "script-src 'self' 'sha256-" + _b64.b64encode(_hl.sha256(inline.encode()).digest()).decode() + "'"
             + (" https://accounts.google.com/gsi/client" if g else "") + "; "
             "connect-src " + conn + "; "
-            "frame-src 'self'" + (" https://accounts.google.com/gsi/" if g else "") + " https://www.geogebra.org; "
+            "frame-src 'self'" + (" https://accounts.google.com/gsi/" if g else "") + " https://www.geogebra.org https://www.youtube-nocookie.com https://player.vimeo.com; "
             "img-src 'self' data:" + (" https://*.googleusercontent.com" if g else "") + "; "
             "style-src 'self' 'unsafe-inline'" + (" https://accounts.google.com/gsi/style" if g else "") + "; "
             "font-src 'self'; object-src 'self'; base-uri 'self'; form-action 'none'\">")

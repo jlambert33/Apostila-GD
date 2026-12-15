@@ -1536,20 +1536,31 @@
       }
     }
 
-    /* GeoGebra: the applet only loads when the reader asks ("Open here") */
-    document.querySelectorAll(".ltx_page_content .ggb").forEach(function (c) {
-      var b = c.querySelector(".ggb-abrir"); if (!b) return;
+    /* GeoGebra and videos (YouTube, Vimeo): the frame only loads when the reader asks ("Open here", "Play here") */
+    document.querySelectorAll(".ltx_page_content .ggb[data-ggb], .ltx_page_content .ggb[data-video]").forEach(function (c) {
+      var b = c.querySelector(".ggb-abrir"); if (!b || b.tagName !== "BUTTON") return;
+      var rotulo = b.textContent;
       b.addEventListener("click", function () {
-        var id = c.getAttribute("data-ggb"); if (!/^[A-Za-z0-9]+$/.test(id)) return;
         var f = c.querySelector("iframe");
-        if (f) { f.parentNode.remove(); b.textContent = T("Open here"); return; }
-        var caixa = document.createElement("div"); caixa.className = "ggb-quadro";
-        f = document.createElement("iframe");
-        f.src = "https://www.geogebra.org/material/iframe/id/" + id + "/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/true/rc/false/ld/false/sdz/true/ctl/false";
-        f.title = "GeoGebra: " + (c.querySelector(".ggb-tit") || {}).textContent;
+        if (f) { f.parentNode.remove(); b.textContent = rotulo; b.setAttribute("aria-expanded", "false"); return; }
+        var id = c.getAttribute("data-ggb"), v = (c.getAttribute("data-video") || "").split(":"), src;
+        if (id && /^[A-Za-z0-9]+$/.test(id))
+          src = "https://www.geogebra.org/material/iframe/id/" + id + "/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/true/rc/false/ld/false/sdz/true/ctl/false";
+        else if (v[0] === "yt" && /^[A-Za-z0-9_-]{11}$/.test(v[1]))
+          src = "https://www.youtube-nocookie.com/embed/" + v[1] + "?rel=0&autoplay=1";
+        else if (v[0] === "vimeo" && /^\d+$/.test(v[1]))
+          src = "https://player.vimeo.com/video/" + v[1] + "?dnt=1&autoplay=1";
+        if (!src) return;
+        var caixa = document.createElement("div"); caixa.className = "ggb-quadro" + (id ? "" : " video");
+        f = document.createElement("iframe"); f.src = src;
+        f.title = (id ? "GeoGebra: " : "") + (c.querySelector(".ggb-tit") || {}).textContent;
         f.setAttribute("allowfullscreen", ""); f.setAttribute("loading", "lazy");
-        f.setAttribute("referrerpolicy", "no-referrer");
-        caixa.appendChild(f); c.appendChild(caixa); b.textContent = T("Close");
+        if (id) f.setAttribute("referrerpolicy", "no-referrer");
+        else {   /* the players need to know which site embeds them; they get only the address of the site, not of the page */
+          f.setAttribute("referrerpolicy", "strict-origin");
+          f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+        }
+        caixa.appendChild(f); c.appendChild(caixa); b.textContent = T("Close"); b.setAttribute("aria-expanded", "true");
       });
     });
 

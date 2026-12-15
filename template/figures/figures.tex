@@ -62,8 +62,6 @@
     \ifnum\pdfstrcmp{\jobname}{\tikzexternalrealjob}=0 \fig@prepara\fi
   \else\fig@prepara\fi}
 
-\newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{template/figures/#1.tex}}}
-
 \def\fig@w@ladrilhos{triangles}\def\fig@w@faixa{band}\def\fig@w@nenhuma{none}
 \def\fig@w@toro{torus}\def\fig@w@moebius{moebius}\def\fig@w@hiper{hyperbolic}\def\fig@w@capa{cover}
 
@@ -85,12 +83,6 @@
 %   \coverpattern     background: triangles | hat | penrose | hexagons | girih | truchet | cubes | cairo | band | none | file
 %   \coverfigure figure:     hyperbolic | torus | moebius | none | file
 %   \supertitle, \booktitle, \booksubtitle, \bookauthor, \coverlogo  (empty = not shown)
-\newcommand{\fig@destaque}[1]{%
-  \edef\fig@y{#1}%
-  \ifx\fig@y\fig@w@toro \resizebox{#1}{!}{\input{template/figures/torus.tex}}%
-  \else\ifx\fig@y\fig@w@moebius \resizebox{#1}{!}{\input{template/figures/moebius.tex}}%
-  \else\ifx\fig@y\fig@w@hiper \resizebox{#1}{!}{\input{template/figures/hyperbolic.tex}}%
-  \else \includegraphics[width=#1]{\fig@y}\fi\fi\fi}
 \newcommand{\fig@figura}[2]{% #1 = name (cover = the same as \coverfigure), #2 = width
   \edef\fig@y{#1}\ifx\fig@y\fig@w@capa\edef\fig@y{\coverfigure}\fi
   \ifx\fig@y\fig@w@nenhuma
