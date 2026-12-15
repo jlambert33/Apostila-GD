@@ -115,8 +115,7 @@ def read_main():
         if s == r"\printindex":
             items.append(("index",))
             continue
-        if s == r"\printhints":     # an appendix only in the PDF: the site skips its letter, so that A, B... match
-            items.append(("hints",))
+        if s == r"\printhints":     # an unnumbered chapter only in the PDF: the site shows the hints under each exercise
             continue
         m = re.match(r"\\(?:include|input)\{(.+?)\}", s)
         if not m:
@@ -2017,11 +2016,6 @@ def main():
         elif kind == "appendix":
             figs_body.append(r"\appendix")
             web_body.append(r"\appendix")
-        elif kind == "hints":
-            arqs = [ROOT / (i[1] + ".tex") for i in items if i[0] == "file"]
-            if any(re.search(r"\\begin\{(?:hint|answer)\}", strip_comments(a.read_text(encoding="utf-8"))) for a in arqs if a.exists()):
-                figs_body.append(r"\stepcounter{chapter}")
-                web_body.append(r"\stepcounter{chapter}")
         elif kind == "file":
             name = it[1]
             f_txt, w_txt = process_chapter(name, counter)

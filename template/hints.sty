@@ -95,7 +95,7 @@
 
 \newcommand\printhints{%
   \ifnum0\ifhints@temdica1\fi\ifhints@temres1\fi>0
-    \chapter{\termhintsandanswers}
+    \backchapter{\termhintsandanswers}% unnumbered: the appendices after it start at A (the site has no such page)
     \ifhints@temdica
       \section*{\termhints}
       \gdef\hints@ultimo{}\hints@listadic
