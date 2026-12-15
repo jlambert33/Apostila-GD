@@ -50,7 +50,10 @@
                      Object.keys(g).forEach(function (f) { g[f].sort(function (a, b) { return a.ts - b.ts; }); }); return JSON.stringify(g); } },
     "gd-feitos": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify },
     "gd-dicas": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify },
-    "gd-pos": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify }
+    "gd-pos": { para: function (t) { return obj(J(t, {})); }, de: JSON.stringify },
+    /* interface language chosen by the reader ("" = follow the document): the same on every device */
+    "gd-idioma": { para: function (t) { return typeof t === "string" && /^[a-z]{2,3}$/.test(t) ? { v: t } : {}; },
+                   de: function (o) { return typeof o.v === "string" ? o.v : ""; } }
   };
   function lerMeta() { return obj(J(LS.get("gd-sinc-meta"), {})); }
   /* ===== per-device settings =====
@@ -123,13 +126,15 @@
     "gd-pos": function (i, v) {
       if (i === "_ultimo") return typeof v === "string" && RX_ARQ.test(v);
       return RX_ARQ.test(i) && v && num(v.p) && v.p <= 1 && (v.id == null || RX_ID.test(v.id)) && (v.t == null || txt(v.t, 300)) && (v.ts == null || num(v.ts));
-    }
+    },
+    "gd-idioma": function (i, v) { return i === "v" && typeof v === "string" && /^[a-z]{2,3}$/.test(v); }
   };
   var CHAVE_OK = {
     "gd-marc": function (i) { return /^[A-Za-z0-9_.-]{1,40}\.html#[A-Za-z0-9_.:-]{0,80}$/.test(i); },
     "gd-grifos": function (i) { return /^[A-Za-z0-9_.-]{1,40}\.html\|\d{1,16}$/.test(i); },
     "gd-feitos": chaveEx, "gd-dicas": chaveEx,
-    "gd-pos": function (i) { return i === "_ultimo" || RX_ARQ.test(i); }
+    "gd-pos": function (i) { return i === "_ultimo" || RX_ARQ.test(i); },
+    "gd-idioma": function (i) { return i === "v"; }
   };
   /* merges a document into the local data: the most recent change wins; ties are broken
      the same way on both devices. Computes everything first and only then writes. Returns the changed keys. */
@@ -560,8 +565,7 @@
                  ["alin", T("Align"), [["esq", T("Left")], ["just", T("Justified")]]],
                  ["fig", T("Figures"), [["p", T("Small")], ["m", T("Medium")], ["g", T("Large")]], "m"],
                  ["form", T("Formulas"), [["encaixa", T("Fit")], ["leve", T("Shrink a little")], ["natural", T("Actual size")]]]];
-      /* interface language (this device only; not part of the synced settings): "" follows the document */
-      /* interface language (this device only; not part of the synced settings). With no choice stored it follows
+      /* interface language (synced with the reader's other devices, like the study data). With no choice stored it follows
          the document; the buttons show the language code, with the full name as tooltip */
       var IDIOMAS = [["en", "English"]].concat(Object.keys(I18N).filter(function (k) { return k !== "en" && temIdioma(k); }).sort().map(function (k) {
         return [k, typeof I18N[k]._nome === "string" && I18N[k]._nome ? I18N[k]._nome : k]; }));

@@ -168,13 +168,13 @@
 %   center  : everything centered, only number and title
 %   mixed   : side band + number and title centered on white
 %   mixed-list : like mixed, with the list of lectures below
-\newcommand{\partstyle}{side}
+\newcommand{\partstyle}{mixed-list}
 % mixed/mixed-list styles: width of the main-color band (0cm = rule only) and thickness of the accent rule
-\newcommand{\partband}{1.1cm}
-\newcommand{\partrulewidth}{0.12cm}
+\newcommand{\partband}{0cm}
+\newcommand{\partrulewidth}{0.05cm}
 % distance of the rule from the left edge (or from the band) and inset at top and bottom
-\newcommand{\partruleoffset}{0cm}
-\newcommand{\partruleinset}{0cm}
+\newcommand{\partruleoffset}{1.3cm}
+\newcommand{\partruleinset}{1.6cm}
 \def\parte@mista{mixed}\def\parte@mistalista{mixed-list}
 \def\parte@lateral{side}\def\parte@escura{dark}\def\parte@numeral{numeral}\def\parte@centro{center}
 \newcommand{\parte@lista}{\printcontents[part]{l}{0}{\setcounter{tocdepth}{0}}}
@@ -216,7 +216,7 @@
 %   between  : text-wide line between the title and the list of lectures
 %   top      : text-wide line at the top of the page, above "PART"
 %   frame    : two thin lines, above "PART" and below the title
-\newcommand{\partruleposition}{vertical}
+\newcommand{\partruleposition}{between}
 \def\parte@w@vertical{vertical}\def\parte@w@sob{under}\def\parte@w@separa{between}\def\parte@w@topo{top}\def\parte@w@moldura{frame}
 \newcommand{\parte@fio}[1]{{\color{accentcolor}\rule{#1}{\partrulewidth}\par}}
 \newcommand{\parte@mistadesenho}[3]{% #3 non-empty = with list
