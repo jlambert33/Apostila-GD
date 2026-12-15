@@ -22,6 +22,7 @@ import html
 import math
 import re
 import shutil
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -490,8 +491,10 @@ SITE_PADRAO = {
                                       # (empty: up to 2 initials of the title, the second in the accent color; html/icons/ with all sizes wins over both)
     "icon_text": "",                  # the initials of that default icon, 1 or 2 characters (empty: from the title)
     "pdf": "",                        # file name of the PDF to download (empty: document.pdf)
-    "storage_prefix": "az",           # prefix of the data saved in the browser: use a different one per site on the same domain
-    "id": "azulejo",                  # name of the Drive file, of the exported backup and of the offline cache
+    "storage_prefix": "",             # prefix of the data saved in the browser (empty: from the repository name)
+    "id": "",                         # name of the Drive file, of the exported backup and of the offline cache
+                                      # (empty: the repository name). Books on the same domain (user.github.io/...)
+                                      # share the browser's storage: each one needs its own prefix and id.
     "google_client_id": "",           # sync through Google Drive (empty: no sign-in button)
     "account": "sync",                # account button: "sync" (only with google_client_id) or "always"
     "correction_form": None,          # {"url": ".../formResponse", "fields": {"excerpt", "location", "suggestion", "contact"}} (empty: no "Suggest a correction")
@@ -511,6 +514,12 @@ def ler_site():
     cfg["short_name"] = cfg["short_name"] or cfg["name"]
     cfg["description"] = cfg["description"] or (f"{t} — {autor}" if autor else t)
     cfg["pdf"] = cfg["pdf"] or "document.pdf"
+    # without storage_prefix/id: the repository name (GITHUB_REPOSITORY in the CI, otherwise the
+    # book's folder), so two books made from the template never mix their readers' data
+    repo = (os.environ.get("GITHUB_REPOSITORY", "").split("/")[-1] or ROOT.name).lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", repo).strip("-")[:40] or "book"
+    cfg["id"] = cfg["id"] or slug
+    cfg["storage_prefix"] = cfg["storage_prefix"] or (slug.replace("-", "")[:16] or "book")
     if not re.fullmatch(r"[a-z0-9]{1,16}", cfg["storage_prefix"] or ""):
         sys.exit("site.json: storage_prefix must contain only lowercase letters and digits (up to 16)")
     if not re.fullmatch(r"[a-z0-9-]{1,40}", cfg["id"] or ""):

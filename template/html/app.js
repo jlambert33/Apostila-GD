@@ -28,7 +28,7 @@
      (two sites built from the template on the same domain don't mix their data) */
   /* \booktype{book}: the interface says "chapter" instead of "lecture" */
   var LIVRO = cfgSite("booktype", "lectures") === "book";
-  var PFX = cfgSite("storage_prefix", "gd") + "-", ID_APP = cfgSite("id", "apostila-gd");
+  var PFX = cfgSite("storage_prefix", "book") + "-", ID_APP = cfgSite("id", "book");
   function K(k) { return /^gd-/.test(k) ? PFX + k.slice(3) : k; }
   var LS = {
     get: function (k) { try { return localStorage.getItem(K(k)); } catch (e) { return null; } },

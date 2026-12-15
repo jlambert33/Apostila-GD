@@ -2,7 +2,9 @@
    Pages, styles and data: network first (so corrections arrive quickly), keeping a copy;
    offline, use the copy. Figures and icons: use the copy and refresh it in the background. */
 var VERSAO = "__VERSAO__";
-var CACHE = "__ID__-" + VERSAO;
+/* "@" cannot appear in an id: a book whose id starts like another's (notas, notas-calculo) on the
+   same domain never touches the other's copies. VELHO: name used up to 1.0 (id-version), still migrated. */
+var CACHE = "__ID__@" + VERSAO, VELHO = /^__ID__-[0-9a-f]{12}$/;
 var BASICO = ["./", "index.html", "app.js", "style.css", "capitulos.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png"];
 
@@ -13,7 +15,7 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
     /* copies from old versions: what was already downloaded moves to the new cache, so offline reading isn't lost */
-    var velhos = ks.filter(function (k) { return k.indexOf("__ID__-") === 0 && k !== CACHE; });
+    var velhos = ks.filter(function (k) { return (k.indexOf("__ID__@") === 0 || VELHO.test(k)) && k !== CACHE; });
     return caches.open(CACHE).then(function (novo) {
       return Promise.all(velhos.map(function (k) {
         return caches.open(k).then(function (v) {

@@ -49,13 +49,22 @@ jobs:
           awk -v atual="$ATUAL" '/^## /{ if (index($0, "## " atual " ") == 1) exit } f || /^## /{ f=1; print }' "$src/CHANGELOG.md" > /tmp/notas.md
 
       - name: Abrir o pull request
+        # só git e gh (já instalados no runner): nenhum código de terceiros com permissão de escrita
         if: steps.v.outputs.ha == '1'
-        uses: peter-evans/create-pull-request@v7
-        with:
-          branch: azulejo-${{ steps.v.outputs.nova }}
-          commit-message: "Azulejo ${{ steps.v.outputs.nova }}"
-          title: "Atualizar o modelo Azulejo para ${{ steps.v.outputs.nova }}"
-          body-path: /tmp/notas.md
-          add-paths: |
-            template
-            .azulejo-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOVA: ${{ steps.v.outputs.nova }}
+        run: |
+          ramo="azulejo-$NOVA"
+          if git ls-remote --exit-code --heads origin "$ramo" >/dev/null; then
+            echo "O branch $ramo já existe: o pull request desta versão já foi aberto."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$ramo"
+          git add -A template .azulejo-version
+          git commit -m "Azulejo $NOVA"
+          git push origin "$ramo"
+          gh pr create --head "$ramo" --base "${{ github.event.repository.default_branch }}" \
+            --title "Atualizar o modelo Azulejo para $NOVA" --body-file /tmp/notas.md

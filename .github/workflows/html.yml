@@ -44,7 +44,7 @@ jobs:
 
       - name: Teste de fumaça (abre o site num navegador; falha se algo quebrou)
         run: |
-          pip install --break-system-packages --quiet "playwright>=1.45"
+          pip install --break-system-packages --quiet "playwright==1.63.0"   # versão fixa: o teste não muda sozinho
           python3 -m playwright install --with-deps chromium
           python3 template/html/smoke_test.py site
 
