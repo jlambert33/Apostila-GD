@@ -2,11 +2,37 @@
    sumário no celular, retomar leitura e barra de progresso. Sem dependências. */
 (function () {
   "use strict";
+  /* configuração do site: o build.py troca o objeto entre os marcadores pelo de html/site.json + idioma */
+  var AZ = /*AZ*/{}/*AZ*/;
+  function cfgSite(k, p) { return AZ[k] != null ? AZ[k] : p; }
+  /* textos da interface: o português do código é a chave; as traduções vêm de html/i18n/<idioma>.json */
+  var I18N = /*I18N*/{}/*I18N*/;   /* build.py troca por {"en": {...}, ...} de modelo/html/i18n/*.json */
+  var idiomaCache = null;
+  function codIdioma(x) { return String(x || "").toLowerCase().split(/[-_]/)[0]; }
+  function temIdioma(l) { return !!l && Object.prototype.hasOwnProperty.call(I18N, l) && !!I18N[l] && typeof I18N[l] === "object"; }
+  /* idioma da interface: o escolhido pelo leitor (gd-idioma) ou o do documento; sem tradução, cai no inglês
+     (ou no português, se não houver nenhuma). Calculado na primeira chamada (depois de LS existir). */
+  function idiomaUI() {
+    if (idiomaCache) return idiomaCache;
+    var p = codIdioma(LS.get("gd-idioma")), l = p && (p === "pt" || temIdioma(p)) ? p : codIdioma(cfgSite("idioma", "en")) || "en";
+    idiomaCache = l === "pt" || temIdioma(l) ? l : temIdioma("en") ? "en" : "pt";
+    return idiomaCache;
+  }
+  function localeUI() { var l = idiomaUI(); return l === "pt" ? "pt-BR" : l; }
+  function T(s, v) {
+    var l = idiomaUI(), r = l === "pt" ? s : (I18N[l] && I18N[l][s]) || (temIdioma("en") && I18N.en[s]) || s;
+    if (v) r = r.replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(v, k) ? String(v[k]) : m; });
+    return r;
+  }
+  /* chaves salvas no navegador: no código são "gd-…"; no navegador levam o prefixo do site
+     (dois sites do modelo no mesmo domínio não misturam os dados) */
+  var PFX = cfgSite("prefixo", "gd") + "-", ID_APP = cfgSite("id", "apostila-gd");
+  function K(k) { return /^gd-/.test(k) ? PFX + k.slice(3) : k; }
   var LS = {
-    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    get: function (k) { try { return localStorage.getItem(K(k)); } catch (e) { return null; } },
     set: function (k, v) {
       var velho = SINC[k] ? LS.get(k) : null;
-      try { localStorage.setItem(k, v); } catch (e) { if (SINC[k]) toast("Sem espaço para salvar neste navegador"); return; }
+      try { localStorage.setItem(K(k), v); } catch (e) { if (SINC[k]) toast(T("Sem espaço para salvar neste navegador")); return; }
       if (SINC[k]) { try { registra(k, velho, v); } catch (e) {} if (window.__sincDepois) window.__sincDepois(); }
     }
   };
@@ -52,7 +78,7 @@
       var v = {}; CFG_K.forEach(function (k) { var x = r.v[k]; if (typeof x === "string" && /^[a-z0-9.]{1,12}$/.test(x)) v[k] = x; });
       if (!todos[id] || todos[id].t < r.t) todos[id] = { tipo: r.tipo, t: r.t, v: v };
     });
-    try { localStorage.setItem("gd-aparelhos", JSON.stringify(todos)); } catch (e) {}
+    try { localStorage.setItem(K("gd-aparelhos"), JSON.stringify(todos)); } catch (e) {}
     if (parseInt(LS.get("gd-cfg-ts"), 10) > 0) return false;      /* este aparelho já tem as suas */
     var tipo = aparelhoTipo(), melhor = null;
     Object.keys(todos).forEach(function (id) { var r = todos[id]; if (r.tipo === tipo && (!melhor || r.t > melhor.t)) melhor = r; });
@@ -67,7 +93,7 @@
     function hora(i) { return Math.max(agora, ((mk[i] || [0])[0] || 0) + 1); }
     Object.keys(b).forEach(function (i) { if (JSON.stringify(a[i]) !== JSON.stringify(b[i])) mk[i] = [hora(i), 1]; });
     Object.keys(a).forEach(function (i) { if (!(i in b)) mk[i] = [hora(i), 0]; });
-    try { localStorage.setItem("gd-sinc-meta", JSON.stringify(m)); } catch (e) {}
+    try { localStorage.setItem(K("gd-sinc-meta"), JSON.stringify(m)); } catch (e) {}
   }
   /* documento portátil (Drive e exportação): { app, v, ts, dados: { chave: { item: {t, v} | {t, x: 1} } } } */
   function montaDoc() {
@@ -77,7 +103,7 @@
       Object.keys(it).forEach(function (i) { o[i] = { t: (mk[i] || [0])[0] || 0, v: it[i] }; });
       Object.keys(mk).forEach(function (i) { if (!mk[i][1] && !(i in it)) o[i] = { t: mk[i][0], x: 1 }; });
     });
-    return { app: "apostila-gd", v: 1, ts: Date.now(), dados: d, aparelhos: aparelhosDoc() };
+    return { app: ID_APP, v: 1, ts: Date.now(), dados: d, aparelhos: aparelhosDoc() };
   }
   /* Um arquivo importado ou vindo do Drive é tratado como não confiável: cada item é conferido
      (nomes de página, ids, tipos e tamanhos) antes de entrar; o que não passa é ignorado. */
@@ -108,7 +134,7 @@
   /* junta um documento aos dados locais: vence a mudança mais recente; empate se desfaz
      de forma igual nos dois aparelhos. Calcula tudo antes e só então grava. Devolve as chaves alteradas. */
   function junta(doc) {
-    if (!doc || typeof doc !== "object" || doc.app !== "apostila-gd" || !doc.dados || typeof doc.dados !== "object") throw new Error("arquivo inválido");
+    if (!doc || typeof doc !== "object" || doc.app !== ID_APP || !doc.dados || typeof doc.dados !== "object") throw new Error(T("arquivo inválido"));
     var m = lerMeta(), mud = [], gravar = [], agora = Date.now();
     Object.keys(SINC).forEach(function (k) {
       var bruto = doc.dados[k]; if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return;
@@ -139,9 +165,9 @@
       if (antes !== depois) { gravar.push([k, depois]); mud.push(k); }
     });
     try {
-      gravar.forEach(function (x) { localStorage.setItem(x[0], x[1]); });
-      localStorage.setItem("gd-sinc-meta", JSON.stringify(m));
-    } catch (e) { throw new Error("sem espaço no navegador"); }
+      gravar.forEach(function (x) { localStorage.setItem(K(x[0]), x[1]); });
+      localStorage.setItem(K("gd-sinc-meta"), JSON.stringify(m));
+    } catch (e) { var eEsp = new Error(T("sem espaço no navegador")); eEsp.espaco = 1; throw eEsp; }
     if (juntaAparelhos(doc.aparelhos)) mud.push("cfg");
     return mud;
   }
@@ -169,28 +195,28 @@
   function guardaPerfil(id) {
     if (!id) return; var o = {};
     LOCAIS.forEach(function (k) { var v = LS.get(k); if (v != null) o[k] = v; });
-    try { localStorage.setItem("gd-perfil-" + id, JSON.stringify(o)); } catch (e) {}
+    try { localStorage.setItem(K("gd-perfil-" + id), JSON.stringify(o)); } catch (e) {}
   }
   function carregaPerfil(id) {
     var o = obj(J(LS.get("gd-perfil-" + id), {}));
-    LOCAIS.forEach(function (k) { try { if (typeof o[k] === "string") localStorage.setItem(k, o[k]); else localStorage.removeItem(k); } catch (e) {} });
-    try { localStorage.removeItem("gd-perfil-" + id); } catch (e) {}
+    LOCAIS.forEach(function (k) { try { if (typeof o[k] === "string") localStorage.setItem(K(k), o[k]); else localStorage.removeItem(K(k)); } catch (e) {} });
+    try { localStorage.removeItem(K("gd-perfil-" + id)); } catch (e) {}
   }
   function apagaLocal() {
-    Object.keys(SINC).concat(["gd-sinc-meta", "gd-sinc-conta", "gd-sinc-user", "gd-sinc-ult"]).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    Object.keys(SINC).concat(["gd-sinc-meta", "gd-sinc-conta", "gd-sinc-user", "gd-sinc-ult"]).forEach(function (k) { try { localStorage.removeItem(K(k)); } catch (e) {} });
   }
 
   /* ===== Google Drive (pasta oculta do app; escopo drive.appdata) ===== */
-  var CLIENTE = "330079860839-gori29n6dc0ue58ml5uo2gh3kn9olash.apps.googleusercontent.com";
-  var ESCOPO = "https://www.googleapis.com/auth/drive.appdata", ARQ = "apostila-gd.json";
+  var CLIENTE = cfgSite("google_client_id", "");   /* vazio: sem sincronização (o botão de conta some) */
+  var ESCOPO = "https://www.googleapis.com/auth/drive.appdata", ARQ = ID_APP + ".json";
   function tok() { var t = J(LS.get("gd-tok"), null); return t && typeof t.a === "string" && t.exp > Date.now() ? t.a : null; }
-  function sincLigada() { return LS.get("gd-sinc") === "1"; }
+  function sincLigada() { return !!CLIENTE && LS.get("gd-sinc") === "1"; }
   var gisProm = null;
   function carregaGIS() {
     if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
     if (!gisProm) gisProm = new Promise(function (ok, erro) {
       var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
-      sc.onload = ok; sc.onerror = function () { gisProm = null; erro(new Error("sem conexão com o Google")); };
+      sc.onload = ok; sc.onerror = function () { gisProm = null; erro(new Error(T("sem conexão com o Google"))); };
       document.head.appendChild(sc);
     });
     return gisProm;
@@ -199,8 +225,8 @@
   var pedindo = false;
   function pedeToken(primeira) {
     return new Promise(function (ok, erro) {
-      if (pedindo) { erro(new Error("aguarde a janela do Google")); return; }
-      if (!(window.google && google.accounts && google.accounts.oauth2)) { carregaGIS(); erro(new Error("carregando… toque de novo")); return; }
+      if (pedindo) { erro(new Error(T("aguarde a janela do Google"))); return; }
+      if (!(window.google && google.accounts && google.accounts.oauth2)) { carregaGIS(); erro(new Error(T("carregando… toque de novo"))); return; }
       pedindo = true;
       /* conta já usada neste aparelho: o Google pula a escolha de conta */
       var u0 = obj(J(LS.get("gd-sinc-user"), {})), dica = typeof u0.emailAddress === "string" && u0.emailAddress.indexOf("@") > 0 ? u0.emailAddress : "";
@@ -211,7 +237,7 @@
           LS.set("gd-tok", JSON.stringify({ a: r.access_token, exp: Date.now() + (r.expires_in - 120) * 1000, ok: 0 }));
           LS.set("gd-sinc", "1"); ok(r.access_token);
         },
-        error_callback: function (e) { pedindo = false; erro(new Error(e && e.type === "popup_closed" ? "janela fechada" : "não foi possível entrar")); }
+        error_callback: function (e) { pedindo = false; erro(new Error(e && e.type === "popup_closed" ? T("janela fechada") : T("não foi possível entrar"))); }
       };
       if (dica) conf.login_hint = dica;
       var c = google.accounts.oauth2.initTokenClient(conf);
@@ -225,7 +251,7 @@
     var op = { method: metodo, headers: h, body: corpo }; if (keep && corpo && corpo.length < 60000) op.keepalive = true;
     return fetch(url, op).then(function (r) {
       if (r.status === 401) { LS.set("gd-tok", ""); throw new Error("reconectar"); }
-      if (!r.ok) throw new Error("Drive respondeu " + r.status);
+      if (!r.ok) throw new Error(T("Drive respondeu {n}", { n: r.status }));
       return r.status === 204 ? null : cru ? r.text() : r.json();
     });
   }
@@ -267,7 +293,7 @@
             return api("GET", D + "/" + id + "?alt=media", null, null, true).then(function (texto) {
               var doc = J(texto, null);
               try { mud = mud.concat(junta(doc)); if (migraNomes()) mud.push("nomes"); }
-              catch (e) { if (/espaço/.test(e.message)) throw e; return cria("apostila-gd.estragado-" + Date.now() + ".json", JSON.stringify({ texto: String(texto).slice(0, 2000000) })); }
+              catch (e) { if (e && e.espaco) throw e; return cria(ID_APP + ".estragado-" + Date.now() + ".json", JSON.stringify({ texto: String(texto).slice(0, 2000000) })); }
             });
           });
         }, Promise.resolve()).then(function () {
@@ -311,32 +337,37 @@
     if (i >= 0) a.splice(i, 1); else a.unshift({ f: f, id: id, t: t, c: c, ts: Date.now() });
     LS.set("gd-marc", JSON.stringify(a)); return i < 0;
   }
-  var TIPOS = [["definitionT", "Definições"], ["theoremeT", "Teoremas"], ["propT", "Proposições"], ["lemaT", "Lemas"], ["corollaryT", "Corolários"], ["exampleT", "Exemplos"], ["exerciseT", "Exercícios"], ["obs", "Observações"]];
+  var TIPOS = [["definitionT", T("Definições")], ["theoremeT", T("Teoremas")], ["propT", T("Proposições")], ["lemaT", T("Lemas")], ["corollaryT", T("Corolários")], ["exampleT", T("Exemplos")], ["exerciseT", T("Exercícios")], ["obs", T("Observações")]];
+
   var titulo = "";
 
   /* estado da lateral (computador) nesta aba: vista, busca, filtros e rolagem sobrevivem à troca de página */
-  function SSget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
-  function SSset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function SSget(k) { try { return sessionStorage.getItem(K(k)); } catch (e) { return null; } }
+  function SSset(k, v) { try { sessionStorage.setItem(K(k), v); } catch (e) {} }
   function estLado() { return obj(J(SSget("gd-lado-est"), {})); }
   function salvaEst(m) { var e = estLado(); Object.keys(m).forEach(function (k) { e[k] = m[k]; }); SSset("gd-lado-est", JSON.stringify(e)); }
 
   /* ===== app instalável e leitura sem internet ===== */
   var instPrompt = null, SW = "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost");
   addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); instPrompt = e; });
-  addEventListener("appinstalled", function () { instPrompt = null; toast("Apostila GD instalada"); });
+  addEventListener("appinstalled", function () { instPrompt = null; toast(T("{nome} instalada", { nome: cfgSite("nome_curto", "") })); });
   if (SW) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   function instalado() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
   function ehIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
-  function dataBR(t) { var d = new Date(t); return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
+  function dataBR(t) {
+    var d = new Date(t);
+    if (idiomaUI() !== "pt") try { return d.toLocaleDateString(localeUI(), { day: "numeric", month: "short" }); } catch (e) {}
+    return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2);
+  }
   /* cópia offline desatualizada? compara a versão baixada com a publicada (versao.json), uma vez por sessão */
   var offVelha = false;
   function versaoSite() {
-    var c = null; try { c = sessionStorage.getItem("gd-versao"); } catch (e) {}
+    var c = null; try { c = sessionStorage.getItem(K("gd-versao")); } catch (e) {}
     if (c) return Promise.resolve(c);
     if (!navigator.onLine) return Promise.resolve(null);
     return fetch("versao.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       var v = j && typeof j.v === "string" && /^[0-9a-f]{6,40}$/.test(j.v) ? j.v : null;
-      if (v) try { sessionStorage.setItem("gd-versao", v); } catch (e) {}
+      if (v) try { sessionStorage.setItem(K("gd-versao"), v); } catch (e) {}
       return v;
     }, function () { return null; });
   }
@@ -350,36 +381,36 @@
   }
   function secaoApp() {
     var h = "", off = parseInt(LS.get("gd-offline"), 10);
-    if (instalado()) h += '<p class="app-st">Instalada neste aparelho.</p>';
-    else if (instPrompt) h += '<button type="button" class="app-btn" data-app="instalar">Instalar como app</button>';
-    else if (ehIOS()) h += '<button type="button" class="app-btn sec" data-app="ios">Como instalar no iPhone</button>';
-    else h += '<p class="app-st">Para instalar, use o menu do navegador: “Instalar app” ou “Adicionar à tela inicial”.</p>';
-    if (SW) h += '<button type="button" class="app-btn sec" data-app="baixar">' + (off ? "Atualizar a cópia offline" : "Baixar tudo para ler offline") + "</button>" +
-      '<p class="app-st app-off' + (off && offVelha ? " app-velha" : "") + '">' + (!off ? "As páginas que você abre já ficam guardadas." :
-        offVelha ? "A apostila mudou depois do download (" + dataBR(off) + "). Toque em atualizar para ler a versão nova sem internet." :
-        "Disponível sem internet (baixado em " + dataBR(off) + ", versão atual).") + "</p>";
-    return '<div class="cfg-l cfg-app"><span>App</span>' + h + "</div>";
+    if (instalado()) h += '<p class="app-st">' + T("Instalada neste aparelho.") + '</p>';
+    else if (instPrompt) h += '<button type="button" class="app-btn" data-app="instalar">' + T("Instalar como app") + '</button>';
+    else if (ehIOS()) h += '<button type="button" class="app-btn sec" data-app="ios">' + T("Como instalar no iPhone") + '</button>';
+    else h += '<p class="app-st">' + T("Para instalar, use o menu do navegador: “Instalar app” ou “Adicionar à tela inicial”.") + '</p>';
+    if (SW) h += '<button type="button" class="app-btn sec" data-app="baixar">' + (off ? T("Atualizar a cópia offline") : T("Baixar tudo para ler offline")) + "</button>" +
+      '<p class="app-st app-off' + (off && offVelha ? " app-velha" : "") + '">' + (!off ? T("As páginas que você abre já ficam guardadas.") :
+        offVelha ? T("A apostila mudou depois do download ({data}). Toque em atualizar para ler a versão nova sem internet.", { data: dataBR(off) }) :
+        T("Disponível sem internet (baixado em {data}, versão atual).", { data: dataBR(off) })) + "</p>";
+    return '<div class="cfg-l cfg-app"><span>' + T("App") + '</span>' + h + "</div>";
   }
   function acaoApp(a, p) {
     var st = p.querySelector(".app-off") || p.querySelector(".app-st");
     if (a === "instalar" && instPrompt) { var ip = instPrompt; instPrompt = null; ip.prompt(); ip.userChoice.then(function () { var q = p.querySelector(".cfg-app"); if (q) q.outerHTML = secaoApp(); }); }
-    else if (a === "ios") { if (st) st.innerHTML = "No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>."; }
+    else if (a === "ios") { if (st) st.innerHTML = T("No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>."); }
     else if (a === "baixar") {
-      if (!navigator.onLine) { toast("Sem internet agora"); return; }
+      if (!navigator.onLine) { toast(T("Sem internet agora")); return; }
       navigator.serviceWorker.ready.then(function (reg) {
-        if (st) st.textContent = "Baixando…";
+        if (st) st.textContent = T("Baixando…");
         var vBaixando = null; versaoSite().then(function (v) { vBaixando = v; });
         var ouve = function (e) {
           var m = e.data || {}, s2 = document.querySelector(".cfg-app .app-off");
-          if (m.tipo === "progresso" && s2) s2.textContent = "Baixando… " + Math.round(100 * m.feitos / m.total) + "%";
+          if (m.tipo === "progresso" && s2) s2.textContent = T("Baixando… {p}%", { p: Math.round(100 * m.feitos / m.total) });
           if (m.tipo === "pronto") {
             navigator.serviceWorker.removeEventListener("message", ouve);
             if (!m.falhas) { LS.set("gd-offline", String(Date.now())); if (vBaixando) LS.set("gd-offline-v", vBaixando); offVelha = false;
               document.querySelectorAll(".fbtn-cfg").forEach(function (b) { b.classList.remove("tem-aviso"); }); }
-            if (s2) s2.textContent = m.falhas ? "Faltaram " + m.falhas + " arquivos. Tente de novo." : "Pronto: a apostila toda está disponível sem internet.";
-            toast(m.falhas ? "Download incompleto" : "Apostila disponível offline");
+            if (s2) s2.textContent = m.falhas ? T("Faltaram {n} arquivos. Tente de novo.", { n: m.falhas }) : T("Pronto: a apostila toda está disponível sem internet.");
+            toast(m.falhas ? T("Download incompleto") : T("Apostila disponível offline"));
           }
-          if (m.tipo === "erro") { navigator.serviceWorker.removeEventListener("message", ouve); if (s2) s2.textContent = "Não consegui baixar. Verifique a conexão."; }
+          if (m.tipo === "erro") { navigator.serviceWorker.removeEventListener("message", ouve); if (s2) s2.textContent = T("Não consegui baixar. Verifique a conexão."); }
         };
         navigator.serviceWorker.addEventListener("message", ouve);
         (reg.active || navigator.serviceWorker.controller).postMessage({ tipo: "baixar-tudo" });
@@ -424,29 +455,29 @@
     if (nav) {
       var fer = el("div", "ferramentas");
       var bNav = el("button", "fbtn", '<svg ' + SVG + '><path d="M6 3h12v18l-6-4-6 4z"/></svg>');
-      bNav.type = "button"; bNav.setAttribute("aria-label", "Índice de resultados e marcadores");
+      bNav.type = "button"; bNav.setAttribute("aria-label", T("Índice de resultados e marcadores"));
       var bBusca = el("button", "fbtn", '<svg ' + SVG + '><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>');
-      bBusca.type = "button"; bBusca.setAttribute("aria-label", "Buscar no texto");
+      bBusca.type = "button"; bBusca.setAttribute("aria-label", T("Buscar no texto"));
       var bEst = el("button", "fbtn", '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>');
-      bEst.type = "button"; bEst.setAttribute("aria-label", "Modo estudo");
+      bEst.type = "button"; bEst.setAttribute("aria-label", T("Modo estudo"));
       var bCfg = el("button", "fbtn", '<svg ' + SVG + '><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>');
-      bCfg.type = "button"; bCfg.setAttribute("aria-label", "Configurações de leitura"); bCfg.classList.add("fbtn-cfg"); if (offVelha) bCfg.classList.add("tem-aviso"); confereOffline();
+      bCfg.type = "button"; bCfg.setAttribute("aria-label", T("Configurações de leitura")); bCfg.classList.add("fbtn-cfg"); if (offVelha) bCfg.classList.add("tem-aviso"); confereOffline();
       var ICO_USER = '<svg ' + SVG + '><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
       var bConta = el("button", "fbtn fbtn-conta", ICO_USER);
-      bConta.type = "button"; bConta.setAttribute("aria-label", "Sua conta e sincronização");
+      bConta.type = "button"; bConta.setAttribute("aria-label", T("Sua conta e sincronização"));
       var bFoco = el("button", "fbtn foco-btn", '<svg ' + SVG + '><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>');
       bFoco.type = "button";
       function pintaFoco() {
         var on = root.classList.contains("foco"); bFoco.setAttribute("aria-pressed", on);
-        bFoco.setAttribute("aria-label", on ? "Mostrar o índice lateral (F)" : "Esconder o índice lateral para focar na leitura (F)"); bFoco.title = on ? "Mostrar índice (F)" : "Modo foco (F)";
+        bFoco.setAttribute("aria-label", on ? T("Mostrar o índice lateral (F)") : T("Esconder o índice lateral para focar na leitura (F)")); bFoco.title = on ? T("Mostrar índice (F)") : T("Modo foco (F)");
       }
       function alternaFoco() { root.classList.toggle("foco"); LS.set("gd-foco", root.classList.contains("foco") ? "1" : "0"); pintaFoco(); }
       if (LS.get("gd-foco") === "1") root.classList.add("foco");
       bFoco.addEventListener("click", alternaFoco); pintaFoco();
       window.__alternaFoco = alternaFoco;
       var bSum = el("button", "fbtn sum-btn", '<svg ' + SVG + '><path d="M4 6h16M4 12h16M4 18h16"/></svg>');
-      bSum.type = "button"; bSum.setAttribute("aria-label", "Sumário"); bSum.title = "Sumário";
-      bNav.title = "Índice e marcadores"; bBusca.title = "Buscar (/)"; bEst.title = "Estudo"; bCfg.title = "Configurações";
+      bSum.type = "button"; bSum.setAttribute("aria-label", T("Sumário")); bSum.title = T("Sumário");
+      bNav.title = T("Índice e marcadores"); bBusca.title = T("Buscar (/)"); bEst.title = T("Estudo"); bCfg.title = T("Configurações");
       [bFoco, bSum, bNav, bBusca, bEst, bCfg, bConta].forEach(function (x) { fer.appendChild(x); });
       nav.appendChild(fer);
 
@@ -518,12 +549,17 @@
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") pops.forEach(function (q) { q.hidden = true; }); });
 
       /* ---- configurações de leitura: cada uma vira um atributo data-* no <html> ---- */
-      var CFG = [["tema", "Tema", [["claro", "Claro"], ["sepia", "Sépia"], ["escuro", "Escuro"]]],
-                 ["fonte", "Fonte", [["serif", "Original"], ["sans", "Sem serifa"]]],
-                 ["lh", "Linhas", [["normal", "Normal"], ["amplo", "Amplo"]]],
-                 ["alin", "Alinhar", [["esq", "Esquerda"], ["just", "Justificado"]]],
-                 ["fig", "Figuras", [["p", "Pequenas"], ["m", "Médias"], ["g", "Grandes"]], "m"],
-                 ["form", "Fórmulas", [["encaixa", "Encaixar"], ["leve", "Reduzir pouco"], ["natural", "Tamanho real"]]]];
+      var CFG = [["tema", T("Tema"), [["claro", T("Claro")], ["sepia", T("Sépia")], ["escuro", T("Escuro")]]],
+                 ["fonte", T("Fonte"), [["serif", T("Original")], ["sans", T("Sem serifa")]]],
+                 ["lh", T("Linhas"), [["normal", T("Normal")], ["amplo", T("Amplo")]]],
+                 ["alin", T("Alinhar"), [["esq", T("Esquerda")], ["just", T("Justificado")]]],
+                 ["fig", T("Figuras"), [["p", T("Pequenas")], ["m", T("Médias")], ["g", T("Grandes")]], "m"],
+                 ["form", T("Fórmulas"), [["encaixa", T("Encaixar")], ["leve", T("Reduzir pouco")], ["natural", T("Tamanho real")]]]];
+      /* idioma da interface (só deste aparelho; não entra nas configurações sincronizadas): "" segue o documento */
+      var IDIOMAS = [["", T("Idioma do documento")], ["pt", "Português"]].concat(Object.keys(I18N).filter(function (k) { return k !== "pt" && temIdioma(k); }).sort().map(function (k) {
+        return [k, typeof I18N[k]._nome === "string" && I18N[k]._nome ? I18N[k]._nome : k]; }));
+      function idiomaEscolhido() { var v = LS.get("gd-idioma") || ""; return IDIOMAS.some(function (o) { return o[0] === v; }) ? v : ""; }
+
       function padrao(c) { return c[3] || c[2][0][0]; }
       function cfg(k) { return LS.get("gd-" + k) || padrao(CFG.filter(function (c) { return c[0] === k; })[0]); }
       function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); if (k === "fig") escalaFig(); if (k === "form") dispatchEvent(new Event("gd-formulas")); }
@@ -540,31 +576,36 @@
         if (!host && window.__lado && window.__lado.ok()) { window.__lado.ajuda(); return; }
         var ant = document.querySelector(".ajuda:not(.embutida)"); if (ant && !host) ant.remove();
         var antes = host ? estLado().antesAj : "";
-        var b = el("div", "busca ajuda" + (host ? " embutida" : ""), '<div class="busca-topo">' + (host && antes ? '<button type="button" class="lp-volta aj-volta">← Voltar</button>' : "") +
-          '<b class="ajuda-tit">Como usar o site</b>' + (host ? "" : '<button type="button" class="busca-x" aria-label="Fechar">×</button>') + '</div>' +
+        /* só fala do que está ligado neste site: conta Google (CLIENTE), lápis de correção (FORM) e privacidade */
+        var b = el("div", "busca ajuda" + (host ? " embutida" : ""), '<div class="busca-topo">' + (host && antes ? '<button type="button" class="lp-volta aj-volta">' + T("← Voltar") + '</button>' : "") +
+          '<b class="ajuda-tit">' + T("Como usar o site") + '</b>' + (host ? "" : '<button type="button" class="busca-x" aria-label="' + T("Fechar") + '">×</button>') + '</div>' +
           '<div class="busca-res ajuda-corpo">' +
-          '<h3>Barra do topo</h3><ul>' +
-          '<li><span class="aj-b">☰</span> sumário: aulas e seções; no topo, <b>Início</b> volta à capa.</li>' +
-          '<li><span class="aj-b">' + IC.marc + '</span> seus <b>marcadores</b>, <b>grifos</b> e <b>notas</b>.</li>' +
-          '<li><span class="aj-b">' + IC.busca + '</span> <b>busca</b> em definições, resultados, índice remissivo e texto; com o campo vazio, navega por tipo (todas as definições, teoremas…).</li>' +
-          '<li><span class="aj-b">' + IC.livro + '</span> seu <b>estudo</b>: onde parou, <b>progresso</b> por aula, exercícios <b>pendentes</b> e com <b>dúvida</b>; e o <b>modo foco</b> (tela cheia, tela acesa, barra que some ao rolar). Com ele ligado, um botão redondo fica na borda (no computador, no canto): toque nele para sair. Sem cronômetro: o modo foco termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.</li>' +
-          '<li><span class="aj-b">' + IC.eng + '</span> tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas, alinhamento, tamanho das figuras e se as fórmulas largas encolhem para caber na tela; e esta ajuda.</li>' +
-          '<li><span class="aj-b">' + IC.user + '</span> sua conta: entre com Google para sincronizar seus dados entre aparelhos. Depois de entrar, aparece sua foto ou suas iniciais.</li>' +
-          '<li><span class="aj-b">' + IC.foco + '</span> no computador, esconde o índice lateral para focar na leitura.</li></ul>' +
-          '<h3>No texto</h3><ul>' +
-          '<li><b>Toque numa referência</b> como “Teorema 3.2” ou “(2.1)”: o enunciado abre numa caixa, sem sair do lugar.</li>' +
-          '<li>Toque no <b>título</b> de um teorema ou seção para copiar o link até ele; o <b>marcador</b> ao lado guarda o lugar para voltar depois.</li>' +
-          '<li><b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores, escrever uma <b>Nota</b> ou tocar no <b>lápis</b> para sugerir uma correção ao autor.</li></ul>' +
-          '<h3>Exercícios</h3><ul>' +
-          '<li>Marque <b>Feito</b> ou <b>Dúvida</b>. As dúvidas aparecem juntas no ' + IC.marc + ' e no ' + IC.livro + ', para levar à monitoria.</li>' +
-          '<li>Quando houver <b>dicas</b>, elas abrem uma de cada vez; a seguinte só libera depois de um tempo, e a resposta vem por último. Tente antes!</li></ul>' +
-          '<h3>Seus dados</h3><ul>' +
-          '<li>Grifos, notas, marcadores e progresso ficam salvos <b>neste navegador</b>.</li>' +
-          '<li>Para tê-los em outros aparelhos: ' + IC.user + ' → <b>Entrar com Google</b> (fica numa pasta oculta do seu Drive) ou <b>Exportar</b> e <b>Importar</b> um arquivo.</li>' +
-          '<li>O PDF completo pode ser baixado na <a href="index.html">capa</a>.</li></ul>' +
-          '<h3>Teclado (computador)</h3><ul class="aj-teclas">' +
-          '<li><kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> buscar</li><li><kbd>←</kbd> <kbd>→</kbd> aula anterior e próxima</li><li><kbd>F</kbd> esconde ou mostra a lateral</li><li><kbd>Esc</kbd> fecha janelas</li></ul>' +
-          '<p class="aj-priv"><a href="privacidade.html">Política de privacidade</a></p></div>');
+          '<h3>' + T("Barra do topo") + '</h3><ul>' +
+          '<li><span class="aj-b">☰</span> ' + T("sumário: aulas e seções; no topo, <b>Início</b> volta à capa.") + '</li>' +
+          '<li><span class="aj-b">' + IC.marc + '</span> ' + T("seus <b>marcadores</b>, <b>grifos</b> e <b>notas</b>.") + '</li>' +
+          '<li><span class="aj-b">' + IC.busca + '</span> ' + T("<b>busca</b> em definições, resultados, índice remissivo e texto; com o campo vazio, navega por tipo (todas as definições, teoremas…).") + '</li>' +
+          '<li><span class="aj-b">' + IC.livro + '</span> ' + T("seu <b>estudo</b>: onde parou, <b>progresso</b> por aula, exercícios <b>pendentes</b> e com <b>dúvida</b>; e o <b>modo foco</b> (tela cheia, tela acesa, barra que some ao rolar). Com ele ligado, um botão redondo fica na borda (no computador, no canto): toque nele para sair. Sem cronômetro: o modo foco termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.") + '</li>' +
+          '<li><span class="aj-b">' + IC.eng + '</span> ' + T("tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas, alinhamento, tamanho das figuras e se as fórmulas largas encolhem para caber na tela; e esta ajuda.") + '</li>' +
+          '<li><span class="aj-b">' + IC.user + '</span> ' + (CLIENTE ? T("sua conta: entre com Google para sincronizar seus dados entre aparelhos. Depois de entrar, aparece sua foto ou suas iniciais.") :
+            T("seus dados: exporte e importe um arquivo para levar grifos, notas e progresso a outro aparelho.")) + '</li>' +
+          '<li><span class="aj-b">' + IC.foco + '</span> ' + T("no computador, esconde o índice lateral para focar na leitura.") + '</li></ul>' +
+          '<h3>' + T("No texto") + '</h3><ul>' +
+          '<li>' + T("<b>Toque numa referência</b> como “Teorema 3.2” ou “(2.1)”: o enunciado abre numa caixa, sem sair do lugar.") + '</li>' +
+          '<li>' + T("Toque no <b>título</b> de um teorema ou seção para copiar o link até ele; o <b>marcador</b> ao lado guarda o lugar para voltar depois.") + '</li>' +
+          '<li>' + (FORM ? T("<b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores, escrever uma <b>Nota</b> ou tocar no <b>lápis</b> para sugerir uma correção ao autor.") :
+            T("<b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores ou escrever uma <b>Nota</b>.")) + '</li></ul>' +
+          '<h3>' + T("Exercícios") + '</h3><ul>' +
+          '<li>' + T("Marque <b>Feito</b> ou <b>Dúvida</b>. As dúvidas aparecem juntas no {marc} e no {livro}, para levar à monitoria.", { marc: IC.marc, livro: IC.livro }) + '</li>' +
+          '<li>' + T("Quando houver <b>dicas</b>, elas abrem uma de cada vez; a seguinte só libera depois de um tempo, e a resposta vem por último. Tente antes!") + '</li></ul>' +
+          '<h3>' + T("Seus dados") + '</h3><ul>' +
+          '<li>' + T("Grifos, notas, marcadores e progresso ficam salvos <b>neste navegador</b>.") + '</li>' +
+          '<li>' + (CLIENTE ? T("Para tê-los em outros aparelhos: {user} → <b>Entrar com Google</b> (fica numa pasta oculta do seu Drive) ou <b>Exportar</b> e <b>Importar</b> um arquivo.", { user: IC.user }) :
+            T("Para tê-los em outros aparelhos: {user} → <b>Exportar</b> e <b>Importar</b> um arquivo.", { user: IC.user })) + '</li>' +
+          '<li>' + T("O PDF completo pode ser baixado na <a href=\"index.html\">capa</a>.") + '</li></ul>' +
+          '<h3>' + T("Teclado (computador)") + '</h3><ul class="aj-teclas">' +
+          '<li>' + T("<kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> buscar") + '</li><li>' + T("<kbd>←</kbd> <kbd>→</kbd> aula anterior e próxima") + '</li><li>' + T("<kbd>F</kbd> esconde ou mostra a lateral") + '</li><li>' + T("<kbd>Esc</kbd> fecha janelas") + '</li></ul>' +
+          (cfgSite("privacidade", true) ? '<p class="aj-priv"><a href="privacidade.html">' + T("Política de privacidade") + '</a></p>' : "") + '</div>');
+
         if (host) {
           host.appendChild(b);
           var vb = b.querySelector(".aj-volta"); if (vb) vb.onclick = function () { rendeLado(antes, null, true); };
@@ -581,6 +622,10 @@
       /* ---- seus dados: sincronização pelo Google Drive, exportar e importar ---- */
       function hora(ts) {
         var d = new Date(ts), h = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+        if (idiomaUI() !== "pt") try {
+          h = d.toLocaleTimeString(localeUI(), { hour: "numeric", minute: "2-digit" });
+          return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString(localeUI(), { day: "numeric", month: "short" }) + " " + h;
+        } catch (e) {}
         return d.toDateString() === new Date().toDateString() ? h : ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " + h;
       }
       function iniciais(n) { var w = (n || "").trim().split(/\s+/); return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase(); }
@@ -591,33 +636,34 @@
         bConta.classList.toggle("logado", !!u);
         if (u && !/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(u.photoLink || "")) u.photoLink = "";
         bConta.innerHTML = !u ? ICO_USER : u.photoLink ? '<img src="' + esc(u.photoLink) + '" alt="" referrerpolicy="no-referrer">' : "<span>" + esc(iniciais(u.displayName || u.emailAddress)) + "</span>";
-        var est = !sincLigada() ? "não conectado" : tok() ? "sincronização ativa" : "sincronização pausada, toque para reconectar";
-        bConta.setAttribute("aria-label", (u ? "Conta: " + (u.displayName || u.emailAddress) + ". " : "Sua conta: ") + est);
+        var est = !sincLigada() ? T("não conectado") : tok() ? T("sincronização ativa") : T("sincronização pausada, toque para reconectar");
+        bConta.setAttribute("aria-label", u ? T("Conta: {nome}. {estado}", { nome: u.displayName || u.emailAddress, estado: est }) : T("Sua conta: {estado}", { estado: est }));
         bConta.title = est.charAt(0).toUpperCase() + est.slice(1);
       }
       function secaoDados() {
         var on = sincLigada(), t = tok(), ult = parseInt(LS.get("gd-sinc-ult"), 10), h = '<div class="cfg-dados">';
-        if (!on) h += '<p class="cfg-txt">Grifos, notas, marcadores e progresso ficam só neste aparelho. Entre com sua conta Google para tê-los em todos os seus aparelhos (fica numa pasta oculta do seu Drive).</p>' +
-          '<button type="button" class="cfg-acao" data-s="entrar">Entrar com Google</button>';
+        if (!CLIENTE) h += '<p class="cfg-txt">' + T("Grifos, notas, marcadores e progresso ficam só neste aparelho. Use Exportar e Importar para levá-los a outro aparelho.") + '</p>';
+        else if (!on) h += '<p class="cfg-txt">' + T("Grifos, notas, marcadores e progresso ficam só neste aparelho. Entre com sua conta Google para tê-los em todos os seus aparelhos (fica numa pasta oculta do seu Drive).") + '</p>' +
+          '<button type="button" class="cfg-acao" data-s="entrar">' + T("Entrar com Google") + '</button>';
         else {
           var u = J(LS.get("gd-sinc-user"), null);
           if (u && !/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(u.photoLink || "")) u.photoLink = "";
           if (u) h += '<div class="cfg-user">' + (u.photoLink ? '<img src="' + esc(u.photoLink) + '" alt="" referrerpolicy="no-referrer">' : '<i>' + esc(iniciais(u.displayName || u.emailAddress)) + "</i>") +
-            '<div><b>' + esc(u.displayName || "Conta Google") + "</b><small>" + esc(u.emailAddress || "") + "</small></div></div>";
-          h += '<p class="cfg-txt cfg-status">' + (t ? '<span class="st st-ok">✓</span>Conectado · sincronização automática' : '<span class="st st-pausa">!</span>Sincronização pausada. Toque em Reconectar.') + (ult ? " · última: " + hora(ult) : "") + "</p>" +
-          '<button type="button" class="cfg-acao" data-s="agora">' + (t ? "Sincronizar agora" : "Reconectar") + '</button><button type="button" class="cfg-link" data-s="sair">Desconectar…</button>';
+            '<div><b>' + esc(u.displayName || T("Conta Google")) + "</b><small>" + esc(u.emailAddress || "") + "</small></div></div>";
+          h += '<p class="cfg-txt cfg-status">' + (t ? '<span class="st st-ok">✓</span>' + T("Conectado · sincronização automática") : '<span class="st st-pausa">!</span>' + T("Sincronização pausada. Toque em Reconectar.")) + (ult ? " · " + T("última: {hora}", { hora: hora(ult) }) : "") + "</p>" +
+          '<button type="button" class="cfg-acao" data-s="agora">' + (t ? T("Sincronizar agora") : T("Reconectar")) + '</button><button type="button" class="cfg-link" data-s="sair">' + T("Desconectar…") + '</button>';
         }
-        return h + '<div class="cfg-dois"><button type="button" class="cfg-acao sec" data-s="exp">Exportar</button><button type="button" class="cfg-acao sec" data-s="imp">Importar</button></div>' +
-          '<a class="cfg-priv" href="privacidade.html">Privacidade</a></div>';
+        return h + '<div class="cfg-dois"><button type="button" class="cfg-acao sec" data-s="exp">' + T("Exportar") + '</button><button type="button" class="cfg-acao sec" data-s="imp">' + T("Importar") + '</button></div>' +
+          (cfgSite("privacidade", true) ? '<a class="cfg-priv" href="privacidade.html">' + T("Privacidade") + '</a>' : "") + "</div>";
       }
       function aposSinc(mud) {
         pintaSinc();
-        if (mud && mud.length) { toast("Dados de outro aparelho carregados"); try { sessionStorage.setItem("gd-sinc-rec", String(Date.now())); } catch (e) {} setTimeout(function () { location.reload(); }, 900); }
-        else toast("Sincronizado");
+        if (mud && mud.length) { toast(T("Dados de outro aparelho carregados")); try { sessionStorage.setItem(K("gd-sinc-rec"), String(Date.now())); } catch (e) {} setTimeout(function () { location.reload(); }, 900); }
+        else toast(T("Sincronizado"));
       }
       function falhaSinc(e) {
         pintaSinc();
-        toast(e && e.message === "reconectar" ? "Toque no botão da conta para reconectar" : "Não sincronizou: " + ((e && e.message) || "erro"));
+        toast(e && e.message === "reconectar" ? T("Toque no botão da conta para reconectar") : T("Não sincronizou: {erro}", { erro: (e && e.message) || T("erro") }));
       }
       /* diálogo simples com botões; devolve a chave escolhida (ou "" ao fechar) */
       function dialogo(tit, texto, botoes) {
@@ -634,13 +680,13 @@
           document.body.appendChild(fundo); document.body.appendChild(cx); cx.querySelector("button").focus();
         });
       }
-      function nomeConta(u) { return (u && (u.emailAddress || u.displayName)) || "outra conta"; }
+      function nomeConta(u) { return (u && (u.emailAddress || u.displayName)) || T("outra conta"); }
       /* entrou com uma conta diferente da usada antes neste aparelho: o aluno decide */
       function trataOutraConta(e) {
         if (!e || e.message !== "outra-conta") return Promise.reject(e);
-        return dialogo("Outra conta Google",
-          "Este aparelho tem dados de estudo de " + nomeConta(e.antiga) + ". Você entrou como " + nomeConta(e.nova) + ". O que fazer?",
-          [["separar", "Trocar de conta (os dados de " + nomeConta(e.antiga) + " ficam guardados neste aparelho)"], ["juntar", "Juntar tudo em " + nomeConta(e.nova), "sec"], ["", "Cancelar", "sec"]]
+        return dialogo(T("Outra conta Google"),
+          T("Este aparelho tem dados de estudo de {antiga}. Você entrou como {nova}. O que fazer?", { antiga: nomeConta(e.antiga), nova: nomeConta(e.nova) }),
+          [["separar", T("Trocar de conta (os dados de {antiga} ficam guardados neste aparelho)", { antiga: nomeConta(e.antiga) })], ["juntar", T("Juntar tudo em {nova}", { nova: nomeConta(e.nova) }), "sec"], ["", T("Cancelar"), "sec"]]
         ).then(function (v) {
           if (v === "juntar") { aceitaConta(e.nova); return sincronizar(); }
           if (v === "separar") {
@@ -653,20 +699,20 @@
       }
       function acaoDados(a, p, remonta) {
         var st = p.querySelector(".cfg-dados .cfg-txt");
-        function rodando() { if (st) st.textContent = "Sincronizando…"; }
+        function rodando() { if (st) st.textContent = T("Sincronizando…"); }
         function fim() { if (!p.hidden) remonta(p); }
         if (a === "entrar" || a === "agora") {
           (a === "agora" && tok() ? Promise.resolve() : pedeToken(a === "entrar"))
             .then(function () { rodando(); return sincronizar().catch(trataOutraConta); })
             .then(aposSinc, function (e) { if (!e || e.message !== "cancelado") falhaSinc(e); }).then(fim);
         } else if (a === "sair") {
-          dialogo("Desconectar", "A sincronização para neste aparelho. Seus dados de estudo continuam aqui e no Google Drive.",
-            [["manter", "Desconectar"], ["", "Cancelar", "sec"], ["apagar", "Desconectar e apagar os dados deste aparelho…", "perigo"]]
+          dialogo(T("Desconectar"), T("A sincronização para neste aparelho. Seus dados de estudo continuam aqui e no Google Drive."),
+            [["manter", T("Desconectar")], ["", T("Cancelar"), "sec"], ["apagar", T("Desconectar e apagar os dados deste aparelho…"), "perigo"]]
           ).then(function (v) {
             if (v !== "apagar") return v;
             /* apagar é irreversível neste aparelho: segunda confirmação, com Cancelar em destaque */
-            return dialogo("Apagar os dados deste aparelho?", "Marcadores, grifos, notas, exercícios e posição de leitura somem deste aparelho. Isso não pode ser desfeito aqui. A cópia no Google Drive só existe se este aparelho já sincronizou.",
-              [["", "Cancelar"], ["exp", "Exportar uma cópia antes", "sec"], ["apagar", "Apagar", "perigo"]]).then(function (v2) {
+            return dialogo(T("Apagar os dados deste aparelho?"), T("Marcadores, grifos, notas, exercícios e posição de leitura somem deste aparelho. Isso não pode ser desfeito aqui. A cópia no Google Drive só existe se este aparelho já sincronizou."),
+              [["", T("Cancelar")], ["exp", T("Exportar uma cópia antes"), "sec"], ["apagar", T("Apagar"), "perigo"]]).then(function (v2) {
                 if (v2 === "exp") { acaoDados("exp", p, remonta); return ""; }
                 return v2;
               });
@@ -674,27 +720,27 @@
             if (!v) return;
             try { if (tok() && window.google && google.accounts) google.accounts.oauth2.revoke(tok(), function () {}); } catch (e) {}
             LS.set("gd-sinc", ""); LS.set("gd-tok", "");
-            if (v === "apagar") { apagaLocal(); toast("Desconectado e dados apagados deste aparelho"); setTimeout(function () { location.reload(); }, 900); }
-            else { LS.set("gd-sinc-user", ""); toast("Desconectado. Seus dados continuam neste aparelho."); }
+            if (v === "apagar") { apagaLocal(); toast(T("Desconectado e dados apagados deste aparelho")); setTimeout(function () { location.reload(); }, 900); }
+            else { LS.set("gd-sinc-user", ""); toast(T("Desconectado. Seus dados continuam neste aparelho.")); }
             pintaSinc(); fim();
           });
         } else if (a === "exp") {
           var url = URL.createObjectURL(new Blob([JSON.stringify(montaDoc())], { type: "application/json" })), l = el("a");
-          l.href = url; l.download = "apostila-gd-dados-" + new Date().toISOString().slice(0, 10) + ".json";
+          l.href = url; l.download = ID_APP + "-dados-" + new Date().toISOString().slice(0, 10) + ".json";
           document.body.appendChild(l); l.click(); setTimeout(function () { URL.revokeObjectURL(url); l.remove(); }, 1500);
-          toast("Arquivo salvo nos downloads");
+          toast(T("Arquivo salvo nos downloads"));
         } else if (a === "imp") {
           var inp = el("input"); inp.type = "file"; inp.accept = ".json,application/json";
           inp.onchange = function () {
             var f = inp.files && inp.files[0]; if (!f) return;
-            if (f.size > 5e6) { toast("Arquivo grande demais para ser da apostila"); return; }
+            if (f.size > 5e6) { toast(T("Arquivo grande demais para ser da apostila")); return; }
             var rd = new FileReader();
             rd.onload = function () {
               try {
                 var mud = junta(J(rd.result, null)); if (migraNomes()) mud.push("nomes");
                 if (window.__sincDepois) window.__sincDepois();
-                if (mud.length) { toast("Dados importados"); setTimeout(function () { location.reload(); }, 900); } else toast("Nada novo no arquivo");
-              } catch (e) { toast("Este arquivo não é da apostila"); }
+                if (mud.length) { toast(T("Dados importados")); setTimeout(function () { location.reload(); }, 900); } else toast(T("Nada novo no arquivo"));
+              } catch (e) { toast(T("Este arquivo não é da apostila")); }
             };
             rd.readAsText(f);
           };
@@ -716,23 +762,31 @@
         carregaGIS().catch(function () {});
         pintaSinc();
         if (tok()) sincronizar().then(function (mud) {
-          var rec = 0; try { rec = parseInt(sessionStorage.getItem("gd-sinc-rec"), 10) || 0; } catch (e) {}
+          var rec = 0; try { rec = parseInt(sessionStorage.getItem(K("gd-sinc-rec")), 10) || 0; } catch (e) {}
           if (mud.length && Date.now() - rec > 15000) aposSinc(mud); else pintaSinc();
         }, function () { pintaSinc(); });
       }
 
       popup(bCfg, "cfg-pop", function montaCfg(p) {
-        p.innerHTML = '<div class="cfg-topo"><b>Configurações</b><button type="button" class="cfg-ajuda" data-ajuda="1">? Ajuda</button></div>' +
-          '<div class="cfg-l"><span>Letra</span><div class="seg"><button type="button" data-d="-1" aria-label="Diminuir">A−</button>' +
-          '<button type="button" class="aa-v" data-d="0" title="Voltar a 100%">' + Math.round(fs() * 100) + '%</button><button type="button" data-d="1" aria-label="Aumentar">A+</button></div></div>' +
+        p.innerHTML = '<div class="cfg-topo"><b>' + T("Configurações") + '</b><button type="button" class="cfg-ajuda" data-ajuda="1">' + T("? Ajuda") + '</button></div>' +
+          '<div class="cfg-l"><span>' + T("Letra") + '</span><div class="seg"><button type="button" data-d="-1" aria-label="' + T("Diminuir") + '">A−</button>' +
+          '<button type="button" class="aa-v" data-d="0" title="' + T("Voltar a 100%") + '">' + Math.round(fs() * 100) + '%</button><button type="button" data-d="1" aria-label="' + T("Aumentar") + '">A+</button></div></div>' +
           CFG.map(function (c) {
             return '<div class="cfg-l"><span>' + c[1] + '</span><div class="seg">' + c[2].map(function (o) {
               return '<button type="button" data-k="' + c[0] + '" data-v="' + o[0] + '" class="' + (cfg(c[0]) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
-          }).join("") + '<button type="button" class="cfg-reset">Restaurar padrão</button>' + secaoApp();
+          }).join("") +
+          (IDIOMAS.length > 2 ? '<div class="cfg-l"><span>' + T("Idioma") + '</span><div class="seg">' + IDIOMAS.map(function (o) {
+            return '<button type="button" data-idioma="' + esc(o[0]) + '" class="' + (idiomaEscolhido() === o[0] ? "on" : "") + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>" : "") +
+          '<button type="button" class="cfg-reset">' + T("Restaurar padrão") + '</button>' + secaoApp();
         p.onclick = function (e) {
           e.stopPropagation();
           var b = e.target.closest("button"); if (!b) return;
           if (b.hasAttribute("data-app")) { acaoApp(b.getAttribute("data-app"), p); return; }
+          if (b.hasAttribute("data-idioma")) {   /* troca o idioma da interface: recarrega para refazer todos os textos */
+            var vi = b.getAttribute("data-idioma");
+            if (vi !== idiomaEscolhido()) { LS.set("gd-idioma", vi); location.reload(); }
+            return;
+          }
           if (b.hasAttribute("data-d")) { var d = parseInt(b.getAttribute("data-d"), 10); setFs(d ? fs() + 0.06 * d : 1); }
           else if (b.hasAttribute("data-k")) setCfg(b.getAttribute("data-k"), b.getAttribute("data-v"));
           else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], padrao(c)); }); }
@@ -745,7 +799,7 @@
 
       /* ---- conta: entrar com Google, sincronizar, exportar e importar ---- */
       popup(bConta, "cfg-pop conta-pop", function montaConta(p) {
-        p.innerHTML = '<div class="cfg-topo"><b>Seus dados de estudo</b></div>' + secaoDados();
+        p.innerHTML = '<div class="cfg-topo"><b>' + T("Seus dados de estudo") + '</b></div>' + secaoDados();
         carregaGIS().catch(function () {});
         p.onclick = function (e) {
           e.stopPropagation();
@@ -760,12 +814,12 @@
       popup(bEst, "est-pop", function montaEst(p) {
         var s2 = lerSess(), sessHtml;
         if (s2) {
-          sessHtml = '<div class="est-foco on"><span class="ef-t">Modo foco ligado</span><button type="button" class="est-sair">Sair do modo foco</button></div>';
+          sessHtml = '<div class="est-foco on"><span class="ef-t">' + T("Modo foco ligado") + '</span><button type="button" class="est-sair">' + T("Sair do modo foco") + '</button></div>';
         } else {
-          sessHtml = '<div class="est-foco"><button type="button" class="ef-btn" data-m="0">' + LIVRO_IC + '<span><b>Entrar no modo foco</b><i>Tela cheia, tela acesa e barra escondida ao rolar</i></span></button>' +
-            '<p class="estudo-nota">Dica: ligue também o <b>Não perturbe</b> do celular.</p></div>';
+          sessHtml = '<div class="est-foco"><button type="button" class="ef-btn" data-m="0">' + LIVRO_IC + '<span><b>' + T("Entrar no modo foco") + '</b><i>' + T("Tela cheia, tela acesa e barra escondida ao rolar") + '</i></span></button>' +
+            '<p class="estudo-nota">' + T("Dica: ligue também o <b>Não perturbe</b> do celular.") + '</p></div>';
         }
-        p.innerHTML = '<b>Seu estudo</b>' + sessHtml + '<div class="est-resumo"></div>';
+        p.innerHTML = '<b>' + T("Seu estudo") + '</b>' + sessHtml + '<div class="est-resumo"></div>';
         var sair = p.querySelector(".est-sair"); if (sair) sair.onclick = function () { saiEstudo(); p.hidden = true; };
         p.querySelectorAll("[data-m]").forEach(function (x) {
           x.onclick = function () {
@@ -784,17 +838,17 @@
           var pAtual = atual ? (atual.f === arquivo ? pct() : (mapa[atual.f] || {}).p || 0) : 0;
           var h = "";
           if (atual) {
-            h += '<div class="est-l"><span>' + (atual.f === arquivo ? "" : "Último: ") + esc(atual.t) + '</span><span>' + Math.round(pAtual * 100) + '% lido</span></div>' +
+            h += '<div class="est-l"><span>' + (atual.f === arquivo ? esc(atual.t) : T("Último: {aula}", { aula: esc(atual.t) })) + '</span><span>' + T("{p}% lido", { p: Math.round(pAtual * 100) }) + '</span></div>' +
               '<span class="pi-b"><i style="width:' + Math.round(pAtual * 100) + '%"></i></span>';
             if (atual.ex) {
               var feCap = Object.keys(f).filter(function (k) { return k.indexOf(atual.f + "#") === 0 && typeof f[k] === "number"; }).length;
-              h += '<div class="est-l"><span>Exercícios desta aula</span><span>' + Math.min(feCap, atual.ex) + " de " + atual.ex + "</span></div>";
+              h += '<div class="est-l"><span>' + T("Exercícios desta aula") + '</span><span>' + T("{feitos} de {total}", { feitos: Math.min(feCap, atual.ex), total: atual.ex }) + "</span></div>";
             }
           }
-          if (fe) h += '<div class="est-l"><span>Exercícios feitos até agora</span><span>' + fe + "</span></div>";
-          if (du) h += '<div class="est-l"><span>Com dúvida</span><span class="prog-duv">' + du + "</span></div>";
-          h += '<div class="est-links"><button type="button" data-ir="prog">Progresso</button><button type="button" data-ir="pend">Pendentes</button>' +
-            '<button type="button" data-ir="duv">Dúvidas' + (du ? " · " + du : "") + '</button></div><div class="est-lista"></div>';
+          if (fe) h += '<div class="est-l"><span>' + T("Exercícios feitos até agora") + '</span><span>' + fe + "</span></div>";
+          if (du) h += '<div class="est-l"><span>' + T("Com dúvida") + '</span><span class="prog-duv">' + du + "</span></div>";
+          h += '<div class="est-links"><button type="button" data-ir="prog">' + T("Progresso") + '</button><button type="button" data-ir="pend">' + T("Pendentes") + '</button>' +
+            '<button type="button" data-ir="duv">' + T("Dúvidas") + (du ? " · " + du : "") + '</button></div><div class="est-lista"></div>';
           var r = p.querySelector(".est-resumo"); if (!r) return; r.innerHTML = h;
           var lista = r.querySelector(".est-lista"), aberta = "";
           function mostra(q) {
@@ -802,15 +856,15 @@
             r.querySelectorAll("[data-ir]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-ir") === aberta); });
             if (!aberta) { lista.innerHTML = ""; return; }
             if (aberta === "prog") { lista.innerHTML = progressoHTML(cs); return; }
-            lista.innerHTML = '<p class="busca-dica">Carregando…</p>';
+            lista.innerHTML = '<p class="busca-dica">' + T("Carregando…") + '</p>';
             carregaRes().then(function (res) {
               fz = feitos();
               var its = res.filter(function (it) { return it.tp === "exerciseT" && (aberta === "duv" ? fz[it.f + "#" + it.id] === "d" : !ehFeito(fz[it.f + "#" + it.id])); });
               if (aberta === "pend") { var aqui = its.filter(function (it) { return it.f === arquivo; }); if (aqui.length) its = aqui.concat(its.filter(function (it) { return it.f !== arquivo; })); }
               lista._itens = its;
-              lista.innerHTML = its.length ? (aberta === "pend" && its.length > 40 ? '<p class="busca-dica">' + its.length + " exercícios pendentes. Os desta aula vêm primeiro.</p>" : "") + its.slice(0, 80).map(linhaRes).join("")
-                : '<p class="busca-dica">' + (aberta === "duv" ? "Nenhum exercício marcado com dúvida." : "Nenhum exercício pendente.") + "</p>";
-            }, function () { lista.innerHTML = '<p class="busca-dica">Não consegui carregar. Verifique a conexão.</p>'; });
+              lista.innerHTML = its.length ? (aberta === "pend" && its.length > 40 ? '<p class="busca-dica">' + T("{n} exercícios pendentes. Os desta aula vêm primeiro.", { n: its.length }) + "</p>" : "") + its.slice(0, 80).map(linhaRes).join("")
+                : '<p class="busca-dica">' + (aberta === "duv" ? T("Nenhum exercício marcado com dúvida.") : T("Nenhum exercício pendente.")) + "</p>";
+            }, function () { lista.innerHTML = '<p class="busca-dica">' + T("Não consegui carregar. Verifique a conexão.") + '</p>'; });
           }
           r.querySelectorAll("[data-ir]").forEach(function (x) { x.onclick = function (e) { e.stopPropagation(); mostra(x.getAttribute("data-ir")); }; });
           lista.addEventListener("click", function (e) {
@@ -830,18 +884,19 @@
         var e0 = estLado(), d = a ? a[0] : e0.previa;
         if (!d || typeof d.href !== "string" || d.href.indexOf("#") < 0) { rendeLado("sumario"); return; }
         var antes = e0.antes && e0.antes !== "previa" && LADO.hasOwnProperty(e0.antes) ? e0.antes : "";
-        var cx = el("div", "lado-previa", '<div class="lp-topo">' + (antes ? '<button type="button" class="lp-volta">← Voltar</button>' : "<span></span>") +
-          '<a class="previa-ir" href="">Ir para ↗</a></div><b class="lp-rot"></b><div class="previa-corpo lp-corpo"><p class="busca-dica">Carregando…</p></div>');
+        var cx = el("div", "lado-previa", '<div class="lp-topo">' + (antes ? '<button type="button" class="lp-volta">' + T("← Voltar") + '</button>' : "<span></span>") +
+          '<a class="previa-ir" href="">' + T("Ir para ↗") + '</a></div><b class="lp-rot"></b><div class="previa-corpo lp-corpo"><p class="busca-dica">' + T("Carregando…") + '</p></div>');
         cx.querySelector(".previa-ir").setAttribute("href", d.href); cx.querySelector(".lp-rot").textContent = d.rot || "";
         if (antes) cx.querySelector(".lp-volta").onclick = function () { rendeLado(antes, null, true); };
         v.appendChild(cx);
         var i = d.href.indexOf("#"), arq = d.href.slice(0, i), id = decodeURIComponent(d.href.slice(i + 1));
         pegaPagina(arq && arq !== arquivo ? arq : "").then(function (doc) {
           var alvo = doc.getElementById(id), c = cx.querySelector(".lp-corpo");
-          if (!alvo) { c.innerHTML = '<p class="busca-dica">Não encontrei este trecho.</p>'; return; }
+          if (!alvo) { c.innerHTML = '<p class="busca-dica">' + T("Não encontrei este trecho.") + '</p>'; return; }
           c.innerHTML = ""; c.appendChild(clonaPrevia(alvo));
           if (c.querySelector(".ltx_title_theorem")) cx.querySelector(".lp-rot").hidden = true;   /* o próprio teorema já tem título */
-        }, function () { cx.querySelector(".lp-corpo").innerHTML = '<p class="busca-dica">Não consegui carregar. Verifique a conexão.</p>'; });
+        }, function () { cx.querySelector(".lp-corpo").innerHTML = '<p class="busca-dica">' + T("Não consegui carregar. Verifique a conexão.") + '</p>'; });
+
       };
       LADO.ajuda = function (v) { abreAjuda(v); };
       window.__lado.ajuda = function () {
@@ -911,7 +966,7 @@
       if (wide) d.open = true;
       /* celular: o sumário abre com o cabeçalho da apostila (no computador ele já está no topo da lateral) */
       var toc = d.querySelector(".ltx_TOC");
-      if (toc && !toc.querySelector(".toc-cab")) toc.insertBefore(el("a", "toc-cab", '<b>Geometria Diferencial</b><span>Jordan Lambert</span><span>Notas de aula · UFF Volta Redonda</span>'), toc.firstChild).href = "./";
+      if (toc && !toc.querySelector(".toc-cab")) toc.insertBefore(el("a", "toc-cab", "<b>" + esc(cfgSite("titulo", "")) + "</b><span>" + esc(cfgSite("autor", "")) + "</span>" + (cfgSite("linha_lateral", "") ? "<span>" + esc(cfgSite("linha_lateral", "")) + "</span>" : "")), toc.firstChild).href = "./";
       d.addEventListener("click", function (e) {
         if (!wide && e.target.closest('a[href^="#"]')) d.open = false;
       });
@@ -927,7 +982,7 @@
         var aberto = typeof abertos[k] === "boolean" ? abertos[k] : !!li.querySelector(".ltx_ref_self");
         var bt = el("button", "toc-seta", '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>');
         bt.type = "button"; li.classList.add("tem-filhos"); li.classList.toggle("fechado", !aberto);
-        function pinta() { var ab = !li.classList.contains("fechado"); bt.setAttribute("aria-expanded", ab); bt.setAttribute("aria-label", (ab ? "Fechar " : "Abrir ") + (li.firstElementChild ? li.firstElementChild.textContent.replace(/\s+/g, " ").trim() : "")); }
+        function pinta() { var ab = !li.classList.contains("fechado"); bt.setAttribute("aria-expanded", ab); var nomeLi = li.firstElementChild ? li.firstElementChild.textContent.replace(/\s+/g, " ").trim() : ""; bt.setAttribute("aria-label", ab ? T("Fechar {item}", { item: nomeLi }) : T("Abrir {item}", { item: nomeLi })); }
         bt.addEventListener("click", function (e) {
           e.preventDefault(); e.stopPropagation();
           li.classList.toggle("fechado"); var ab = !li.classList.contains("fechado");
@@ -954,28 +1009,28 @@
     /* ===== título do ambiente/seção é o próprio link; marcador ao lado ===== */
     function copiaLink(id) {
       var url = location.href.split("#")[0] + "#" + id;
-      function ok() { toast("Link copiado"); }
+      function ok() { toast(T("Link copiado")); }
       try { history.replaceState(history.state, "", "#" + id); } catch (x) {}
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(ok, function () { prompt("Copie o link:", url); });
-      else { var t = el("textarea"); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) { prompt("Copie o link:", url); } t.remove(); }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(ok, function () { prompt(T("Copie o link:"), url); });
+      else { var t = el("textarea"); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); ok(); } catch (x) { prompt(T("Copie o link:"), url); } t.remove(); }
     }
     document.querySelectorAll(".ltx_page_content .ltx_theorem[id]:not(.ltx_theorem_dicaT):not(.ltx_theorem_respostaT), .ltx_page_content section[id] > h2, .ltx_page_content section[id] > h3").forEach(function (alvo) {
       var teo = alvo.matches(".ltx_theorem"), cont = teo ? alvo : alvo.parentNode;
       var id = cont.id; if (!id) return;
       var alvoB = teo ? (alvo.querySelector(".ltx_title_theorem") || alvo) : alvo;
       /* o link envolve o rótulo ("Definição 3.1", "3.2 Curvatura…"); se o título já tem link dentro, só o número */
-      var lk = el("a", "tit-link"); lk.href = "#" + id; lk.title = "Copiar link para cá";
+      var lk = el("a", "tit-link"); lk.href = "#" + id; lk.title = T("Copiar link para cá");
       lk.addEventListener("click", function (e) { e.preventDefault(); copiaLink(id); });
       var tag = alvoB.querySelector(".ltx_tag");
       if (!teo && !alvoB.querySelector("a")) { while (alvoB.firstChild) lk.appendChild(alvoB.firstChild); alvoB.appendChild(lk); }
       else if (tag && !tag.querySelector("a")) { tag.parentNode.insertBefore(lk, tag); lk.appendChild(tag); }
       var rotuloM = alvoB.textContent.replace(/\s+/g, " ").replace(/\.\s*$/, "").trim();
       var mk = el("button", "link-btn mk-btn" + (temMarc(arquivo, id) ? " on" : ""), MARC);
-      mk.type = "button"; mk.title = "Marcar para voltar depois"; mk.setAttribute("aria-label", "Marcador");
+      mk.type = "button"; mk.title = T("Marcar para voltar depois"); mk.setAttribute("aria-label", T("Marcador"));
       mk.addEventListener("click", function (e) {
         e.preventDefault(); e.stopPropagation();
         var novo = alternaMarc(arquivo, id, rotuloM, titulo);
-        mk.classList.toggle("on", novo); toast(novo ? "Marcador adicionado" : "Marcador removido");
+        mk.classList.toggle("on", novo); toast(novo ? T("Marcador adicionado") : T("Marcador removido"));
       });
       if (teo) { alvoB.appendChild(mk); return; }
       /* marcador preso à última palavra do título: nunca desce sozinho para a linha de baixo */
@@ -1015,7 +1070,7 @@
       if (window.__lado && window.__lado.ok()) { window.__lado.previa({ href: href, rot: rotulo }); return; }
       var clone = clonaPrevia(alvo);
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
-      var topo = el("div", "previa-topo", (voltar ? '<button type="button" class="previa-volta" aria-label="Voltar">←</button>' : '') + '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">Ir para ↗</a><button type="button" class="previa-x" aria-label="Fechar">×</button>');
+      var topo = el("div", "previa-topo", (voltar ? '<button type="button" class="previa-volta" aria-label="' + T("Voltar") + '">←</button>' : '') + '<span class="previa-rot"></span><a class="previa-ir" href="' + esc(href) + '">' + T("Ir para ↗") + '</a><button type="button" class="previa-x" aria-label="' + T("Fechar") + '">×</button>');
       topo.querySelector(".previa-rot").textContent = rotulo;
       var corpo = el("div", "previa-corpo"); corpo.appendChild(clone);
       p.appendChild(topo); p.appendChild(corpo);
@@ -1038,7 +1093,7 @@
         var alvo = doc.getElementById(id);
         if (!alvo || !alvo.matches(".ltx_theorem, table.ltx_equation, table.ltx_equationgroup, li.ltx_bibitem, figure.ltx_figure, .ltx_listing, .ltx_proof")) { irPara_(href); return; }
         var tit = alvo.querySelector(".ltx_title_theorem");
-        mostraPrevia(alvo, href, tit ? tit.textContent.replace(/\s+/g, " ").trim() : (alvo.matches("li") ? "Referência" : rotulo));
+        mostraPrevia(alvo, href, tit ? tit.textContent.replace(/\s+/g, " ").trim() : (alvo.matches("li") ? T("Referência") : rotulo));
       }, function () { irPara_(href); });
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechaPrevia(); });
@@ -1070,11 +1125,11 @@
     function mostraLista(tit, itens, q) {
       fechaPrevia(); limpaSel();
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
-      var topo = el("div", "previa-topo", '<span class="previa-rot"></span><button type="button" class="previa-x" aria-label="Fechar">×</button>');
+      var topo = el("div", "previa-topo", '<span class="previa-rot"></span><button type="button" class="previa-x" aria-label="' + T("Fechar") + '">×</button>');
       topo.querySelector(".previa-rot").textContent = tit;
       var corpo = el("div", "previa-corpo");
       if (itens.length) corpo.innerHTML = itens.map(linhaRes).join("");
-      else corpo.innerHTML = '<p class="busca-dica">Não encontrei definição nem resultado com esse nome.</p><button type="button" class="lista-busca">Buscar “' + esc(q || "") + '” no texto</button>';
+      else corpo.innerHTML = '<p class="busca-dica">' + T("Não encontrei definição nem resultado com esse nome.") + '</p><button type="button" class="lista-busca">' + T("Buscar “{q}” no texto", { q: esc(q || "") }) + '</button>';
       p.appendChild(topo); p.appendChild(corpo); document.body.appendChild(fundo); document.body.appendChild(p);
       fundo.onclick = fechaPrevia; topo.querySelector(".previa-x").onclick = fechaPrevia;
       corpo.addEventListener("click", function (e) {
@@ -1108,7 +1163,7 @@
             var h = rf[0].split("#"), chave = h[0] + "#" + (h[1] || "");
             if (!h[1] || vistos[chave]) return;
             vistos[chave] = 1;
-            achados.push([5 + (tw.length === sw.length ? 2 : 0), { f: h[0], id: h[1], r: rf[1], n: e.k, x: "Índice remissivo: " + e.k, tp: "idx", nk: [] }]);
+            achados.push([5 + (tw.length === sw.length ? 2 : 0), { f: h[0], id: h[1], r: rf[1], n: e.k, x: T("Índice remissivo: {termo}", { termo: e.k }), tp: "idx", nk: [] }]);
           });
         });
         achados.sort(function (a, b) { return b[0] - a[0]; });
@@ -1120,7 +1175,7 @@
           if (window.__lado && window.__lado.ok()) { salvaEst({ q: t }); window.__lado.previa({ href: um.f + "#" + um.id, rot: um.r + (um.n ? " · " + um.n : "") }, "busca"); }
           else abrirResultado(um);
         } else abrirBusca(t);
-      }, function () { toast("Disponível só com o site no ar"); });
+      }, function () { toast(T("Disponível só com o site no ar")); });
     }
     var bar = null, barT, rgSel = null;
     /* perto da seleção, fora da região do menu nativo (acima) e do painel de pesquisa do Chrome (rodapé) */
@@ -1144,18 +1199,18 @@
         tiraChip();
         rgSel = sel.getRangeAt(0).cloneRange();
         var def = t.length <= 60 && !ce.closest("math");
-        bar = el("div", "sel-bar", (def ? '<button type="button" data-a="def">Definição</button>' : "") +
-          '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="Grifar em amarelo"></button>' +
-          '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="Grifar em verde"></button>' +
-          '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="Grifar em rosa"></button></span>' +
-          '<button type="button" data-a="nota">Nota</button><button type="button" data-a="corr" class="sb-corr" aria-label="Sugerir correção" title="Sugerir correção"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-4l11-11 4 4-11 11z"/><path d="M13 8l4 4"/></svg></button>');
+        bar = el("div", "sel-bar", (def ? '<button type="button" data-a="def">' + T("Definição") + '</button>' : "") +
+          '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="' + T("Grifar em amarelo") + '"></button>' +
+          '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="' + T("Grifar em verde") + '"></button>' +
+          '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="' + T("Grifar em rosa") + '"></button></span>' +
+          '<button type="button" data-a="nota">' + T("Nota") + '</button>' + (FORM ? '<button type="button" data-a="corr" class="sb-corr" aria-label="' + T("Sugerir correção") + '" title="' + T("Sugerir correção") + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-4l11-11 4 4-11 11z"/><path d="M13 8l4 4"/></svg></button>' : ""));
         bar.addEventListener("mousedown", function (e) { e.preventDefault(); });
         bar.addEventListener("click", function (e) {
           var b = e.target.closest("button"); if (!b) return;
           var ac = b.getAttribute("data-a"), rg = rgSel, q = t;
           tiraChip(); limpaSel();
           if (ac === "def") procuraTermo(q);
-          else if (ac === "g") { if (criaGrifo(rg, b.getAttribute("data-c"))) toast("Grifado"); }
+          else if (ac === "g") { if (criaGrifo(rg, b.getAttribute("data-c"))) toast(T("Grifado")); }
           else if (ac === "nota") { var g = criaGrifo(rg, "amarelo"); if (g) abrirGrifo(g, true); }
           else if (ac === "corr") sugerirCorrecao(q, rg);
         });
@@ -1165,8 +1220,7 @@
     });
 
     /* ===== sugerir correção: vai para um Formulário Google do autor, sem sair da página ===== */
-    var FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfQ86c2G2HqS9eNFCC0SqNA9MKEeB_xcnsFlAhr0qeViQJYaw/formResponse";
-    var CAMPOS = { trecho: "entry.230147507", local: "entry.2144819164", sug: "entry.1111779912", contato: "entry.537141269" };
+    var FORMC = cfgSite("formulario", null) || {}, FORM = FORMC.url || "", CAMPOS = FORMC.campos || {};   /* sem url: sem o botão */
     function localDe(rg) {
       var n = rg && rg.commonAncestorContainer; n = n && (n.nodeType === 1 ? n : n.parentNode);
       var teo = n && n.closest(".ltx_theorem[id]"), sec = n && n.closest("section[id]"), alvo = teo || sec || n && n.closest("[id]");
@@ -1188,14 +1242,14 @@
     addEventListener("online", esvaziaFila); setTimeout(esvaziaFila, 4000);
     function sugerirCorrecao(t, rg) {
       var hora = Date.now() - 3600000, env = J(LS.get("gd-corr"), []); env = (Array.isArray(env) ? env : []).filter(function (x) { return num(x) && x > hora; });
-      if (env.length >= 5) { toast("Muitas sugestões em pouco tempo. Tente mais tarde."); return; }
+      if (env.length >= 5) { toast(T("Muitas sugestões em pouco tempo. Tente mais tarde.")); return; }
       var loc = localDe(rg);
       var fundo = el("div", "dlg-fundo"), cx = el("form", "dlg dlg-corr"); cx.setAttribute("role", "dialog"); cx.setAttribute("aria-modal", "true"); cx.noValidate = true;
-      cx.innerHTML = '<b>Sugerir correção</b><blockquote class="corr-trecho"></blockquote><p class="corr-loc"></p>' +
-        '<label>O que está errado? Como deveria ficar?<textarea rows="4" maxlength="2000" required></textarea></label>' +
-        '<label>Seu nome ou e-mail <i>(opcional, para eu responder)</i><input type="text" maxlength="200" autocomplete="email"></label>' +
+      cx.innerHTML = '<b>' + T("Sugerir correção") + '</b><blockquote class="corr-trecho"></blockquote><p class="corr-loc"></p>' +
+        '<label>' + T("O que está errado? Como deveria ficar?") + '<textarea rows="4" maxlength="2000" required></textarea></label>' +
+        '<label>' + T("Seu nome ou e-mail <i>(opcional, para eu responder)</i>") + '<input type="text" maxlength="200" autocomplete="email"></label>' +
         '<input type="text" class="corr-isca" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-        '<p class="corr-erro" hidden></p><button type="submit" class="cfg-acao">Enviar</button><button type="button" class="cfg-acao sec corr-x">Cancelar</button>';
+        '<p class="corr-erro" hidden></p><button type="submit" class="cfg-acao">' + T("Enviar") + '</button><button type="button" class="cfg-acao sec corr-x">' + T("Cancelar") + '</button>';
       cx.querySelector(".corr-trecho").textContent = t.length > 300 ? t.slice(0, 300) + "…" : t;
       cx.querySelector(".corr-loc").textContent = loc.txt;
       var ta = cx.querySelector("textarea"), ct = cx.querySelector("input[autocomplete=email]"), err = cx.querySelector(".corr-erro");
@@ -1206,13 +1260,13 @@
       cx.onsubmit = function (e) {
         e.preventDefault();
         var sug = ta.value.trim();
-        if (sug.length < 8 || sug.split(/\s+/).length < 2) { err.textContent = "Descreva o problema em pelo menos algumas palavras."; err.hidden = false; ta.focus(); return; }
+        if (sug.length < 8 || sug.split(/\s+/).length < 2) { err.textContent = T("Descreva o problema em pelo menos algumas palavras."); err.hidden = false; ta.focus(); return; }
         fecha();
-        if (cx.querySelector(".corr-isca").value) { toast("Obrigado! Sugestão enviada."); return; }   /* robô: descarta */
+        if (cx.querySelector(".corr-isca").value) { toast(T("Obrigado! Sugestão enviada.")); return; }   /* robô: descarta */
         env.push(Date.now()); LS.set("gd-corr", JSON.stringify(env));
         var d = { trecho: t.slice(0, 1500), local: loc.txt + " — " + loc.url, sug: sug.replace(/\s*\n+\s*/g, " / "), contato: ct.value.trim() };   /* campos de texto curto: sem quebras de linha */
-        if (!navigator.onLine) { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast("Sem internet: envio assim que conectar."); return; }
-        enviaCorr(d).then(function () { toast("Obrigado! Sugestão enviada."); }, function () { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast("Não consegui enviar agora; tento de novo depois."); });
+        if (!navigator.onLine) { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast(T("Sem internet: envio assim que conectar.")); return; }
+        enviaCorr(d).then(function () { toast(T("Obrigado! Sugestão enviada.")); }, function () { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast(T("Não consegui enviar agora; tento de novo depois.")); });
       };
       document.body.appendChild(fundo); document.body.appendChild(cx); ta.focus();
     }
@@ -1223,7 +1277,7 @@
     function criaGrifo(rg, cor) {
       var base = rg.commonAncestorContainer; base = base.nodeType === 1 ? base : base.parentNode;
       var cont = base.closest && base.closest("[id]");
-      if (!cont || !cont.closest(".ltx_page_content")) { toast("Selecione dentro de uma mesma seção"); return null; }
+      if (!cont || !cont.closest(".ltx_page_content")) { toast(T("Selecione dentro de uma mesma seção")); return null; }
       var pre = document.createRange(); pre.selectNodeContents(cont); pre.setEnd(rg.startContainer, rg.startOffset);
       var txt = rg.toString();
       var g = { id: cont.id, o: pre.toString().length, n: txt.length, t: txt.slice(0, 300), c: cor, nota: "", ts: Date.now(), ch: titulo };
@@ -1270,10 +1324,10 @@
     function abrirGrifo(g, foco) {
       fechaPrevia(); limpaSel();
       var fundo = el("div", "previa-fundo"), p = el("div", "previa");
-      var topo = el("div", "previa-topo", '<span class="previa-rot">Grifo</span><button type="button" class="previa-x" aria-label="Fechar">×</button>');
+      var topo = el("div", "previa-topo", '<span class="previa-rot">' + T("Grifo") + '</span><button type="button" class="previa-x" aria-label="' + T("Fechar") + '">×</button>');
       var corpo = el("div", "previa-corpo grifo-ed",
         '<blockquote class="g-cit"></blockquote><div class="g-cores"><button type="button" data-c="amarelo" class="c-amarelo"></button><button type="button" data-c="verde" class="c-verde"></button><button type="button" data-c="rosa" class="c-rosa"></button></div>' +
-        '<textarea class="g-nota" rows="4" placeholder="Escreva uma nota…"></textarea><div class="g-acoes"><button type="button" class="g-rem">Remover grifo</button><button type="button" class="g-ok">Salvar</button></div>');
+        '<textarea class="g-nota" rows="4" placeholder="' + T("Escreva uma nota…") + '"></textarea><div class="g-acoes"><button type="button" class="g-rem">' + T("Remover grifo") + '</button><button type="button" class="g-ok">' + T("Salvar") + '</button></div>');
       corpo.querySelector(".g-cit").textContent = g.t + (g.n > 300 ? "…" : "");
       var ta = corpo.querySelector(".g-nota"); ta.value = g.nota || "";
       p.appendChild(topo); p.appendChild(corpo); document.body.appendChild(fundo); document.body.appendChild(p);
@@ -1297,9 +1351,9 @@
       }
       function sai() { guarda({ nota: ta.value.trim() }); fechaPrevia(); }
       corpo.querySelector(".g-cores").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { guarda({ c: b.getAttribute("data-c") }); marcaCor(); } });
-      corpo.querySelector(".g-ok").onclick = function () { sai(); toast("Salvo"); };
+      corpo.querySelector(".g-ok").onclick = function () { sai(); toast(T("Salvo")); };
       corpo.querySelector(".g-rem").onclick = function () {
-        var all = grifos(); all[arquivo] = (all[arquivo] || []).filter(function (x) { return x.ts !== g.ts; }); salvaGrifos(all); renderGrifos(); fechaPrevia(); toast("Grifo removido");
+        var all = grifos(); all[arquivo] = (all[arquivo] || []).filter(function (x) { return x.ts !== g.ts; }); salvaGrifos(all); renderGrifos(); fechaPrevia(); toast(T("Grifo removido"));
       };
       fundo.onclick = sai; topo.querySelector(".previa-x").onclick = sai;
       if (foco) ta.focus();
@@ -1320,7 +1374,7 @@
     document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
       var k = arquivo + "#" + ex.id;
       var g = el("span", "feito-grp"), bf = el("button", "feito-btn"), bd = el("button", "feito-btn duvida-btn");
-      bf.type = bd.type = "button"; bf.setAttribute("aria-label", "Marcar exercício como feito"); bd.setAttribute("aria-label", "Marcar exercício com dúvida");
+      bf.type = bd.type = "button"; bf.setAttribute("aria-label", T("Marcar exercício como feito")); bd.setAttribute("aria-label", T("Marcar exercício com dúvida"));
       g.appendChild(bf); g.appendChild(bd);
       function pinta() {
         var v = feitos()[k], f = ehFeito(v), d = v === "d";
@@ -1332,7 +1386,7 @@
         var m = feitos(), v = m[k], novo = alvo === "f" ? (ehFeito(v) ? null : Date.now()) : (v === "d" ? null : "d");
         if (novo === null) delete m[k]; else m[k] = novo;
         LS.set("gd-feitos", JSON.stringify(m)); pinta();
-        toast(novo === null ? "Marca removida" : alvo === "f" ? "Exercício feito ✓" : "Marcado com dúvida");
+        toast(novo === null ? T("Marca removida") : alvo === "f" ? T("Exercício feito ✓") : T("Marcado com dúvida"));
       }
       bf.addEventListener("click", function (e) { alterna("f", e); });
       bd.addEventListener("click", function (e) { alterna("d", e); });
@@ -1351,7 +1405,7 @@
       if (!num(x.ult)) x.ult = x.ini;   /* sessões do formato antigo (com temporizador) */
       return x;
     }
-    function duracao(x) { var m = Math.round((x.ult - x.ini) / 60000); return m < 1 ? "menos de 1 min" : m + " min"; }
+    function duracao(x) { var m = Math.round((x.ult - x.ini) / 60000); return m < 1 ? T("menos de 1 min") : T("{n} min", { n: m }); }
     function telaCheia() { var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(function () {}); } catch (e) {} }
     function pedeWL() { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request("screen").then(function (x) { wl = x; x.addEventListener("release", function () { wl = null; }); }, function () {}); } catch (e) {} }
     function atividade() {
@@ -1361,7 +1415,7 @@
     }
     function iniciaEstudo(mostra) {
       sess = lerSess(); if (!sess) return;
-      if (Date.now() - sess.ult > OCIOSO) { var velha = sess; encerra(); toast("Modo foco anterior: " + duracao(velha)); return; }
+      if (Date.now() - sess.ult > OCIOSO) { var velha = sess; encerra(); toast(T("Modo foco anterior: {duracao}", { duracao: duracao(velha) })); return; }
       focoAntes = root.classList.contains("foco");
       root.classList.add("estudo"); if (wide) root.classList.add("foco");
       pedeWL(); atividade();
@@ -1369,8 +1423,8 @@
          aparece inteiro ao começar e recolhe na borda; um toque o traz de volta, outro mostra o "Sair" */
       var LIVRO = '<svg ' + SVG + '><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
       var aba = document.querySelector(".estudo-aba") || document.body.appendChild(el("div", "estudo-aba recolhida",
-        '<div class="ea-painel"><span class="ea-t">Modo foco</span><button type="button" class="ea-sair">Sair</button></div>' +
-        '<button type="button" class="ea-btn" aria-label="Modo estudo: sair">' + LIVRO + '</button>'));
+        '<div class="ea-painel"><span class="ea-t">' + T("Modo foco") + '</span><button type="button" class="ea-sair">' + T("Sair") + '</button></div>' +
+        '<button type="button" class="ea-btn" aria-label="' + T("Modo estudo: sair") + '">' + LIVRO + '</button>'));
       var tFecha;
       function recolheDepois(ms) { clearTimeout(tFecha); tFecha = setTimeout(function () { aba.classList.remove("aberta"); aba.classList.add("recolhida"); }, ms); }
       aba.querySelector(".ea-btn").onclick = function () {
@@ -1383,7 +1437,7 @@
       clearTimeout(tSess);
       (function vigia() {
         if (!sess) return;
-        if (Date.now() - sess.ult > OCIOSO) { var x = sess; encerra(); toast("Modo foco encerrado por inatividade: " + duracao(x)); return; }
+        if (Date.now() - sess.ult > OCIOSO) { var x = sess; encerra(); toast(T("Modo foco encerrado por inatividade: {duracao}", { duracao: duracao(x) })); return; }
         tSess = setTimeout(vigia, 60000);
         LIMPA.push(function () { clearTimeout(tSess); });
       })();
@@ -1398,7 +1452,7 @@
     }
     function saiEstudo() {
       if (!sess) { encerra(); return; }
-      sess.ult = Date.now(); var x = sess; encerra(); toast("Modo foco: " + duracao(x));
+      sess.ult = Date.now(); var x = sess; encerra(); toast(T("Modo foco: {duracao}", { duracao: duracao(x) }));
     }
     ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) { addEventListener(ev, atividade, { passive: true }); });
     document.addEventListener("visibilitychange", function () { if (sess && document.visibilityState === "visible") pedeWL(); });
@@ -1426,14 +1480,14 @@
       b.addEventListener("click", function () {
         var id = c.getAttribute("data-ggb"); if (!/^[A-Za-z0-9]+$/.test(id)) return;
         var f = c.querySelector("iframe");
-        if (f) { f.parentNode.remove(); b.textContent = "Abrir aqui"; return; }
+        if (f) { f.parentNode.remove(); b.textContent = T("Abrir aqui"); return; }
         var caixa = document.createElement("div"); caixa.className = "ggb-quadro";
         f = document.createElement("iframe");
         f.src = "https://www.geogebra.org/material/iframe/id/" + id + "/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/true/rc/false/ld/false/sdz/true/ctl/false";
         f.title = "GeoGebra: " + (c.querySelector(".ggb-tit") || {}).textContent;
         f.setAttribute("allowfullscreen", ""); f.setAttribute("loading", "lazy");
         f.setAttribute("referrerpolicy", "no-referrer");
-        caixa.appendChild(f); c.appendChild(caixa); b.textContent = "Fechar";
+        caixa.appendChild(f); c.appendChild(caixa); b.textContent = T("Fechar");
       });
     });
 
@@ -1477,7 +1531,7 @@
     });
     /* equações e itens largos (com rolagem lateral) recebem foco de teclado */
     document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p").forEach(function (t) {
-      if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Fórmula (role para o lado)"); }
+      if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", T("Fórmula (role para o lado)")); }
     });
 
     /* ===== dicas em camadas =====
@@ -1498,7 +1552,7 @@
       b.type = "button"; bar.appendChild(b); bar.appendChild(info);
       cams[cams.length - 1].parentNode.insertBefore(bar, cams[cams.length - 1].nextSibling);
       function estado() { return dicasSalvas()[k] || { n: 0, t: 0 }; }
-      function rot(i) { return cams[i].classList.contains("ltx_theorem_respostaT") ? "a resposta" : (nd > 1 ? "a dica " + cams[i].getAttribute("data-n") : "a dica"); }
+      function rot(i) { return cams[i].classList.contains("ltx_theorem_respostaT") ? T("a resposta") : (nd > 1 ? T("a dica {n}", { n: cams[i].getAttribute("data-n") }) : T("a dica")); }
       function rotulo(t) { b.setAttribute("data-l", t); b.setAttribute("aria-label", t); }
       function pinta() {
         var e = estado();
@@ -1510,15 +1564,17 @@
         b.disabled = resta > 0;
         b.classList.toggle("armado", armado && resta <= 0);
         if (resta > 0) {
-          rotulo("Ver " + prox + " em " + Math.ceil(resta / 1000) + " s");
-          info.setAttribute("data-l", "Tente com o que já tem.");
+          rotulo(T("Ver {qual} em {s} s", { qual: prox, s: Math.ceil(resta / 1000) }));
+          info.setAttribute("data-l", T("Tente com o que já tem."));
           tCont = setTimeout(pinta, 1000);
         } else if (armado) {
-          rotulo(e.n === 0 ? "Já tentou? Toque de novo" : "Toque de novo para ver " + prox);
+          rotulo(e.n === 0 ? T("Já tentou? Toque de novo") : T("Toque de novo para ver {qual}", { qual: prox }));
           info.setAttribute("data-l", "");
         } else {
-          rotulo("Ver " + prox);
-          info.setAttribute("data-l", e.n === 0 ? (nd ? (nd > 1 ? nd + " dicas" : "1 dica") + (cams.length > nd ? " e resposta" : "") : "") : "");
+          rotulo(T("Ver {qual}", { qual: prox }));
+          var comResp = cams.length > nd;
+          info.setAttribute("data-l", e.n === 0 ? (nd ? (nd > 1 ? (comResp ? T("{n} dicas e resposta", { n: nd }) : T("{n} dicas", { n: nd })) : (comResp ? T("1 dica e resposta") : T("1 dica"))) : "") : "");
+
         }
       }
       b.addEventListener("click", function (ev) {
@@ -1541,7 +1597,7 @@
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("marc"); return; }
       var ant = document.querySelector(".painel:not(.embutida)"); if (ant && !host) ant.remove();
       var b = el("div", "busca painel" + (host ? " embutida" : ""),
-        '<div class="busca-topo"><b class="painel-tit">Meus marcadores</b><button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
+        '<div class="busca-topo"><b class="painel-tit">' + T("Meus marcadores") + '</b><button type="button" class="busca-x" aria-label="' + T("Fechar") + '">×</button></div><div class="busca-res"></div>');
       (host || document.body).appendChild(b);
       var corpo = b.querySelector(".busca-res");
       function fechar() { if (host) return; b.remove(); document.removeEventListener("click", fora); }
@@ -1562,19 +1618,19 @@
         if (!muitos) filtroM = "todos";
         var verM = filtroM === "todos" || filtroM === "marc", verG = filtroM === "todos" || filtroM === "grifos" || filtroM === "notas";
         if (filtroM === "notas") lst = lst.filter(function (x) { return x[1].nota; });
-        corpo.innerHTML = (muitos ? '<div class="chips marc-chips">' + [["todos", "Todos"], ["marc", "Marcadores · " + a.length], ["grifos", "Grifos · " + grifosN], ["notas", "Notas · " + nNotas]].map(function (c) {
+        corpo.innerHTML = (muitos ? '<div class="chips marc-chips">' + [["todos", T("Todos")], ["marc", T("Marcadores") + " · " + a.length], ["grifos", T("Grifos") + " · " + grifosN], ["notas", T("Notas") + " · " + nNotas]].map(function (c) {
             return '<button type="button" data-fm="' + c[0] + '" class="' + (filtroM === c[0] ? "on" : "") + '">' + c[1] + "</button>"; }).join("") + "</div>" : "") +
-          (verM ? '<h4 class="sec-t">Marcadores</h4><button type="button" class="marcar-aqui">' + MARC + ' Marcar onde estou</button>' +
-          (a.length ? "" : '<p class="busca-dica">Nenhum marcador. Toque no marcador ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.</p>') +
+          (verM ? '<h4 class="sec-t">' + T("Marcadores") + '</h4><button type="button" class="marcar-aqui">' + MARC + " " + T("Marcar onde estou") + '</button>' +
+          (a.length ? "" : '<p class="busca-dica">' + T("Nenhum marcador. Toque no marcador ao lado do título de um teorema ou seção, ou em “Marcar onde estou”.") + '</p>') +
           a.map(function (m, i) {
-            return '<div class="marc-item"><a href="' + esc(m.f + (m.id ? "#" + m.id : "")) + '"><span class="busca-ctx">' + esc(m.c || "") + '</span><span class="busca-tit">' + esc(m.t) + '</span></a><button type="button" data-i="' + i + '" aria-label="Remover">×</button></div>';
+            return '<div class="marc-item"><a href="' + esc(m.f + (m.id ? "#" + m.id : "")) + '"><span class="busca-ctx">' + esc(m.c || "") + '</span><span class="busca-tit">' + esc(m.t) + '</span></a><button type="button" data-i="' + i + '" aria-label="' + T("Remover") + '">×</button></div>';
           }).join("") +
-          "" : "") + (verG ? '<h4 class="sec-t">' + (filtroM === "notas" ? "Notas" : "Grifos e notas") + '</h4>' +
+          "" : "") + (verG ? '<h4 class="sec-t">' + (filtroM === "notas" ? T("Notas") : T("Grifos e notas")) + '</h4>' +
           (lst.length ? lst.map(function (x, i) {
             return '<div class="marc-item"><a href="' + esc(x[0] + "#" + x[1].id) + '" data-f="' + esc(x[0]) + '" data-gid="' + esc(String(x[1].ts)) + '"><span class="busca-ctx">' + esc(x[1].ch || "") +
               '</span><span class="g-trecho"><mark class="grifo g-' + (CORES[x[1].c] === 1 ? x[1].c : "amarelo") + '">' + esc(x[1].t.slice(0, 140)) + '</mark></span>' + (x[1].nota ? '<span class="g-nota-t">' + esc(x[1].nota) + "</span>" : "") +
-              '</a><button type="button" data-gi="' + i + '" aria-label="Remover">×</button></div>';
-          }).join("") : '<p class="busca-dica">Nenhum grifo. Selecione um trecho do texto e escolha uma cor ou “Nota”.</p>') : "");
+              '</a><button type="button" data-gi="' + i + '" aria-label="' + T("Remover") + '">×</button></div>';
+          }).join("") : '<p class="busca-dica">' + T("Nenhum grifo. Selecione um trecho do texto e escolha uma cor ou “Nota”.") + '</p>') : "");
         corpo.querySelectorAll("[data-fm]").forEach(function (x) { x.onclick = function (e) { e.stopPropagation(); filtroM = x.getAttribute("data-fm"); if (host) salvaEst({ painel: { f: filtroM } }); telaMarc(); }; });
         corpo.querySelectorAll("button[data-gi]").forEach(function (x) {
           x.onclick = function () {
@@ -1593,9 +1649,9 @@
         var ma = corpo.querySelector(".marcar-aqui"); if (ma) ma.onclick = function () {
           var id = ancora(), e = id && document.getElementById(id), h = e && (e.closest("section") || e).querySelector("h1, h2, h3");
           var rot = h ? h.textContent.replace(/\s+/g, " ").trim() : titulo;
-          if (!id) { toast("Role um pouco antes de marcar"); return; }
+          if (!id) { toast(T("Role um pouco antes de marcar")); return; }
           if (!temMarc(arquivo, id)) alternaMarc(arquivo, id, rot + " (" + Math.round(pct() * 100) + "%)", titulo);
-          telaMarc(); toast("Marcador adicionado");
+          telaMarc(); toast(T("Marcador adicionado"));
         };
         corpo.querySelectorAll(".marc-item button").forEach(function (x) {
           x.onclick = function () { var alvo = a[parseInt(x.getAttribute("data-i"), 10)]; if (alvo && temMarc(alvo.f, alvo.id)) alternaMarc(alvo.f, alvo.id); telaMarc(); };
@@ -1609,7 +1665,7 @@
     function abrirEstudo(qual) {
       estAbrir = qual;
       if (window.__lado && window.__lado.ok()) window.__lado.mostra("est");
-      else { var be = document.querySelector('.fbtn[aria-label="Modo estudo"]'); if (be) be.click(); }
+      else { var be = [].filter.call(document.querySelectorAll(".fbtn"), function (x) { return x.getAttribute("aria-label") === T("Modo estudo"); })[0]; if (be) be.click(); }
     }
     function progressoHTML(cs) {
       var f = feitos(), tot = 0, fe = 0, du = 0;
@@ -1620,9 +1676,9 @@
         var rd = mapa[c.f] ? Math.round(mapa[c.f].p * 100) : 0, pe = c.ex ? Math.round(100 * feitoC / c.ex) : 0;
         return '<a class="prog-item" href="' + esc(c.f) + '"><span class="pi-t">' + esc(c.t) + '</span>' +
           (c.ex ? '<span class="pi-b"><i style="width:' + pe + '%"></i></span>' : "") +
-          '<span class="pi-n">' + (c.ex ? feitoC + "/" + c.ex + " exercícios · " + (duC ? duC + (duC > 1 ? " dúvidas · " : " dúvida · ") : "") : "") + (rd ? "leitura " + rd + "%" : "não iniciado") + "</span></a>";
+          '<span class="pi-n">' + (c.ex ? T("{feitos}/{total} exercícios", { feitos: feitoC, total: c.ex }) + " · " + (duC ? (duC > 1 ? T("{n} dúvidas", { n: duC }) : T("{n} dúvida", { n: duC })) + " · " : "") : "") + (rd ? T("leitura {p}%", { p: rd }) : T("não iniciado")) + "</span></a>";
       }).join("");
-      return '<div class="prog-total"><b>' + fe + " de " + tot + '</b> exercícios feitos' + (du ? ' · <span class="prog-duv">' + du + (du > 1 ? " dúvidas" : " dúvida") + "</span>" : "") + '<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
+      return '<div class="prog-total">' + T("<b>{feitos} de {total}</b> exercícios feitos", { feitos: fe, total: tot }) + (du ? ' · <span class="prog-duv">' + (du > 1 ? T("{n} dúvidas", { n: du }) : T("{n} dúvida", { n: du })) + "</span>" : "") + '<span class="pi-b grande"><i style="width:' + (tot ? Math.round(100 * fe / tot) : 0) + '%"></i></span></div>' + linhas;
     }
 
     /* ===== busca ===== */
@@ -1631,8 +1687,8 @@
       if (!host && window.__lado && window.__lado.ok()) { window.__lado.mostra("busca", [q0]); return; }
       if (!host && document.querySelector(".busca:not(.embutida):not(.ajuda):not(.painel)")) return;
       var b = el("div", "busca" + (host ? " embutida" : ""),
-        '<div class="busca-topo"><input type="search" placeholder="Buscar…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
-        '<button type="button" class="busca-x" aria-label="Fechar">×</button></div><div class="busca-res"></div>');
+        '<div class="busca-topo"><input type="search" placeholder="' + T("Buscar…") + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">' +
+        '<button type="button" class="busca-x" aria-label="' + T("Fechar") + '">×</button></div><div class="busca-res"></div>');
       (host || document.body).appendChild(b);
       var inp = b.querySelector("input"), res = b.querySelector(".busca-res");
       function fechar() { if (host) return; b.remove(); document.removeEventListener("click", fora); }
@@ -1659,7 +1715,7 @@
         if (!itens.length) return "";
         var todos = abertos[g], mostra = todos ? itens : itens.slice(0, lim);
         return '<section class="bg"><h4 class="bg-t">' + tit + ' <span>' + itens.length + "</span></h4>" + mostra.map(linha).join("") +
-          (itens.length > lim && !todos ? '<button type="button" class="bg-mais" data-g="' + g + '">Ver todos (' + itens.length + ")</button>" : "") + "</section>";
+          (itens.length > lim && !todos ? '<button type="button" class="bg-mais" data-g="' + g + '">' + T("Ver todos ({n})", { n: itens.length }) + "</button>" : "") + "</section>";
       }
       function linhaTexto(o, q, tk) {
         var r = o[1], i = r.n.indexOf(q); if (i < 0) i = r.n.indexOf(tk[0]);
@@ -1675,21 +1731,21 @@
       var capAqui = root.getAttribute("data-tipo") === "cap" ? arquivo : "";
       var nav0 = obj(host ? estLado().nav : null), tipoN = typeof nav0.t === "string" ? nav0.t : "", soAqui = typeof nav0.c === "boolean" ? nav0.c : !!capAqui;
       function navegaTipos() {
-        if (!resDados) { res.innerHTML = '<p class="busca-dica">Carregando…</p>'; carregaRes().then(navegaTipos, function () { res.innerHTML = '<p class="busca-dica">Não consegui carregar. Verifique a conexão.</p>'; }); return; }
+        if (!resDados) { res.innerHTML = '<p class="busca-dica">' + T("Carregando…") + '</p>'; carregaRes().then(navegaTipos, function () { res.innerHTML = '<p class="busca-dica">' + T("Não consegui carregar. Verifique a conexão.") + '</p>'; }); return; }
         var its = tipoN ? resDados.filter(function (it) { return it.tp === tipoN && (!soAqui || !capAqui || it.f === capAqui); }) : [];
         fz = feitos();
-        res.innerHTML = '<p class="busca-dica">Digite para buscar em definições, resultados, índice remissivo e texto. Ou navegue por tipo:</p>' +
+        res.innerHTML = '<p class="busca-dica">' + T("Digite para buscar em definições, resultados, índice remissivo e texto. Ou navegue por tipo:") + '</p>' +
           '<div class="chips">' + TIPOS.map(function (t) { return '<button type="button" data-nt="' + t[0] + '" class="' + (tipoN === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
-          (capAqui ? '<label class="so-cap"><input type="checkbox" ' + (soAqui ? "checked" : "") + "> só esta aula</label>" : "") +
-          (tipoN ? (its.length ? its.map(linhaRes).join("") : '<p class="busca-dica">Nada deste tipo' + (soAqui && capAqui ? " nesta aula" : "") + ".</p>") : "");
+          (capAqui ? '<label class="so-cap"><input type="checkbox" ' + (soAqui ? "checked" : "") + "> " + T("só esta aula") + "</label>" : "") +
+          (tipoN ? (its.length ? its.map(linhaRes).join("") : '<p class="busca-dica">' + (soAqui && capAqui ? T("Nada deste tipo nesta aula.") : T("Nada deste tipo.")) + "</p>") : "");
         res._itens = its;
         var sc = res.querySelector(".so-cap input"); if (sc) sc.onchange = function () { soAqui = sc.checked; if (host) salvaEst({ nav: { t: tipoN, c: soAqui } }); navegaTipos(); };
       }
       function buscar() {
         var q = norm(inp.value).trim(); if (!q) { navegaTipos(); return; }
         if (!indice || !resDados || !idxDados) {
-          res.innerHTML = '<p class="busca-dica">Carregando…</p>';
-          Promise.all([carregaBusca(), carregaRes(), carregaIdx()]).then(buscar, function () { res.innerHTML = '<p class="busca-dica">Não consegui carregar a busca. Verifique a conexão e tente de novo.</p>'; });
+          res.innerHTML = '<p class="busca-dica">' + T("Carregando…") + '</p>';
+          Promise.all([carregaBusca(), carregaRes(), carregaIdx()]).then(buscar, function () { res.innerHTML = '<p class="busca-dica">' + T("Não consegui carregar a busca. Verifique a conexão e tente de novo.") + '</p>'; });
           return;
         }
         var tk = q.split(/\s+/).filter(Boolean), tks = q.split(/[^a-z0-9]+/).filter(function (t) { return t.length >= 2; });
@@ -1717,14 +1773,14 @@
         });
         out.sort(function (a, b) { return b[0] - a[0]; });
         fz = feitos();
-        var h = grupo("def", "Definições", defs.map(function (x) { return x[1]; }), 5, linhaRes) +
-          grupo("res", "Resultados", rs.map(function (x) { return x[1]; }), 5, linhaRes) +
-          grupo("idx", "Índice remissivo", ix.map(function (x) { return x[1]; }), 5, function (e) {
+        var h = grupo("def", T("Definições"), defs.map(function (x) { return x[1]; }), 5, linhaRes) +
+          grupo("res", T("Resultados"), rs.map(function (x) { return x[1]; }), 5, linhaRes) +
+          grupo("idx", T("Índice remissivo"), ix.map(function (x) { return x[1]; }), 5, function (e) {
             return '<div class="idx-item"><span class="idx-k">' + esc(e.k) + '</span><span class="idx-refs">' +
               e.r.map(function (rf) { return '<a href="' + esc(rf[0]) + '">' + esc(rf[1]) + "</a>"; }).join("") + "</span></div>";
           }) +
-          grupo("txt", "No texto", out.slice(0, 60), 8, function (o) { return linhaTexto(o, q, tk); });
-        res.innerHTML = h || '<p class="busca-dica">Nada encontrado.</p>';
+          grupo("txt", T("No texto"), out.slice(0, 60), 8, function (o) { return linhaTexto(o, q, tk); });
+        res.innerHTML = h || '<p class="busca-dica">' + T("Nada encontrado.") + '</p>';
         res._itens = defs.concat(rs).map(function (x) { return x[1]; });
       }
       res.addEventListener("click", function (e) {
@@ -1788,25 +1844,25 @@
       var acoes = document.querySelector(".capa-acoes"), b1 = acoes && acoes.querySelector(".btn:not(.btn-sec)");
       var slot = document.getElementById("continuar-slot"), alvo = slot || document.querySelector(".ltx_page_main .ltx_TOC");
       if (b1) {
-        var bc = el("a", "btn btn-cont", '<span class="bc-rot">Continuar lendo</span><span class="bc-tit"></span>');
+        var bc = el("a", "btn btn-cont", '<span class="bc-rot">' + T("Continuar lendo") + '</span><span class="bc-tit"></span>');
         bc.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
         var tt = String(ult.t || ""), mA = tt.match(/^Aula (\d+)\s+(.*)$/);
         bc.querySelector(".bc-tit").textContent = (mA ? "Aula " + mA[1] + " · " + Math.round(ult.p * 100) + "% · " + mA[2] : tt + " · " + Math.round(ult.p * 100) + "%");
         /* logo abaixo do título, para aparecer sem rolar */
         var sub = document.querySelector(".capa-sub"), cx2 = el("div", "capa-acoes capa-cont"); cx2.appendChild(bc);
         if (sub) sub.parentNode.insertBefore(cx2, sub.nextSibling); else acoes.insertBefore(bc, acoes.firstChild);
-        b1.textContent = "Do início"; b1.classList.add("btn-sec");
+        b1.textContent = T("Do início"); b1.classList.add("btn-sec");
       } else if (alvo) {
-        var c = el("a", "continuar", '<span class="continuar-rot">Continuar lendo</span><span class="continuar-tit"></span><span class="continuar-pct"></span>');
+        var c = el("a", "continuar", '<span class="continuar-rot">' + T("Continuar lendo") + '</span><span class="continuar-tit"></span><span class="continuar-pct"></span>');
         c.href = mapa._ultimo + (ult.id ? "#" + ult.id : "");
         c.querySelector(".continuar-tit").textContent = String(ult.t || "");
-        c.querySelector(".continuar-pct").textContent = Math.round(ult.p * 100) + "% da aula";
+        c.querySelector(".continuar-pct").textContent = T("{p}% da aula", { p: Math.round(ult.p * 100) });
         if (slot) slot.appendChild(c); else alvo.parentNode.insertBefore(c, alvo);
       }
     } else if (!ehCapa && primeiraDaSessao && mapa[arquivo] && !location.hash && scrollY < 50 &&
                mapa[arquivo].p > 0.10 && mapa[arquivo].p < 0.95 && Date.now() - (mapa[arquivo].ts || 0) > 20 * 60 * 1000) {
       var reg = mapa[arquivo];
-      var t = el("div", "retomar", '<span>Você parou em ' + Math.round(reg.p * 100) + '%</span><button type="button" class="r-ir">Retomar</button><button type="button" class="r-x" aria-label="Fechar">×</button>');
+      var t = el("div", "retomar", '<span>' + T("Você parou em {p}%", { p: Math.round(reg.p * 100) }) + '</span><button type="button" class="r-ir">' + T("Retomar") + '</button><button type="button" class="r-x" aria-label="' + T("Fechar") + '">×</button>');
       t.querySelector(".r-ir").onclick = function () { irPara(reg); t.remove(); };
       t.querySelector(".r-x").onclick = function () { t.remove(); };
       /* some sozinho depois de alguns segundos; a barra embaixo mostra o tempo, e pausa com o mouse ou o dedo em cima */

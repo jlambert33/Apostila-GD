@@ -19,35 +19,36 @@
 
 \definecolor{cormodelo}{RGB}{0, 51, 102}
 
-% --- Rótulos em português ---
-\renewcommand{\chaptername}{Aula}
-\renewcommand{\partname}{Parte}
-\renewcommand{\appendixname}{Apêndice}
-\renewcommand{\contentsname}{Sumário}
-\renewcommand{\bibname}{Referências Bibliográficas}
-\renewcommand{\indexname}{Índice Remissivo}
-\renewcommand{\proofname}{Demonstração}
-\renewcommand{\figurename}{Figura}
+% --- Rótulos no idioma do documento (build.py copia modelo/idiomas/<código>.tex como idioma.tex) ---
+\input{idioma}
+\renewcommand{\chaptername}{\termoaula}
+\renewcommand{\partname}{\termoparte}
+\renewcommand{\appendixname}{\termoapendice}
+\renewcommand{\contentsname}{\termosumario}
+\renewcommand{\bibname}{\termobibliografia}
+\renewcommand{\indexname}{\termoindice}
+\renewcommand{\proofname}{\termodemonstracao}
+\renewcommand{\figurename}{\termofigura}
 
 % --- Macros compartilhadas com o PDF ---
 \input{macros}
 
 % --- Ambientes tipo teorema (mesmos nomes e numeração do PDF) ---
 \theoremstyle{plain}
-\newtheorem{theoremeT}{Teorema}[chapter]
-\newtheorem{propT}[theoremeT]{Proposição}
-\newtheorem{lemaT}[theoremeT]{Lema}
-\newtheorem{corollaryT}[theoremeT]{Corolário}
+\newtheorem{theoremeT}{\termoteorema}[chapter]
+\newtheorem{propT}[theoremeT]{\termoproposicao}
+\newtheorem{lemaT}[theoremeT]{\termolema}
+\newtheorem{corollaryT}[theoremeT]{\termocorolario}
 \theoremstyle{definition}
-\newtheorem{definitionT}{Definição}[chapter]
-\newtheorem{exampleT}{Exemplo}[chapter]
-\newtheorem{exerciseT}{Exercício}[chapter]
-\newtheorem{ferramentaT}{Ferramenta Analítica}[chapter]
-\newtheorem{notation}{Notação}[chapter]
+\newtheorem{definitionT}{\termodefinicao}[chapter]
+\newtheorem{exampleT}{\termoexemplo}[chapter]
+\newtheorem{exerciseT}{\termoexercicio}[chapter]
+\newtheorem{ferramentaT}{\termoferramenta}[chapter]
+\newtheorem{notation}{\termonotacao}[chapter]
 \theoremstyle{remark}
-\newtheorem*{obs}{Observação}
-\newtheorem*{dicaT}{Dica}
-\newtheorem*{respostaT}{Resposta}
+\newtheorem*{obs}{\termoobservacao}
+\newtheorem*{dicaT}{\termodica}
+\newtheorem*{respostaT}{\termoresposta}
 
 \newenvironment{teo}{\begin{theoremeT}}{\end{theoremeT}}
 \newenvironment{prop}{\begin{propT}}{\end{propT}}
@@ -65,7 +66,7 @@
 
 % --- Comandos da classe usados no texto ---
 \newcommand{\geogebra}[2]{\par\noindent\textbf{GeoGebra:} \href{#1}{#2}\par}
-\newcommand{\video}[2]{\par\noindent\textbf{Vídeo:} \href{#1}{#2}\par}
+\newcommand{\video}[2]{\par\noindent\textbf{\termovideo:} \href{#1}{#2}\par}
 \newcommand{\link}[2]{\par\noindent\href{#1}{#2}\par}
 
 % --- Figuras TikZ: o build.py troca cada tikzpicture por \htmlfig{nome},

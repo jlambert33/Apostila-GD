@@ -1,8 +1,8 @@
-/* Apostila GD — service worker: leitura sem internet.
+/* service worker do site (modelo Azulejo): leitura sem internet.
    Páginas, estilos e dados: busca na rede primeiro (as correções chegam logo) e guarda uma cópia;
    sem rede, usa a cópia. Figuras e ícones: usa a cópia e atualiza por trás. */
 var VERSAO = "__VERSAO__";
-var CACHE = "apostila-gd-" + VERSAO;
+var CACHE = "__ID__-" + VERSAO;
 var BASICO = ["./", "index.html", "app.js", "style.css", "capitulos.json", "manifest.webmanifest",
   "icones/icon-192.png", "icones/icon-512.png", "icones/favicon-32.png"];
 
@@ -13,7 +13,7 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
     /* cópias de versões antigas: o que já foi baixado passa para o cache novo, para não perder a leitura offline */
-    var velhos = ks.filter(function (k) { return k.indexOf("apostila-gd-") === 0 && k !== CACHE; });
+    var velhos = ks.filter(function (k) { return k.indexOf("__ID__-") === 0 && k !== CACHE; });
     return caches.open(CACHE).then(function (novo) {
       return Promise.all(velhos.map(function (k) {
         return caches.open(k).then(function (v) {
