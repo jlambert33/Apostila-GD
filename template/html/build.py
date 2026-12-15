@@ -492,7 +492,8 @@ SITE_PADRAO = {
     "logo": "", "logo_alt": "",       # logo on the site cover, a path inside Images/ (empty: \\coverlogo of config.tex)
     "logo_height": "",                # height of the logo on the site cover, e.g. "1.5rem" (empty: the default)
     "theme_color": "",                # browser bar and installed app; empty: the book's main color
-    "icon": "",                       # icon of the site and of the installable app: one square PDF or PNG, e.g. "Images/icon.pdf"
+    "icon": "",                       # icon of the site and of the installable app: one square PDF or PNG, e.g. "Images/icon.pdf",
+                                      # or "figure": the cover figure on white (the small tab icon keeps the initials)
                                       # (empty: up to 2 initials of the title, the second in the accent color; html/icons/ with all sizes wins over both)
     "icon_text": "",                  # the initials of that default icon, 1 or 2 characters (empty: from the title)
     "pdf": "",                        # file name of the PDF to download (empty: <repository name>.pdf); false: website only, no PDF
@@ -1778,7 +1779,31 @@ def gerar_icones(dest, cfg):
     tmp = WEB / "icon"
     tmp.mkdir(parents=True, exist_ok=True)
     fundo = cor_config("maincolor", cfg["theme_color"].lstrip("#").upper())
-    if cfg["icon"]:
+    figura = None
+    if cfg["icon"] == "figure":     # the cover figure on white; the small favicon keeps the initials
+        m = re.search(r"\\renewcommand\{\\coverfigure\}\{([^{}]*)\}", ler_config())
+        nome = m.group(1).strip() if m else ""
+        if re.fullmatch(r"[a-z]+", nome) and nome != "figures" and (MODELO / "figures" / f"{nome}.tex").exists():
+            # compiled on its own first, cropped to the drawing (not to its square box)
+            (tmp / "figura.tex").write_text(
+                r"\documentclass[tikz,border=0pt]{standalone}\definecolor{maincolor}{HTML}{%s}\definecolor{accentcolor}{HTML}{%s}"
+                r"\tikzset{use as bounding box/.code={}}\begin{document}\input{%s}\end{document}"
+                % (fundo, cor_config("accentcolor", "C2410C"), (MODELO / "figures" / f"{nome}.tex").as_posix()), encoding="utf-8")
+            r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "figura.tex"], cwd=tmp, capture_output=True, text=True)
+            if r.returncode == 0 and (tmp / "figura.pdf").exists():
+                figura = r"\includegraphics{%s}" % (tmp / "figura.pdf").as_posix()
+            else:
+                print("warning: could not draw the cover figure for the icon (see build/web/icon/figura.log); using the initials")
+        elif nome not in ("", "none") and (ROOT / nome).with_suffix(".pdf").exists():
+            figura = r"\includegraphics{%s}" % (ROOT / nome).with_suffix(".pdf").as_posix()
+        else:
+            print('warning: site.json "icon": "figure", but \\coverfigure has no figure; using the initials')
+    if figura:
+        def pag_fig(e):
+            return (r"\sbox\fig{%s}\pgfmathsetmacro\s{%s*min(3.5cm/\wd\fig,3.5cm/(\ht\fig+\dp\fig))}" % (figura, e) +
+                    r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[white] (0,0) rectangle (4,4);"
+                    r"\node[inner sep=0,scale=\s] at (2,2) {\usebox\fig};\end{tikzpicture}")
+    if cfg["icon"] and not figura and cfg["icon"] != "figure":
         arq = (ROOT / cfg["icon"]).resolve()
         if not arq.exists():
             sys.exit(f'site.json: icon "{cfg["icon"]}" not found')
@@ -1797,16 +1822,21 @@ def gerar_icones(dest, cfg):
                     r"\pgfmathsetmacro\s{%s*min(2.9cm/\wd\letras,2.1cm/\ht\letras)}" % e +
                     r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[fundo!8] (0,0) rectangle (4,4);"
                     r"\node[inner sep=0,scale=\s] (L) at (2,%s) {\usebox\letras};%s\end{tikzpicture}" % ("2.15" if e == 1 else "2.2", barra))   # a bit above the center: letters and band together look centered
+    if figura:      # pages: 1 the icon, 2 the maskable one, 3 the initials for the favicon
+        paginas = pag_fig(1) + pag_fig(0.74) + pag(1)
+    else:
+        paginas = pag(1) + pag(0.78 if cfg["icon"] and cfg["icon"] != "figure" else 0.88)
     tex = (r"\documentclass[tikz,border=0pt]{standalone}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{XCharter}"
-           r"\usepackage{graphicx}\newsavebox\letras\definecolor{fundo}{HTML}{%s}\definecolor{destaque}{HTML}{%s}\begin{document}%s%s\end{document}"
-           % (fundo, cor_config("accentcolor", "C2410C"), pag(1), pag(0.78 if cfg["icon"] else 0.88)))
+           r"\usepackage{graphicx}\newsavebox\letras\newsavebox\fig\definecolor{fundo}{HTML}{%s}\definecolor{destaque}{HTML}{%s}"
+           r"\begin{document}%s\end{document}"
+           % (fundo, cor_config("accentcolor", "C2410C"), paginas))
     (tmp / "icon.tex").write_text(tex, encoding="utf-8")
     r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "icon.tex"], cwd=tmp, capture_output=True, text=True)
     if r.returncode != 0 or not (tmp / "icon.pdf").exists():
         print("warning: could not make the icons (see build/icon/icon.log); using the template's")
         return
     for nome, tam, p in (("icon-192", 192, 1), ("icon-512", 512, 1), ("apple-touch-icon", 180, 1),
-                         ("favicon-32", 32, 1), ("maskable-512", 512, 2)):
+                         ("favicon-32", 32, 3 if figura else 1), ("maskable-512", 512, 2)):
         subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-scale-to", str(tam), "-png", "-singlefile",
                         str(tmp / "icon.pdf"), str(dest / nome)], check=True)
 
@@ -1863,7 +1893,7 @@ def main():
     cfg = ler_site()
     for chave in ("logo", "icon"):
         arq = ROOT / cfg.get(chave, "")
-        if cfg.get(chave) and not arq.is_file() and not (arq.suffix == ".svg" and arq.with_suffix(".pdf").is_file()):  # Images/*.pdf become .svg
+        if cfg.get(chave) and not (chave == "icon" and cfg[chave] == "figure") and not arq.is_file() and not (arq.suffix == ".svg" and arq.with_suffix(".pdf").is_file()):  # Images/*.pdf become .svg
             sys.exit(f'error: html/site.json: {chave} "{cfg[chave]}" not found (the path is relative to the book folder)')
 
     pre, items = read_main()
