@@ -273,9 +273,6 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 @media print { .ltx_page_navbar, .ferramentas, .progresso, .link-btn, .retomar, .ltx_page_footer { display: none !important; } }
 
 /* panel: index and bookmarks */
-.abas { flex: 1; display: flex; gap: .4rem; }
-.abas button { flex: 1; border: 1px solid var(--linha2); background: var(--fundo); color: var(--cor); font: 600 .95rem system-ui, sans-serif; border-radius: 12px; cursor: pointer; }
-.abas button.on { background: var(--acc); border-color: var(--acc); color: var(--sobre-acc); }
 .filtro { width: 100%; box-sizing: border-box; font: 1rem system-ui, sans-serif; padding: .65rem .9rem; border-radius: 12px; border: 1px solid var(--linha2); background: var(--fundo); color: var(--texto); outline: none; margin: .4rem 0; }
 .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0 .4rem; }
 .chips button { border: 1px solid var(--linha2); background: var(--bg); color: var(--nav-t2); font: .82rem system-ui, sans-serif; padding: .35rem .7rem; border-radius: 999px; cursor: pointer; }
@@ -349,7 +346,6 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 .prog-item:active, .prog-item:hover { background: var(--hover); }
 .pi-t { display: block; font-weight: 600; color: var(--cor); font-size: .95rem; }
 .pi-n { display: block; font-size: .8rem; color: var(--muted); }
-.abas button { font-size: .85rem; padding: .6rem .3rem; }
 
 /* ====================  Cover  ==================== */
 .capa-hero { position: relative; overflow: hidden; margin: 1rem 0 1.2rem; padding: 2rem 1.4rem 1.6rem; border-radius: 22px; text-align: center; color: #fff;
@@ -433,7 +429,6 @@ html[data-tema="escuro"] .capa-lad polygon.q { fill: #fb923c; }
   .embutida .busca-topo { max-width: none; padding: 0 0 .7rem; border: 0; }
   .embutida .busca-res { max-width: none; padding: 0 0 2rem; overflow: visible; }
   .embutida .busca-x { display: none; }
-  .embutida .abas { flex: 1; }
   .pop-lado { padding: 0 .35rem; }
   .pop-lado > b { display: block; font-size: 1.1rem; color: var(--cor); margin-bottom: .5rem; }
   .pop-lado p { margin: 0 0 .75rem; }
@@ -469,8 +464,6 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 @media print { .ltx_theorem.camada, .dicas-bar { display: none !important; } }
 
 /* ====================  Focus mode  ==================== */
-.estudo-ops { display: flex; gap: .5rem; margin-bottom: .9rem; }
-.estudo-ops button { flex: 1; padding: .7rem .3rem; border: 0; border-radius: 12px; background: var(--acc); color: var(--sobre-acc); font: 700 .92rem system-ui, sans-serif; cursor: pointer; }
 .estudo-nota { font-size: .8rem !important; color: var(--muted); }
 .estudo-aba { position: fixed; right: .8rem; top: 50%; z-index: 85; transform: translate(0, -50%); transition: transform .4s cubic-bezier(.2,.8,.2,1);
   font: 600 .85rem system-ui, sans-serif; }
@@ -507,7 +500,6 @@ html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 .seg .aa-v { color: var(--muted); font-weight: 600; }
 .cfg-reset { display: block; width: 100%; margin-top: .2rem; border: 0; background: none; color: var(--muted); font: 600 .82rem system-ui, sans-serif; padding: .4rem; cursor: pointer; }
 .est-sair { width: 100%; border: 0; border-radius: 12px; padding: .65rem; background: var(--fundo); color: var(--cor); font: 700 .9rem system-ui, sans-serif; cursor: pointer; }
-.est-pop .estudo-ops { margin-bottom: .7rem; }
 @media (min-width: 64rem) { .pop { right: auto; left: 0; } html.foco .pop { left: auto; right: 0; } }
 
 /* ====================  Colorblind-safe colors (Okabe–Ito palette), always on  ====================
@@ -544,7 +536,6 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .est-pop .pi-b { display: block; height: 5px; }
 .est-links { display: flex; gap: .5rem; margin-top: .7rem; }
 .est-links button { flex: 1; border: 0; border-radius: 10px; padding: .55rem .4rem; background: var(--fundo); color: var(--cor); font: 600 .82rem system-ui, sans-serif; cursor: pointer; }
-.est-sec { font-size: .85rem; color: var(--nav-t2); margin-bottom: .6rem; }
 
 /* your data (sync, export, import) */
 .cfg-dados { margin-top: .2rem; }
