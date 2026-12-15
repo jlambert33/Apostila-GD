@@ -7,9 +7,14 @@ var VERSAO = "__VERSAO__";
 var CACHE = "__ID__@" + VERSAO, VELHO = /^__ID__-[0-9a-f]{12}$/;
 var BASICO = ["./", "index.html", "app.js", "style.css", "capitulos.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png"];
+/* the search files too (a few hundred kB even for a long book), so search works offline from the first
+   visit; one by one, because a book without an index has no indice.json */
+var BUSCA = ["busca.json", "resultados.json", "indice.json"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(BASICO); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(BASICO).then(function () { return Promise.all(BUSCA.map(function (u) { return c.add(u).catch(function () {}); })); });
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener("activate", function (e) {
@@ -37,7 +42,12 @@ function guarda(req, resp) {
 function redePrimeiro(req) {
   return fetch(req).then(function (r) { return guarda(req, r); }, function () {
     return caches.match(req, { ignoreSearch: true }).then(function (r) {
-      return r || (req.mode === "navigate" ? caches.match("index.html") : Response.error());
+      if (r) return r;
+      if (req.mode !== "navigate") return Response.error();
+      /* a page never opened on this device: back to the cover, which says why */
+      return caches.match("index.html").then(function (c) {
+        return c ? Response.redirect(new URL("index.html?offline=1", self.registration.scope).href, 302) : Response.error();
+      });
     });
   });
 }

@@ -19,6 +19,7 @@ How it works
 import argparse
 import datetime
 import html
+import json
 import math
 import re
 import shutil
@@ -508,7 +509,12 @@ def ler_site():
     cfg = dict(SITE_PADRAO)
     arq = PROPRIO / "site.json"
     if arq.exists():
-        cfg.update({k: v for k, v in json.loads(arq.read_text(encoding="utf-8")).items() if not k.startswith("_")})
+        try:
+            dados = json.loads(arq.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            sys.exit(f"error: {arq.relative_to(ROOT)}, line {e.lineno}, column {e.colno}: {e.msg}. "
+                     "Check commas and double quotes (a comma after the last item is not allowed).")
+        cfg.update({k: v for k, v in dados.items() if not k.startswith("_")})
     t, sobre, _, autor = capa_textos()
     cfg["name"] = cfg["name"] or t
     cfg["short_name"] = cfg["short_name"] or cfg["name"]
@@ -1220,7 +1226,10 @@ def gerar_privacidade(site):
     pagina = ler_site()["privacy_page"]
     if not pagina:
         return
-    base = (site / "bib.html").read_text(encoding="utf-8")
+    # the layout comes from a back-matter page (bibliography or index), or else from the first chapter
+    modelo = next((f for f in ("bib.html", "idx.html") if (site / f).exists()), None) or \
+        sorted(c["f"] for c in json.loads((site / "capitulos.json").read_text(encoding="utf-8")))[0]
+    base = (site / modelo).read_text(encoding="utf-8")
     fonte = (PROPRIO / pagina).read_text(encoding="utf-8")
     corpo = re.search(r"<body>(.*)</body>", fonte, re.S).group(1)
     corpo = re.sub(r'<p><a href="index.html">[^<]*</a></p>\s*', "", corpo, count=1)        # the "back" link is replaced by the site toolbar
@@ -1229,9 +1238,9 @@ def gerar_privacidade(site):
     h = re.sub(r"<title>.*?</title>", "<title>" + T('Privacy policy') + " ‣ " + html.escape(front_matter()[0]) + "</title>", base, count=1, flags=re.S)
     h = re.sub(r'(<div class="ltx_page_content">).*(</div>\s*<footer)', lambda m: m.group(1) + '<article class="ltx_document privacidade">' + corpo + "</article>" + m.group(2), h, count=1, flags=re.S)
     h = re.sub(r'(<footer class="ltx_page_footer">)\s*<div class="ltx_align_center">.*?</div>', r"\1", h, count=1, flags=re.S)   # no previous/next
-    nb = termos().get("termbibliography")
-    h = h.replace(f'<li class="ltx_tocentry ltx_tocentry_bibliography ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">{nb}</span></span></li>',
-                  f'<li class="ltx_tocentry ltx_tocentry_bibliography"><a href="bib.html" class="ltx_ref"><span class="ltx_text ltx_ref_title">{nb}</span></a></li>')
+    # in the menu, the page the layout came from becomes a link again
+    h = re.sub(r'<li class="ltx_tocentry ([^"]*?) ?ltx_ref_self"><span class="ltx_ref ltx_ref_self">(.*?)</span></li>',
+               lambda m: f'<li class="ltx_tocentry {m.group(1)}"><a href="{modelo}" class="ltx_ref">{m.group(2)}</a></li>', h, count=1, flags=re.S)
     (site / pagina).write_text(h, encoding="utf-8")
 
 
@@ -1659,6 +1668,12 @@ def main():
     ap.add_argument("--sem-figs", action="store_true",
                     help="do not recompile the figures (reuse the existing build/figs)")
     args = ap.parse_args()
+    # files named in site.json: check them before the long build, not after
+    cfg = ler_site()
+    for chave in ("logo", "icon"):
+        arq = ROOT / cfg.get(chave, "")
+        if cfg.get(chave) and not arq.is_file() and not (arq.suffix == ".svg" and arq.with_suffix(".pdf").is_file()):  # Images/*.pdf become .svg
+            sys.exit(f'error: html/site.json: {chave} "{cfg[chave]}" not found (the path is relative to the book folder)')
 
     pre, items = read_main()
     title, sub, author, preface = front_matter()
@@ -1765,6 +1780,12 @@ def main():
         + web_text
         + "\n\\end{document}\n"
     )
+    # LaTeXML puts the index at section level, inside the last open chapter: without a bibliography
+    # before it, the index would end up at the bottom of the last chapter instead of on its own page
+    (WEB / "azindex.sty.ltxml").write_text(
+        "package LaTeXML::Package::Pool;\nuse strict;\nuse warnings;\nuse LaTeXML::Package;\n"
+        "AssignMapping('BACKMATTER_ELEMENT', 'ltx:index' => 'ltx:chapter');\n1;\n", encoding="utf-8")
+    web_doc = web_doc.replace("\\begin{document}", "\\usepackage{azindex}\n\\begin{document}", 1)
     (WEB / "web.tex").write_text(web_doc, encoding="utf-8")
     (WEB / "style.css").write_text(css_vars(author) + (HTML / "style.css").read_text(encoding="utf-8"), encoding="utf-8")
     lang = (MODELO / "languages" / f"{idioma_doc()}.tex").read_text(encoding="utf-8")

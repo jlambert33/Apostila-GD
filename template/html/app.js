@@ -340,7 +340,7 @@
   function toast(msg) {
     var t = document.querySelector(".toast") || document.body.appendChild(el("div", "toast"));
     t.textContent = msg; t.classList.add("on"); clearTimeout(toastT);
-    toastT = setTimeout(function () { t.classList.remove("on"); }, 1800);
+    toastT = setTimeout(function () { t.classList.remove("on"); }, Math.max(1800, msg.length * 55));   /* long messages stay long enough to read */
   }
   var SVG = 'width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
@@ -349,7 +349,7 @@
   function temMarc(f, id) { return marcs().some(function (m) { return m.f === f && m.id === id; }); }
   function alternaMarc(f, id, t, c) {
     var a = marcs(), i = a.findIndex(function (m) { return m.f === f && m.id === id; });
-    if (i >= 0) a.splice(i, 1); else a.unshift({ f: f, id: id, t: t, c: c, ts: Date.now() });
+    if (i >= 0) a.splice(i, 1); else a.unshift({ f: f, id: id, t: String(t).slice(0, 400), c: c == null ? c : String(c).slice(0, 300), ts: Date.now() });   /* sizes as in VALIDA */
     LS.set("gd-marc", JSON.stringify(a)); return i < 0;
   }
   var TIPOS = [["definitionT", T("Definitions")], ["theoremeT", T("Theorems")], ["propT", T("Propositions")], ["lemaT", T("Lemmas")], ["corollaryT", T("Corollaries")], ["exampleT", T("Examples")], ["exerciseT", T("Exercises")], ["obs", T("Remarks")]];
@@ -485,6 +485,10 @@
     ehCapa = arquivo === "index.html";
     escalaFig();
     rolaTabelas();
+    if (ehCapa && /[?&]offline=1/.test(location.search)) {   /* the service worker sent here a page not saved offline */
+      history.replaceState(history.state, "", location.pathname);
+      setTimeout(function () { toast(T("That page is not saved on this device. Connect to the internet, or choose “Download everything to read offline” in Settings.")); }, 400);
+    }
     var tmFig; addEventListener("resize", function () { clearTimeout(tmFig); tmFig = setTimeout(escalaFig, 200); });
     titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
     /* ===== toolbar: search, font size, theme ===== */
@@ -1153,7 +1157,7 @@
     }
     function carregaIdx() {
       if (!idxProm) idxProm = fetch("indice.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-        j.forEach(function (x) { x.nk = norm(x.k); }); idxDados = j; return j; }, function () { idxProm = null; return []; });
+        j.forEach(function (x) { x.nk = norm(x.k); }); idxDados = j; return j; }, function () { idxProm = null; idxDados = idxDados || []; return idxDados; });
       return idxProm;
     }
     var fz = {};
@@ -1238,7 +1242,7 @@
         tiraChip();
         rgSel = sel.getRangeAt(0).cloneRange();
         var def = t.length <= 60 && !ce.closest("math");
-        bar = el("div", "sel-bar", (def ? '<button type="button" data-a="def">' + T("Definition") + '</button>' : "") +
+        bar = el("div", "sel-bar", (def ? '<button type="button" data-a="def" class="sb-lupa" aria-label="' + T("Look it up in the book") + '" title="' + T("Look it up in the book") + '"><svg ' + SVG + '><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>' : "") +
           '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="' + T("Highlight in yellow") + '"></button>' +
           '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="' + T("Highlight in green") + '"></button>' +
           '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="' + T("Highlight in pink") + '"></button></span>' +
@@ -1319,7 +1323,7 @@
       if (!cont || !cont.closest(".ltx_page_content")) { toast(T("Select within a single section")); return null; }
       var pre = document.createRange(); pre.selectNodeContents(cont); pre.setEnd(rg.startContainer, rg.startOffset);
       var txt = rg.toString();
-      var g = { id: cont.id, o: pre.toString().length, n: txt.length, t: txt.slice(0, 300), c: cor, nota: "", ts: Date.now(), ch: titulo };
+      var g = { id: cont.id, o: pre.toString().length, n: txt.length, t: txt.slice(0, 300), c: cor, nota: "", ts: Date.now(), ch: titulo.slice(0, 300) };
       var all = grifos(); (all[arquivo] = all[arquivo] || []).push(g); salvaGrifos(all); renderGrifos(); return g;
     }
     function aplicaGrifo(g) {
@@ -1366,7 +1370,7 @@
       var topo = el("div", "previa-topo", '<span class="previa-rot">' + T("Highlight") + '</span><button type="button" class="previa-x" aria-label="' + T("Close") + '">×</button>');
       var corpo = el("div", "previa-corpo grifo-ed",
         '<blockquote class="g-cit"></blockquote><div class="g-cores"><button type="button" data-c="amarelo" class="c-amarelo"></button><button type="button" data-c="verde" class="c-verde"></button><button type="button" data-c="rosa" class="c-rosa"></button></div>' +
-        '<textarea class="g-nota" rows="4" placeholder="' + T("Write a note…") + '"></textarea><div class="g-acoes"><button type="button" class="g-rem">' + T("Remove highlight") + '</button><button type="button" class="g-ok">' + T("Save") + '</button></div>');
+        '<textarea class="g-nota" rows="4" maxlength="5000" placeholder="' + T("Write a note…") + '"></textarea><div class="g-acoes"><button type="button" class="g-rem">' + T("Remove highlight") + '</button><button type="button" class="g-ok">' + T("Save") + '</button></div>');
       corpo.querySelector(".g-cit").textContent = g.t + (g.n > 300 ? "…" : "");
       var ta = corpo.querySelector(".g-nota"); ta.value = g.nota || "";
       p.appendChild(topo); p.appendChild(corpo); document.body.appendChild(fundo); document.body.appendChild(p);
@@ -1388,7 +1392,7 @@
         for (var k in extra) l[i][k] = extra[k];
         g = l[i]; salvaGrifos(all); renderGrifos();
       }
-      function sai() { guarda({ nota: ta.value.trim() }); fechaPrevia(); }
+      function sai() { guarda({ nota: ta.value.trim().slice(0, 5000) }); fechaPrevia(); }   /* 5000: the limit of sync (VALIDA) */
       corpo.querySelector(".g-cores").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { guarda({ c: b.getAttribute("data-c") }); marcaCor(); } });
       corpo.querySelector(".g-ok").onclick = function () { sai(); toast(T("Saved")); };
       corpo.querySelector(".g-rem").onclick = function () {
