@@ -115,6 +115,9 @@ def read_main():
         if s == r"\printindex":
             items.append(("index",))
             continue
+        if s == r"\printhints":     # an appendix only in the PDF: the site skips its letter, so that A, B... match
+            items.append(("hints",))
+            continue
         m = re.match(r"\\(?:include|input)\{(.+?)\}", s)
         if not m:
             continue
@@ -129,6 +132,14 @@ def read_main():
         else:
             print(f"WARNING: main.tex includes '{name}', but the file does not exist; skipped.")
     return pre, items
+
+
+def apendices_soltos():
+    """True if the appendices come after the last part (main.tex has no \\part after \\appendix): the site then
+    lists them outside that part, as the PDF does. A book with a part of appendices keeps them in it."""
+    _, items = read_main()
+    kinds = [i[0] for i in items]
+    return "appendix" in kinds and "part" not in kinds[kinds.index("appendix"):]
 
 
 def map_blocks(text, macro, fn):
@@ -867,6 +878,7 @@ def pos_processar(site):
     lang = tm.get("htmllanguage", "en")
     HEAD_TEMA = head_tema(cfg)
     CSP = csp(cfg, HEAD_TEMA)
+    SOLTOS = apendices_soltos()
     DIREITOS = direitos(capa_textos()[3])
     for f in sorted(site.glob("*.html")):
         h = f.read_text(encoding="utf-8")
@@ -921,10 +933,11 @@ def pos_processar(site):
         h = primes_sem_expoente(h)
         h = geogebra_cartoes(h)
         h = linha_apos_indice(h)
-        # table of contents inside a part page: Bibliography and Index are not chapters of the part
+        # table of contents inside a part page: Bibliography, Index and the appendices are not chapters of the part
         _i = h.find('class="ltx_page_main"')
         if _i > 0:
-            h = h[:_i] + re.sub(r'<li class="ltx_tocentry">\s*<a href="(?:bib|idx)\.html"[^>]*>.*?</a>\s*</li>', "", h[_i:], flags=re.S)
+            _fora = ["bib\\.html", "idx\\.html"] + ([re.escape(a) for a in re.findall(r'<link rel="appendix" href="([^"#]+)"', h)] if SOLTOS else [])
+            h = h[:_i] + re.sub(r'<li class="ltx_tocentry[^"]*">\s*<a href="(?:' + "|".join(_fora) + r')"[^>]*>.*?</a>\s*(?:<ol.*?</ol>\s*)?</li>', "", h[_i:], flags=re.S)
         for _ in range(4):                       # superscript inside a base with a superscript: (… − b²)²
             h2 = expoentes_na_altura(expoentes_na_altura(h), "msub")
             if h2 == h:
@@ -1500,8 +1513,10 @@ def gerar_capa(site):
         arq, romano, nome = m.group(1), m.group(2).strip(), txt(m.group(3))
         pt = (site / arq).read_text(encoding="utf-8")
         capsp = []
-        for c in re.finditer(r'<li class="ltx_tocentry ltx_tocentry_(?:chapter|appendix)">\s*<a href="[^"]+"[^>]*><span class="ltx_text ltx_ref_title">(?:<span class="ltx_tag ltx_tag_ref">([^<]*)</span>)?(.*?)</span></a>', pt, re.S):
-            capsp.append((c.group(1).strip() if c.group(1) else "", txt(c.group(2))))
+        apx = re.findall(r'<link rel="appendix" href="([^"#]+)"', pt) if apendices_soltos() else []
+        for c in re.finditer(r'<li class="ltx_tocentry ltx_tocentry_(?:chapter|appendix)">\s*<a href="([^"]+)"[^>]*><span class="ltx_text ltx_ref_title">(?:<span class="ltx_tag ltx_tag_ref">([^<]*)</span>)?(.*?)</span></a>', pt, re.S):
+            if c.group(1).split("#")[0] not in apx:
+                capsp.append((c.group(2).strip() if c.group(2) else "", txt(c.group(3))))
         if (arq, romano) not in [(p[0], p[1]) for p in partes]:
             partes.append((arq, romano, nome, capsp))
     cards = []
@@ -1513,8 +1528,16 @@ def gerar_capa(site):
         cards.append(f'<a class="parte-card" href="{arq}"><span class="parte-num">{esc(romano)}</span><span class="parte-corpo"><span class="parte-tit">{esc(nome)}</span>'
                      f'<span class="parte-faixa">{esc(faixa)}</span><span class="parte-desc">{esc(titulos)}</span></span></a>')
     extras_capa = ""
-    for arq, rot, nome, desc in (("bib.html", T('Ref'), tm["termbibliography"], T('Books and papers cited in the text.')),
-                                 ("idx.html", "A–Z", tm["termindex"], T('Terms in the text, with links to where they appear.'))):
+    apendices = []                               # appendices: cards of their own, after the bibliography
+    paginas_apx = "".join(f.read_text(encoding="utf-8")[:4000] for f in sorted(site.glob("Ch*.html"))[:1] + sorted(site.glob("*.html"))[:3])
+    for m in re.finditer(r'<link rel="appendix" href="([^"#]+)" title="([^"]*)"', paginas_apx if apendices_soltos() else ""):
+        if m.group(1) not in [a[0] for a in apendices]:
+            rotulo = _html.unescape(m.group(2)).split(" ‣ ")[0]
+            mm = re.match(r"\S+ ([A-Z])\s+(.*)", rotulo)
+            apendices.append((m.group(1), mm.group(1) if mm else "", mm.group(2) if mm else rotulo))
+    for arq, rot, nome, desc in ([("bib.html", T('Ref'), tm["termbibliography"], T('Books and papers cited in the text.'))]
+                                 + [(a, l or "+", esc(n), "") for a, l, n in apendices]
+                                 + [("idx.html", "A–Z", tm["termindex"], T('Terms in the text, with links to where they appear.'))]):
         if (site / arq).exists():
             extras_capa += (f'<a class="parte-card parte-pref" href="{arq}"><span class="parte-num">{rot}</span><span class="parte-corpo">'
                             f'<span class="parte-tit">{nome}</span><span class="parte-desc">{desc}</span></span></a>')
@@ -1547,7 +1570,7 @@ def gerar_capa(site):
 {figura_capa()}
 <p class="capa-autor">{esc(author)}</p>
 {versao_html}
-<div class="capa-stats"><span><b>{n_cap}</b> {TT('chapters') if livro() else TT('lectures')}</span><span><b>{n_def}</b> {TT('definitions')}</span><span><b>{n_teo}</b> {TT('theorems and propositions')}</span><span><b>{n_exem}</b> {TT('examples')}</span><span><b>{n_exer}</b> {TT('exercises')}</span></div>
+<div class="capa-stats"><span><b>{n_cap}</b> {TT(('chapter' if n_cap == 1 else 'chapters') if livro() else ('lecture' if n_cap == 1 else 'lectures'))}</span><span><b>{n_def}</b> {TT('definition' if n_def == 1 else 'definitions')}</span><span><b>{n_teo}</b> {TT('theorem or proposition' if n_teo == 1 else 'theorems and propositions')}</span><span><b>{n_exem}</b> {TT('example' if n_exem == 1 else 'examples')}</span><span><b>{n_exer}</b> {TT('exercise' if n_exer == 1 else 'exercises')}</span></div>
 <div class="capa-acoes"><a class="btn" href="Chx1.html">{TT('Start reading')}</a>{pdf}</div>
 </section>
 <div id="continuar-slot"></div>
@@ -1651,7 +1674,17 @@ def sumario_completo(site):
         sub = ("".join(entrada(sa, "section", pag) for sa in secs))
         return f'<ol class="ltx_toclist ltx_toclist_chapter">{sub}</ol>' if sub else ""
 
-    # what is already at the top level (Bibliography, Index) is not repeated inside the last part
+    # appendices are not inside the last part (LaTeXML has no way to close a part): top level, after the bibliography
+    apendices = []
+    for h, _ in (paginas.values() if apendices_soltos() else []):
+        for a in re.findall(r'<link rel="appendix" href="([^"#]+)"', h):
+            if a not in apendices: apendices.append(a)
+    if apendices:
+        raiz_ordem = [(tp, href) for tp, href in raiz_ordem if href not in apendices]
+        pos = next((i + 1 for i, (tp, _) in enumerate(raiz_ordem) if tp == "bibliography"),
+                   next((i for i, (tp, _) in enumerate(raiz_ordem) if tp == "index"), len(raiz_ordem)))
+        raiz_ordem[pos:pos] = [("chapter", a) for a in apendices]
+    # what is already at the top level (Bibliography, Index, appendices) is not repeated inside the last part
     no_topo = {href for tp, href in raiz_ordem if tp != "part"}
     for k in filhos_parte:
         filhos_parte[k] = [c for c in filhos_parte[k] if c not in no_topo]
@@ -1665,6 +1698,18 @@ def sumario_completo(site):
                 partes.append(entrada(href, tp, nome, ramo(href, nome) if tp == "chapter" else ""))
         novo = m.group(1) + '<ol class="ltx_toclist">' + "".join(partes) + "</ol>" + m.group(3)
         (site / nome).write_text(h[:m.start()] + novo + h[m.end():], encoding="utf-8")
+    # the browser title of the back pages (bibliography, appendices, index) does not name the last part
+    rotulos = []
+    for f in site.glob("*.html"):
+        mt = re.search(r"<title>([^<‣]*?) ‣ ", f.read_text(encoding="utf-8"))
+        if mt and re.search(r'<li class="ltx_tocentry ltx_tocentry_part ltx_ref_self"', f.read_text(encoding="utf-8")):
+            rotulos.append(mt.group(1).strip())
+    for nome in ["bib.html", "idx.html"] + apendices:
+        f = site / nome
+        if rotulos and f.exists():
+            h = f.read_text(encoding="utf-8")
+            h2 = re.sub(r"<title>[^<]*</title>", lambda m: re.sub(r" ‣ (?:" + "|".join(map(re.escape, rotulos)) + r")(?= ‣ )", "", m.group(0)), h, count=1)
+            if h2 != h: f.write_text(h2, encoding="utf-8")
     print(f"full table of contents: {len(filhos_parte)} parts, {len(secoes)} lectures with sections, {len(paginas)} pages")
 
 
@@ -1935,6 +1980,11 @@ def main():
         elif kind == "appendix":
             figs_body.append(r"\appendix")
             web_body.append(r"\appendix")
+        elif kind == "hints":
+            arqs = [ROOT / (i[1] + ".tex") for i in items if i[0] == "file"]
+            if any(re.search(r"\\begin\{(?:hint|answer)\}", strip_comments(a.read_text(encoding="utf-8"))) for a in arqs if a.exists()):
+                figs_body.append(r"\stepcounter{chapter}")
+                web_body.append(r"\stepcounter{chapter}")
         elif kind == "file":
             name = it[1]
             f_txt, w_txt = process_chapter(name, counter)

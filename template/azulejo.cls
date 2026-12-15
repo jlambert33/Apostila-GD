@@ -882,7 +882,8 @@
 %	REMARK ENVIRONMENT
 %----------------------------------------------------------------------------------------
 
-\newenvironment{remark}{\begin{obsBox}\begin{adjustwidth}{10pt}{10pt}}{\end{adjustwidth}\end{obsBox}}
+% the word "Remark" (\termremark) opens the box, in the same style as the other boxes, as on the website
+\newenvironment{remark}{\begin{obsBox}\begin{adjustwidth}{10pt}{10pt}\noindent{\small\sffamily\bfseries\color{maincolor}\termremark}\hspace{0.25em}\ignorespaces}{\end{adjustwidth}\end{obsBox}}
 
 
 \usepackage{qrcode}

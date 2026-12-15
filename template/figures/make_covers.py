@@ -196,8 +196,8 @@ def cone():      # analytic geometry: a double cone cut by a plane; the section,
     for _, tipo, pts, t in sorted(itens, key=lambda f: -f[0]):
         if tipo == "b":
             L.append(rf"\draw[maincolor!40, line width=.8pt] {P(pts)};")
-        else:
-            L.append(rf"\filldraw[fill=maincolor!{t}, draw=maincolor!{t}, line width=.15pt] {P(pts)} -- cycle;")
+        else:                                         # a thicker outline of the same color hides the seams between pieces
+            L.append(rf"\filldraw[fill=maincolor!{t}, draw=maincolor!{t}, line width={'.6' if tipo == 'p' else '.3'}pt] {P(pts)} -- cycle;")
     trechos, atual = [], []
     for i in range(240):
         if i in frente: atual.append(i)

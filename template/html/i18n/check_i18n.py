@@ -111,12 +111,17 @@ RX_PT = re.compile(r"[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]|\b(?:de|
 
 
 def build_keys():
-    """Literal first argument of every T(...) and TT(...) call in build.py."""
+    """Literal first argument of every T(...) and TT(...) call in build.py (both sides of a conditional)."""
+    def literais(a):                                  # "x", or both sides of  "x" if n == 1 else "xs"
+        if isinstance(a, ast.Constant) and isinstance(a.value, str):
+            return [a.value]
+        if isinstance(a, ast.IfExp):
+            return literais(a.body) + literais(a.orelse)
+        return []
     keys = []
     for node in ast.walk(ast.parse(BUILD.read_text(encoding="utf-8"))):
-        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("T", "TT")
-                and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
-            keys.append(node.args[0].value)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("T", "TT") and node.args:
+            keys += literais(node.args[0])
     return keys
 
 
