@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 MODELO = Path(__file__).resolve().parent.parent   # the template/ folder (not edited in the book)
 ROOT = MODELO.parent                              # root of the book
@@ -152,6 +153,212 @@ SO_PARA_O_PDF = {
 }
 
 
+
+# ---- formulas closer to the PDF: MathML adjustments on the LaTeXML output ----
+ESCRITAS = {"msub": (1,), "msup": (1,), "msubsup": (1, 2), "munder": (1,), "mover": (1,), "munderover": (1, 2), "mmultiscripts": None}
+INTEGRAIS = set("∫∬∭∮∯∰⨌")
+ACENTOS = set("¯^ˆ̂~˜̃→⃗˙¨ˇ´`˘")
+
+
+def _texto(e):
+    return "".join(e.itertext())
+
+
+def _folhas(e):
+    """number of token leaves (mi, mn, mo, mtext) under e"""
+    return sum(1 for x in e.iter() if x.tag in ("mi", "mn", "mo", "mtext") and (x.text or "").strip() not in ("", "⁢", "⁡"))
+
+
+def _script_compacto(e):
+    """TeX drops the medium and thick spaces of operators and relations in sub/superscripts"""
+    for x in e.iter("mo"):
+        if "lspace" not in x.attrib and "rspace" not in x.attrib and x.get("largeop") != "true":
+            x.set("lspace", "0"); x.set("rspace", "0")
+
+
+CERCAS = set("()[]{}⟨⟩|‖⌊⌋⌈⌉")
+ALTOS = {"mfrac", "mtable", "munderover", "munder", "msqrt", "mroot", "msubsup"}
+
+
+def ajusta_arvore(m, alt):
+    pais = {c: p for p in m.iter() for c in p}
+    for el in list(m.iter()):
+        tag = el.tag
+        filhos = list(el)
+        # --- \left< ... \middle| ... \right>: around ordinary content the fences keep their normal size
+        if tag == "mrow" and len(filhos) >= 3 and filhos[0].tag == "mo" and filhos[-1].tag == "mo" \
+                and _texto(filhos[0]) in CERCAS and _texto(filhos[-1]) in CERCAS and filhos[0].get("stretchy") != "false":
+            alto = any(x.tag in ALTOS for f in filhos[1:-1] for x in f.iter())
+            if not alto:
+                for f in filhos:
+                    if f.tag == "mo" and _texto(f) in CERCAS and f.get("stretchy") != "false":
+                        f.set("stretchy", "false")
+        # --- sub/superscripts and limits: no operator spacing inside them
+        if tag in ESCRITAS and filhos:
+            idx = ESCRITAS[tag]
+            acento = el.get("accent") == "true" or el.get("accentunder") == "true"
+            if idx is None:
+                alvo = filhos[1:]
+            else:
+                alvo = [filhos[i] for i in idx if i < len(filhos)]
+            for a in alvo:
+                if not (acento and a.tag == "mo" and len(_texto(a)) <= 1):
+                    _script_compacto(a)
+        # --- \overset{def}{=}, \underset{x}{...}, \xrightarrow{f}: a script that is not an accent is small (not accent)
+        if tag in ("mover", "munder") and len(filhos) == 2:
+            chave = "accent" if tag == "mover" else "accentunder"
+            esc = filhos[1]
+            if el.get(chave) == "true" and not (esc.tag == "mo" and len(_texto(esc)) == 1 and _texto(esc) in ACENTOS):
+                if not (esc.tag == "mo" and _texto(esc) in "⏟⏞︸︷"):
+                    del el.attrib[chave]
+                    if esc.tag == "mo":
+                        esc.tag = "mi" if len(_texto(esc)) == 1 and not _texto(esc).isascii() else "mtext" if _texto(esc).isascii() and len(_texto(esc)) > 1 else "mi"
+                        for k in ("lspace", "rspace", "stretchy"):
+                            esc.attrib.pop(k, None)
+                    base = filhos[0]
+                    if base.tag == "mo" and _texto(base) in "→←↔⟶⟵⇒⇐":   # \xrightarrow{f}: long arrow, label close to it
+                        longa = {"→": "⟶", "←": "⟵", "↔": "⟷", "⇒": "⟹", "⇐": "⟸"}
+                        base.text = longa.get(_texto(base), _texto(base))
+                        base.set("stretchy", "false"); base.set("lspace", "0.278em"); base.set("rspace", "0.278em")
+                        n = _folhas(esc)
+                        if n > 2:   # browsers do not stretch arrows: widen it by hand for long labels
+                            k = round(min(0.42 * n + 0.2, 4), 2)
+                            base.set("style", f"transform:scaleX({k});margin:0 {round((k - 1) * .82, 2)}em")
+                        esc.set("style", "transform:translateY(.38em)")
+        # --- \overline, \widehat, \widetilde over several symbols
+        if tag == "mover" and el.get("accent") == "true" and len(filhos) == 2 and filhos[1].tag == "mo":
+            base, ac = filhos
+            c = _texto(ac)
+            n = _folhas(base)
+            if n > 1:
+                if c == "¯":
+                    ac.text = "‾"; ac.set("stretchy", "true")
+                elif c in "^ˆ̂":
+                    ac.text = "̂"; ac.set("stretchy", "true")
+                elif c in "~˜̃":
+                    ac.text = "˜"
+                    ac.set("style", f"transform:translateY(-.08em) scale({min(0.95 * n + 0.6, 6):.2f},1.15)")
+        # --- \boxed
+        if tag == "menclose" and "box" in (el.get("notation") or ""):
+            el.tag = "mrow"; del el.attrib["notation"]
+            el.set("style", "border:.06em solid;padding:.25em .35em;margin:0 .1em")
+        # --- integral with limits: the subscript tucks under the sign, as in TeX, and no extra gap before the integrand
+        if tag in ("msub", "msubsup") and filhos and filhos[0].tag == "mo" and _texto(filhos[0]) in INTEGRAIS:
+            filhos[0].set("rspace", "0")
+            if tag == "msub":
+                filhos[1].set("style", "margin-left:-.25em")
+        # --- {}_{…} attached to the next symbol (LaTeXML reads R^{\mu}{}_{\nu} , as a prescript of the comma)
+        if tag == "mmultiscripts" and filhos and filhos[0].tag == "mo":
+            k = [i for i, x in enumerate(filhos) if x.tag == "mprescripts"]
+            if k and len(filhos) == k[0] + 3 and k[0] == 1:
+                pai = pais.get(el)
+                if pai is not None:
+                    i = list(pai).index(el)
+                    sub = ET.Element("msub"); ET.SubElement(sub, "mrow"); sub.append(filhos[2])
+                    pai.remove(el); pai.insert(i, filhos[0]); pai.insert(i, sub)
+        # --- smallmatrix: LaTeXML shrinks each entry (mathsize 70%); shrink the whole table, so the gaps shrink too
+        if tag == "mtable":
+            toks = [x for x in el.iter() if x.tag in ("mi", "mn", "mo", "mtext")]
+            if toks and all(x.get("mathsize") == "70%" for x in toks):
+                for x in toks:
+                    del x.attrib["mathsize"]
+                el.set("style", "font-size:70%")
+        # --- \sqrt[3]: the index sits closer to the sign
+        if tag == "mroot" and len(filhos) == 2:
+            filhos[1].set("style", "margin-right:-.2em")
+        # --- multline: the table takes the full width; the last line goes right; the "+" that starts a line is binary
+        if tag == "mtable":
+            al = [mtd.get("columnalign") for mtd in el.iter("mtd")]
+            if len(al) > 1 and al[0] == "left" and al[-1] == "right":
+                m.set("class", (m.get("class", "") + " mml-multline").strip())
+                for mtd in list(el.iter("mtd"))[1:]:
+                    p = mtd
+                    while len(p) and p[0].tag == "mrow":
+                        p = p[0]
+                    if len(p) and p[0].tag == "mo" and _texto(p[0]) in "+−-":
+                        p[0].set("lspace", "0.222em"); p[0].set("rspace", "0.222em")
+        # --- \ before a number or letter: LaTeXML keeps the space inside the token, and MathML drops it
+        if tag in ("mi", "mn") and el.text and el.text[:1] == " " and el.text.strip():
+            el.text = el.text.lstrip()
+            alvo, pai = el, pais.get(el)
+            # in a script (90^\circ, x_1) the space goes before the whole script, not inside it
+            while pai is not None and pai.tag in ESCRITAS and list(pai).index(alvo) == 0:
+                alvo, pai = pai, pais.get(pai)
+            if pai is not None and pai.tag not in ESCRITAS:
+                i = list(pai).index(alvo)
+                sp = ET.Element("mspace"); sp.set("width", "0.333em"); pai.insert(i, sp)
+        # --- \iff and \implies: long arrows with a thick space on each side
+        if tag == "mo" and _texto(el) in ("⇔", "⟺") and "\\iff" in alt:
+            el.text = "⟺"; el.set("lspace", "0.556em"); el.set("rspace", "0.556em")
+        if tag == "mo" and _texto(el) in ("⟹", "⇒") and "\\implies" in alt:
+            el.text = "⟹"; el.set("lspace", "0.556em"); el.set("rspace", "0.556em")
+        if tag == "mo" and _texto(el) in ("⟸",) and "\\impliedby" in alt:
+            el.set("lspace", "0.556em"); el.set("rspace", "0.556em")
+        # --- \colon (f\colon X\to Y): punctuation, no space before, thick space after
+        if tag == "mo" and _texto(el) == ":" and "\\colon" in alt and ":" not in alt.replace("\\colon", ""):
+            el.set("lspace", "0.11em"); el.set("rspace", "0.33em")
+        # --- the d of dx (LaTeXML writes it as an operator with no spacing data, so it took a thick space)
+        if tag == "mo" and _texto(el) in ("𝑑", "d", "ⅆ", "∂") and "lspace" not in el.attrib:
+            fino = _texto(el) != "∂" and re.search(r"\\[,;]\s*(\\mathrm\{d\}|d)", alt)   # \,dx keeps its thin space
+            el.set("lspace", "0.167em" if fino else "0")
+        # --- \hat{f} on one letter: the small circumflex of the font, not the ASCII caret
+        if tag == "mover" and el.get("accent") == "true" and len(filhos) == 2 and filhos[1].tag == "mo" \
+                and _texto(filhos[1]) == "^" and _folhas(filhos[0]) == 1:
+            filhos[1].text = "ˆ"
+        # --- \triangle is smaller in TeX than the STIX triangle
+        if tag in ("mo", "mi") and _texto(el) == "△":
+            el.set("style", "font-size:.82em")
+        # --- function names under a limit (\underset{x}{\operatorname{arg\,min}} f): thin space before the argument
+    for pai in m.iter():
+        fs = list(pai)
+        for i in range(len(fs) - 1):
+            a, b = fs[i], fs[i + 1]
+            # \max_{i}|x_i|, \sup_{x}f(x), \operatorname*{arg\,min}_x f: thin space after the name
+            if a.tag == "munder" and len(a) and a[0].tag in ("mi", "mo", "mrow") \
+                    and re.fullmatch(r"[a-zA-Z⁢\s]{2,}", _texto(a[0])):
+                if b.tag == "mo" and _texto(b) in ("⁢", "⁡"):
+                    if b.get("lspace") in (None, "0", "0em"):
+                        b.set("lspace", "0.167em")
+                elif b.tag != "mo" and "style" not in a.attrib:
+                    a.set("style", "margin-right:.167em")
+
+
+_MATH = re.compile(r"<math\b[^>]*>.*?</math>", re.S)
+
+
+def ajusta_mathml(h):
+    def um(mt):
+        s = mt.group(0)
+        xmlns = 'xmlns="http://www.w3.org/1998/Math/MathML"' in s
+        t = s.replace(' xmlns="http://www.w3.org/1998/Math/MathML"', "")
+        try:
+            m = ET.fromstring(t)
+        except ET.ParseError:
+            return s
+        ajusta_arvore(m, m.get("alttext", ""))
+        if "mml-multline" in m.get("class", ""):
+            return multline(m)
+        out = ET.tostring(m, encoding="unicode", short_empty_elements=False)
+        if xmlns:
+            out = out.replace("<math ", '<math xmlns="http://www.w3.org/1998/Math/MathML" ', 1)
+        return out
+    return _MATH.sub(um, h)
+
+
+def multline(m):
+    """multline: one line per <math>, first on the left, middle ones centered, last on the right (as in the PDF)"""
+    tab = next(m.iter("mtable"))
+    linhas = list(tab.iter("mtr"))
+    out = ['<div class="mml-ml">']
+    for i, tr in enumerate(linhas):
+        lado = "l" if i == 0 else "r" if i == len(linhas) - 1 else "c"
+        mtd = tr.find("mtd")
+        corpo = "".join(ET.tostring(x, encoding="unicode", short_empty_elements=False) for x in mtd)
+        alt = f' alttext="{m.get("alttext", "").replace(chr(34), "&quot;")}"' if i == 0 else ' aria-hidden="true"'
+        out.append(f'<div class="mml-ml-{lado}"><math class="ltx_Math" display="inline"{alt}><mstyle displaystyle="true">{corpo}</mstyle></math></div>')
+    return "".join(out) + "</div>"
+
+
 def drop_commands(text):
     """Removes commands that only matter for the PDF/figure layout (and their arguments),
     outside verbatim and \\verb (code shown in the text stays as written)."""
@@ -185,6 +392,9 @@ def _drop_fora(text):
         return (r"\chapter*{%s}\setcounter{exerciseT}{0}\renewcommand{\theexerciseT}{\Roman{part}.\arabic{exerciseT}}" % titulo)
     text = re.sub(r"\\begin\{supplementaryexercises\}(?:\s*\[([^\]]*)\])?", _sup, text)
     text = text.replace(r"\end{supplementaryexercises}", r"\renewcommand{\theexerciseT}{\thechapter.\arabic{exerciseT}}")
+    # \[ ... \tag{...} \]: LaTeXML drops the tag there, but keeps it in equation*
+    text = re.sub(r"\\\[((?:(?!\\\]).)*?\\tag\*?\{(?:(?!\\\]).)*?)\\\]",
+                  lambda m: r"\begin{equation*}" + m.group(1) + r"\end{equation*}", text, flags=re.S)
     # \ornament[figure]: PDF decoration, no place in the HTML
     text = re.sub(r"\\ornament(?![A-Za-z])(\s*\[[^\]]*\])?", "", text)
     return text
@@ -658,6 +868,8 @@ def pos_processar(site):
         h = h.replace("<mfrac>", '<mfrac linethickness="1px">')
         # "/" is an ordinary symbol in TeX (x^{2/3}, \pi/2): no space around it
         h = h.replace('<mo>/</mo>', '<mo lspace="0" rspace="0">/</mo>')
+        # scripts, accents, arrows, \boxed, multline, \iff, \colon...: closer to what TeX prints
+        h = ajusta_mathml(h)
         # punctuation glued to the inline formula: "… = 0." does not leave the period alone on the next line,
         # and "(" right before it is not left alone at the end of a line: "( z > 0 …"
         def _cola(m):

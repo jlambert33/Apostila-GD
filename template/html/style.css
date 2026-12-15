@@ -832,3 +832,23 @@ math msqrt > *, math mroot > :first-child { padding: .1em 0 0 .08em; }
 .fbtn-cfg { position: relative; }
 .fbtn-cfg.tem-aviso::after { content: ""; position: absolute; top: 1px; right: 1px; width: .6rem; height: .6rem; border-radius: 50%; background: var(--acc); border: 2px solid var(--bg); }
 .app-st.app-velha { color: var(--acc); font-weight: 600; }
+
+
+/* ---- formulas closer to the PDF (see build.py, ajusta_mathml) ---- */
+/* fraction in running text (\frac in $…$): TeX puts numerator and denominator close to the rule */
+math[display="inline"] mfrac > :first-child { transform: translateY(.14em); }
+math[display="inline"] mfrac > :last-child { transform: translateY(-.12em); }
+math[display="inline"] mstyle[displaystyle="true"] mfrac > *, math[display="inline"] mtable mfrac > * { transform: none; }
+/* matrices and cases: no column padding against the brackets, as in TeX */
+math mtd:first-child { padding-left: 0; }
+math mtd:last-child { padding-right: 0; }
+/* align: the "=" keeps only its own thick space, without the cell padding */
+table.ltx_eqn_table td.ltx_eqn_cell.ltx_align_left { padding-left: 0; }
+table.ltx_eqn_table td.ltx_eqn_cell.ltx_align_right { padding-right: 0; }
+/* gather: room between the lines (\jot), as in the PDF */
+table.ltx_eqn_gather tr.ltx_eqn_row + tr.ltx_eqn_row > td { padding-top: .45em; }
+/* multline: first line on the left, last line on the right */
+tr:has(.mml-ml) > td.ltx_eqn_center_padleft, tr:has(.mml-ml) > td.ltx_eqn_center_padright { width: 0; min-width: 0; }
+td.ltx_eqn_cell:has(> .mml-ml) { width: 100%; }
+.mml-ml-l { text-align: left; } .mml-ml-c { text-align: center; } .mml-ml-r { text-align: right; }
+.mml-ml > div + div { margin-top: .3em; }
