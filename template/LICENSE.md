@@ -1,6 +1,6 @@
 # Licenses
 
-Azulejo has two parts with different licenses.
+Azulejo, by Jordan Lambert, has two parts with different licenses.
 
 | Part | Files | License |
 |---|---|---|

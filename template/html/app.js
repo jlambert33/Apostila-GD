@@ -1960,7 +1960,11 @@
     if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
     var u = new URL(a.href, location.href);
     if (!mesmaApostila(u)) return;
-    if (u.pathname === location.pathname && u.search === location.search) return;   /* anchor on the same page: the browser handles it */
+    if (u.pathname === location.pathname && u.search === location.search) {
+      /* link to the page already open, without an anchor (e.g. a search result): the browser would reload it; go to the top */
+      if (!u.hash) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); }
+      return;   /* anchor on the same page: the browser handles it */
+    }
     e.preventDefault(); navega(u.href, true);
   });
   window.addEventListener("popstate", function () {

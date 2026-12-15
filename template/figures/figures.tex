@@ -45,7 +45,7 @@
 \newcommand{\fig@prepbox}[1]{% #1 = pattern name
   \@ifundefined{fig@box@#1}{%
     \expandafter\newsavebox\csname fig@box@#1\endcsname
-    \expandafter\sbox\csname fig@box@#1\endcsname{\resizebox{\paperwidth}{!}{\fig@desenho{#1}}}}{}}
+    \expandafter\sbox\csname fig@box@#1\endcsname{\colorlet{fig@quente}{accentcolor!65!maincolor}\resizebox{\paperwidth}{!}{\fig@desenho{#1}}}}{}}
 % \fig@sepadrao{name}{if it is a pattern}{otherwise}
 \newcommand{\fig@sepadrao}[3]{\edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos #2\else\IfFileExists{template/figures/tiles-#1.tex}{#2}{#3}\fi}
 \newcommand{\fig@caixa}[1]{\usebox{\csname fig@box@#1\endcsname}}
@@ -53,6 +53,10 @@
   \colorlet{fig@quente}{accentcolor!65!maincolor}%
   \edef\fig@a{\chapterpattern}\expandafter\fig@sepadrao\expandafter{\fig@a}{\expandafter\fig@prepbox\expandafter{\fig@a}}{}%
   \edef\fig@a{\coverpattern}\expandafter\fig@sepadrao\expandafter{\fig@a}{\expandafter\fig@prepbox\expandafter{\fig@a}}{}}
+% \chapterimage{name} also accepts a pattern name: its box is drawn the first time it is used
+\newcommand{\fig@sereal}[1]{\ifdefined\tikzexternalrealjob\ifnum\pdfstrcmp{\jobname}{\tikzexternalrealjob}=0 #1\fi\else#1\fi}
+\renewcommand{\chapterimage}[1]{\renewcommand{\thechapterimage}{#1}%
+  \edef\fig@a{#1}\expandafter\fig@sepadrao\expandafter{\fig@a}{\fig@sereal{\expandafter\fig@prepbox\expandafter{\fig@a}}}{}}
 \AtBeginDocument{%
   \ifdefined\tikzexternalrealjob
     \ifnum\pdfstrcmp{\jobname}{\tikzexternalrealjob}=0 \fig@prepara\fi

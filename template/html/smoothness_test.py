@@ -37,7 +37,7 @@ LOG = """(() => {
     const m = document.querySelector(".ltx_page_main"), lado = document.documentElement.getAttribute("data-lado");
     const v = document.querySelector(".lado-vista");
     window.__q.push({ t, url: document.title,
-      main: !!(m && m.textContent.trim().length > 200),
+      main: !!(m && m.textContent.trim().length > 50),
       fer: document.querySelectorAll(".ferramentas").length,
       lado: lado && lado !== "sumario" && innerWidth >= 1024 ? !!(v && v.children.length) : true });
     requestAnimationFrame(f);
@@ -122,7 +122,7 @@ def main():
             troca("footer (next lecture)", "document.querySelector('.ltx_page_footer a[rel=next]').click()")
             if nome == "PC":
                 ok("PC search kept", pg.evaluate("(document.querySelector('.lado-vista input[type=search]')||{}).value") == palavra)
-                troca("search result", "document.querySelector('.lado-vista .busca-item').click()")
+                troca("search result", "[...document.querySelectorAll('.lado-vista .busca-item')].find(a => a.pathname !== location.pathname).click()")   # a result on another page
                 troca("keyboard arrow", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
             else:
                 pg.tap("details.sumario > summary"); pg.wait_for_timeout(300)

@@ -809,6 +809,14 @@ table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; }
 @font-face { font-family: "Raiz LM"; src: url(fonts/LatinModernMath-root.woff2) format("woff2"); font-display: swap; }
 math msqrt, math mroot { font-family: "Raiz LM", "STIX Math Web", math; }
 math msqrt > *, math mroot > * { font-family: "STIX Math Web", "STIX Two Math", math; }
+/* \text{...} inside formulas: upright text font, as in the PDF */
+math mtext { font-family: "Charis Web", "STIX Math Web", math; font-style: normal; }
+/* LaTeXML marks \text inside theorems as italic (it assumes italic theorem bodies); the theorems here are upright */
+math mtext.ltx_mathvariant_italic { font-style: normal; }
+/* a fraction has a little room on each side, as in TeX (\nulldelimiterspace): -1/2, a/b */
+math mfrac { padding: 0 .1em; }
+/* room between the radical sign and the radicand, and under the bar, as in the PDF */
+math msqrt > *, math mroot > :first-child { padding: .1em 0 0 .08em; }
 
 /* notice: offline copy older than the published version */
 .fbtn-cfg { position: relative; }

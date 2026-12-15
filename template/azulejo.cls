@@ -277,30 +277,28 @@
 \newcommand{\thechapterspacebelow}{}
 \newcommand{\chapterspacebelow}[1]{\renewcommand{\thechapterspacebelow}{#1}}
 
-% Command to output the chapter title with optional background image
-\newcommand{\outputchaptertitle}[2]{
-        %\tikzset{external/export=false}
-	\begin{tikzpicture}[remember picture, overlay, ]
-		% If a chapter image has been specified
-		\chapteropening{\thechapterimage}
-		% Box with the chapter title
-		\draw[anchor=west] (current page.north west) node [
-			anchor=north west, % Anchor point of the chapter box
-			xshift=\Gm@lmargin, % Horizontal distance from the left side of the page
-			yshift=-3.0cm, % Vertical distance from the top of the page
-			line width=2pt, % Border line thickness
-			rounded corners=10pt, % Rounded corners amount
-			draw=maincolor, % Border line color
-			fill=white, % Box background color
-			fill opacity=0.6, % Background transparency
-			text opacity=1, % Text transparency
-			inner ysep=12.5pt, % Inner vertical padding
-			inner xsep=20pt, % Inner horizontal padding
-			align=flush left, % Text alignment inside box
-			text width=1.2\linewidth, % Box width (wider than page to go off the right side)
-			font=\huge\sffamily\bfseries, % Font styling for chapter title
-		] {\parbox{0.85\linewidth}{\strut\raggedright\expandafter\ifstrequal\expandafter{#1}{}{}{\textcolor{accentcolor}{#1.} }#2\vspace{-3pt}}}; % Chapter title in a fixed width box for wrapping
-	\end{tikzpicture}
+% Command to output the chapter title: the pattern at the top fades into the page; below it the
+% number in the accent color, a thin rule, "LECTURE n" and the title. Numberless chapters: title only.
+\newsavebox{\az@numbox}
+\newcommand{\outputchaptertitle}[2]{%
+	\sbox{\az@numbox}{\fontsize{56pt}{56pt}\selectfont\sffamily\bfseries\color{accentcolor}#1}%
+	\begin{tikzpicture}[remember picture, overlay]
+		\begin{scope}
+			\clip (current page.north west) rectangle ([yshift=-3.4cm]current page.north east);
+			\chapteropening{\thechapterimage}
+		\end{scope}
+		\fill[white, path fading=north] ([yshift=-1.4cm]current page.north west) rectangle ([yshift=-3.45cm]current page.north east);
+		\ifstrequal{#1}{}{%
+		\node[anchor=north west, inner sep=0pt, text width=\linewidth, align=left] at ([xshift=\Gm@lmargin, yshift=-3.65cm]current page.north west)
+			{\LARGE\sffamily\bfseries\color{maincolor}\raggedright\strut #2\par};
+		}{%
+		\node[anchor=north west, inner sep=0pt] (az@n) at ([xshift=\Gm@lmargin, yshift=-3.5cm]current page.north west) {\usebox{\az@numbox}};
+		\draw[maincolor, line width=1.2pt] ([xshift=7pt]az@n.north east) -- ([xshift=7pt]az@n.south east);
+		\node[anchor=north west, inner sep=0pt, text width=\linewidth-\wd\az@numbox-16pt, align=left] at ([xshift=16pt, yshift=-1pt]az@n.north east)
+			{{\small\sffamily\bfseries\color{maincolor!65}\MakeUppercase{\@chapapp}~#1\par}\vspace{4pt}%
+			 {\LARGE\sffamily\bfseries\color{maincolor}\raggedright #2\par}};
+		}
+	\end{tikzpicture}%
 }
 
 % Numbered chapters
@@ -449,6 +447,12 @@
 	]{1.25cm}
 }
 
+% Contents style, chosen in config.tex: \renewcommand{\contentsstyle}{...}
+%   part  : like the list on the part pages ("PART I", title, accent rule as in \partruleposition)
+%   boxes : part number and title in shaded boxes, large chapter numbers (Legrand Orange Book)
+\newcommand{\contentsstyle}{part}
+\def\az@w@boxes{boxes}
+\newcommand{\az@tocboxes}{%
 \titlecontents{part} % Section type being modified
 	[1.25cm] % Left indentation
 	{\addvspace{20pt}\Large\sffamily\bfseries\hypersetup{linkcolor=black}} % Before code
@@ -466,6 +470,32 @@
 	{} % Formatting of numberless sections of this type
 	{\color{maincolor!60}\normalsize\;\titlerule*[6pt]{.}\;\color{maincolor}\thecontentspage} % Formatting of the filler to the right of the heading and the page number
 	[] % After code
+}
+\newcommand{\az@tocrule}[1]{{\color{accentcolor}\rule{#1}{\partrulewidth}}\par}
+\newcommand{\az@tocpart}[2]{% #1 = number (may be empty), #2 = title
+	\edef\parte@f{\partruleposition}%
+	\parbox{\linewidth}{\raggedright
+		\ifx\parte@f\parte@w@topo\az@tocrule{\linewidth}\vspace{6pt}\fi
+		\ifx\parte@f\parte@w@moldura\az@tocrule{\linewidth}\vspace{6pt}\fi
+		\if\relax\detokenize{#1}\relax\else{\small\color{accentcolor}\MakeUppercase{\termpart}~#1\par}\vspace{2pt}\fi
+		{\Large\color{maincolor}#2\par}\vspace{6pt}%
+		\ifx\parte@f\parte@w@separa\az@tocrule{\linewidth}\fi
+		\ifx\parte@f\parte@w@moldura\az@tocrule{\linewidth}\fi
+		\ifx\parte@f\parte@w@sob\az@tocrule{2.4cm}\fi
+		\ifx\parte@f\parte@w@vertical\az@tocrule{2.4cm}\fi}}
+\newcommand{\az@tocpartstyle}{%
+\titlecontents{part}[0cm]
+	{\addvspace{20pt}\sffamily\bfseries\hypersetup{linkcolor=maincolor}}
+	{\az@tocpart{\thecontentslabel}}
+	{\az@tocpart{}}
+	{}[\vspace{2pt}]%
+\titlecontents{chapter}[1cm]
+	{\addvspace{7pt}\normalsize\sffamily\hypersetup{linkcolor=maincolor}}
+	{\color{maincolor}\contentslabel[\bfseries\thecontentslabel]{1cm}}
+	{\color{maincolor}}
+	{~\color{black!25}\titlerule*[6pt]{.}~\color{black!55}\thecontentspage}[]%
+}
+\AtBeginDocument{\edef\az@c{\contentsstyle}\ifx\az@c\az@w@boxes\az@tocboxes\else\az@tocpartstyle\fi}
 
 %------------------------------------------------
 
@@ -970,6 +1000,7 @@
 
 \usepackage{tikz} % Required for drawing custom shapes and positioning elements absolutely on the page
 \usetikzlibrary{shadows.blur} % shadow of the video and GeoGebra buttons
+\usetikzlibrary{fadings} % chapter openings: the pattern fades into the page
 
 % Cover and lecture-opening figures (redefine them in config.tex; see template/figures/figures.tex):
 %   cover (background): triangles | band | none | <file.pdf>

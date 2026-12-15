@@ -585,18 +585,44 @@ def pos_processar(site):
         h = qed_a_direita(h)
         # tilde: the ASCII "~" sits too high over tall letters (Ũ, T̃); the accent ˜ (U+02DC) sits evenly
         h = h.replace("<mo>~</mo></mover>", "<mo>\u02dc</mo></mover>")
-        # italic letters lean right: an accent centered on the box ends up left of the top of the letter
+        # italic letters lean right: an accent centered on the box ends up left of the top of the letter.
+        # Shift (em) that puts the accent over the top of each letter, measured on the XCharter italics
+        # (ascender letters such as b, d, h, k take the default).
+        DESLOC = {"σ": 0.06, "γ": -0.01, "t": -0.04, "v": -0.02, "u": -0.06, "U": -0.02, "T": 0.03, "N": -0.05, "W": -0.02, "B": 0.06, "y": -0.07, "φ": 0.06, "I": 0.01, "S": 0.08, "x": 0.01, "R": 0.01, "A": 0.09, "κ": -0.03, "s": -0.02, "V": -0.04, "n": -0.05, "p": -0.02, "q": 0.03, "z": -0.03, "r": -0.01, "l": 0.02, "f": 0.06, "g": -0.03, "a": 0.04, "e": 0.04, "o": -0.0, "E": 0.04, "F": 0.02, "G": 0.11, "H": 0.03, "K": 0.0, "L": -0.1, "M": 0.02, "P": 0.05, "Q": 0.05, "X": -0.04, "Y": -0.04, "Z": 0.07, "C": 0.08, "D": -0.01, "J": 0.19, "O": 0.06, "α": 0.08, "β": 0.09, "δ": 0.1, "ε": 0.09, "ζ": 0.09, "η": 0.03, "θ": 0.07, "λ": -0.02, "μ": 0.05, "ξ": -0.0, "π": 0.01, "ρ": 0.07, "τ": -0.04, "χ": 0.04, "ψ": 0.09, "ω": 0.03}
         def _acento(m):
-            d = ".22em" if re.match(r"[A-Z]$", m.group(2)) else ".12em"
+            d = DESLOC.get(m.group(2), 0.03)
             extra = ""
             if m.group(3) == "\u02dc":   # wider tilde, slightly higher, as in the PDF
-                extra = f";transform:translateY(-.1em) scale(1.6,1.12);transform-origin:calc(50% + {d}) 100%"
-            return f'{m.group(1)}<mo style="padding-left:{d}{extra}">{m.group(3)}</mo></mover>'
+                extra = f";transform:translateY(-.1em) scale(1.6,1.12);transform-origin:calc(50% + {d / 2:g}em) 100%"
+            lado = "left" if d >= 0 else "right"   # the padding widens the box: the accent moves by d/2
+            return f'{m.group(1)}<mo style="padding-{lado}:{abs(d):g}em{extra}">{m.group(3)}</mo></mover>'
         h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9])</mo></mover>', _acento, h)
         # ∇ is a prefix of f (∇f), not a binary operator: no space around it
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
-        # punctuation glued to the inline formula: "… = 0." does not leave the period alone on the next line
-        h = re.sub(r'(<math\b[^>]*display="inline"[^>]*>(?:(?!</math>).)*</math>)((?:[)\]][.,;:]?)|[.,;:])', r'<span class="nobr">\1\2</span>', h, flags=re.S)
+        # \mid is a relation in TeX (thick space on each side); LaTeXML writes it with no space
+        h = re.sub(r'<mo\b[^>]*>\u2223</mo>', '<mo lspace="0.2778em" rspace="0.2778em">\u2223</mo>', h)
+        # | and \| (also with \left \right, as in \abs and \norm) are ordinary symbols in TeX: no space around them
+        h = re.sub(r'<mo( stretchy="false")?>([|\u2016])</mo>', r'<mo\1 lspace="0" rspace="0">\2</mo>', h)
+        # align/gather: LaTeXML puts each row in its own <tbody>, and the CSS turns each <tbody> into a table,
+        # so the columns (the "=" of align) did not line up. One <tbody> per table; the row keeps the id.
+        def _uma_tbody(m):
+            corpo = m.group(2)
+            if corpo.count("<tbody") < 2:
+                return m.group(0)
+            corpo = re.sub(r'<tbody id="([^"]*)">(\s*)<tr\b', r'\2<tr id="\1"', corpo)
+            corpo = re.sub(r"</?tbody>", "", corpo)
+            return m.group(1) + "<tbody>" + corpo + "</tbody></table>"
+        h = re.sub(r'(<table\b[^>]*\bltx_eqn_table\b[^>]*>)(.*?)</table>', _uma_tbody, h, flags=re.S)
+        # fraction rule of exactly 1px: with the font's thickness (about 1.4px) the browser rounds some rules
+        # to 1 pixel and others to 2, so fractions on the same page looked different
+        h = h.replace("<mfrac>", '<mfrac linethickness="1px">')
+        # "/" is an ordinary symbol in TeX (x^{2/3}, \pi/2): no space around it
+        h = h.replace('<mo>/</mo>', '<mo lspace="0" rspace="0">/</mo>')
+        # punctuation glued to the inline formula: "… = 0." does not leave the period alone on the next line,
+        # and "(" right before it is not left alone at the end of a line: "( z > 0 …"
+        def _cola(m):
+            return m.group(0) if not (m.group(1) or m.group(3)) else f'<span class="nobr">{m.group(1)}{m.group(2)}{m.group(3)}</span>'
+        h = re.sub(r'([(\[]?)(<math\b[^>]*display="inline"[^>]*>(?:(?!</math>).)*</math>)((?:[)\]][.,;:]?)|[.,;:]|)', _cola, h, flags=re.S)
         h = re.sub(r'<div class="ltx_page_logo">.*?</div>',
                    lambda m: DIREITOS.format(ano=datetime.date.today().year), h, count=1, flags=re.S)
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
