@@ -4,7 +4,14 @@
 \let\cleardoublepage\clearpage
 
 %%%% idioma %%%%
-\usepackage[english,brazil]{babel}
+% \idioma{..} em config.tex escolhe modelo/idiomas/<código>.tex (padrão: en)
+\input{modelo/idiomas/\idiomadoc}
+\newcommand{\idiomaingles}{english}
+\ifx\idiomababel\idiomaingles
+	\usepackage[english]{babel}
+\else
+	\edef\idiomatmp{\noexpand\usepackage[english,\idiomababel]{babel}}\idiomatmp
+\fi
 % (utf8 já é o padrão do LaTeX; carregar inputenc depois do biblatex só gerava aviso)
 \usepackage{csquotes}
 \usepackage{biblatex}
@@ -30,12 +37,13 @@
 %%%% índice remissivo %%%%
 \usepackage{makeidx}
 \usepackage{imakeidx}
-\makeindex[options=-s modelo/indice.ist, title=Índice Remissivo, columns=2, intoc]
+\makeindex[options=-s modelo/indice.ist, title=\termoindice, columns=2, intoc]
 
 %%%% dicas e respostas dos exercícios (ver modelo/dicas.sty) %%%%
 \usepackage{modelo/dicas}
 
-\addto\captionsbrazil{\renewcommand{\chaptername}{Aula}} % "Aula 3" em vez de "Capítulo 3"
+% "Aula 3" em vez de "Capítulo 3" (o termo vem do arquivo de idioma)
+\expandafter\addto\csname captions\idiomababel\endcsname{\renewcommand{\chaptername}{\termoaula}}
 
 \chapterimage{\figuraaula} % figura de abertura das aulas (escolha em config.tex)
 \chapterspaceabove{6.5cm}

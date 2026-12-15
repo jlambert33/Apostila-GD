@@ -42,7 +42,7 @@
   \ifx\dicas@ex\dicas@marcadic\else
     \xdef\dicas@marcadic{\dicas@ex}%
     \par\smallskip\noindent\hypertarget{dicasex:\dicas@ex}{}%
-    {\footnotesize\sffamily\color{cormodelo}$\triangleright$~\dicas@link{dicas:\dicas@ex}{Dicas}}%
+    {\footnotesize\sffamily\color{cormodelo}$\triangleright$~\dicas@link{dicas:\dicas@ex}{\termodicas}}%
   \fi
   \xdef\dicas@listadic{\unexpanded\expandafter{\dicas@listadic}%
     \noexpand\dicas@item{\dicas@ex}{\arabic{dicaN}}{\unexpanded\expandafter{\BODY}}}%
@@ -56,7 +56,7 @@
     \xdef\dicas@marcares{\dicas@ex}%
     \ifx\dicas@ex\dicas@marcadic\quad\else\par\smallskip\noindent\fi
     \hypertarget{resex:\dicas@ex}{}%
-    {\footnotesize\sffamily\color{cormodelo}$\triangleright$~\dicas@link{resp:\dicas@ex}{Resposta}}%
+    {\footnotesize\sffamily\color{cormodelo}$\triangleright$~\dicas@link{resp:\dicas@ex}{\termoresposta}}%
   \fi
   \xdef\dicas@listares{\unexpanded\expandafter{\dicas@listares}%
     \noexpand\dicas@resp{\dicas@ex}{\unexpanded\expandafter{\BODY}}}%
@@ -69,24 +69,24 @@
   \def\dicas@este{#1}%
   \ifx\dicas@este\dicas@ultimo\else
     \par\medskip\noindent\phantomsection\label{dicas:#1}%
-    \hyperlink{dicasex:#1}{\textbf{\sffamily\color{cormodelo}Exercício #1}}\par\nopagebreak
+    \hyperlink{dicasex:#1}{\textbf{\sffamily\color{cormodelo}\termoexercicio\ #1}}\par\nopagebreak
     \global\let\dicas@ultimo\dicas@este
   \fi
-  \noindent\textit{Dica #2.}~#3\par}
+  \noindent\textit{\termodica\ #2.}~#3\par}
 \newcommand\dicas@resp[2]{%
   \par\medskip\noindent\phantomsection\label{resp:#1}%
-  \hyperlink{resex:#1}{\textbf{\sffamily\color{cormodelo}Exercício #1}}\par\nopagebreak
+  \hyperlink{resex:#1}{\textbf{\sffamily\color{cormodelo}\termoexercicio\ #1}}\par\nopagebreak
   \noindent #2\par}
 
 \newcommand\imprimirdicas{%
   \ifnum0\ifdicas@temdica1\fi\ifdicas@temres1\fi>0
-    \chapter{Dicas e respostas}
+    \chapter{\termodicaserespostas}
     \ifdicas@temdica
-      \section*{Dicas}
+      \section*{\termodicas}
       \gdef\dicas@ultimo{}\dicas@listadic
     \fi
     \ifdicas@temres
-      \clearpage\section*{Respostas}
+      \clearpage\section*{\termorespostas}
       \dicas@listares
     \fi
     \clearpage

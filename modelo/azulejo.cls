@@ -191,7 +191,7 @@
 			{\color{cordestaque}\rule{\textwidth}{1pt}\par}\vspace{22pt}\parte@lista};
 	\else\ifx\parte@x\parte@centro
 		\node[anchor=center, inner sep=0pt, text width=0.8\paperwidth, align=center] at ([yshift=0.05\paperheight]current page.center) {%
-			{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}\par}\vspace{2pt}%
+			{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{\termoparte}\par}\vspace{2pt}%
 			{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
 			{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
 			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}};
@@ -202,7 +202,7 @@
 		\fill[cordestaque] ([xshift=2.6cm]current page.south west) rectangle ([xshift=2.75cm]current page.north west);
 		\node[anchor=north, inner sep=0pt] at ([xshift=1.3cm, yshift=-0.16\paperheight]current page.north west) {\fontsize{48pt}{48pt}\selectfont\sffamily\bfseries\color{white}#1};
 		\node[anchor=north west, inner sep=0pt, xshift=3.6cm, yshift=-0.16\paperheight, text width=\paperwidth-4.8cm, align=left] at (current page.north west) {%
-			{\small\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}~#1\par}\vspace{4pt}%
+			{\small\sffamily\bfseries\color{cordestaque}\MakeUppercase{\termoparte}~#1\par}\vspace{4pt}%
 			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}\vspace{26pt}\parte@lista};
 	\fi\fi\fi\fi\fi
 	\end{tikzpicture}
@@ -230,7 +230,7 @@
 	\fi
 	\node[anchor=center, inner sep=0pt, text width=0.7\paperwidth, align=center] at ([xshift=0.5*\faixaparte, yshift=\parte@ys]current page.center) {%
 		\ifx\parte@f\parte@w@moldura\parte@fio{0.45\paperwidth}\vspace{16pt}\fi
-		{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{Parte}\par}\vspace{2pt}%
+		{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{\termoparte}\par}\vspace{2pt}%
 		{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
 		\ifx\parte@f\parte@w@sob\parte@fio{2.4cm}\vspace{14pt}\else
 		\ifx\parte@f\parte@w@vertical{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}\else\vspace{6pt}\fi\fi
@@ -719,23 +719,23 @@
 
 % Orange theorem number and optional black title with no padding above and below
 %\theoremstyle{cormodelonumbox}
-\newtheorem{theoremeT}{Teorema}[chapter] % Theorems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{propT}[theoremeT]{Proposição}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{lemaT}[theoremeT]{Lema}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{problem}{Problema}[chapter] % Problems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{theoremeT}{\termoteorema}[chapter] % Theorems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{propT}[theoremeT]{\termoproposicao}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{lemaT}[theoremeT]{\termolema}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{problem}{\termoproblema}[chapter] % Problems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 \newtheorem{exerciseT}{}[chapter] % Exercises, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{corollaryT}[theoremeT]{Corolário}%[chapter] % Corollaries, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{corollaryT}[theoremeT]{\termocorolario}%[chapter] % Corollaries, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 % Black theorem number and optional black title no padding above and below
 \theoremstyle{blacknumex}
-\newtheorem{exampleT}{Exemplo}[chapter] % Examples, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{notation}{Notação}[chapter] % Notations, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{exampleT}{\termoexemplo}[chapter] % Examples, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{notation}{\termonotacao}[chapter] % Notations, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 %\newtheorem*{notation*}{Notação}[chapter]
-\newtheorem{vocabulary}{Vocabulary}[chapter] % Vocabularies, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{vocabulary}{\termovocabulario}[chapter] % Vocabularies, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 
 % Black theorem number and optional black title with padding above and below
 \theoremstyle{blacknumbox}
-\newtheorem{definitionT}{Definição}[chapter] % Definitions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{ferramentaT}{Ferramenta Analítica}[chapter]
+\newtheorem{definitionT}{\termodefinicao}[chapter] % Definitions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{ferramentaT}{\termoferramenta}[chapter]
 
 %----------------------------------------------------------------------------------------
 %	COLORED THEOREM BOXES
@@ -875,9 +875,9 @@
 %\setlength{\AnswerSkipAfter}{0pt}
 
 \newenvironment{secExercicios}
-{\section{Exercícios}
+{\section{\termoexercicios}
 \begin{multicols*}{2}
-\begin{Answer}[number=Capítulo\ \thechapter]
+\begin{Answer}[number=\termocapitulo\ \thechapter]
 \centering
 \end{Answer}}
 {\end{multicols*}}
@@ -970,6 +970,9 @@
 % Figuras de capa e de abertura das aulas (redefina em config.tex):
 %   capa (fundo): ladrilhos | faixa | nenhuma | <arquivo.pdf>
 %   aulas:  ladrilhos | faixa | nenhuma | <arquivo.pdf>
+% Idioma do documento (termos em modelo/idiomas/<código>.tex; escolha em config.tex)
+\newcommand{\idioma}[1]{\def\idiomadoc{#1}}
+\def\idiomadoc{en}
 \newcommand{\figuracapa}{ladrilhos}
 \newcommand{\figuraaula}{ladrilhos}
 \newcommand{\figuradestaque}{nenhuma}
