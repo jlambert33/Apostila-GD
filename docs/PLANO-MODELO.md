@@ -61,14 +61,15 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
   `exer`, `obs` como apelidos em `macros.tex` (vale para o PDF e o site); os capítulos não mudaram.
 - **Idioma:** `\doclanguage{pt}` no `config.tex`; termos em `template/languages/<código>.tex` (`\termlecture`...),
   que o `config.tex` pode sobrescrever. Interface do site: textos-fonte em inglês no código, traduções em
-  `template/html/i18n/<código>.json` (hoje `pt.json`); o leitor troca em Configurações → Idioma.
+  `template/html/i18n/<código>.json` (hoje `pt.json`); o leitor troca em Configurações → Idioma (botões com a sigla: EN, PT...; ao abrir, vale o idioma do documento).
   `python3 template/html/i18n/check_i18n.py` confere se falta tradução.
 - **Site configurável** em `html/site.json`: nome do app, linha da lateral, créditos, nota da licença, logo,
   cor do tema, nome do PDF, prefixo dos dados no navegador (`storage_prefix`; um por site no mesmo domínio),
   `id` (Drive/backup/cache), `google_client_id` e `correction_form` (opcionais: sem eles somem o login e o lápis),
   `privacy_page` (sem o arquivo, some a página e o link). O endereço do site não aparece no código.
+  Diferença do plano: sem Client ID, o botão de conta **fica**, só com exportar/importar dados.
 - Conferido: PDF em português idêntico (248 páginas, pixel a pixel), páginas HTML idênticas fora o caminho dos
-  ícones, capturas do site iguais, teste de fumaça sem falhas; PDF e site compilados também em inglês.
+  ícones, capturas do site iguais, teste de fumaça e de suavidade sem falhas; PDF e site compilados também em inglês.
 
 ## 2c. O que já existe parecido (busca feita em 14/12/2026)
 
@@ -88,10 +89,10 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
 - **Não usar submódulo do Git:** o Overleaf não busca submódulos; a pasta chegaria vazia.
 - **Usar uma ação do GitHub** no repositório da apostila:
   - verifica, por exemplo, uma vez por semana, se há versão nova (tag) do modelo;
-  - se houver, abre um **pull request** substituindo `modelo/` pela versão nova;
+  - se houver, abre um **pull request** substituindo `template/` pela versão nova;
   - o Jordan revisa e aprova pelo celular. Nada entra sozinho.
 - **Alternativa manual:**
-  `git subtree pull --prefix=modelo https://github.com/jlambert33/<modelo> <tag> --squash`
+  `git subtree pull --prefix=template https://github.com/jlambert33/<modelo> <tag> --squash`
 - O modelo terá **versões numeradas** (1.0, 1.1…), e a atualização pega uma versão publicada, nunca o que está em andamento.
 
 ## 4. O repositório do modelo
@@ -100,7 +101,7 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
   Nome técnico em minúsculas: repositório `azulejo`, classe `azulejo.cls`. O jogo "azul" fica no logotipo, não na grafia.
 - **Licença:** CC BY-NC-SA 4.0, obrigatória por derivar do Legrand Orange Book. Dar crédito a Mathias Legrand e Goro Akechi.
 - **Conteúdo:**
-  - `modelo/`;
+  - `template/`;
   - um documento de exemplo curto (2 aulas, todas as caixas, uma figura TikZ, exercícios com dicas);
   - `config.tex` de exemplo comentado;
   - a ação de atualização para quem usar.
@@ -130,13 +131,13 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
 
 ## 5. Ordem sugerida
 
-1. Separar `modelo/` e `config.tex` **dentro desta apostila** (num branch), sem mudar o resultado.
+1. Separar `template/` e `config.tex` **dentro desta apostila** (num branch), sem mudar o resultado.
    Conferir: PDF idêntico (comparar páginas renderizadas) e site passando no teste de fumaça.
 2. Tirar do código tudo o que é específico (seção 2) para a configuração, e os textos da interface para os
    arquivos de idioma (seção 2b), com inglês como padrão.
 3. Testar o BookML (seção 2c) e decidir as licenças (seção 4b).
-4. Criar o repositório do modelo com `modelo/` + exemplo + LEIA-ME; publicar a versão 1.0.
-5. Na apostila, trocar `modelo/` pela versão do repositório e instalar a ação de atualização.
+4. Criar o repositório do modelo com `template/` + exemplo + LEIA-ME; publicar a versão 1.0.
+5. Na apostila, trocar `template/` pela versão do repositório e instalar a ação de atualização.
 6. Testar uma atualização de ponta a ponta: mudar algo no modelo, lançar a 1.0.1, ver o pull request chegar na apostila.
 
 ## Em paralelo (outra conversa): revisão do texto
