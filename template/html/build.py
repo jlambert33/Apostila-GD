@@ -187,11 +187,12 @@ def ajusta_arvore(m, alt):
         filhos = list(el)
         # --- \left< ... \middle| ... \right>: around ordinary content the fences keep their normal size
         if tag == "mrow" and len(filhos) >= 3 and filhos[0].tag == "mo" and filhos[-1].tag == "mo" \
-                and _texto(filhos[0]) in CERCAS and _texto(filhos[-1]) in CERCAS and filhos[0].get("stretchy") != "false":
+                and _texto(filhos[0]) in CERCAS and _texto(filhos[-1]) in CERCAS and filhos[0].get("stretchy") != "false" \
+                and "minsize" not in filhos[0].attrib:   # \big( keeps its size
             alto = any(x.tag in ALTOS for f in filhos[1:-1] for x in f.iter())
             if not alto:
                 for f in filhos:
-                    if f.tag == "mo" and _texto(f) in CERCAS and f.get("stretchy") != "false":
+                    if f.tag == "mo" and _texto(f) in CERCAS and f.get("stretchy") != "false" and "minsize" not in f.attrib:
                         f.set("stretchy", "false")
         # --- sub/superscripts and limits: no operator spacing inside them
         if tag in ESCRITAS and filhos:
@@ -224,7 +225,7 @@ def ajusta_arvore(m, alt):
                         if n > 2:   # browsers do not stretch arrows: widen it by hand for long labels
                             k = round(min(0.42 * n + 0.2, 4), 2)
                             base.set("style", f"transform:scaleX({k});margin:0 {round((k - 1) * .82, 2)}em")
-                        esc.set("style", "transform:translateY(.38em)")
+                        esc.set("style", "margin-bottom:-.32em")
         # --- \overline, \widehat, \widetilde over several symbols
         if tag == "mover" and el.get("accent") == "true" and len(filhos) == 2 and filhos[1].tag == "mo":
             base, ac = filhos
@@ -244,7 +245,7 @@ def ajusta_arvore(m, alt):
             el.set("style", "border:.06em solid;padding:.25em .35em;margin:0 .1em")
         # --- integral with limits: the subscript tucks under the sign, as in TeX, and no extra gap before the integrand
         if tag in ("msub", "msubsup") and filhos and filhos[0].tag == "mo" and _texto(filhos[0]) in INTEGRAIS:
-            filhos[0].set("rspace", "0")
+            filhos[0].set("rspace", "0.167em")   # TeX: thin space between an operator and what follows
             if tag == "msub":
                 filhos[1].set("style", "margin-left:-.25em")
         # --- {}_{…} attached to the next symbol (LaTeXML reads R^{\mu}{}_{\nu} , as a prescript of the comma)
@@ -300,11 +301,34 @@ def ajusta_arvore(m, alt):
         # --- the d of dx (LaTeXML writes it as an operator with no spacing data, so it took a thick space)
         if tag == "mo" and _texto(el) in ("𝑑", "d", "ⅆ", "∂") and "lspace" not in el.attrib:
             fino = _texto(el) != "∂" and re.search(r"\\[,;]\s*(\\mathrm\{d\}|d)", alt)   # \,dx keeps its thin space
+            # LaTeXML often puts the \, on the invisible product before the d: then it is already there
+            pai = pais.get(el); ant = None
+            if pai is not None and list(pai)[0] is el:
+                avo = pais.get(pai)
+                if avo is not None:
+                    irm = list(avo); i = irm.index(pai)
+                    ant = irm[i - 1] if i else None
+            if ant is not None and ant.tag == "mo" and _texto(ant) == "⁢" and ant.get("lspace") not in (None, "0", "0em"):
+                fino = False
             el.set("lspace", "0.167em" if fino else "0")
         # --- \hat{f} on one letter: the small circumflex of the font, not the ASCII caret
         if tag == "mover" and el.get("accent") == "true" and len(filhos) == 2 and filhos[1].tag == "mo" \
                 and _texto(filhos[1]) == "^" and _folhas(filhos[0]) == 1:
             filhos[1].text = "ˆ"
+        # --- \partial: the italic ∂ of the math font (as in the PDF), not the upright STIX one
+        if tag in ("mo", "mi") and _texto(el) == "∂":
+            el.text = "\U0001D715"
+        # --- \hline in array: LaTeXML adds an empty row with a top border, which broke the vertical rules;
+        #     the line goes under the previous row instead
+        if tag == "mtable":
+            linhas = list(el)
+            for k, tr in enumerate(linhas):
+                tds = list(tr)
+                if k and tr.tag == "mtr" and tds and all(len(td) == 0 and not (td.text or "").strip()
+                                                         and "ltx_border_t" in (td.get("class") or "") for td in tds):
+                    for td in linhas[k - 1]:
+                        td.set("class", ((td.get("class") or "") + " ltx_border_b").strip())
+                    el.remove(tr)
         # --- \triangle is smaller in TeX than the STIX triangle
         if tag in ("mo", "mi") and _texto(el) == "△":
             el.set("style", "font-size:.82em")
@@ -403,9 +427,13 @@ def _drop_fora(text):
 def process_chapter(name, counter):
     """Returns (text_for_figs, text_for_web) with the figures numbered."""
     text = strip_comments((ROOT / (name + ".tex")).read_text(encoding="utf-8"))
-    pat = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
+    # code shown in the text (verbatim, \verb) is skipped: a tikzpicture there is an example, not a figure
+    pat = re.compile(r"(\\begin\{verbatim\}.*?\\end\{verbatim\}|\\verb(.).*?\2)"
+                     r"|\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
     figs_parts, web_parts, pos = [], [], 0
     for m in pat.finditer(text):
+        if m.group(1):
+            continue
         counter[0] += 1
         fig = f"fig{counter[0]:03d}"
         figs_parts.append(text[pos:m.start()])

@@ -458,11 +458,33 @@
     });
   }
 
+  /* wide tables keep the size of the text and slide sideways; a fade on the edge shows there is more */
+  function rolaTabelas() {
+    document.querySelectorAll(".ltx_page_content table.ltx_tabular").forEach(function (t) {
+      if (t.parentElement.closest(".tab-rolo, table.ltx_tabular")) return;
+      var d = document.createElement("div"); d.className = "tab-rolo"; t.before(d); d.appendChild(t);
+      esmaece(d);
+    });
+  }
+  /* anything that scrolls sideways (table, formula, long line) fades on the side where there is more */
+  function esmaece(d) {
+    if (d.__esm) { d.__esm(); return; }
+    var f = d.__esm = function () {
+      var sobra = d.scrollWidth - d.clientWidth > 4;
+      d.classList.toggle("mais-d", sobra && d.scrollLeft + d.clientWidth < d.scrollWidth - 1);
+      d.classList.toggle("mais-e", sobra && d.scrollLeft > 1);
+    };
+    d.addEventListener("scroll", f, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(f).observe(d);
+    f();
+  }
+
   function iniciar() {
     wide = matchMedia("(min-width: 64rem)").matches;
     arquivo = location.pathname.split("/").pop() || "index.html";
     ehCapa = arquivo === "index.html";
     escalaFig();
+    rolaTabelas();
     var tmFig; addEventListener("resize", function () { clearTimeout(tmFig); tmFig = setTimeout(escalaFig, 200); });
     titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
     /* ===== toolbar: search, font size, theme ===== */
@@ -1526,12 +1548,19 @@
           }
         }
         if (t.scrollWidth > t.clientWidth + 4) t.classList.add("rola");
+        esmaece(t);
+      });
+      document.querySelectorAll(".ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p, .ltx_page_content pre.ltx_verbatim, .ltx_page_content .ltx_listing").forEach(function (p) {
+        if (p.__esm || p.scrollWidth > p.clientWidth + 4) esmaece(p);
       });
       /* inline formula wider than the text: shrinks until it fits (down to 75% at most) */
       document.querySelectorAll(".ltx_page_content math[display='inline']").forEach(function (m) {
         m.style.fontSize = ""; if (!encaixa) return;
         var p = m.closest(".ltx_p, .ltx_para, li"); if (!p) return;
+        /* a paragraph that runs in after a theorem title is inline (width 0): measure its block instead */
         var w = p.clientWidth, mw = m.getBoundingClientRect().width;
+        if (!w) { var bl = p.parentElement.closest(".ltx_theorem, li, .ltx_page_content") || p, cs = getComputedStyle(bl);
+          w = bl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); }
         if (w > 0 && mw > w) m.style.fontSize = Math.max(modo === "leve" ? 88 : 75, Math.floor(100 * w / mw) - 2) + "%";
       });
     }

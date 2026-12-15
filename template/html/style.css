@@ -71,7 +71,10 @@ math { font-size: 1.08em; }
 /* ± ∓ from the text font (Charis, close to the XCharter of the PDF): the STIX ± is wide and thin,
    and a prefix ± touched the next letter */
 @font-face { font-family: "Ops Web"; src: url(fonts/CharisSIL-Regular.woff2) format("woff2"); font-display: swap; unicode-range: U+00B1, U+2213; }
-math { font-family: "XCharter Math It", "Ops Web", "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
+/* \mathbb with serifs, the same letters as the PDF (XCharter Math, OFL) */
+@font-face { font-family: "XCharter BB"; src: url(fonts/XCharterMath-bb.woff2) format("woff2"); font-display: swap;
+  unicode-range: U+2102, U+210D, U+2115, U+2119, U+211A, U+211D, U+2124, U+1D538-1D56B, U+1D7D8-1D7E1; }
+math { font-family: "XCharter BB", "XCharter Math It", "Ops Web", "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
 math mn { font-family: "Charis Web", "STIX Math Web", math; }
 
 /* Wide equations scroll horizontally (the number sits on the right, at the end of the scroll) */
@@ -852,3 +855,23 @@ tr:has(.mml-ml) > td.ltx_eqn_center_padleft, tr:has(.mml-ml) > td.ltx_eqn_center
 td.ltx_eqn_cell:has(> .mml-ml) { width: 100%; }
 .mml-ml-l { text-align: left; } .mml-ml-c { text-align: center; } .mml-ml-r { text-align: right; }
 .mml-ml > div + div { margin-top: .3em; }
+
+/* tables: same weight and rules as the PDF; a wide table slides sideways instead of shrinking */
+.ltx_tabular th { font-weight: normal; }
+.ltx_tabular td, .ltx_tabular th { vertical-align: baseline; }
+.ltx_tabular .ltx_border_tt { border-top-width: 1.5px !important; }
+.ltx_tabular .ltx_border_bb { border-bottom-width: 1.5px !important; }
+.ltx_tabular .ltx_align_justify { text-align: left; -webkit-hyphens: auto; hyphens: auto; }
+.tab-rolo { overflow-x: auto; max-width: 100%; margin: .6em 0; }
+.tab-rolo > table.ltx_tabular { margin-left: auto; margin-right: auto; }
+.ltx_page_content pre.ltx_verbatim { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+/* what scrolls sideways fades on the side where there is more */
+.mais-d { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); }
+.mais-e { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 2.5em), transparent); }
+.mais-e.mais-d { -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5em, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, transparent, #000 2.5em, #000 calc(100% - 2.5em), transparent); }
+/* on touch screens the fade is the hint: no scrollbar */
+@media (pointer: coarse) {
+  table.ltx_eqn_table, .tab-rolo, .ltx_page_content .ltx_p, .ltx_item > .ltx_para, pre.ltx_verbatim { scrollbar-width: none; }
+  table.ltx_eqn_table::-webkit-scrollbar, .tab-rolo::-webkit-scrollbar, .ltx_page_content .ltx_p::-webkit-scrollbar, .ltx_item > .ltx_para::-webkit-scrollbar, pre.ltx_verbatim::-webkit-scrollbar { display: none; }
+  table.ltx_eqn_table.rola { padding-bottom: 0; }
+}

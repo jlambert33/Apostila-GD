@@ -2,3 +2,6 @@ XCharterMath-italic.woff2: italic letters (Latin and Greek) from XCharterMathMI 
 Michael Sharpe), derived from Bitstream Charter. Converted from Type 1 to a web font with make_xcharter_math.py.
 Charter: Bitstream's free license (use, modification and redistribution permitted).
 Math files of newtxmath/xcharter: LaTeX Project Public License (LPPL) 1.3.
+
+XCharterMath-bb.woff2: blackboard bold letters (\mathbb) from XCharter-Math.otf (Daniel Flipo, 2022-2024),
+SIL Open Font License 1.1 (https://openfontlicense.org). Subset with pyftsubset.
