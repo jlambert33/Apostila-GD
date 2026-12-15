@@ -560,9 +560,10 @@
                  ["fig", T("Figures"), [["p", T("Small")], ["m", T("Medium")], ["g", T("Large")]], "m"],
                  ["form", T("Formulas"), [["encaixa", T("Fit")], ["leve", T("Shrink a little")], ["natural", T("Actual size")]]]];
       /* interface language (this device only; not part of the synced settings): "" follows the document */
-      var IDIOMAS = [["", T("Document language")], ["en", "English"]].concat(Object.keys(I18N).filter(function (k) { return k !== "en" && temIdioma(k); }).sort().map(function (k) {
+      /* interface language (this device only; not part of the synced settings). With no choice stored it follows
+         the document; the buttons show the language code, with the full name as tooltip */
+      var IDIOMAS = [["en", "English"]].concat(Object.keys(I18N).filter(function (k) { return k !== "en" && temIdioma(k); }).sort().map(function (k) {
         return [k, typeof I18N[k]._nome === "string" && I18N[k]._nome ? I18N[k]._nome : k]; }));
-      function idiomaEscolhido() { var v = LS.get("gd-idioma") || ""; return IDIOMAS.some(function (o) { return o[0] === v; }) ? v : ""; }
 
       function padrao(c) { return c[3] || c[2][0][0]; }
       function cfg(k) { return LS.get("gd-" + k) || padrao(CFG.filter(function (c) { return c[0] === k; })[0]); }
@@ -779,8 +780,8 @@
             return '<div class="cfg-l"><span>' + c[1] + '</span><div class="seg">' + c[2].map(function (o) {
               return '<button type="button" data-k="' + c[0] + '" data-v="' + o[0] + '" class="' + (cfg(c[0]) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
           }).join("") +
-          (IDIOMAS.length > 2 ? '<div class="cfg-l"><span>' + T("Language") + '</span><div class="seg">' + IDIOMAS.map(function (o) {
-            return '<button type="button" data-idioma="' + esc(o[0]) + '" class="' + (idiomaEscolhido() === o[0] ? "on" : "") + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>" : "") +
+          (IDIOMAS.length > 1 ? '<div class="cfg-l"><span>' + T("Language") + '</span><div class="seg">' + IDIOMAS.map(function (o) {
+            return '<button type="button" data-idioma="' + esc(o[0]) + '" title="' + esc(o[1]) + '" aria-label="' + esc(o[1]) + '" lang="' + esc(o[0]) + '" class="' + (idiomaUI() === o[0] ? "on" : "") + '">' + esc(o[0].toUpperCase()) + "</button>"; }).join("") + "</div></div>" : "") +
           '<button type="button" class="cfg-reset">' + T("Restore defaults") + '</button>' + secaoApp();
         p.onclick = function (e) {
           e.stopPropagation();
@@ -788,7 +789,8 @@
           if (b.hasAttribute("data-app")) { acaoApp(b.getAttribute("data-app"), p); return; }
           if (b.hasAttribute("data-idioma")) {   /* changes the interface language: reloads to redo all the texts */
             var vi = b.getAttribute("data-idioma");
-            if (vi !== idiomaEscolhido()) { LS.set("gd-idioma", vi); location.reload(); }
+            /* choosing the document's language clears the choice, so the site keeps following the document */
+            if (vi !== idiomaUI()) { LS.set("gd-idioma", vi === codIdioma(cfgSite("language", "en")) ? "" : vi); location.reload(); }
             return;
           }
           if (b.hasAttribute("data-d")) { var d = parseInt(b.getAttribute("data-d"), 10); setFs(d ? fs() + 0.06 * d : 1); }
