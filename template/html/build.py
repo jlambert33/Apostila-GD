@@ -1325,11 +1325,11 @@ def gerar_icones(dest, cfg):
         dois = r"{\color{fundo}%s}{\color{destaque}%s}" % (letras[0], letras[1:])
         def pag(e):
             barra = (r"\fill[fundo] (0,0) rectangle (4,.35);" if e == 1 else
-                     r"\fill[fundo] ([xshift=-%.2fcm,yshift=-.40cm]L.south) rectangle ([xshift=%.2fcm,yshift=-.20cm]L.south);" % (0.95 * e, 0.95 * e))
+                     r"\fill[fundo] ([xshift=-%.2fcm,yshift=-.55cm]L.south) rectangle ([xshift=%.2fcm,yshift=-.35cm]L.south);" % (0.95 * e, 0.95 * e))
             return (r"\sbox\letras{\fontsize{100}{100}\selectfont\bfseries %s}" % dois +
                     r"\pgfmathsetmacro\s{%s*min(2.9cm/\wd\letras,2.1cm/\ht\letras)}" % e +
                     r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[fundo!8] (0,0) rectangle (4,4);"
-                    r"\node[inner sep=0,scale=\s] (L) at (2,%s) {\usebox\letras};%s\end{tikzpicture}" % ("2.15" if e == 1 else "2.25", barra))
+                    r"\node[inner sep=0,scale=\s] (L) at (2,%s) {\usebox\letras};%s\end{tikzpicture}" % ("2.25" if e == 1 else "2.35", barra))
     tex = (r"\documentclass[tikz,border=0pt]{standalone}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{XCharter}"
            r"\usepackage{graphicx}\newsavebox\letras\definecolor{fundo}{HTML}{%s}\definecolor{destaque}{HTML}{%s}\begin{document}%s%s\end{document}"
            % (fundo, cor_config("accentcolor", "C2410C"), pag(1), pag(0.78 if cfg["icon"] else 0.88)))
