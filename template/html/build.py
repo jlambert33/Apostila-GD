@@ -232,7 +232,7 @@ SITE_PADRAO = {
     "logo_height": "",                # height of the logo on the site cover, e.g. "1.5rem" (empty: the default)
     "theme_color": "#0a2d6e",         # color of the browser bar and of the installable app
     "icon": "",                       # icon of the site and of the installable app: one square PDF or PNG, e.g. "Images/icon.pdf"
-                                      # (empty: up to 2 initials of the title in the book's colors; html/icons/ with all sizes wins over both)
+                                      # (empty: up to 2 initials of the title, the second in the accent color; html/icons/ with all sizes wins over both)
     "icon_text": "",                  # the initials of that default icon, 1 or 2 characters (empty: from the title)
     "pdf": "",                        # file name of the PDF to download (empty: document.pdf)
     "storage_prefix": "az",           # prefix of the data saved in the browser: use a different one per site on the same domain
@@ -1302,7 +1302,7 @@ def iniciais(cfg):
         stop = {w.strip().lower() for w in termos().get("urlstopwords", "").split(",") if w.strip()}
         pal = [w for w in re.findall(r"[^\W_]+", t) if w.lower() not in stop] or re.findall(r"[^\W_]+", t) or ["A"]
         txt = "".join(w[0] for w in pal[:2]).upper()
-    return "".join(c for c in txt if c.isalnum())[:2] or "A"
+    return "".join(c for c in txt if c.isalnum())[:2] or "A"   # as written: "az" stays lowercase
 
 
 def gerar_icones(dest, cfg):
@@ -1319,17 +1319,20 @@ def gerar_icones(dest, cfg):
         pag = lambda e: (r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[white] (0,0) rectangle (4,4);"
                          r"\node at (2,2) {\includegraphics[width=%scm,height=%scm,keepaspectratio]{%s}};\end{tikzpicture}" % (4 * e, 4 * e, img))
     else:
+        # 1 or 2 letters (first in maincolor, second in accentcolor) on a light tint of maincolor;
+        # page 1: a maincolor band at the bottom edge; page 2 (Android): a short bar under the letters
         letras = iniciais(cfg)
-        pag = lambda e: (r"\sbox\letras{\color{white}\fontsize{100}{100}\selectfont\bfseries %s}" % letras +
-                         r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[fundo] (0,0) rectangle (4,4);"
-                         r"\begin{scope}[shift={(2,2)},scale=%s,shift={(-2,-2)}]" % e +
-                         r"\foreach \x/\y/\a in {0/0/0,4/0/90,4/4/180,0/4/270}"
-                         r"{\draw[destaque,line width=5pt] (\x,\y) ++(\a:0.9) arc[start angle=\a,end angle=\a+90,radius=0.9];}"
-                         r"\pgfmathsetmacro\s{min(2.7cm/\wd\letras,2.1cm/\ht\letras)}"
-                         r"\node[white,scale=\s] at (2,1.97) {\usebox\letras};\end{scope}\end{tikzpicture}")
+        dois = r"{\color{fundo}%s}{\color{destaque}%s}" % (letras[0], letras[1:])
+        def pag(e):
+            barra = (r"\fill[fundo] (0,0) rectangle (4,.35);" if e == 1 else
+                     r"\fill[fundo] ([xshift=-%.2fcm,yshift=-.40cm]L.south) rectangle ([xshift=%.2fcm,yshift=-.20cm]L.south);" % (0.95 * e, 0.95 * e))
+            return (r"\sbox\letras{\fontsize{100}{100}\selectfont\bfseries %s}" % dois +
+                    r"\pgfmathsetmacro\s{%s*min(2.9cm/\wd\letras,2.1cm/\ht\letras)}" % e +
+                    r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[fundo!8] (0,0) rectangle (4,4);"
+                    r"\node[inner sep=0,scale=\s] (L) at (2,%s) {\usebox\letras};%s\end{tikzpicture}" % ("2.15" if e == 1 else "2.25", barra))
     tex = (r"\documentclass[tikz,border=0pt]{standalone}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{XCharter}"
            r"\usepackage{graphicx}\newsavebox\letras\definecolor{fundo}{HTML}{%s}\definecolor{destaque}{HTML}{%s}\begin{document}%s%s\end{document}"
-           % (fundo, cor_config("accentcolor", "C2410C"), pag(1), pag(0.78)))
+           % (fundo, cor_config("accentcolor", "C2410C"), pag(1), pag(0.78 if cfg["icon"] else 0.88)))
     (tmp / "icon.tex").write_text(tex, encoding="utf-8")
     r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "icon.tex"], cwd=tmp, capture_output=True, text=True)
     if r.returncode != 0 or not (tmp / "icon.pdf").exists():
