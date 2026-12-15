@@ -4,13 +4,16 @@
              the reflected hats in the upper half get the accent tone (not random).
   penrose    Penrose rhombi; up to 11 thin rhombi in the accent tone.
   hexagons   honeycomb; up to 9 hexagons in the accent tone.
-  (penrose and hexagons: scattered highlights — they look random, but keep a minimum distance apart)
+  girih      8-pointed stars and crosses (a classic Islamic pattern); up to 7 stars in the accent tone.
+  truchet    Truchet tiles: squares with two quarter-circle arcs, turned at random, that join into
+             curves; no accent tone.
+  (penrose, hexagons and girih: scattered highlights — they look random, but keep a minimum distance apart)
 
 The colors are maincolor and "fig@quente" (accentcolor mixed into maincolor, defined in figures.tex),
 so they follow the palette. The highlighted pieces are drawn at random here, once, with a fixed seed:
 the picture is the same in every compilation. For a different draw, run with another seed:
     python3 template/figures/make_tiles.py 12
-Penrose and hexagons use only the standard library; the hat needs the einstein-tiling package
+Penrose, hexagons, girih and truchet use only the standard library; the hat needs the einstein-tiling package
 (pip install einstein-tiling). Compiling the LaTeX needs none of this.
 """
 import sys, math, random, cmath, pathlib
@@ -133,8 +136,63 @@ def hexagonos():
     tikz("hexagons", out)
 
 
+def girih():
+    """8-pointed stars {8/2} on a square grid, tips touching; the crosses between them are the
+    background cells (lighter); a small octagon is outlined inside each star."""
+    R = 0.62; d = 2 * R; rnd = random.Random(SEMENTE); pecas = []
+    r = R * math.cos(math.radians(45)) / math.cos(math.radians(22.5))
+    for j in range(-1, int(H / d) + 2):
+        for i in range(-1, int(W / d) + 2):
+            cx, cy = i * d, j * d
+            P = [(cx + (R if k % 2 == 0 else r) * math.cos(math.radians(22.5 * k)),
+                  cy + (R if k % 2 == 0 else r) * math.sin(math.radians(22.5 * k))) for k in range(16)]
+            pecas.append((P, cx, cy))
+    marc = espalhados([(k, cx, cy) for k, (_, cx, cy) in enumerate(pecas)], 7, 2.6, rnd)
+    out = []
+    for j in range(-1, int(H / d) + 2):            # crosses: cells between four stars
+        for i in range(-1, int(W / d) + 2):
+            x0, y0 = i * d, j * d
+            out.append(([(x0, y0), (x0 + d, y0), (x0 + d, y0 + d), (x0, y0 + d)], fade(y0 + d / 2) * 0.45, False))
+    for k, (P, cx, cy) in enumerate(pecas):
+        p = fade(cy) * 0.9 + rnd.uniform(-0.08, 0.04)
+        out.append((P, p, k in marc))
+        Q = [(cx + .42 * R * math.cos(math.radians(45 * m + 22.5)), cy + .42 * R * math.sin(math.radians(45 * m + 22.5)))
+             for m in range(8)]
+        out.append((Q, p, k in marc))
+    tikz("girih", out)
+
+
+def truchet():
+    """Truchet tiles: each square has two quarter-circle arcs on opposite corners, turned at random;
+    the arcs of neighbouring tiles join into continuous curves. One tone, no accent."""
+    s = 0.74; r = s / 2; rnd = random.Random(SEMENTE); out = []; arcos = []
+    for j in range(int(H / s) + 1):
+        for i in range(int(W / s) + 1):
+            x, y = i * s, j * s; p = fade(y + s / 2) * 0.85
+            out.append(([(x, y), (x + s, y), (x + s, y + s), (x, y + s)], p, False))
+            if rnd.random() < .5:      # (centre, start angle, end angle), y measured from the top
+                a = [((x, y), -90, 0), ((x + s, y + s), 90, 180)]
+            else:
+                a = [((x + s, y), 180, 270), ((x, y + s), 0, 90)]
+            arcos += [(c, a0, a1, p) for c, a0, a1 in a]
+    tikz("truchet", out)
+    # the arcs go after the tiles (white strokes, thinner where the picture fades out)
+    f = aqui / "tiles-truchet.tex"
+    L = f.read_text(encoding="utf-8").splitlines()
+    fim = L.pop()
+    for (cx, cy), a0, a1, p in arcos:
+        if p < 0.02:
+            continue
+        lw = 2.2 * min(1, p + .25)
+        x0 = cx + r * math.cos(math.radians(a0)); y0 = -cy + r * math.sin(math.radians(a0))
+        L.append(rf"\draw[white, line width={lw:.2f}pt, line cap=round] ({x0:.3f},{y0:.3f}) arc[start angle={a0}, end angle={a1}, radius={r:.3f}];")
+    f.write_text("\n".join(L + [fim]) + "\n", encoding="utf-8")
+
+
 penrose()
 hexagonos()
+girih()
+truchet()
 try:
     chapeu()
 except ImportError:

@@ -370,6 +370,8 @@ html[data-tema="escuro"] .capa-hero { background: linear-gradient(135deg, #0b183
   -webkit-mask-image: linear-gradient(#000 30%, transparent 100%); mask-image: linear-gradient(#000 30%, transparent 100%); }
 .capa-lad polygon { fill: #fff; fill-opacity: calc(var(--o) * .22); stroke: var(--p-sec-1); stroke-width: .6; }
 .capa-lad polygon.q { fill: var(--p-dest); fill-opacity: calc(.15 + var(--o) * .55); }
+.capa-lad path.a { fill: none; stroke: #fff; stroke-opacity: .55; stroke-linecap: round; }
+.capa-hero.pdf .capa-lad path.a { stroke: var(--bg); stroke-opacity: 1; }
 html[data-tema="escuro"] .capa-lad polygon { stroke: #0b1830; }
 html[data-tema="escuro"] .capa-lad polygon.q { fill: #fb923c; }
 .capa-logo { position: relative; height: 3.4rem; width: auto; padding: .45rem .8rem; background: #fff; border-radius: 12px; margin-bottom: 1.1rem; }

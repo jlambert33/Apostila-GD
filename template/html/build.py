@@ -1315,6 +1315,13 @@ def ladrilho_svg():
         pontos = " ".join(f"{float(x)*10:.1f},{-float(y)*10:.1f}" for x, y in xy)
         cls = ' class="q"' if cor == "fig@quente" else ""
         polis.append(f'<polygon{cls} style="--o:{pct/100:.2f}" points="{pontos}"/>')
+    # arcs drawn over the tiles (Truchet): white strokes
+    import math
+    for mm in re.finditer(r"\\draw\[white, line width=([\d.]+)pt[^\]]*\] \((-?[\d.]+),(-?[\d.]+)\) arc\[start angle=(-?\d+), end angle=(-?\d+), radius=([\d.]+)\];", tex):
+        lw, x, y, a0, a1, r = (float(v) for v in mm.groups())
+        cx, cy = x - r * math.cos(math.radians(a0)), y - r * math.sin(math.radians(a0))
+        ex, ey = cx + r * math.cos(math.radians(a1)), cy + r * math.sin(math.radians(a1))
+        polis.append(f'<path class="a" stroke-width="{lw*0.353:.2f}" d="M{x*10:.1f},{-y*10:.1f} A{r*10:.1f},{r*10:.1f} 0 0 0 {ex*10:.1f},{-ey*10:.1f}"/>')
     return (f'<svg class="capa-lad" viewBox="0 0 {W*10:.0f} {H*10:.0f}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'
             + "".join(polis) + "</svg>")
 
