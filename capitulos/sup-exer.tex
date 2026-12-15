@@ -1,16 +1,4 @@
-\chapterimage{}
-\chapterspaceabove{2.5cm} % Whitespace from the top of the page to the chapter title on chapter pages
-\chapterspacebelow{2cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
-\chapter*{Exercícios suplementares II}
-\addcontentsline{toc}{chapter}{Exercícios suplementares II}
-\markboth{\sffamily\normalsize\bfseries Exercícios suplementares II}{\sffamily\normalsize\bfseries Exercícios suplementares II}
-
-\chapterimage{Images/img.pdf}
-\chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
-\chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
-
-\setcounter{exerciseT}{0}
-\renewcommand{\theexerciseT}{\thepart.\arabic{exerciseT}}
+\begin{supplementaryexercises}   % "Exercícios suplementares" + número da parte; exercícios numerados I.1, I.2...
 
 \begin{exer}
     Mostre que o cilindro $x^2+y^2=1$ pode ser coberto utilizando uma única parametrização e verifique que esta parametrização é regular.
@@ -170,5 +158,4 @@ onde $N(s)$ e $B(s)$ são, respectivamente, os vetores normal e binormal do trie
     \[ N_\sigma(s, \theta) = -\big(N(s) \cos \theta + B(s) \sen \theta\big). \]
 \end{enumerate}
 \end{exer}
-
-\renewcommand{\theexerciseT}{\thechapter.\arabic{exerciseT}}
+\end{supplementaryexercises}

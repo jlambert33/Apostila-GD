@@ -1,17 +1,4 @@
-\chapterimage{}
-\chapterspaceabove{2.5cm} % Whitespace from the top of the page to the chapter title on chapter pages
-\chapterspacebelow{2cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
-\chapter*{Exercícios suplementares I}
-\addcontentsline{toc}{chapter}{Exercícios suplementares I}
-
-\markboth{\sffamily\normalsize\bfseries Exercícios suplementares I}{\sffamily\normalsize\bfseries Exercícios suplementares I}
-
-\chapterimage{Images/img.pdf}
-\chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
-\chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
-% Zera o contador e remove o prefixo do capítulo
-\setcounter{exerciseT}{0}
-\renewcommand{\theexerciseT}{\thepart.\arabic{exerciseT}}
+\begin{supplementaryexercises}   % "Exercícios suplementares" + número da parte; exercícios numerados I.1, I.2...
 
 %\begin{multicols*}{2}
 % \begin{exer}
@@ -263,5 +250,5 @@ Mostre que:
 % \end{exer}
 
 %\end{multicols*}
-% Restaura a formatação atrelada ao capítulo para as aulas seguintes
-\renewcommand{\theexerciseT}{\thechapter.\arabic{exerciseT}}
+\end{supplementaryexercises}
+\chapterimage{Images/img.pdf} % as aulas seguintes usam esta imagem de abertura

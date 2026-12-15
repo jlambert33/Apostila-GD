@@ -416,6 +416,8 @@ def _drop_fora(text):
     def _sup(m):
         titulo = m.group(1) if m.group(1) is not None else r"\termsupplementary~\Roman{part}"
         return (r"\chapter*{%s}\setcounter{exerciseT}{0}\renewcommand{\theexerciseT}{\Roman{part}.\arabic{exerciseT}}" % titulo)
+    # \backchapter{Title} (and its 1.0 name \chapterclear): an unnumbered chapter
+    text = re.sub(r"\\(?:backchapter|chapterclear)(?=\s*\{)", r"\\chapter*", text)
     text = re.sub(r"\\begin\{supplementaryexercises\}(?:\s*\[([^\]]*)\])?", _sup, text)
     text = text.replace(r"\end{supplementaryexercises}", r"\renewcommand{\theexerciseT}{\thechapter.\arabic{exerciseT}}")
     # \[ ... \tag{...} \]: LaTeXML drops the tag there, but keeps it in equation*

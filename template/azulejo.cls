@@ -917,9 +917,7 @@
 %   \begin{supplementaryexercises} ... \end{supplementaryexercises}
 %   \begin{supplementaryexercises}[Problems for Part I] ... (another title)
 \newenvironment{supplementaryexercises}[1][\termsupplementary~\thepart]{%
-  \chapterimage{}\chapterspaceabove{2.5cm}\chapterspacebelow{2cm}%
-  \chapter*{#1}\addcontentsline{toc}{chapter}{#1}%
-  \markboth{\sffamily\normalsize\bfseries #1}{\sffamily\normalsize\bfseries #1}%
+  \backchapter{#1}%
   \setcounter{exerciseT}{0}\renewcommand{\theexerciseT}{\thepart.\arabic{exerciseT}}%
 }{\par}
 
@@ -991,24 +989,30 @@
     \end{obsBox}
 }
 
-\newcommand{\chapterclear}[1]{%
-    % 1. Temporary settings (no image, reduced spacing)
-    \chapterimage{}%
-    \chapterspaceabove{2.5cm}%
-    \chapterspacebelow{2cm}%
-    
-    % 2. Create the chapter and its table of contents entry
-    \chapter*{#1}%
-    \addcontentsline{toc}{chapter}{#1}%
-    
-    % 3. Update the headers (left and right)
-    \markboth{\sffamily\normalsize\bfseries #1}{\sffamily\normalsize\bfseries #1}%
-    
-    % 4. Restore the defaults for the following chapters
-    \chapterimage{\chapterpattern}%
-    \chapterspaceabove{6.75cm}%
-    \chapterspacebelow{7.25cm}%
-}
+% \backchapter{Title}: an unnumbered chapter for the back matter (references,
+% glossary, notation...): no tile pattern, less space above the title, an entry
+% in the contents and the title in the page headers. The chapter settings in
+% force before it (pattern and spacing) come back for the next chapters.
+\newcommand{\backchapter}[1]{%
+  \let\az@bk@img\thechapterimage
+  \let\az@bk@above\thechapterspaceabove
+  \let\az@bk@below\thechapterspacebelow
+  \chapterimage{}\chapterspaceabove{2.5cm}\chapterspacebelow{2cm}%
+  \chapter*{#1}\addcontentsline{toc}{chapter}{#1}%
+  \markboth{\sffamily\normalsize\bfseries #1}{\sffamily\normalsize\bfseries #1}%
+  \let\thechapterimage\az@bk@img
+  \let\thechapterspaceabove\az@bk@above
+  \let\thechapterspacebelow\az@bk@below}
+\let\chapterclear\backchapter % the name used in version 1.0
+
+\RequirePackage{letltxmacro}
+% \printindex gets the same look by itself (no pattern, less space, headers)
+\AtBeginDocument{\@ifundefined{printindex}{}{%
+  \LetLtxMacro\az@printindex\printindex
+  \renewcommand*{\printindex}[1][\jobname]{\begingroup
+    \chapterimage{}\chapterspaceabove{2.5cm}\chapterspacebelow{2cm}%
+    \markboth{\sffamily\normalsize\bfseries\termindex}{\sffamily\normalsize\bfseries\termindex}%
+    \az@printindex[#1]\endgroup}}}
 
 %----------------------------------------------------------------------------------------
 %	 LOAD PACKAGES THAT CLASH WITH OTHER PACKAGES
