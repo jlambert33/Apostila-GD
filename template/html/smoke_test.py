@@ -5,8 +5,8 @@ policy (CSP) blocks, figures that do not load, or if the main features
 (toolbar, search, panel, settings, hints, exercises) stop working.
 
 The buttons are found by their aria-label in the language the site was built in
-(read from template/html/i18n/<language>.json). The page name and the search word
-used below come from the sample book; adjust them for yours.
+(read from template/html/i18n/<language>.json). The page and the search word come
+from the book itself (see alvo()).
 
 Usage:  python3 template/html/smoke_test.py [site_folder]
 """
@@ -36,6 +36,16 @@ def rotulos(pg):
     return lambda k: tr.get(k) or k
 
 
+def alvo(site):
+    """Page and search word used by the test: the first chapter with exercises (from capitulos.json)
+    and the longest word of its title, so the test works for any book."""
+    import re
+    caps = json.loads((Path(site) / "capitulos.json").read_text(encoding="utf-8"))
+    cap = next((c for c in caps if c.get("ex")), caps[0])
+    palavras = sorted(re.findall(r"[^\W\d_]{4,}", cap["t"]), key=len, reverse=True)
+    return cap["f"], (palavras[0] if palavras else cap["t"]).lower()
+
+
 def servidor():
     class Quieto(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
@@ -48,6 +58,7 @@ def servidor():
 
 def main():
     srv, base = servidor()
+    pagina, palavra = alvo(SITE)
     paginas = sorted(p.name for p in SITE.glob("*.html"))
     with sync_playwright() as p:
         nav = p.chromium.launch()
@@ -72,22 +83,22 @@ def main():
         try:
             pg.set_default_timeout(5000)
             # main features on a chapter page
-            pg.goto(base + "o-que-e-uma-curva.html")
+            pg.goto(base + pagina)
             pg.wait_for_timeout(400)
             L = rotulos(pg)
             pg.click(f'.fbtn[aria-label="{L("Search the text")}"]')
-            pg.keyboard.type("curvatura")
+            pg.keyboard.type(palavra)
             pg.wait_for_timeout(800)
             if not pg.query_selector(".busca-item"):
-                falha("search returned no results for 'curvatura'")
+                falha(f"search returned no results for '{palavra}'")
             pg.keyboard.press("Escape")
-            pg.goto(base + "o-que-e-uma-curva.html")
+            pg.goto(base + pagina)
             pg.wait_for_timeout(300)
             pg.click(f'.fbtn[aria-label="{L("Index of results and bookmarks")}"], .fbtn[aria-label="{L("Index and bookmarks")}"]')
             pg.wait_for_timeout(600)
             if not pg.query_selector(".painel .marcar-aqui, .lado-vista .marcar-aqui"):
                 falha("bookmarks panel did not open")
-            pg.goto(base + "o-que-e-uma-curva.html")
+            pg.goto(base + pagina)
             pg.wait_for_timeout(300)
             for rot in (L("Reading settings"), L("Study mode")):
                 pg.click(f'.fbtn[aria-label="{rot}"]')
@@ -114,7 +125,7 @@ def main():
                 falha("smooth navigation: Done/Question buttons did not reappear")
             pg.go_back()
             pg.wait_for_timeout(1200)
-            if pg.evaluate("window.__suave") != 1 or "o-que-e-uma-curva" not in pg.url:
+            if pg.evaluate("window.__suave") != 1 or pagina[:-5] not in pg.url:
                 falha("smooth navigation: back did not work")
         except Exception as e:  # a click that cannot find its button is already a failure
             falha(f"main features: {str(e).splitlines()[0]}")

@@ -969,6 +969,7 @@
 %----------------------------------------------------------------------------------------
 
 \usepackage{tikz} % Required for drawing custom shapes and positioning elements absolutely on the page
+\usetikzlibrary{shadows.blur} % shadow of the video and GeoGebra buttons
 
 % Cover and lecture-opening figures (redefine them in config.tex; see template/figures/figures.tex):
 %   cover (background): triangles | band | none | <file.pdf>

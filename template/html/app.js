@@ -213,6 +213,7 @@
   function sincLigada() { return !!CLIENTE && LS.get("gd-sinc") === "1"; }
   var gisProm = null;
   function carregaGIS() {
+    if (!CLIENTE) return Promise.reject(new Error("no google_client_id"));   /* sync off: never load Google's script */
     if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
     if (!gisProm) gisProm = new Promise(function (ok, erro) {
       var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;

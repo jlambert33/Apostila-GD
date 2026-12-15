@@ -315,5 +315,6 @@
   "Done": "Feito",
   "Question": "Dúvida",
   "Previous": "Anterior",
-  "Next": "Próximo"
+  "Next": "Próximo",
+  "This work is licensed under {license}.": "Esta obra está licenciada sob {license}."
 }

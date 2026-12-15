@@ -65,6 +65,30 @@ def strip_comments(text):
     return "\n".join(out)
 
 
+def _papel(name):
+    """Role of a file included by main.tex: "front" (has \\makecover), "bib" (has \\printbibliography) or ""."""
+    f = ROOT / (name + ".tex")
+    if not f.exists():
+        return ""
+    t = strip_comments(f.read_text(encoding="utf-8"))
+    return "front" if "\\makecover" in t else "bib" if "\\printbibliography" in t else ""
+
+
+def arquivo_front():
+    """The file included by main.tex that has \\makecover (e.g. front_matter.tex)."""
+    body = strip_comments((ROOT / "main.tex").read_text(encoding="utf-8")).split(r"\begin{document}", 1)[-1]
+    for name in re.findall(r"\\(?:include|input)\{(.+?)\}", body):
+        if _papel(name) == "front":
+            return ROOT / (name + ".tex")
+    return None
+
+
+def arquivo_bib():
+    """Bibliography file from \\addbibresource (config.tex or main.tex); default biblio.bib."""
+    m = re.search(r"\\addbibresource\{([^}]+)\}", ler_config())
+    return ROOT / (m.group(1) if m else "biblio.bib")
+
+
 def read_main():
     main = (ROOT / "main.tex").read_text(encoding="utf-8")
     pre, rest = main.split(r"\begin{document}", 1)
@@ -86,9 +110,10 @@ def read_main():
         if not m:
             continue
         name = m.group(1)
-        if name == "paginas_iniciais":
+        papel = _papel(name)
+        if papel == "front":           # the file with \makecover: cover and preface
             items.append(("front",))
-        elif name == "paginas_finais":
+        elif papel == "bib":           # the file with \printbibliography
             items.append(("bib",))
         elif (ROOT / (name + ".tex")).exists():
             items.append(("file", name))
@@ -200,6 +225,8 @@ SITE_PADRAO = {
     "description": "",                # description of the installable app (empty: title and author)
     "sidebar_line": "",               # line under the author at the top of the sidebar (e.g. "Lecture notes · University X")
     "credits": "",                    # sentence after the © on the site cover (empty: the title)
+    "license": "",                    # license of YOUR text: "CC BY-NC-SA 4.0", "CC BY-SA 4.0", "CC BY 4.0", "CC0 1.0",
+                                      # or {"name": ..., "url": ...} (empty: no license shown, all rights reserved)
     "license_note": "",               # extra sentence after the license text
     "logo": "", "logo_alt": "",       # logo on the site cover (a path inside Images/)
     "theme_color": "#0a2d6e",         # color of the browser bar and of the installable app
@@ -415,7 +442,8 @@ def primes_sem_expoente(h):
 
 def front_matter():
     """Title, author and preface. Title/subtitle/author come from the COVER block of config.tex."""
-    src = (ROOT / "paginas_iniciais.tex").read_text(encoding="utf-8")
+    f = arquivo_front()
+    src = f.read_text(encoding="utf-8") if f else ""
     t, sobre, sub, author = capa_textos()
     title = T('{sobre}: {titulo}', sobre=sobre, titulo=t) if sobre else t
     clean = strip_comments(src)
@@ -460,9 +488,28 @@ def csp(cfg, head):
             "font-src 'self'; object-src 'self'; base-uri 'self'; form-action 'none'\">")
 
 
+_CC = {"CC BY-NC-SA 4.0": "by-nc-sa/4.0", "CC BY-SA 4.0": "by-sa/4.0", "CC BY 4.0": "by/4.0",
+       "CC BY-NC 4.0": "by-nc/4.0", "CC BY-ND 4.0": "by-nd/4.0", "CC BY-NC-ND 4.0": "by-nc-nd/4.0"}
+
+
+def licenca(cfg):
+    """(name, url) of the book's license from site.json; ("", "") when none is given."""
+    lic = cfg.get("license") or ""
+    if isinstance(lic, dict):
+        return str(lic.get("name", "")), str(lic.get("url", ""))
+    if lic in _CC:
+        if lic == "CC BY-NC-SA 4.0":   # the book's original license: link to the deed in the document language
+            return lic, T('https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en')
+        return lic, "https://creativecommons.org/licenses/" + _CC[lic] + "/deed.en"
+    if lic == "CC0 1.0":
+        return lic, "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    return str(lic), ""
+
+
 def direitos(autor):
-    return ('<div class="direitos">© {ano} ' + html.escape(autor) + ' · ' + T('license') + ' '
-            '<a href="' + T('https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en') + '">CC BY-NC-SA 4.0</a> · '
+    nome, url = licenca(ler_site())
+    lic = (T('license') + ' ' + (f'<a href="{html.escape(url)}">{html.escape(nome)}</a>' if url else html.escape(nome)) + ' · ') if nome else ""
+    return ('<div class="direitos">© {ano} ' + html.escape(autor) + ' · ' + lic +
             '<a href="index.html#direitos">' + T('copyright') + '</a></div>')
 
 
@@ -993,6 +1040,13 @@ def gerar_capa(site):
     logo = f'<img class="capa-logo" src="{esc(cfg["logo"])}" alt="{esc(cfg["logo_alt"])}">\n' if cfg["logo"] else ""
     creditos = esc(cfg["credits"] or principal)
     nota_lic = " " + esc(cfg["license_note"]) if cfg["license_note"] else ""
+    lic_nome, lic_url = licenca(cfg)
+    if lic_nome == "CC BY-NC-SA 4.0":
+        texto_lic = "<p>" + T('This work is licensed under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)</a>: it may be copied, adapted and shared for non-commercial purposes, with credit to the author and under the same license.') + nota_lic + "</p>"
+    elif lic_nome:
+        texto_lic = "<p>" + T('This work is licensed under {license}.', license=(f'<a href="{esc(lic_url)}">{esc(lic_nome)}</a>' if lic_url else esc(lic_nome))) + nota_lic + "</p>"
+    else:
+        texto_lic = "<p>" + nota_lic.strip() + "</p>" if nota_lic.strip() else ""
     priv = " " + T('See the <a href="{page}">privacy policy</a>.', page=cfg["privacy_page"]) if cfg["privacy_page"] else ""
     google = bool(cfg["google_client_id"])
     curva = ""
@@ -1018,7 +1072,7 @@ def gerar_capa(site):
 </ul></section>
 <div class="capa-direitos" id="direitos"><h2>{T('Copyright')}</h2>
 <p>© {ano} {esc(author)}. {creditos}</p>
-<p>{T('This work is licensed under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)</a>: it may be copied, adapted and shared for non-commercial purposes, with credit to the author and under the same license.')}{nota_lic}</p>
+{texto_lic}
 <p>{T('The PDF is based on the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>; this HTML version adapts the same template for reading on the web.')}</p>
 <p>{T('Highlights, notes and progress are stored in your browser.') if not google else T('Highlights, notes and progress are stored in your browser; syncing with Google Drive is optional.')}{priv}</p>
 <p class="capa-nota">{T('Last updated: {data}. Web version generated automatically from the LaTeX source with <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.', data=data)}</p></div>
@@ -1232,7 +1286,7 @@ def main():
             pass  # title and preface go at the beginning of the document (below)
         elif kind == "bib":
             # LaTeXML does not understand \nocite{*}: list every key of biblio.bib
-            chaves = ",".join(re.findall(r"^@\w+\{([^,\s]+),", (ROOT / "biblio.bib").read_text(encoding="utf-8"), flags=re.M))
+            chaves = ",".join(re.findall(r"^@\w+\{([^,\s]+),", arquivo_bib().read_text(encoding="utf-8"), flags=re.M))
             web_body.append(r"\nocite{" + chaves + r"}\bibliographystyle{plain}\bibliography{biblio}")
             figs_body.append(r"\nocite{*}")
         elif kind == "index":
@@ -1245,7 +1299,8 @@ def main():
     for f in ROOT.glob("*"):
         if f.is_file() and f.suffix in (".tex", ".bib", ".sty", ".cls", ".ist") and f.name != "main.tex":
             shutil.copy(f, FIGS / f.name)
-    shutil.copytree(ROOT / "Images", FIGS / "Images", dirs_exist_ok=True)
+    if (ROOT / "Images").is_dir():
+        shutil.copytree(ROOT / "Images", FIGS / "Images", dirs_exist_ok=True)
     shutil.copytree(MODELO, FIGS / MODELO.name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("html"))
     figs_tex = (
         pre
@@ -1286,7 +1341,7 @@ def main():
 
     # ---- 3. LaTeXML document --------------------------------------------------------
     shutil.copy(ROOT / "macros.tex", WEB / "macros.tex")
-    bib = (ROOT / "biblio.bib").read_text(encoding="utf-8")
+    bib = arquivo_bib().read_text(encoding="utf-8") if arquivo_bib().exists() else ""
     bib = re.sub(r"([,}])[ \t]*%.*$", r"\1", bib, flags=re.M)
     (WEB / "biblio.bib").write_text(bib, encoding="utf-8")
     data = data_doc()

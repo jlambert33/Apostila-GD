@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from pathlib import Path
 from functools import partial
 
 from playwright.sync_api import sync_playwright
@@ -46,6 +47,16 @@ LOG = """(() => {
 POS = "[...document.querySelectorAll('.ferramentas > .fbtn')].filter(b=>b.offsetParent).map(b=>{const r=b.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)}).join(' ')"
 
 
+def alvo(site):
+    """Page and search word used by the test: the first chapter with exercises (from capitulos.json)
+    and the longest word of its title, so the test works for any book."""
+    import re
+    caps = json.loads((Path(site) / "capitulos.json").read_text(encoding="utf-8"))
+    cap = next((c for c in caps if c.get("ex")), caps[0])
+    palavras = sorted(re.findall(r"[^\W\d_]{4,}", cap["t"]), key=len, reverse=True)
+    return cap["f"], (palavras[0] if palavras else cap["t"]).lower()
+
+
 def servir(pasta):
     class Quieto(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -64,6 +75,7 @@ def rotulo(pg, k):
 
 def main():
     site = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "site")
+    pagina, palavra = alvo(site)
     srv = servir(site)
     base = f"http://127.0.0.1:{srv.server_address[1]}/"
     falhas, linhas = [], []
@@ -82,10 +94,10 @@ def main():
             c = b.new_context(service_workers="block", record_video_dir=pasta, record_video_size=ctx["viewport"], **ctx)
             pg = c.new_page(); erros = []
             pg.on("pageerror", lambda e: erros.append(str(e)))
-            pg.goto(base + "o-que-e-uma-curva.html"); pg.wait_for_timeout(1500)
+            pg.goto(base + pagina); pg.wait_for_timeout(1500)
             pg.evaluate("document.querySelectorAll('.retomar').forEach(e=>e.remove()); window.__marca = 1")
             if nome == "PC":   # sidebar on search, to check that it persists across pages
-                pg.click(f'.fbtn[aria-label="{rotulo(pg, "Search the text")}"]'); pg.keyboard.type("curvatura"); pg.wait_for_timeout(800)
+                pg.click(f'.fbtn[aria-label="{rotulo(pg, "Search the text")}"]'); pg.keyboard.type(palavra); pg.wait_for_timeout(800)
             pg.evaluate(LOG)
             pos0 = pg.evaluate(POS)
 
@@ -109,7 +121,7 @@ def main():
 
             troca("footer (next lecture)", "document.querySelector('.ltx_page_footer a[rel=next]').click()")
             if nome == "PC":
-                ok("PC search kept", pg.evaluate("(document.querySelector('.lado-vista input[type=search]')||{}).value") == "curvatura")
+                ok("PC search kept", pg.evaluate("(document.querySelector('.lado-vista input[type=search]')||{}).value") == palavra)
                 troca("search result", "document.querySelector('.lado-vista .busca-item').click()")
                 troca("keyboard arrow", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
             else:
