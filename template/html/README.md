@@ -1,31 +1,33 @@
-# Versão HTML da apostila
+# HTML version of the book
 
-O GitHub gera o HTML sozinho: a cada push na `main`, o workflow
-`.github/workflows/html.yml` roda `template/html/build.py` e publica no GitHub Pages.
-Você só edita o LaTeX como sempre.
+GitHub builds the HTML on its own: on every push to `main`, the workflow
+`.github/workflows/html.yml` runs `template/html/build.py` and publishes the result to GitHub Pages.
+You just edit the LaTeX as usual.
 
-## Ativar (uma vez)
-1. Repositório no GitHub → **Settings → Pages → Source: GitHub Actions**.
-2. Faça push na `main`. O endereço aparece em Settings → Pages
-   (e na aba Actions, no job `deploy`).
+## Enable it (once)
+1. On GitHub, open the repository → **Settings → Pages → Source: GitHub Actions**.
+2. Push to `main`. The address appears under Settings → Pages
+   (and in the Actions tab, in the `deploy` job).
 
-## O que é compartilhado com o PDF
-- `main.tex`: a ordem de `\part` e `\include` vale para os dois.
-- `macros.tex`: macros e ambientes (`\R`, `\sen`, `sol`, ...). Coloque aqui
-  qualquer macro nova que use em fórmulas; assim PDF e HTML enxergam a mesma.
-- Figuras TikZ: compiladas com o LaTeX de verdade (mesmo preâmbulo do PDF)
-  e viram SVG. Não precisa mudar nada.
+## Shared with the PDF
+- `main.tex`: the order of `\part` and `\include` applies to both.
+- `macros.tex`: macros and environment aliases. Put any new macro you use in
+  formulas here, so the PDF and the HTML both see it.
+- TikZ figures: compiled with real LaTeX (same preamble as the PDF)
+  and converted to SVG. Nothing to change.
 
-## Só vale para o HTML
-- `template/html/preamble.tex`: equivalentes simples dos ambientes da classe
-  (`teo`, `defic`, `exem`, `exer`, `obs`...). Se criar um ambiente novo na
-  `template/azulejo.cls`, declare um equivalente aqui.
-- `template/html/style.css`: aparência (celular e computador).
+## HTML only
+- `template/html/preamble.tex`: simple equivalents of the class environments
+  (`theorem`, `definition`, `example`, `exercise`, `remark`, ...). If you add a new environment to
+  `template/azulejo.cls`, declare an equivalent here.
+- `template/html/style.css`: appearance (phone and desktop).
 
-## Rodar no seu computador
-Precisa de TeX Live completo, `latexml`, `biber`, `gnuplot`, `poppler-utils`:
+## Run it on your computer
+You need a full TeX Live, `latexml`, `biber`, `gnuplot` and `poppler-utils`:
 
-    python3 template/html/build.py              # tudo; resultado em site/index.html
-    python3 template/html/build.py --sem-figs   # reaproveita as figuras (mais rápido)
+    python3 template/html/build.py              # everything; result in site/index.html
+    python3 template/html/build.py --sem-figs   # reuse the existing figures (faster)
 
-Avisos do LaTeXML ficam em `build/web/latexml.log`.
+(`--sem-figs` means "without figures": it skips recompiling them and reuses `build/figs`.)
+
+LaTeXML warnings go to `build/web/latexml.log`.

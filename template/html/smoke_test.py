@@ -1,13 +1,18 @@
-"""Teste de fumaça do site gerado (roda no GitHub Actions antes de publicar).
+"""Smoke test of the generated site (runs in GitHub Actions before publishing).
 
-Abre as páginas num navegador de verdade e falha se aparecer erro de JavaScript,
-bloqueio da política de segurança (CSP), figura que não carrega ou se as funções
-principais (barra, busca, painel, configurações, dicas, exercícios) pararem de funcionar.
+Opens the pages in a real browser and fails on JavaScript errors, content security
+policy (CSP) blocks, figures that do not load, or if the main features
+(toolbar, search, panel, settings, hints, exercises) stop working.
 
-Uso:  python3 template/html/smoke_test.py [pasta_do_site]
+The buttons are found by their aria-label in the language the site was built in
+(read from template/html/i18n/<language>.json). The page name and the search word
+used below come from the sample book; adjust them for yours.
+
+Usage:  python3 template/html/smoke_test.py [site_folder]
 """
 import functools
 import http.server
+import json
 import sys
 import threading
 from pathlib import Path
@@ -20,7 +25,15 @@ falhas = []
 
 def falha(msg):
     falhas.append(msg)
-    print("FALHA:", msg)
+    print("FAILURE:", msg)
+
+
+def rotulos(pg):
+    """Interface labels in the site's language (the keys are the English texts of app.js)."""
+    cod = (pg.evaluate("document.documentElement.lang") or "en").lower().split("-")[0]
+    arq = Path(__file__).resolve().parent / "i18n" / f"{cod}.json"
+    tr = json.loads(arq.read_text(encoding="utf-8")) if cod != "en" and arq.exists() else {}
+    return lambda k: tr.get(k) or k
 
 
 def servidor():
@@ -39,7 +52,7 @@ def main():
     with sync_playwright() as p:
         nav = p.chromium.launch()
         ctx = nav.new_context(viewport={"width": 390, "height": 844})
-        ctx.route("https://**/*", lambda r: r.abort())  # nada de rede externa no teste
+        ctx.route("https://**/*", lambda r: r.abort())  # no external network during the test
         pg = ctx.new_page()
         erros = []
         pg.on("pageerror", lambda e: erros.append(f"{pg.url}: {e}"))
@@ -51,64 +64,65 @@ def main():
             redirecionamento = pg.query_selector('meta[http-equiv="refresh"]') is not None
             if not redirecionamento:
                 if not pg.query_selector(".ferramentas"):
-                    falha(f"{nome}: barra de ferramentas não apareceu (app.js falhou?)")
+                    falha(f"{nome}: toolbar did not appear (did app.js fail?)")
                 quebradas = pg.evaluate("[...document.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth === 0 && !i.src.startsWith('https:')).map(i => i.src)")
                 if quebradas:
-                    falha(f"{nome}: imagens quebradas {quebradas[:3]}")
+                    falha(f"{nome}: broken images {quebradas[:3]}")
 
         try:
             pg.set_default_timeout(5000)
-            # funções principais numa página de capítulo
+            # main features on a chapter page
             pg.goto(base + "o-que-e-uma-curva.html")
             pg.wait_for_timeout(400)
-            pg.click('.fbtn[aria-label="Buscar no texto"]')
+            L = rotulos(pg)
+            pg.click(f'.fbtn[aria-label="{L("Search the text")}"]')
             pg.keyboard.type("curvatura")
             pg.wait_for_timeout(800)
             if not pg.query_selector(".busca-item"):
-                falha("busca não retornou resultados para 'curvatura'")
+                falha("search returned no results for 'curvatura'")
             pg.keyboard.press("Escape")
             pg.goto(base + "o-que-e-uma-curva.html")
             pg.wait_for_timeout(300)
-            pg.click('.fbtn[aria-label^="Índice"]')
+            pg.click(f'.fbtn[aria-label="{L("Index of results and bookmarks")}"], .fbtn[aria-label="{L("Index and bookmarks")}"]')
             pg.wait_for_timeout(600)
             if not pg.query_selector(".painel .marcar-aqui, .lado-vista .marcar-aqui"):
-                falha("painel de marcadores não abriu")
+                falha("bookmarks panel did not open")
             pg.goto(base + "o-que-e-uma-curva.html")
             pg.wait_for_timeout(300)
-            for rot in ("Configurações de leitura", "Modo estudo"):
+            for rot in (L("Reading settings"), L("Study mode")):
                 pg.click(f'.fbtn[aria-label="{rot}"]')
                 pg.wait_for_timeout(300)
                 if not pg.query_selector(".pop:not([hidden])"):
-                    falha(f"popup '{rot}' não abriu")
+                    falha(f"popup '{rot}' did not open")
                 pg.keyboard.press("Escape")
             pg.click(".fbtn-conta")
             pg.wait_for_timeout(300)
             if not pg.query_selector(".conta-pop:not([hidden])"):
-                falha("popup da conta não abriu")
+                falha("account popup did not open")
             ex = pg.query_selector(".ltx_theorem_exerciseT .feito-btn:not(.duvida-btn)")
             if not ex:
-                falha("botões Feito/Dúvida não apareceram nos exercícios")
-            # navegação suave: troca de aula sem recarregar, sem duplicar a barra, e voltar funciona
+                falha("Done/Question buttons did not appear on the exercises")
+            # smooth navigation: changes lecture without reloading, without duplicating the toolbar, and back works
             pg.keyboard.press("Escape")
             pg.evaluate("window.__suave = 1; document.querySelector('.ltx_page_footer a[rel=next]').click()")
             pg.wait_for_timeout(1200)
             if pg.evaluate("window.__suave") != 1:
-                falha("navegação suave recarregou a página")
+                falha("smooth navigation reloaded the page")
             if pg.evaluate("document.querySelectorAll('.ferramentas').length") != 1:
-                falha("navegação suave duplicou a barra de ferramentas")
+                falha("smooth navigation duplicated the toolbar")
             if not pg.query_selector(".ltx_theorem_exerciseT .feito-btn:not(.duvida-btn)"):
-                falha("navegação suave: botões Feito/Dúvida não reapareceram")
+                falha("smooth navigation: Done/Question buttons did not reappear")
             pg.go_back()
             pg.wait_for_timeout(1200)
             if pg.evaluate("window.__suave") != 1 or "o-que-e-uma-curva" not in pg.url:
-                falha("navegação suave: voltar não funcionou")
-        except Exception as e:  # um clique que não acha o botão já é falha
-            falha(f"funções principais: {str(e).splitlines()[0]}")
+                falha("smooth navigation: back did not work")
+        except Exception as e:  # a click that cannot find its button is already a failure
+            falha(f"main features: {str(e).splitlines()[0]}")
         for e in erros:
             falha(e)
         nav.close()
     srv.shutdown()
-    print(f"\n{len(paginas)} páginas verificadas; {len(falhas)} falha(s).")
+    print(f"\n{len(paginas)} pages checked; {len(falhas)} failure(s).")
     sys.exit(1 if falhas else 0)
 
 

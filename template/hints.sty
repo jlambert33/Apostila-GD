@@ -1,27 +1,27 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{template/hints}[2026/12/13 Dicas em camadas e respostas para os exercicios]
+\ProvidesPackage{template/hints}[2026/12/13 Layered hints and answers for exercises]
 % ---------------------------------------------------------------------------
-% Uso, dentro de um exercício (de preferência no fim dele):
+% Usage, inside an exercise (preferably at its end):
 %
-%   \begin{exer}
-%     Calcule a curvatura de $\gamma(t)=(t,t^2)$.
-%     \begin{dica} Use $\kappa=\|\gamma'\times\gamma''\|/\|\gamma'\|^3$. \end{dica}
-%     \begin{dica} $\gamma'=(1,2t)$ e $\gamma''=(0,2)$. \end{dica}
-%     \begin{resposta} $\kappa(t)=2/(1+4t^2)^{3/2}$. \end{resposta}
-%   \end{exer}
+%   \begin{exercise}
+%     Compute the curvature of $\gamma(t)=(t,t^2)$.
+%     \begin{hint} Use $\kappa=\|\gamma'\times\gamma''\|/\|\gamma'\|^3$. \end{hint}
+%     \begin{hint} $\gamma'=(1,2t)$ and $\gamma''=(0,2)$. \end{hint}
+%     \begin{answer} $\kappa(t)=2/(1+4t^2)^{3/2}$. \end{answer}
+%   \end{exercise}
 %
-% No PDF: o texto das dicas e respostas não aparece no exercício; ele vai para
-% o apêndice "Dicas e respostas" (comando \printhints, em main.tex), com
-% links nos dois sentidos. Dicas e respostas ficam em seções separadas.
-% No site: viram botões que abrem uma camada de cada vez.
-% Exercícios sem dica continuam iguais.
+% In the PDF: the text of hints and answers does not appear in the exercise; it goes to
+% the "Hints and answers" appendix (command \printhints, in main.tex), with
+% links in both directions. Hints and answers go in separate sections.
+% On the website: they become buttons that reveal one layer at a time.
+% Exercises without hints are unchanged.
 % ---------------------------------------------------------------------------
 \RequirePackage{environ}
 \RequirePackage{xcolor}
 \AtBeginDocument{\providecolor{maincolor}{named}{black}}
 
-% dicas e respostas ficam guardadas na memória (sem arquivo auxiliar: funciona com
-% -outdir, no Overleaf e no CI) e são impressas por \printhints, no fim do livro
+% hints and answers are kept in memory (no auxiliary file: works with
+% -outdir, on Overleaf and in CI) and are printed by \printhints, at the end of the book
 \gdef\hints@listadic{}
 \gdef\hints@listares{}
 
@@ -32,7 +32,7 @@
 \gdef\hints@marcadic{}
 \gdef\hints@marcares{}
 
-% link "Dicas p. 241" (só o número da página, sem link duplo)
+% link "Hints, p. 241" (page number only, no double link)
 \newcommand\hints@link[2]{\hyperref[#1]{#2,~p.~\pageref*{#1}}}
 
 \NewEnviron{hint}{%
@@ -63,7 +63,7 @@
   \ignorespacesafterend
 }
 
-% ---- apêndice -------------------------------------------------------------
+% ---- appendix -------------------------------------------------------------
 \gdef\hints@ultimo{}
 \newcommand\hints@item[3]{%
   \def\hints@este{#1}%

@@ -1,10 +1,10 @@
-% Ativa os cabeçalhos das letras
+% Enables the letter headings
 headings_flag 1
 
-% Formatação da letra (exemplo: Negrito e centralizado)
+% Letter heading format (here: bold and centered)
 heading_prefix "{\\bfseries "
 heading_suffix "\\hfil}\\nopagebreak\n"
 
-% Opcional: define o que acontece com símbolos/números
+% Optional: headings for symbols/numbers (language-specific; change them for your language)
 symhead_positive "Símbolos"
 numhead_positive "Números"

@@ -14,7 +14,7 @@ for name in cs.keys():
     if u is None and name != ".notdef": continue
     g = cs[name]; bp = BoundsPen(None); g.draw(bp)
     w = int(round(g.width))
-    if bp.bounds and name.startswith('u1D'): w = max(w, int(bp.bounds[2]) + 25)   # sem tabela MATH: a sobra da itálica vira espaço, senão expoente e vírgula encostam
+    if bp.bounds and name.startswith('u1D'): w = max(w, int(bp.bounds[2]) + 25)   # no MATH table: the italic overhang becomes advance width, otherwise superscripts and commas touch the letter
     pen = T2CharStringPen(w, None); g.draw(pen)
     chars[name] = pen.getCharString(); adv[name] = w
     if name != ".notdef": order.append(name); cmap[u] = name
@@ -32,4 +32,4 @@ fb.setupNameTable({"familyName": fam, "styleName": "Regular"})
 fb.setupOS2(sTypoAscender=900, sTypoDescender=-250, usWinAscent=950, usWinDescent=300)
 fb.setupPost()
 fb.save(out)
-print(len(order), "glifos")
+print(len(order), "glyphs")

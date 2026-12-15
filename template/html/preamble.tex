@@ -1,7 +1,7 @@
-% Preâmbulo da versão HTML (compilada com LaTeXML).
-% O PDF usa main.tex + LegrandOrangeBook.cls; aqui usamos um equivalente
-% simples, porque o LaTeXML não entende a classe nem o mdframed.
-% As macros de matemática vêm de ../macros.tex (compartilhadas com o PDF).
+% Preamble of the HTML version (compiled with LaTeXML).
+% The PDF uses main.tex + template/azulejo.cls; here we use a simple
+% equivalent, because LaTeXML understands neither the class nor mdframed.
+% The math macros come from macros.tex (shared with the PDF).
 
 \documentclass{book}
 
@@ -19,7 +19,7 @@
 
 \definecolor{maincolor}{RGB}{0, 51, 102}
 
-% --- Rótulos no idioma do documento (build.py copia template/languages/<código>.tex as language.tex) ---
+% --- Labels in the document language (build.py copies template/languages/<code>.tex as language.tex) ---
 \input{language}
 \renewcommand{\chaptername}{\termlecture}
 \renewcommand{\partname}{\termpart}
@@ -30,7 +30,7 @@
 \renewcommand{\proofname}{\termproof}
 \renewcommand{\figurename}{\termfigure}
 
-% --- Ambientes tipo teorema (mesmos nomes e numeração do PDF) ---
+% --- Theorem-like environments (same names and numbering as in the PDF) ---
 \theoremstyle{plain}
 \newtheorem{theoremeT}{\termtheorem}[chapter]
 \newtheorem{propT}[theoremeT]{\termproposition}
@@ -65,11 +65,11 @@
 
 \providecommand{\qedhere}{}
 
-% --- Comandos da classe usados no texto ---
+% --- Class commands used in the text ---
 \newcommand{\geogebra}[2]{\par\noindent\textbf{GeoGebra:} \href{#1}{#2}\par}
 \newcommand{\video}[2]{\par\noindent\textbf{\termvideo:} \href{#1}{#2}\par}
 \newcommand{\link}[2]{\par\noindent\href{#1}{#2}\par}
 
-% --- Figuras TikZ: o build.py troca cada tikzpicture por \htmlfig{nome},
-%     que aponta para um SVG gerado com o LaTeX de verdade. ---
+% --- TikZ figures: build.py replaces each tikzpicture with \htmlfig{name},
+%     which points to an SVG produced by real LaTeX. ---
 \newcommand{\htmlfig}[1]{\begin{center}\includegraphics{figs/#1.svg}\end{center}}

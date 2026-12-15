@@ -1,19 +1,23 @@
-"""Teste de suavidade da navegação entre aulas (computador e celular).
+"""Smoothness test of the navigation between lectures (desktop and phone).
 
-Para cada troca de página (rodapé, sumário, busca, voltar), mede:
-  - se a página recarregou (não deveria);
-  - quadro a quadro (requestAnimationFrame): se algum quadro mostrou estado intermediário
-    (sem barra, sem texto, lateral vazia, barra duplicada);
-  - se os botões da barra mudaram de lugar;
-  - o tempo entre o clique e o conteúdo novo, e a maior pausa entre quadros (travada);
-  - tarefas longas do navegador (> 50 ms) e deslocamento de layout depois da troca;
-  - no vídeo gravado: se a região da barra mudou de pixels (sem contar a linha de progresso
-    e, no celular, o ☰, que fica azul com o sumário aberto) e se algum quadro ficou em branco.
+For each page change (footer, table of contents, search, back), it measures:
+  - whether the page reloaded (it should not);
+  - frame by frame (requestAnimationFrame): whether any frame showed an intermediate state
+    (no toolbar, no text, empty sidebar, duplicated toolbar);
+  - whether the toolbar buttons moved;
+  - the time between the click and the new content, and the longest pause between frames (jank);
+  - long browser tasks (> 50 ms) and layout shift after the change;
+  - in the recorded video: whether the toolbar region changed pixels (ignoring the progress line
+    and, on the phone, the ☰, which turns blue with the table of contents open) and whether any frame was blank.
 
-Uso: python3 template/html/smoothness_test.py site
+The search button is found by its aria-label in the site's language (template/html/i18n/<language>.json).
+The page name and the search word used below come from the sample book; adjust them for yours.
+
+Usage: python3 template/html/smoothness_test.py site
 """
 import glob
 import http.server
+import json
 import os
 import shutil
 import subprocess
@@ -50,6 +54,14 @@ def servir(pasta):
     return srv
 
 
+def rotulo(pg, k):
+    """Interface label in the site's language (the key is the English text of app.js)."""
+    cod = (pg.evaluate("document.documentElement.lang") or "en").lower().split("-")[0]
+    arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), "i18n", cod + ".json")
+    tr = json.load(open(arq, encoding="utf-8")) if cod != "en" and os.path.exists(arq) else {}
+    return tr.get(k) or k
+
+
 def main():
     site = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "site")
     srv = servir(site)
@@ -57,7 +69,7 @@ def main():
     falhas, linhas = [], []
 
     def ok(nome, cond, extra=""):
-        linhas.append(f"{'OK   ' if cond else 'FALHA'} {nome}{('  ' + extra) if extra else ''}")
+        linhas.append(f"{'OK     ' if cond else 'FAILURE'} {nome}{('  ' + extra) if extra else ''}")
         if not cond:
             falhas.append(nome)
 
@@ -72,8 +84,8 @@ def main():
             pg.on("pageerror", lambda e: erros.append(str(e)))
             pg.goto(base + "o-que-e-uma-curva.html"); pg.wait_for_timeout(1500)
             pg.evaluate("document.querySelectorAll('.retomar').forEach(e=>e.remove()); window.__marca = 1")
-            if nome == "PC":   # lateral na busca, para conferir que ela se mantém entre as páginas
-                pg.click('.fbtn[aria-label="Buscar no texto"]'); pg.keyboard.type("curvatura"); pg.wait_for_timeout(800)
+            if nome == "PC":   # sidebar on search, to check that it persists across pages
+                pg.click(f'.fbtn[aria-label="{rotulo(pg, "Search the text")}"]'); pg.keyboard.type("curvatura"); pg.wait_for_timeout(800)
             pg.evaluate(LOG)
             pos0 = pg.evaluate(POS)
 
@@ -86,35 +98,35 @@ def main():
                 ruins = [x for x in q if not x["main"] or x["fer"] != 1 or not x["lado"]]
                 mudou = next((x["t"] for x in q if x["url"] != urls[0]), None)
                 gaps = [round(q[i + 1]["t"] - q[i]["t"]) for i in range(len(q) - 1)]
-                ok(f"{nome} {rot}: sem recarregar", pg.evaluate("window.__marca === 1"))
-                ok(f"{nome} {rot}: trocou de página", len(set(urls)) > 1, " → ".join(u.split(" ‣ ")[0] for u in dict.fromkeys(urls)))
-                ok(f"{nome} {rot}: nenhum quadro intermediário", not ruins, f"{len(ruins)} de {len(q)} quadros")
-                ok(f"{nome} {rot}: botões no mesmo lugar", pg.evaluate(POS) == pos0)
+                ok(f"{nome} {rot}: no reload", pg.evaluate("window.__marca === 1"))
+                ok(f"{nome} {rot}: page changed", len(set(urls)) > 1, " → ".join(u.split(" ‣ ")[0] for u in dict.fromkeys(urls)))
+                ok(f"{nome} {rot}: no intermediate frame", not ruins, f"{len(ruins)} of {len(q)} frames")
+                ok(f"{nome} {rot}: buttons stayed in place", pg.evaluate(POS) == pos0)
                 tempo = round(mudou - t0) if mudou else -1
-                ok(f"{nome} {rot}: conteúdo novo em < 400 ms", 0 <= tempo < 400, f"{tempo} ms")
-                ok(f"{nome} {rot}: sem travada > 200 ms", max(gaps or [0]) <= 200, f"maior pausa entre quadros {max(gaps or [0])} ms; tarefas longas {pg.evaluate('window.__lt')}")
-                ok(f"{nome} {rot}: sem deslocamento de layout depois", pg.evaluate("window.__cls") < 0.1, f"CLS {pg.evaluate('window.__cls'):.3f}")
+                ok(f"{nome} {rot}: new content in < 400 ms", 0 <= tempo < 400, f"{tempo} ms")
+                ok(f"{nome} {rot}: no jank > 200 ms", max(gaps or [0]) <= 200, f"longest pause between frames {max(gaps or [0])} ms; long tasks {pg.evaluate('window.__lt')}")
+                ok(f"{nome} {rot}: no layout shift afterwards", pg.evaluate("window.__cls") < 0.1, f"CLS {pg.evaluate('window.__cls'):.3f}")
 
-            troca("rodapé (próxima aula)", "document.querySelector('.ltx_page_footer a[rel=next]').click()")
+            troca("footer (next lecture)", "document.querySelector('.ltx_page_footer a[rel=next]').click()")
             if nome == "PC":
-                ok("PC busca mantida", pg.evaluate("(document.querySelector('.lado-vista input[type=search]')||{}).value") == "curvatura")
-                troca("resultado da busca", "document.querySelector('.lado-vista .busca-item').click()")
-                troca("seta do teclado", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
+                ok("PC search kept", pg.evaluate("(document.querySelector('.lado-vista input[type=search]')||{}).value") == "curvatura")
+                troca("search result", "document.querySelector('.lado-vista .busca-item').click()")
+                troca("keyboard arrow", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
             else:
                 pg.tap("details.sumario > summary"); pg.wait_for_timeout(300)
-                troca("sumário", "[...document.querySelectorAll('details.sumario .ltx_TOC a.ltx_ref')].filter(a=>!a.closest('.ltx_ref_self')).pop().click()")
-            troca("voltar", "history.back()")
-            ok(f"{nome} sem erros de JavaScript", not erros, "; ".join(erros[:2]))
+                troca("table of contents", "[...document.querySelectorAll('details.sumario .ltx_TOC a.ltx_ref')].filter(a=>!a.closest('.ltx_ref_self')).pop().click()")
+            troca("back", "history.back()")
+            ok(f"{nome} no JavaScript errors", not erros, "; ".join(erros[:2]))
             pg.close(); c.close()
 
-            # vídeo: a barra não pode mudar de pixels e nenhum quadro pode ficar em branco
+            # video: the toolbar must not change pixels and no frame may be blank
             webm = glob.glob(os.path.join(pasta, "*.webm"))
             if webm and shutil.which("ffmpeg"):
                 import numpy as np
                 from PIL import Image
                 fr = os.path.join(pasta, "q"); os.makedirs(fr)
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-i", webm[0], "-vf", "fps=25", os.path.join(fr, "%04d.png")], check=True)
-                qs = sorted(glob.glob(os.path.join(fr, "*.png")))[40:]   # pula o carregamento inicial
+                qs = sorted(glob.glob(os.path.join(fr, "*.png")))[40:]   # skip the initial load
                 x0, y0, x1, y1 = barra
                 ref = None; maxdif = 0; brancos = 0
                 for f in qs:
@@ -123,12 +135,12 @@ def main():
                     if ref is None: ref = reg
                     maxdif = max(maxdif, float(np.mean(np.abs(reg - ref))))
                     if a.std() < 4: brancos += 1
-                ok(f"{nome} vídeo: barra estável em {len(qs)} quadros", maxdif < 6, f"diferença média máx {maxdif:.1f}")
-                ok(f"{nome} vídeo: nenhum quadro em branco", brancos == 0, f"{brancos} em branco")
+                ok(f"{nome} video: toolbar stable over {len(qs)} frames", maxdif < 6, f"max mean difference {maxdif:.1f}")
+                ok(f"{nome} video: no blank frame", brancos == 0, f"{brancos} blank")
         b.close()
     srv.shutdown()
     print("\n".join(linhas))
-    print(f"\n{len(linhas)} verificações; {len(falhas)} falha(s).")
+    print(f"\n{len(linhas)} checks; {len(falhas)} failure(s).")
     shutil.rmtree(vid, ignore_errors=True)
     sys.exit(1 if falhas else 0)
 

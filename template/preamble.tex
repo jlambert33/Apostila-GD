@@ -1,10 +1,10 @@
-% template/preamble.tex — pacotes e ajustes do modelo Azulejo. Não edite na apostila:
-% as escolhas ficam em config.tex e os pacotes próprios em preambulo.tex.
+% template/preamble.tex — packages and settings of the Azulejo template. Do not edit it in your book:
+% your choices go in config.tex and your own packages in preambulo.tex.
 
 \let\cleardoublepage\clearpage
 
-%%%% idioma %%%%
-% \doclanguage{..} em config.tex escolhe template/languages/<código>.tex (padrão: en)
+%%%% language %%%%
+% \doclanguage{..} in config.tex selects template/languages/<code>.tex (default: en)
 \input{template/languages/\thedoclanguage}
 \newcommand{\englishbabel}{english}
 \ifx\babellanguage\englishbabel
@@ -12,7 +12,7 @@
 \else
 	\edef\babelcall{\noexpand\usepackage[english,\babellanguage]{babel}}\babelcall
 \fi
-% (utf8 já é o padrão do LaTeX; carregar inputenc depois do biblatex só gerava aviso)
+% (utf8 is already the LaTeX default; loading inputenc after biblatex only produced a warning)
 \usepackage{csquotes}
 \usepackage{biblatex}
 \usepackage[T1]{fontenc}
@@ -22,11 +22,11 @@
 \usepackage{hyperref}
 \hypersetup{
 	colorlinks=true,
-	urlcolor=accentcolor, % \url e \href
-	linkcolor=black, % \ref e \nameref
+	urlcolor=accentcolor, % \url and \href
+	linkcolor=black, % \ref and \nameref
 	citecolor=accentcolor, % \cite
-	linktoc=all, % links no nome e no número de página do sumário
-	hypertexnames=false, % alvos de link únicos (exercícios suplementares repetiam o número da aula 5)
+	linktoc=all, % links on both the name and the page number in the table of contents
+	hypertexnames=false, % unique link targets (otherwise exercises in different chapters with the same number clash)
 }
 
 \usepackage{comment}
@@ -34,17 +34,17 @@
 \usepackage{indentfirst}
 \usepackage{enumerate}
 
-%%%% índice remissivo %%%%
+%%%% index %%%%
 \usepackage{makeidx}
 \usepackage{imakeidx}
 \makeindex[options=-s template/index.ist, title=\termindex, columns=2, intoc]
 
-%%%% dicas e respostas dos exercícios (ver template/hints.sty) %%%%
+%%%% hints and answers for exercises (see template/hints.sty) %%%%
 \usepackage{template/hints}
 
-% "Aula 3" em vez de "Capítulo 3" (o termo vem do arquivo de idioma)
+% "Lecture 3" instead of "Chapter 3" (the term comes from the language file)
 \expandafter\addto\csname captions\babellanguage\endcsname{\renewcommand{\chaptername}{\termlecture}}
 
-\chapterimage{\chapterpattern} % figura de abertura das aulas (escolha em config.tex)
+\chapterimage{\chapterpattern} % lecture-opening figure (choose it in config.tex)
 \chapterspaceabove{6.5cm}
 \chapterspacebelow{6.75cm}

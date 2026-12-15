@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Gera a versão HTML da apostila a partir do main.tex.
+"""Builds the HTML version of the book from main.tex.
 
-Uso (na raiz do repositório):
-    python3 template/html/build.py              # tudo (figuras + HTML)
-    python3 template/html/build.py --sem-figs   # reaproveita as figuras de build/figs
+Usage (from the repository root):
+    python3 template/html/build.py              # everything (figures + HTML)
+    python3 template/html/build.py --sem-figs   # reuses the figures in build/figs
 
-Saída: pasta site/ (abra site/index.html).
+Output: the site/ folder (open site/index.html).
 
-Como funciona
-  1. Lê main.tex: a ordem de \\part / \\include / \\appendix vem de lá, então
-     trocar a ordem dos capítulos no PDF troca também no HTML.
-  2. Figuras TikZ: cada tikzpicture é compilado com o LaTeX de verdade
-     (tikz externalization, mesmo preâmbulo e classe do PDF) e convertido
-     para SVG. No HTML, o tikzpicture é trocado por esse SVG.
-  3. O texto (capítulos, macros.tex) é convertido por LaTeXML em HTML5,
-     uma página por capítulo.
+How it works
+  1. Reads main.tex: the order of \\part / \\include / \\appendix comes from there, so
+     reordering the chapters in the PDF reorders them in the HTML too.
+  2. TikZ figures: each tikzpicture is compiled with real LaTeX
+     (tikz externalization, same preamble and class as the PDF) and converted
+     to SVG. In the HTML, the tikzpicture is replaced by that SVG.
+  3. The text (chapters, macros.tex) is converted by LaTeXML into HTML5,
+     one page per chapter.
 """
 import argparse
 import datetime
@@ -26,29 +26,29 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODELO = Path(__file__).resolve().parent.parent   # pasta modelo/ (não editada na apostila)
-ROOT = MODELO.parent                              # raiz da apostila
-HTML = MODELO / "html"     # gerador do site (do modelo)
+MODELO = Path(__file__).resolve().parent.parent   # the template/ folder (not edited in the book)
+ROOT = MODELO.parent                              # root of the book
+HTML = MODELO / "html"     # site generator (part of the template)
 PROPRIO = ROOT / "html"    # the book's own site files (site.json, renamed.json, privacy page, icons)
 BUILD = ROOT / "build"
 SITE = ROOT / "site"
-FIGS = BUILD / "figs"      # compilação com LaTeX de verdade (para as figuras)
-WEB = BUILD / "web"        # entrada do LaTeXML
+FIGS = BUILD / "figs"      # compilation with real LaTeX (for the figures)
+WEB = BUILD / "web"        # LaTeXML input
 
 
 def run(cmd, cwd, check=True, timeout=3000, **kw):
     print("$", " ".join(map(str, cmd)), flush=True)
     r = subprocess.run(cmd, cwd=cwd, timeout=timeout, **kw)
     if check and r.returncode != 0:
-        sys.exit(f"falhou ({r.returncode}): {' '.join(map(str, cmd))}")
+        sys.exit(f"failed ({r.returncode}): {' '.join(map(str, cmd))}")
     return r
 
 
 def strip_comments(text):
-    """Remove comentários %..., preservando lstlisting.
+    """Removes %... comments, preserving lstlisting.
 
-    Uma linha só de comentário some por inteiro (no TeX ela não vira nada,
-    nem parágrafo); uma linha em branco de verdade continua em branco."""
+    A comment-only line disappears entirely (in TeX it produces nothing,
+    not even a paragraph break); a truly blank line stays blank."""
     out, in_lst = [], False
     for line in text.split("\n"):
         original = line
@@ -69,7 +69,7 @@ def read_main():
     main = (ROOT / "main.tex").read_text(encoding="utf-8")
     pre, rest = main.split(r"\begin{document}", 1)
     body = rest.split(r"\end{document}", 1)[0]
-    items = []  # ("part", título) | ("file", caminho) | ("appendix",) | ("front",) | ("bib",) | ("index",)
+    items = []  # ("part", title) | ("file", path) | ("appendix",) | ("front",) | ("bib",) | ("index",)
     for line in strip_comments(body).split("\n"):
         s = line.strip()
         m = re.match(r"\\part\*?\{(.*)\}$", s)
@@ -93,12 +93,12 @@ def read_main():
         elif (ROOT / (name + ".tex")).exists():
             items.append(("file", name))
         else:
-            print(f"AVISO: main.tex inclui '{name}', mas o arquivo não existe; ignorado.")
+            print(f"WARNING: main.tex includes '{name}', but the file does not exist; skipped.")
     return pre, items
 
 
 def map_blocks(text, macro, fn):
-    """Aplica fn ao bloco \\macro{...} (com chaves balanceadas) fora de comentários."""
+    """Applies fn to each \\macro{...} block (with balanced braces) outside comments."""
     out, pos, key = [], 0, "\\" + macro + "{"
     while True:
         i = text.find(key, pos)
@@ -115,7 +115,7 @@ def map_blocks(text, macro, fn):
     return "".join(out)
 
 
-# comando -> número de argumentos entre chaves
+# command -> number of brace arguments
 SO_PARA_O_PDF = {
     "tdplotsetmaincoords": 2, "pgfmathdeclarefunction": 3, "pgfmathsetmacro": 2,
     "chapterimage": 1, "chapterspaceabove": 1, "chapterspacebelow": 1,
@@ -123,7 +123,7 @@ SO_PARA_O_PDF = {
 
 
 def drop_commands(text):
-    """Remove comandos que só servem ao layout do PDF/figuras (e seus argumentos)."""
+    """Removes commands that only matter for the PDF/figure layout (and their arguments)."""
     for name, nargs in SO_PARA_O_PDF.items():
         pat = re.compile(r"\\" + name + r"(?![A-Za-z])")
         while True:
@@ -143,13 +143,13 @@ def drop_commands(text):
                     if depth == 0:
                         break
             text = text[:m.start()] + text[j:]
-    # \ornament[figura]: enfeite do PDF, sem lugar no HTML
+    # \ornament[figure]: PDF decoration, no place in the HTML
     text = re.sub(r"\\ornament(?![A-Za-z])(\s*\[[^\]]*\])?", "", text)
     return text
 
 
 def process_chapter(name, counter):
-    """Devolve (texto_para_figs, texto_para_web) com as figuras numeradas."""
+    """Returns (text_for_figs, text_for_web) with the figures numbered."""
     text = strip_comments((ROOT / (name + ".tex")).read_text(encoding="utf-8"))
     pat = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
     figs_parts, web_parts, pos = [], [], 0
@@ -163,16 +163,16 @@ def process_chapter(name, counter):
         pos = m.end()
     figs_parts.append(text[pos:])
     web_parts.append(text[pos:])
-    # Linhas em branco dentro de \tikzset{...} quebram a externalização.
+    # Blank lines inside \tikzset{...} break externalization.
     figs = map_blocks("".join(figs_parts), "tikzset",
                       lambda b: re.sub(r"\n[ \t]*(?=\n)", "", b))
     web = "".join(web_parts)
-    # \tikzset e afins só servem para as figuras; o LaTeXML não precisa deles.
+    # \tikzset and the like only matter for the figures; LaTeXML does not need them.
     web = map_blocks(web, "tikzset", lambda b: "")
     web = drop_commands(web)
     web = re.sub(r"\\usetikzlibrary\{[^}]*\}", "", web)
-    # \includegraphics[scale=s]{Images/x.pdf}: o tamanho vem do PDF; para o LaTeXML (que recebe o SVG e nem sempre
-    # sabe medi-lo) a escala vira largura explícita em pt, igual à do PDF
+    # \includegraphics[scale=s]{Images/x.pdf}: the size comes from the PDF; for LaTeXML (which gets the SVG and cannot
+    # always measure it) the scale becomes an explicit width in pt, the same as in the PDF
     def _escala(m):
         esc = re.search(r"scale\s*=\s*([\d.]+)", m.group(1))
         arq = ROOT / (m.group(2) + ".pdf")
@@ -190,7 +190,7 @@ def process_chapter(name, counter):
 
 
 def ler_config():
-    """Escolhas da apostila: config.tex (e, se ainda houver, o preâmbulo de main.tex), sem comentários."""
+    """The book's choices: config.tex (and, if still present, the preamble of main.tex), without comments."""
     textos = [(ROOT / f).read_text(encoding="utf-8") for f in ("config.tex", "main.tex") if (ROOT / f).exists()]
     return strip_comments("\n".join(textos))
 
@@ -213,7 +213,7 @@ SITE_PADRAO = {
 
 
 def ler_site():
-    """html/site.json da apostila sobre o padrão do modelo (chaves que começam com _ são comentários)."""
+    """The book's html/site.json over the template defaults (keys starting with _ are comments)."""
     import json
     cfg = dict(SITE_PADRAO)
     arq = PROPRIO / "site.json"
@@ -225,28 +225,28 @@ def ler_site():
     cfg["description"] = cfg["description"] or (f"{t} — {autor}" if autor else t)
     cfg["pdf"] = cfg["pdf"] or "document.pdf"
     if not re.fullmatch(r"[a-z0-9]{1,16}", cfg["storage_prefix"] or ""):
-        sys.exit("site.json: prefixo deve ter só letras minúsculas e números (até 16)")
+        sys.exit("site.json: storage_prefix must contain only lowercase letters and digits (up to 16)")
     if not re.fullmatch(r"[a-z0-9-]{1,40}", cfg["id"] or ""):
-        sys.exit("site.json: id deve ter só letras minúsculas, números e hífen")
+        sys.exit("site.json: id must contain only lowercase letters, digits and hyphens")
     if not (cfg["privacy_page"] and re.fullmatch(r"[\w-]+\.html", cfg["privacy_page"]) and (PROPRIO / cfg["privacy_page"]).exists()):
         cfg["privacy_page"] = ""
     return cfg
 
 
 def idioma_doc():
-    """Código do idioma escolhido em config.tex (\\doclanguage{pt}); padrão en."""
+    """Code of the language chosen in config.tex (\\doclanguage{pt}); default en."""
     m = re.search(r"\\doclanguage\{([A-Za-z-]+)\}", ler_config())
     cod = m.group(1) if m else "en"
     if not (MODELO / "languages" / f"{cod}.tex").exists():
-        sys.exit(f"idioma '{cod}' sem template/languages/{cod}.tex")
+        sys.exit(f"language '{cod}' has no template/languages/{cod}.tex")
     return cod
 
 
 def termos():
-    """Termos do documento (\\termlecture etc.) lidos de template/languages/<idioma>.tex; config.tex pode trocar algum."""
+    """Document terms (\\termlecture etc.) read from template/languages/<language>.tex; config.tex may override some."""
     out = {}
     rx = r"\\(?:providecommand|newcommand|renewcommand)\{\\(term\w+|\w+language)\}\{([^{}]*)\}"
-    proprios = {m.group(1): m.group(2) for m in re.finditer(rx, ler_config())}   # config.tex vem antes e vence
+    proprios = {m.group(1): m.group(2) for m in re.finditer(rx, ler_config())}   # config.tex comes first and wins
     for m in re.finditer(rx, strip_comments((MODELO / "languages" / f"{idioma_doc()}.tex").read_text(encoding="utf-8"))):
         out[m.group(1)] = m.group(2)
     out.update(proprios)
@@ -265,8 +265,8 @@ def _i18n(cod):
 
 
 def T(s, **v):
-    """Texto do site no idioma do documento. A chave é o texto em português (como no app.js);
-    as traduções ficam em template/html/i18n/<idioma>.json; o que faltar sai em inglês e, sem inglês, em português."""
+    """Site text in the document language. The key is the English text (as in app.js);
+    translations live in template/html/i18n/<language>.json; anything missing comes out in English."""
     cod = idioma_doc()
     r = s if cod == "en" else (_i18n(cod).get(s) or s)
     for k, x in v.items():
@@ -279,7 +279,7 @@ def data_doc():
 
 
 def capa_textos():
-    """(titulo, sobretitulo, subtitulo, autor) do bloco CAPA de config.tex."""
+    """(title, supertitle, subtitle, author) from the COVER block of config.tex."""
     src = ler_config()
     def g(nome, padrao=""):
         m = re.search(r"\\renewcommand\{\\" + nome + r"\}\{((?:[^{}]|\{[^{}]*\})*)\}", src)
@@ -288,8 +288,8 @@ def capa_textos():
 
 
 def geogebra_cartoes(h):
-    """\\geogebra{url}{texto}: vira um cartão com "Abrir aqui" (o applet só carrega ao tocar,
-    por privacidade e para não pesar a página) e "Abrir no GeoGebra" (link externo)."""
+    """\\geogebra{url}{text}: becomes a card with "Open here" (the applet only loads on tap,
+    for privacy and to keep the page light) and "Open in GeoGebra" (external link)."""
     import html as _h
     rx = re.compile(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">GeoGebra:</span>\s*'
                     r'<a href="(https://www\.geogebra\.org/(?:m|material/show/id)/([A-Za-z0-9]+))"[^>]*>(.*?)</a></p>', re.S)
@@ -303,7 +303,7 @@ def geogebra_cartoes(h):
 
 
 def _fim_elemento(h, i):
-    """Posição logo após o elemento MathML que começa em h[i] ('<tag ...>')."""
+    """Position right after the MathML element that starts at h[i] ('<tag ...>')."""
     m = re.match(r"<([a-zA-Z]+)\b[^>]*?(/?)>", h[i:])
     nome = m.group(1)
     if m.group(2):
@@ -320,7 +320,7 @@ def _fim_elemento(h, i):
 
 
 def linha_apos_indice(h):
-    """N_s' : <msubsup>N s ′</msubsup> vira N_s seguido da linha (como f′), em vez da linha espremida sobre o índice."""
+    """N_s' : <msubsup>N s ′</msubsup> becomes N_s followed by the prime (like f′), instead of the prime squeezed over the subscript."""
     saida, pos = [], 0
     for m in re.finditer(r"<msubsup>", h):
         if m.start() < pos:
@@ -337,11 +337,11 @@ def linha_apos_indice(h):
 
 
 def expoentes_na_altura(h, tag="msup"):
-    """x², b², f⁻¹, (x−a)²: o navegador sobe o expoente conforme a altura da base (letra alta, parêntese),
-    bem mais que o TeX. Para base letra ou grupo que termina em ), ], |, ‖, o expoente vai numa base vazia
-    logo depois: fica sempre na altura padrão, como no PDF. Frações, raízes e somatórios não mudam."""
+    """x², b², f⁻¹, (x−a)²: the browser raises the superscript according to the height of the base (tall letter, parenthesis),
+    much more than TeX does. For a letter base or a group ending in ), ], |, ‖, the superscript goes on an empty base
+    right after it: it always sits at the standard height, as in the PDF. Fractions, roots and sums are unchanged."""
     fechos = ")]|‖}"
-    # dentro de raiz não mexe: a barra da raiz é calculada pela altura do conteúdo e encostaria no expoente
+    # leave roots alone: the radical bar is sized by the content height and would touch the superscript
     marcas = [(r.start(), 1 if r.group(1) == "" else -1) for r in re.finditer(r"<(/?)m(?:sqrt|root)\b", h)]
     mi, prof = 0, 0
     saida, pos = [], 0
@@ -374,8 +374,8 @@ def expoentes_na_altura(h, tag="msup"):
 
 
 def qed_a_direita(h):
-    """∎ sempre na margem direita: no fim do parágrafo (fim automático da demonstração) e,
-    com \\qedhere, na altura da última linha da fórmula (sai de dentro da fórmula)."""
+    """∎ always at the right margin: at the end of the paragraph (automatic end of proof) and,
+    with \\qedhere, level with the last line of the formula (moved out of the formula)."""
     fim = T('end of proof')
     h = re.sub(r"\s*∎</p>", ' <span class="qed" aria-label="' + fim + '">∎</span></p>', h)
     def tabela(m):
@@ -387,14 +387,14 @@ def qed_a_direita(h):
         i = t.rfind("</td>")
         return t[:i] + '<span class="qed qed-eq" aria-label="' + fim + '">∎</span>' + t[i:]
     h = re.sub(r"<table\b[^>]*ltx_eqn_table[^>]*>.*?</table>", tabela, h, flags=re.S)
-    # ∎ que sobrar dentro de fórmula em linha: pelo menos reto
+    # any ∎ left inside an inline formula: at least upright
     h = re.sub(r'<mo class="ltx_mathvariant_italic"([^>]*?) mathvariant="italic"([^>]*)>∎</mo>', r"<mo\1\2>∎</mo>", h)
     return h
 
 
 def primes_sem_expoente(h):
-    """<msup>BASE<mo>′</mo></msup> vira <mrow>BASE<mo>′</mo></mrow> (a linha já é elevada na fonte).
-    Uma troca por vez, recalculando as posições (há msup com linha dentro de outro)."""
+    """<msup>BASE<mo>′</mo></msup> becomes <mrow>BASE<mo>′</mo></mrow> (the prime is already raised in the font).
+    One replacement at a time, recomputing positions (there are msup with primes nested in others)."""
     marca = re.compile(r"<mo>(\u2032+)</mo></msup>")
     while True:
         pilha, pares = [], {}
@@ -414,12 +414,12 @@ def primes_sem_expoente(h):
 
 
 def front_matter():
-    """Título, autor e prefácio. Título/subtítulo/autor vêm do bloco CAPA de config.tex."""
+    """Title, author and preface. Title/subtitle/author come from the COVER block of config.tex."""
     src = (ROOT / "paginas_iniciais.tex").read_text(encoding="utf-8")
     t, sobre, sub, author = capa_textos()
     title = T('{sobre}: {titulo}', sobre=sobre, titulo=t) if sobre else t
     clean = strip_comments(src)
-    m = re.search(r"(\\chapter\*\{[^{}]*\}.*?)\\setcounter\{tocdepth\}", clean, re.S)   # o prefácio: primeiro \chapter*
+    m = re.search(r"(\\chapter\*\{[^{}]*\}.*?)\\setcounter\{tocdepth\}", clean, re.S)   # the preface: the first \chapter*
     preface = m.group(1) if m else ""
     return title, sub, author, preface
 
@@ -430,7 +430,7 @@ def titulo_prefacio():
 
 
 def head_tema(cfg):
-    """Script que aplica tema/fonte antes de pintar (chaves com o prefixo do site), manifesto e ícones."""
+    """Script that applies theme/font before the first paint (keys with the site prefix), manifest and icons."""
     p = cfg["storage_prefix"]
     return ('<script>try{var d=document.documentElement,L=localStorage,f=L.getItem("' + p + '-fs");'
             'if(L.getItem("' + p + '-foco")=="1")d.classList.add("foco");'
@@ -443,7 +443,7 @@ def head_tema(cfg):
 
 
 def csp(cfg, head):
-    """Política de segurança: só os scripts do site; Google (login/Drive) e o formulário só se configurados."""
+    """Content security policy: only the site's scripts; Google (sign-in/Drive) and the form only if configured."""
     import base64 as _b64, hashlib as _hl
     inline = re.search(r"<script>(.*?)</script>", head, re.S).group(1)
     g = bool(cfg["google_client_id"])
@@ -467,7 +467,7 @@ def direitos(autor):
 
 
 def pos_processar(site):
-    """Língua do documento, sumário recolhível, primes em MathML e o script do site (app.js)."""
+    """Document language, collapsible table of contents, primes in MathML and the site script (app.js)."""
     cfg, tm = ler_site(), termos()
     lang = tm.get("htmllanguage", "en")
     HEAD_TEMA = head_tema(cfg)
@@ -480,20 +480,20 @@ def pos_processar(site):
                 else "capa" if f.name == "index.html" else "outro")
         if "data-tipo=" not in h:
             h = h.replace(f'<html lang="{lang}">', f'<html lang="{lang}" data-tipo="{tipo}">', 1)
-        h = re.sub(r' title="In [^"]*"', "", h)  # dicas em inglês dos links ("In …")
+        h = re.sub(r' title="In [^"]*"', "", h)  # English link tooltips ("In …")
         if 'class="sumario"' not in h:
             h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
                        r'<details class="sumario"><summary>' + tm.get("termcontents", "Contents") + r'</summary>\1</details>', h, count=1, flags=re.S)
-        h = re.sub(r'<a class="baixar-pdf"[^>]*>.*?</a>', "", h, flags=re.S)  # o PDF fica só na capa
-        if f.name == "index.html" and '<nav class="ltx_page_navbar"><a ' not in h:   # a capa não traz o título na barra lateral
+        h = re.sub(r'<a class="baixar-pdf"[^>]*>.*?</a>', "", h, flags=re.S)  # the PDF link stays on the cover only
+        if f.name == "index.html" and '<nav class="ltx_page_navbar"><a ' not in h:   # the cover does not show the title in the sidebar
             h = h.replace('<nav class="ltx_page_navbar">', '<nav class="ltx_page_navbar"><a href="./" class="ltx_ref" rel="start"></a>', 1)
-        if f.name == "bib.html":  # "Cited by: p1" apontando para o próprio \nocite não ajuda o leitor
+        if f.name == "bib.html":  # "Cited by: p1" pointing at the \nocite itself does not help the reader
             def _cit(m):
                 resto = re.sub(r'<a href="(?:Pt\d+\.html)?#p\d+"[^>]*>.*?</a>', "", m.group(2), flags=re.S)
                 resto = re.sub(r"\s*,\s*(?=[,.]|$)|^\s*,\s*", "", resto.strip()).strip(" ,")
                 return "" if not re.search(r"<a ", resto) else m.group(1) + resto + ".\n</span>"
             h = re.sub(r'(<span class="ltx_bibblock ltx_bib_cited">Cited by: )(.*?)\.\s*</span>', _cit, h, flags=re.S)
-            # rótulos em inglês do estilo bibliográfico do LaTeXML
+            # English labels of the LaTeXML bibliography style
             h = h.replace('ltx_bib_cited">Cited by: ', 'ltx_bib_cited">' + T('Cited by: '))
             h = h.replace('<span class="ltx_bibblock">External Links: ', '<span class="ltx_bibblock">')
             h = re.sub(r'(ltx_bib_edition">)(\d+) edition<', lambda m: m.group(1) + T('{n} ed.', n=m.group(2)) + "<", h)
@@ -502,7 +502,7 @@ def pos_processar(site):
                        lambda m: m.group(1) + re.sub(r",? and ", e_, m.group(2)) + m.group(3), h, flags=re.S)
         if f.name == "idx.html":  # "2nd item" → "item 2"
             h = re.sub(r">(\d+)(?:st|nd|rd|th) item<", lambda m: ">" + T('item {n}', n=m.group(1)) + "<", h)
-        # referências e índice remissivo no menu de todas as páginas (o LaTeXML só os lista em alguns capítulos)
+        # bibliography and index in the menu of every page (LaTeXML only lists them in some chapters)
         if (site / "bib.html").exists() or (site / "idx.html").exists():
             m = re.search(r'<nav class="ltx_TOC">.*?</nav>', h, re.S)
             if m:
@@ -514,48 +514,48 @@ def pos_processar(site):
                         else:
                             extra += f'<li class="ltx_tocentry ltx_tocentry_{cls}"><a href="{arq}" class="ltx_ref"><span class="ltx_text ltx_ref_title">{nome}</span></a></li>'
                 novo = toc[:toc.rindex("</ol>")] + extra + "</ol></nav>" if extra else toc
-                if "ltx_tocentry_capa" not in novo:  # a capa (Início) no topo do sumário
+                if "ltx_tocentry_capa" not in novo:  # the cover (Home) at the top of the table of contents
                     ini = ('<li class="ltx_tocentry ltx_tocentry_capa ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">' + T('Home') + '</span></span></li>'
                            if f.name == "index.html" else
                            '<li class="ltx_tocentry ltx_tocentry_capa"><a href="index.html" class="ltx_ref"><span class="ltx_text ltx_ref_title">' + T('Home') + '</span></a></li>')
                     novo = novo.replace('<ol class="ltx_toclist">', '<ol class="ltx_toclist">' + ini, 1)
                 h = h.replace(toc, novo, 1)
-        # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;
-        # a linha (U+2032) já vem elevada na fonte, então vai direto ao lado da letra.
-        # Vale para qualquer base (letra, γ̃, (φ⁻¹), (v·w)): com a base alta o expoente subia demais.
+        # f' in MathML: LaTeXML uses <msup> with the prime as a superscript, which floats loose;
+        # the prime (U+2032) is already raised in the font, so it goes right next to the letter.
+        # Applies to any base (letter, γ̃, (φ⁻¹), (v·w)): with a tall base the superscript rose too high.
         h = primes_sem_expoente(h)
         h = geogebra_cartoes(h)
         h = linha_apos_indice(h)
-        # sumário dentro da página de uma parte: Referências e Índice não são capítulos da parte
+        # table of contents inside a part page: Bibliography and Index are not chapters of the part
         _i = h.find('class="ltx_page_main"')
         if _i > 0:
             h = h[:_i] + re.sub(r'<li class="ltx_tocentry">\s*<a href="(?:bib|idx)\.html"[^>]*>.*?</a>\s*</li>', "", h[_i:], flags=re.S)
-        for _ in range(4):                       # expoente dentro de base com expoente: (… − b²)²
+        for _ in range(4):                       # superscript inside a base with a superscript: (… − b²)²
             h2 = expoentes_na_altura(expoentes_na_altura(h), "msub")
             if h2 == h:
                 break
             h = h2
         h = qed_a_direita(h)
-        # til: o "~" ASCII fica alto demais sobre letras altas (Ũ, T̃); o acento ˜ (U+02DC) encosta por igual
+        # tilde: the ASCII "~" sits too high over tall letters (Ũ, T̃); the accent ˜ (U+02DC) sits evenly
         h = h.replace("<mo>~</mo></mover>", "<mo>\u02dc</mo></mover>")
-        # letra em itálico inclina para a direita: o acento centrado na caixa fica à esquerda do topo da letra
+        # italic letters lean right: an accent centered on the box ends up left of the top of the letter
         def _acento(m):
             d = ".22em" if re.match(r"[A-Z]$", m.group(2)) else ".12em"
             extra = ""
-            if m.group(3) == "\u02dc":   # til mais largo e um pouco acima, como no PDF
+            if m.group(3) == "\u02dc":   # wider tilde, slightly higher, as in the PDF
                 extra = f";transform:translateY(-.1em) scale(1.6,1.12);transform-origin:calc(50% + {d}) 100%"
             return f'{m.group(1)}<mo style="padding-left:{d}{extra}">{m.group(3)}</mo></mover>'
         h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9])</mo></mover>', _acento, h)
-        # ∇ é prefixo de f (∇f), não operador binário: sem espaço dos lados
+        # ∇ is a prefix of f (∇f), not a binary operator: no space around it
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
-        # pontuação colada na fórmula em linha: "… = 0." não deixa o ponto sozinho na linha de baixo
+        # punctuation glued to the inline formula: "… = 0." does not leave the period alone on the next line
         h = re.sub(r'(<math\b[^>]*display="inline"[^>]*>(?:(?!</math>).)*</math>)((?:[)\]][.,;:]?)|[.,;:])', r'<span class="nobr">\1\2</span>', h, flags=re.S)
         h = re.sub(r'<div class="ltx_page_logo">.*?</div>',
                    lambda m: DIREITOS.format(ano=datetime.date.today().year), h, count=1, flags=re.S)
         h = re.sub(r"<script>(?:if \(matchMedia|\(function \(\) \{var wide).*?</script>", "", h, flags=re.S)
         h = re.sub(r'<script>try\{var d=document\.documentElement.*?</script><script src="app\.js" defer></script>', "", h, flags=re.S)
         h = h.replace("</head>", HEAD_TEMA + "</head>", 1)
-        # figuras sem largura/altura no HTML: lê do próprio SVG (o ajuste de tamanho das figuras depende disso)
+        # figures without width/height in the HTML: read them from the SVG itself (figure sizing depends on it)
         def _dims(m):
             tagobj = m.group(0)
             if re.search(r'\swidth="', tagobj) and re.search(r'\sheight="', tagobj):
@@ -570,14 +570,14 @@ def pos_processar(site):
                 pass
             return tagobj
         h = re.sub(r'<object[^>]*\sdata="([^"]+\.svg)"[^>]*>', _dims, h)
-        # figuras de Images/ com largura explícita: o LaTeXML converte pt em px a 100 dpi; volta para pt (mesma unidade das TikZ)
+        # figures from Images/ with an explicit width: LaTeXML converts pt to px at 100 dpi; convert back to pt (same unit as the TikZ ones)
         def _pt(m):
             t = m.group(0)
             return re.sub(r'\s(width|height)="([\d.]+)"', lambda k: f' {k.group(1)}="{round(float(k.group(2)) * 72.27 / 100)}"', t)
         h = re.sub(r'<object[^>]*\sdata="Images/[^"]+\.svg"[^>]*>', _pt, h)
-        # figuras (SVG em <object>): descrição para leitores de tela
+        # figures (SVG in <object>): description for screen readers
         h = re.sub(r'<object(?![^>]*aria-label)([^>]*)>', r'<object role="img" aria-label="' + tm.get("termfigure", "Figure") + r'"\1>', h)
-        # política de segurança: só scripts do site (e o do login do Google), conexões só com o Google Drive
+        # security policy: only the site's scripts (and Google sign-in), connections only to Google Drive
         h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", h)
         h = re.sub(r'(<meta (?:charset="[^"]*"|http-equiv="content-type"[^>]*?)\s*/?>)', lambda m: m.group(1) + CSP, h, count=1, flags=re.I)
         f.write_text(h, encoding="utf-8")
@@ -592,11 +592,11 @@ _TEX = {"alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "�
 
 
 def tex_texto(t):
-    """Fórmula em LaTeX -> texto legível (para busca e trechos)."""
+    """LaTeX formula -> readable text (for search and excerpts)."""
     t = re.sub(r"\\mathbb\{([A-Z])\}", lambda m: {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ"}.get(m.group(1), m.group(1)), t)
     t = re.sub(r"\\(?:operatorname|mathrm|mathcal|mathbb|mathbf|mathbfit|text|left|right|big|Big|bigl|bigr|displaystyle)\b", "", t)
     par = lambda x: x if len(x) <= 1 or re.fullmatch(r"\\?\w+", x) else "(" + x + ")"
-    for _ in range(3):   # \frac{a}{b} -> a/b (algumas camadas de aninhamento)
+    for _ in range(3):   # \frac{a}{b} -> a/b (a few levels of nesting)
         t = re.sub(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", lambda m: par(m.group(1)) + "/" + par(m.group(2)), t)
     t = re.sub(r"\\[dt]?frac\s*(\w)\s*(\w)", r"\1/\2", t)
     t = re.sub(r"\\(?:qed|qedhere|blacksquare|square)\b", "", t)
@@ -607,7 +607,7 @@ def tex_texto(t):
 
 
 def sem_camadas(h):
-    """Remove dicas e respostas (blocos ltx_theorem_dicaT / respostaT) — não entram na busca nem nos índices."""
+    """Removes hints and answers (ltx_theorem_dicaT / respostaT blocks) — they are left out of search and the indexes."""
     while True:
         m = re.search(r'<div[^>]*class="ltx_theorem ltx_theorem_(?:dicaT|respostaT)"[^>]*>', h)
         if not m:
@@ -623,7 +623,7 @@ def sem_camadas(h):
 
 
 def gerar_busca(site):
-    """site/busca.json: um registro por seção (título, contexto, texto sem tags; fórmulas viram LaTeX)."""
+    """site/busca.json: one record per section (title, context, text without tags; formulas become LaTeX)."""
     import html as _html, json
     regs = []
     for f in sorted(site.glob("*.html")):
@@ -649,11 +649,11 @@ def gerar_busca(site):
                 continue
             regs.append({"u": f.name + ("#" + ms.group(1) if ms else ""), "t": tit, "c": cap, "x": txt})
     (site / "busca.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"busca.json: {len(regs)} seções")
+    print(f"busca.json: {len(regs)} sections")
 
 
 def gerar_resultados(site):
-    """site/resultados.json: definições, teoremas, exemplos etc. (rótulo, nome, trecho e termos definidos)."""
+    """site/resultados.json: definitions, theorems, examples etc. (label, name, excerpt and defined terms)."""
     import html as _html, json
     from html.parser import HTMLParser
 
@@ -727,7 +727,7 @@ def gerar_resultados(site):
         p = P(f.name); p.feed(sem_camadas(f.read_text(encoding="utf-8")))
         regs.extend(p.out)
     (site / "resultados.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    # capitulos.json: ordem do sumário, título e nº de exercícios (para o painel de progresso)
+    # capitulos.json: table-of-contents order, title and number of exercises (for the progress panel)
     ordem, parte = [], {}
     for pt in sorted(site.glob("Pt*.html")):
         txt_pt = pt.read_text(encoding="utf-8")
@@ -746,16 +746,16 @@ def gerar_resultados(site):
         mt = re.search(r"<h1[^>]*>(.*?)</h1>", h, re.S)
         tit = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", mt.group(1)))).strip() if mt else nome
         caps.append({"f": nome, "t": tit, "ex": sum(1 for r in regs if r["f"] == nome and r["tp"] == "exerciseT")})
-    # títulos repetidos (ex.: dois "Exercícios suplementares") ganham o nome da parte para se distinguirem
+    # repeated titles (e.g. two "Supplementary exercises") get the part name to tell them apart
     for c in caps:
         if c["f"].startswith("Chx") and parte.get(c["f"]) and sum(1 for d in caps if d["t"] == c["t"]) > 1:
             c["t"] = parte[c["f"]] + " · " + c["t"]
     (site / "capitulos.json").write_text(json.dumps(caps, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"resultados.json: {len(regs)} itens; capitulos.json: {len(caps)}")
+    print(f"resultados.json: {len(regs)} items; capitulos.json: {len(caps)}")
 
 
 def gerar_indice(site):
-    """site/indice.json: entradas do índice remissivo (frase completa e referências) para a consulta por seleção."""
+    """site/indice.json: index entries (full phrase and references) for the look-up-by-selection feature."""
     import json
     from html.parser import HTMLParser
     f = site / "idx.html"
@@ -785,7 +785,7 @@ def gerar_indice(site):
                     self.out.append({"k": frase, "r": refs})
     p = P(); p.feed(f.read_text(encoding="utf-8"))
     (site / "indice.json").write_text(json.dumps(p.out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"indice.json: {len(p.out)} entradas")
+    print(f"indice.json: {len(p.out)} entries")
 
 
 def _slug(t, maxi=40):
@@ -794,17 +794,18 @@ def _slug(t, maxi=40):
     t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
     if len(t) > maxi:
         t = t[:maxi + 1].rsplit("-", 1)[0]
+    # Portuguese function words a slug should not end with (language-specific; kept so existing URLs stay stable)
     soltas = ("e", "de", "da", "do", "das", "dos", "a", "o", "em", "com", "para", "por")
-    while "-" in t and t.rsplit("-", 1)[1] in soltas:   # não termina em "-e", "-de"...
+    while "-" in t and t.rsplit("-", 1)[1] in soltas:   # does not end in "-e", "-de"...
         t = t.rsplit("-", 1)[0]
     return t or "pagina"
 
 
 def renomear(site):
-    """Dá às páginas nomes fixos, tirados do título (curvas-planas-e-curvatura-com-sinal.html
-    em vez de Ch3.html). Assim, incluir ou retirar um capítulo não muda o endereço dos outros,
-    e as marcas dos alunos (feitos, grifos, marcadores) continuam no lugar certo.
-    Os endereços antigos de html/renamed.json (congelado) viram páginas de redirecionamento."""
+    """Gives pages fixed names taken from their titles (plane-curves-and-signed-curvature.html
+    instead of Ch3.html). This way, adding or removing a chapter does not change the address of the others,
+    and the readers' marks (done, highlights, bookmarks) stay in the right place.
+    The old addresses in html/renamed.json (frozen) become redirect pages."""
     import html as _html, json
     caps = {c["f"]: c["t"] for c in json.loads((site / "capitulos.json").read_text(encoding="utf-8"))}
     def titulo(f):
@@ -817,7 +818,9 @@ def renomear(site):
     usados, novo = {}, {}
     for f in sorted(alvo, key=lambda x: (x[:2], int(re.sub(r"\D", "", x) or 0))):
         nome = base[f]
-        if list(base.values()).count(nome) > 1 and " · " in caps.get(f, ""):   # "Exercícios suplementares" de cada parte
+        # language-specific heuristic of the original book: one "Exercícios suplementares" chapter per part
+        # gets a stable slug "exercicios-<part title>" (kept as is so existing URLs do not change)
+        if list(base.values()).count(nome) > 1 and " · " in caps.get(f, ""):
             nome = _slug("exercicios " + re.sub(r"^Parte [IVXLC]+\s+", "", caps[f].split(" · ")[0]))
         while nome in usados or nome in ("index", "bib", "idx", "busca", ler_site()["privacy_page"][:-5]):
             nome += "-2"
@@ -830,36 +833,37 @@ def renomear(site):
         if t2 != t: f.write_text(t2, encoding="utf-8")
     for velho, n in novo.items():
         (site / velho).rename(site / n)
-    # mapa congelado dos nomes antigos (só da primeira publicação): migração das marcas e redirecionamentos
+    # frozen map of the old names (from the first publication only): migration of marks and redirects
     cong = PROPRIO / "renamed.json"
     if not cong.exists():
         cong.write_text(json.dumps(novo, ensure_ascii=False, indent=1), encoding="utf-8")
     mapa = {k: v for k, v in json.loads(cong.read_text(encoding="utf-8")).items() if (site / v).exists() and not (site / k).exists()}
     (site / "renamed.json").write_text(json.dumps(mapa, ensure_ascii=False), encoding="utf-8")
+    lang = termos().get("htmllanguage", "en")
     for velho, n in mapa.items():
         (site / velho).write_text(
-            '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
             f'<meta http-equiv="refresh" content="0; url={n}"><title>{T('Page moved')}</title>'
             f'<script>location.replace("{n}" + location.hash)</script></head>'
             f'<body><p>{T('This page has moved:')} <a href="{n}">{n}</a>.</p></body></html>', encoding="utf-8")
-    print(f"renomeadas: {len(novo)} páginas")
+    print(f"renamed: {len(novo)} pages")
 
 
 def gerar_privacidade(site):
-    """privacidade.html no mesmo molde das outras páginas (barra, tema, sumário, rodapé),
-    a partir do texto em html/privacidade.html. Fica fora da busca e dos índices."""
+    """The privacy page, in the same layout as the other pages (toolbar, theme, table of contents, footer),
+    built from the text in html/<privacy_page>. It is left out of search and the indexes."""
     pagina = ler_site()["privacy_page"]
     if not pagina:
         return
     base = (site / "bib.html").read_text(encoding="utf-8")
     fonte = (PROPRIO / pagina).read_text(encoding="utf-8")
     corpo = re.search(r"<body>(.*)</body>", fonte, re.S).group(1)
-    corpo = re.sub(r'<p><a href="index.html">[^<]*</a></p>\s*', "", corpo, count=1)        # o "voltar" vira a barra do site
+    corpo = re.sub(r'<p><a href="index.html">[^<]*</a></p>\s*', "", corpo, count=1)        # the "back" link is replaced by the site toolbar
     corpo = re.sub(r"<h1>(.*?)</h1>", r'<h1 class="ltx_title ltx_title_document">\1</h1>', corpo, count=1)
     corpo = corpo.replace('class="sub"', 'class="priv-sub"')
     h = re.sub(r"<title>.*?</title>", "<title>" + T('Privacy policy') + " ‣ " + html.escape(front_matter()[0]) + "</title>", base, count=1, flags=re.S)
     h = re.sub(r'(<div class="ltx_page_content">).*(</div>\s*<footer)', lambda m: m.group(1) + '<article class="ltx_document privacidade">' + corpo + "</article>" + m.group(2), h, count=1, flags=re.S)
-    h = re.sub(r'(<footer class="ltx_page_footer">)\s*<div class="ltx_align_center">.*?</div>', r"\1", h, count=1, flags=re.S)   # sem anterior/próximo
+    h = re.sub(r'(<footer class="ltx_page_footer">)\s*<div class="ltx_align_center">.*?</div>', r"\1", h, count=1, flags=re.S)   # no previous/next
     nb = termos().get("termbibliography")
     h = h.replace(f'<li class="ltx_tocentry ltx_tocentry_bibliography ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">{nb}</span></span></li>',
                   f'<li class="ltx_tocentry ltx_tocentry_bibliography"><a href="bib.html" class="ltx_ref"><span class="ltx_text ltx_ref_title">{nb}</span></a></li>')
@@ -873,7 +877,7 @@ def capa_sup():
     return "mobius" if m and m.group(1) == "moebius" else "toro"
 
 def superficie_svg(tipo="toro", nu=34, nv=15):
-    """Superfície da capa (toro ou faixa de Möbius), desenhada em SVG com o algoritmo do pintor."""
+    """Cover surface (torus or Möbius strip), drawn in SVG with the painter's algorithm."""
     R, r = 2.2, 0.9
     def X(u, v):
         if tipo == "toro":
@@ -881,7 +885,7 @@ def superficie_svg(tipo="toro", nu=34, nv=15):
         s = (v/math.pi - 1)*1.0  # v in [0,2pi] -> s in [-1,1]
         return ((2 + s*math.cos(u/2))*math.cos(u), (2 + s*math.cos(u/2))*math.sin(u), s*math.sin(u/2))
     if tipo != "toro": nu, nv = 40, 6
-    # rotação: inclina para ver de cima e de lado
+    # rotation: tilt to view from above and from the side
     a, b = (math.radians(-62), math.radians(24)) if tipo == "toro" else (math.radians(-55), math.radians(120))
     def rot(p):
         x, y, z = p
@@ -914,8 +918,8 @@ def superficie_svg(tipo="toro", nu=34, nv=15):
             + "".join(out) + "</g></svg>")
 
 def ladrilho_svg():
-    """Faixa da capa com o mesmo ladrilhamento do PDF (\\coverpattern em config.tex), lido de template/figures/tiles-*.tex.
-    As cores vêm do CSS (--p-tit e --p-dest), então seguem a paleta e o tema."""
+    """Cover strip with the same tiling as the PDF (\\coverpattern in config.tex), read from template/figures/tiles-*.tex.
+    The colors come from the CSS (--p-tit and --p-dest), so they follow the palette and the theme."""
     src = ler_config()
     m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", src)
     arq = MODELO / "figures" / f"tiles-{m.group(1)}.tex" if m else None
@@ -936,7 +940,7 @@ def ladrilho_svg():
 
 
 def gerar_capa(site):
-    """Reescreve o topo de index.html: cartão de capa, estatísticas, partes, dicas e direitos autorais."""
+    """Rewrites the top of index.html: cover card, statistics, parts, tips and copyright."""
     import html as _html, json
     f = site / "index.html"
     h = f.read_text(encoding="utf-8")
@@ -955,7 +959,7 @@ def gerar_capa(site):
     esc = _html.escape
     def txt(x): return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
 
-    # partes e seus capítulos (lidos das páginas Pt*.html)
+    # parts and their chapters (read from the Pt*.html pages)
     partes = []
     for m in re.finditer(r'<a href="(Pt\d+\.html)"[^>]*><span class="ltx_text ltx_ref_title"><span class="ltx_tag ltx_tag_ref">([^<]*)</span>(.*?)</span></a>', h, re.S):
         arq, romano, nome = m.group(1), m.group(2).strip(), txt(m.group(3))
@@ -1022,8 +1026,8 @@ def gerar_capa(site):
 
 
 def sumario_completo(site):
-    """Põe em todas as páginas o sumário inteiro (partes → aulas → seções). O LaTeXML só expande a parte e a
-    aula atuais; aqui juntamos o que cada página sabe e redesenhamos a árvore. O app.js põe as setas de abrir/fechar."""
+    """Puts the full table of contents (parts → lectures → sections) on every page. LaTeXML only expands the current
+    part and lecture; here we merge what each page knows and redraw the tree. app.js adds the expand/collapse arrows."""
     tag = re.compile(r"<(/?)(ol|li)\b([^>]*)>", re.I)
 
     def arvore(h):
@@ -1052,7 +1056,7 @@ def sumario_completo(site):
         if m:
             u = m.group(1)
             return (pag + u) if u.startswith("#") else u
-        return pag   # ltx_ref_self: a própria página
+        return pag   # ltx_ref_self: the page itself
 
     def titulo(cab):
         m = re.search(r'<(?:a|span)[^>]*class="ltx_ref[^"]*"[^>]*>(.*)</(?:a|span)>', cab, re.S)
@@ -1101,7 +1105,7 @@ def sumario_completo(site):
         sub = ("".join(entrada(sa, "section", pag) for sa in secs))
         return f'<ol class="ltx_toclist ltx_toclist_chapter">{sub}</ol>' if sub else ""
 
-    # o que já está no nível de cima (Referências, Índice) não se repete dentro da última parte
+    # what is already at the top level (Bibliography, Index) is not repeated inside the last part
     no_topo = {href for tp, href in raiz_ordem if tp != "part"}
     for k in filhos_parte:
         filhos_parte[k] = [c for c in filhos_parte[k] if c not in no_topo]
@@ -1115,15 +1119,15 @@ def sumario_completo(site):
                 partes.append(entrada(href, tp, nome, ramo(href, nome) if tp == "chapter" else ""))
         novo = m.group(1) + '<ol class="ltx_toclist">' + "".join(partes) + "</ol>" + m.group(3)
         (site / nome).write_text(h[:m.start()] + novo + h[m.end():], encoding="utf-8")
-    print(f"sumário completo: {len(filhos_parte)} partes, {len(secoes)} aulas com seções, {len(paginas)} páginas")
+    print(f"full table of contents: {len(filhos_parte)} parts, {len(secoes)} lectures with sections, {len(paginas)} pages")
 
 
 def gerar_pwa(site):
-    """App instalável: manifesto, ícones, service worker (leitura sem internet) e a lista para "Baixar tudo"."""
+    """Installable app: manifest, icons, service worker (offline reading) and the file list for "Download everything"."""
     import hashlib, json
     cfg = ler_site()
     shutil.copytree(HTML / "icons", site / "icons", dirs_exist_ok=True)
-    if (PROPRIO / "icons").is_dir():          # ícones próprios da apostila substituem os do modelo
+    if (PROPRIO / "icons").is_dir():          # the book's own icons replace the template's
         shutil.copytree(PROPRIO / "icons", site / "icons", dirs_exist_ok=True)
     manifesto = {
         "name": cfg["name"], "short_name": cfg["short_name"],
@@ -1141,7 +1145,7 @@ def gerar_pwa(site):
     h = hashlib.sha256()
     for a in arqs: h.update(a.encode()); h.update((site / a).read_bytes())
     (site / "sw.js").write_text((HTML / "sw.js").read_text(encoding="utf-8").replace("__VERSAO__", h.hexdigest()[:12]).replace("__ID__", cfg["id"]), encoding="utf-8")
-    # versão publicada: o app compara com a da cópia offline baixada e avisa quando há conteúdo novo
+    # published version: the app compares it with the downloaded offline copy and tells the reader when there is new content
     (site / "versao.json").write_text(json.dumps({"v": h.hexdigest()[:12]}), encoding="utf-8")
 
 CSS_LABELS = {"--t-prev": "Previous", "--t-next": "Next", "--t-done": "Done", "--t-question": "Question",
@@ -1160,13 +1164,13 @@ def css_vars(author):
 
 
 def escrever_app(site):
-    """app.js com a configuração do site (html/site.json + título, autor e idioma de config.tex) embutida."""
+    """app.js with the site configuration embedded (html/site.json + title, author and language from config.tex)."""
     import json
     cfg = ler_site()
     t, _, _, autor = capa_textos()
     az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "correction_form", "privacy_page")}
     az.update({"title": t, "author": autor, "language": idioma_doc()})
-    # todas as traduções da interface (o leitor pode trocar o idioma do app em Configurações)
+    # all interface translations (the reader can change the app language in the settings)
     i18n = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HTML / "i18n").glob("*.json"))}
     js = (HTML / "app.js").read_text(encoding="utf-8")
     for marca, obj in (("/*AZ*/", az), ("/*I18N*/", i18n)):
@@ -1185,9 +1189,9 @@ def env_names(env):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pdf", help="PDF já compilado, oferecido para download no menu")
+    ap.add_argument("--pdf", help="an already compiled PDF, offered for download on the site")
     ap.add_argument("--sem-figs", action="store_true",
-                    help="não recompila as figuras (usa build/figs já existente)")
+                    help="do not recompile the figures (reuse the existing build/figs)")
     args = ap.parse_args()
 
     pre, items = read_main()
@@ -1198,7 +1202,7 @@ def main():
     for d in (FIGS / "figs", FIGS / "capitulos", WEB / "capitulos", WEB / "figs", WEB / "Images"):
         d.mkdir(parents=True, exist_ok=True)
 
-    # ---- 1. monta as entradas dos dois documentos --------------------------------
+    # ---- 1. build the inputs of the two documents ---------------------------------
     counter = [0]
     figs_body, web_body = [], []
     n_exem = n_exer = 0
@@ -1222,9 +1226,9 @@ def main():
             figs_body.append(f"\\input{{{name}}}")
             web_body.append(f"\\input{{{name}}}")
         elif kind == "front":
-            pass  # título e prefácio entram no começo do documento (abaixo)
+            pass  # title and preface go at the beginning of the document (below)
         elif kind == "bib":
-            # o LaTeXML não entende \nocite{*}: lista todas as chaves do biblio.bib
+            # LaTeXML does not understand \nocite{*}: list every key of biblio.bib
             chaves = ",".join(re.findall(r"^@\w+\{([^,\s]+),", (ROOT / "biblio.bib").read_text(encoding="utf-8"), flags=re.M))
             web_body.append(r"\nocite{" + chaves + r"}\bibliographystyle{plain}\bibliography{biblio}")
             figs_body.append(r"\nocite{*}")
@@ -1233,8 +1237,8 @@ def main():
 
     web_text = "\n".join(web_body)
 
-    # ---- 2. documento das figuras (LaTeX de verdade, preâmbulo do PDF) ----------
-    # o preâmbulo de main.tex carrega config.tex, modelo/ e preambulo.tex: tudo vai junto
+    # ---- 2. figures document (real LaTeX, PDF preamble) -------------------------
+    # the preamble of main.tex loads config.tex, template/ and preambulo.tex: everything is copied along
     for f in ROOT.glob("*"):
         if f.is_file() and f.suffix in (".tex", ".bib", ".sty", ".cls", ".ist") and f.name != "main.tex":
             shutil.copy(f, FIGS / f.name)
@@ -1247,8 +1251,8 @@ def main():
           "\\tikzset{external/system call={pdflatex -shell-escape -interaction=nonstopmode "
           "-jobname \"\\image\" \"\\texsource\"}}\n"
           "\\tikzexternalize[prefix=figs/, mode=list and make]\n"
-          # dados do gnuplot (tkz-fct, raw gnuplot) com o nome de cada figura: sem isso todas usam
-          # figs.tkzparfct.*, e duas figuras compiladas ao mesmo tempo (make -j2) trocam as curvas
+          # gnuplot data (tkz-fct, raw gnuplot) named after each figure: otherwise they all use
+          # figs.tkzparfct.*, and two figures compiled at the same time (make -j2) swap their curves
           "\\tikzset{prefix=\\pgfactualjobname.}\n"
           "\\begin{document}\n"
         + "\n".join(figs_body)
@@ -1265,11 +1269,11 @@ def main():
     for pdf in sorted((FIGS / "figs").glob("fig*.pdf")):
         run(["pdftocairo", "-svg", str(pdf), str(WEB / "figs" / (pdf.stem + ".svg"))], FIGS)
         n_svg += 1
-    print(f"figuras convertidas: {n_svg} de {counter[0]}")
+    print(f"figures converted: {n_svg} of {counter[0]}")
     missing = [f"fig{i:03d}" for i in range(1, counter[0] + 1)
                if not (WEB / "figs" / f"fig{i:03d}.svg").exists()]
     if missing:
-        print("AVISO: sem figura para", ", ".join(missing))
+        print("WARNING: no figure for", ", ".join(missing))
 
     for pdf in (ROOT / "Images").glob("*.pdf"):
         run(["pdftocairo", "-svg", str(pdf), str(WEB / "Images" / (pdf.stem + ".svg"))], ROOT)
@@ -1277,7 +1281,7 @@ def main():
         if f.suffix.lower() in (".svg", ".png", ".jpg", ".jpeg"):
             shutil.copy(f, WEB / "Images" / f.name)
 
-    # ---- 3. documento do LaTeXML ----------------------------------------------------
+    # ---- 3. LaTeXML document --------------------------------------------------------
     shutil.copy(ROOT / "macros.tex", WEB / "macros.tex")
     bib = (ROOT / "biblio.bib").read_text(encoding="utf-8")
     bib = re.sub(r"([,}])[ \t]*%.*$", r"\1", bib, flags=re.M)
@@ -1308,7 +1312,7 @@ def main():
          "--timeout=3000", "--log=latexml.log", "web.tex"],
         WEB, check=False,
     )
-    # LaTeXML só copia o que as páginas referenciam; garante figuras e imagens.
+    # LaTeXML only copies what the pages reference; make sure figures and images are there.
     for d in ("figs", "Images"):
         shutil.copytree(WEB / d, SITE / d, dirs_exist_ok=True)
     shutil.copy(WEB / "style.css", SITE / "style.css")
@@ -1329,8 +1333,8 @@ def main():
     for line in log.splitlines()[-6:]:
         print(line)
     if not (SITE / "index.html").exists():
-        sys.exit("o LaTeXML não gerou index.html; veja build/web/latexml.log")
-    print(f"\nPronto: {SITE / 'index.html'}")
+        sys.exit("LaTeXML did not produce index.html; see build/web/latexml.log")
+    print(f"\nDone: {SITE / 'index.html'}")
 
 
 if __name__ == "__main__":

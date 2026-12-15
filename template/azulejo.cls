@@ -32,18 +32,18 @@
 %----------------------------------------------------------------------------------------
 
 \usepackage{graphicx} % Required for including pictures
-\usepackage{xurl} % links longos quebram a linha em qualquer ponto (não saem da margem)
+\usepackage{xurl} % long links may break at any point (so they stay inside the margin)
 \graphicspath{{Images/}} % Specifies the directory where pictures are stored
 
 \usepackage{float} % Allows more precisely positioning floats e.g. \begin{figure}[H]
 
 \usepackage[svgnames, table]{xcolor} % Required for defining and using custom colors
 
-% Cores padrão (redefina em config.tex, bloco "CORES"):
-%   maincolor   = títulos, molduras, números de teorema   (cor principal)
-%   accentcolor = toques pequenos: números de seção, marcas, links  (destaque)
-%   boxcolor    = fundo das caixas de teorema
-%   examplecolor  = filete dos exemplos
+% Default colors (redefine them in config.tex, "COLORS" block):
+%   maincolor   = titles, frames, theorem numbers   (main color)
+%   accentcolor = small touches: section numbers, marks, links  (accent)
+%   boxcolor    = background of the theorem boxes
+%   examplecolor  = rule beside the examples
 \definecolor{maincolor}{HTML}{0B2A5B}
 \definecolor{accentcolor}{HTML}{C2410C}
 \colorlet{boxcolor}{maincolor!5}
@@ -84,19 +84,19 @@
 %----------------------------------------------------------------------------------------
 
 
-%\usepackage{newpxtext} % Texto baseado em Palatino
-%\usepackage{newpxmath} % Matemática perfeitamente coordenada
+%\usepackage{newpxtext} % Palatino-based text
+%\usepackage{newpxmath} % Matching math
 
 %\usepackage[utf8]{inputenc} % Required for inputting international characters
 \usepackage[T1]{fontenc} % Output font encoding for international characters
-\usepackage{XCharter} % Texto principal
-% Resolve o conflito com amsthm e amssymb de forma limpa
-% O pacote mathalfa gerencia caligráficas e blackboard bold em um único slot
+\usepackage{XCharter} % Main text font
+% Cleanly avoids the clash with amsthm and amssymb
+% The mathalfa package handles calligraphic and blackboard bold in a single slot
 
-% Carrega a matemática compatível com XCharter
+% Loads math that matches XCharter
 \let\Bbbk\relax
 
-% O bb=libus combina perfeitamente com a XCharter
+% bb=libus matches XCharter well
 %\usepackage[cal=euler, scr=rsfso, bb=libus]{mathalfa}
 \usepackage[xcharter]{newtxmath} 
 \let\openbox\relax
@@ -108,7 +108,7 @@
 %\usepackage{lmodern}
 
 \usepackage{microtype} % Improve typography
-\linespread{1.1} % Aumenta levemente o respiro entre linhas
+\linespread{1.1} % Slightly increases the line spacing
 
 \renewcommand{\sffamily}{\rmfamily}
 
@@ -158,18 +158,18 @@
 %-------------------------------------------
 
 % Command to create and output the parts pages
-% Abertura das partes. Estilo escolhido em config.tex: \renewcommand{\partstyle}{...}
-%   lateral : faixa vertical na cor do modelo, com o número grande
-%   escura  : página inteira na cor do modelo, texto claro
-%   numeral : numeral grande e claro atrás do título (como o original), fundo branco
-%   centro  : tudo centrado, só número e título
-%   mista   : faixa lateral + número e título centrados no branco
-%   mista-lista : como mista, com a lista das aulas embaixo
+% Part opening pages. Style chosen in config.tex: \renewcommand{\partstyle}{...}
+%   side    : vertical band in the main color, with a large number
+%   dark    : whole page in the main color, light text
+%   numeral : large light numeral behind the title (as in the original), white background
+%   center  : everything centered, only number and title
+%   mixed   : side band + number and title centered on white
+%   mixed-list : like mixed, with the list of lectures below
 \newcommand{\partstyle}{side}
-% estilos mista/mista-lista: largura da faixa azul (0cm = só o filete) e espessura do filete laranja
+% mixed/mixed-list styles: width of the main-color band (0cm = rule only) and thickness of the accent rule
 \newcommand{\partband}{1.1cm}
 \newcommand{\partrulewidth}{0.12cm}
-% distância do filete à borda esquerda (ou à faixa) e recuo em cima e embaixo
+% distance of the rule from the left edge (or from the band) and inset at top and bottom
 \newcommand{\partruleoffset}{0cm}
 \newcommand{\partruleinset}{0cm}
 \def\parte@mista{mixed}\def\parte@mistalista{mixed-list}
@@ -197,7 +197,7 @@
 			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{maincolor}#2\par}};
 	\else\ifx\parte@x\parte@mista \parte@mistadesenho{#1}{#2}{}%
 	\else\ifx\parte@x\parte@mistalista \parte@mistadesenho{#1}{#2}{x}%
-	\else % lateral
+	\else % side
 		\fill[maincolor] (current page.south west) rectangle ([xshift=2.6cm]current page.north west);
 		\fill[accentcolor] ([xshift=2.6cm]current page.south west) rectangle ([xshift=2.75cm]current page.north west);
 		\node[anchor=north, inner sep=0pt] at ([xshift=1.3cm, yshift=-0.16\paperheight]current page.north west) {\fontsize{48pt}{48pt}\selectfont\sffamily\bfseries\color{white}#1};
@@ -207,16 +207,16 @@
 	\fi\fi\fi\fi\fi
 	\end{tikzpicture}
 }
-% \partruleposition (estilos mista/mista-lista): onde vai o filete laranja
-%   vertical : linha vertical à esquerda (usa \partband, \partruleoffset, \partruleinset)
-%   sob      : traço curto sob o número
-%   separa   : linha da largura do texto entre o título e a lista de aulas
-%   topo     : linha da largura do texto no alto da página, acima de "PARTE"
-%   moldura  : duas linhas finas, acima de "PARTE" e abaixo do título
+% \partruleposition (mixed/mixed-list styles): where the accent rule goes
+%   vertical : vertical line on the left (uses \partband, \partruleoffset, \partruleinset)
+%   under    : short stroke under the number
+%   between  : text-wide line between the title and the list of lectures
+%   top      : text-wide line at the top of the page, above "PART"
+%   frame    : two thin lines, above "PART" and below the title
 \newcommand{\partruleposition}{vertical}
 \def\parte@w@vertical{vertical}\def\parte@w@sob{under}\def\parte@w@separa{between}\def\parte@w@topo{top}\def\parte@w@moldura{frame}
 \newcommand{\parte@fio}[1]{{\color{accentcolor}\rule{#1}{\partrulewidth}\par}}
-\newcommand{\parte@mistadesenho}[3]{% #3 não vazio = com lista
+\newcommand{\parte@mistadesenho}[3]{% #3 non-empty = with list
 	\edef\parte@f{\partruleposition}%
 	\if\relax\detokenize{#3}\relax\def\parte@ys{0.05\paperheight}\else\def\parte@ys{0.17\paperheight}\fi
 	\ifdim\partband>0pt
@@ -519,7 +519,7 @@
 %------------------------------------------------
 
 \titlecontents{lchapter} % Chapter headings on part pages
-	[1cm] % Left indentation (o número fica dentro da margem)
+	[1cm] % Left indentation (the number stays inside the margin)
 	{\addvspace{7pt}\normalsize\sffamily\hypersetup{linkcolor=maincolor}} % Before code
 	{\color{maincolor}\contentslabel[\bfseries\thecontentslabel]{1cm}} % Formatting of numbered sections of this type
 	{\color{maincolor}} % Formatting of numberless sections of this type
@@ -729,7 +729,7 @@
 \theoremstyle{blacknumex}
 \newtheorem{exampleT}{\termexample}[chapter] % Examples, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 \newtheorem{notation}{\termnotation}[chapter] % Notations, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-%\newtheorem*{notation*}{Notação}[chapter]
+%\newtheorem*{notation*}{Notation}[chapter]
 \newtheorem{vocabulary}{\termvocabulary}[chapter] % Vocabularies, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 
 % Black theorem number and optional black title with padding above and below
@@ -867,7 +867,7 @@
 \newenvironment{corollary}{\begin{tBox}\begin{corollaryT}}{\end{corollaryT}\end{tBox}}
 
 \newenvironment{solution}{\begin{Answer}\begin{scriptsize}}{\end{scriptsize}\end{Answer}
-\vspace{-\dimexpr\parskip+1\baselineskip}\hfill {\color{maincolor!70}\fbox{\tiny R}}}%\Adiciona sinal que tem resposta no exercícios
+\vspace{-\dimexpr\parskip+1\baselineskip}\hfill {\color{maincolor!70}\fbox{\tiny R}}}%\Adds a mark showing the exercise has an answer
 
 \newenvironment{tool}{\begin{cBox}\begin{ferramentaT}}{\end{ferramentaT}\end{cBox}}
 
@@ -915,7 +915,7 @@
 \newcommand{\video}[2]{
     \begin{obsBox} \hspace{7pt}
     \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
-    % Botão
+    % Button
     \begin{tikzpicture}[x=0.75pt,y=.75pt,yscale=-.5,xscale=.5]
     \draw  [fill={rgb, 255:red, 255; green, 70; blue, 70 }  , fill opacity=1 ][blur shadow={shadow xshift=0.75pt,shadow yshift=-0.75pt, shadow blur radius=0.75pt, shadow blur steps=4 ,shadow opacity=100}] (0,6) .. controls (0,2.69) and (2.69,0) .. (6,0) -- (34,0) .. controls (37.31,0) and (40,2.69) .. (40,6) -- (40,24) .. controls (40,27.31) and (37.31,30) .. (34,30) -- (6,30) .. controls (2.69,30) and (0,27.31) .. (0,24) -- cycle ;
     %Shape: Triangle [id:dp8628339000818188] 
@@ -929,7 +929,7 @@
 \newcommand{\geogebra}[2]{
     \begin{obsBox} \hspace{7pt}
     \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
-    % Botão
+    % Button
     {\sffamily\bfseries\raisebox{-.3\height}{\includegraphics[height=1.4em]{template/images/geogebra.pdf}} \hspace{4pt} #2}
     \end{obsBox}
 }
@@ -937,25 +937,25 @@
 \newcommand{\link}[2]{
     \begin{obsBox} \hspace{7pt}
     \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
-    % Botão
+    % Button
     {\sffamily\bfseries\hspace{4pt} #2}
     \end{obsBox}
 }
 
 \newcommand{\chapterclear}[1]{%
-    % 1. Configuração temporária (sem imagem e espaçamento reduzido)
+    % 1. Temporary settings (no image, reduced spacing)
     \chapterimage{}%
     \chapterspaceabove{2.5cm}%
     \chapterspacebelow{2cm}%
     
-    % 2. Criação do capítulo e sumário
+    % 2. Create the chapter and its table of contents entry
     \chapter*{#1}%
     \addcontentsline{toc}{chapter}{#1}%
     
-    % 3. Atualização dos cabeçalhos (esquerda e direita)
+    % 3. Update the headers (left and right)
     \markboth{\sffamily\normalsize\bfseries #1}{\sffamily\normalsize\bfseries #1}%
     
-    % 4. Restauração do padrão para os capítulos subsequentes
+    % 4. Restore the defaults for the following chapters
     \chapterimage{\chapterpattern}%
     \chapterspaceabove{6.75cm}%
     \chapterspacebelow{7.25cm}%
@@ -967,10 +967,10 @@
 
 \usepackage{tikz} % Required for drawing custom shapes and positioning elements absolutely on the page
 
-% Figuras de capa e de abertura das aulas (redefina em config.tex):
-%   capa (fundo): ladrilhos | faixa | nenhuma | <arquivo.pdf>
-%   aulas:  ladrilhos | faixa | nenhuma | <arquivo.pdf>
-% Idioma do documento (termos em template/languages/<código>.tex; escolha em config.tex)
+% Cover and lecture-opening figures (redefine them in config.tex; see template/figures/figures.tex):
+%   cover (background): triangles | band | none | <file.pdf>
+%   lectures:  triangles | band | none | <file.pdf>
+% Document language (terms in template/languages/<code>.tex; choose it in config.tex)
 \newcommand{\doclanguage}[1]{\def\thedoclanguage{#1}}
 \def\thedoclanguage{en}
 \newcommand{\coverpattern}{triangles}
