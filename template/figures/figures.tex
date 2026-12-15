@@ -41,7 +41,7 @@
 % Each pattern is drawn once per compilation, into a box, and reused on every page.
 % (not drawn in the auxiliary compilations of the externalized figures of the HTML version)
 \newcommand{\fig@desenho}[1]{%
-  \edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos\fig@desenhaladrilhos\else\input{template/figures/tiles-#1.tex}\fi}
+  \edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos\fig@desenhaladrilhos\else\input{template/figures/tiles-#1.tex}\unskip\fi}% \unskip: drops the space after the file, which left a white strip on the right
 \newcommand{\fig@prepbox}[1]{% #1 = pattern name
   \@ifundefined{fig@box@#1}{%
     \expandafter\newsavebox\csname fig@box@#1\endcsname
