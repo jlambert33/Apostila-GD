@@ -1329,7 +1329,7 @@ def gerar_icones(dest, cfg):
             return (r"\sbox\letras{\fontsize{100}{100}\selectfont\bfseries %s}" % dois +
                     r"\pgfmathsetmacro\s{%s*min(2.9cm/\wd\letras,2.1cm/\ht\letras)}" % e +
                     r"\begin{tikzpicture}\useasboundingbox (0,0) rectangle (4,4);\fill[fundo!8] (0,0) rectangle (4,4);"
-                    r"\node[inner sep=0,scale=\s] (L) at (2,%s) {\usebox\letras};%s\end{tikzpicture}" % ("2.25" if e == 1 else "2.35", barra))
+                    r"\node[inner sep=0,scale=\s] (L) at (2,2) {\usebox\letras};%s\end{tikzpicture}" % barra)   # letters at the center
     tex = (r"\documentclass[tikz,border=0pt]{standalone}\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{XCharter}"
            r"\usepackage{graphicx}\newsavebox\letras\definecolor{fundo}{HTML}{%s}\definecolor{destaque}{HTML}{%s}\begin{document}%s%s\end{document}"
            % (fundo, cor_config("accentcolor", "C2410C"), pag(1), pag(0.78 if cfg["icon"] else 0.88)))
