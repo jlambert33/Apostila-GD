@@ -1,0 +1,61 @@
+name: Atualizar o modelo Azulejo
+
+# Uma vez por semana (ou pela aba Actions → Run workflow): se houver versão nova do Azulejo,
+# troca a pasta template/ pela da versão publicada e abre um pull request. Nada entra sozinho.
+# Requer: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+# Mudanças no modelo são feitas no repositório azulejo; edições diretas em template/ são substituídas.
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # segundas, 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ver a versão mais recente
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          atual=$(tr -d ' \n' < .azulejo-version)
+          nova=$(gh release view -R jlambert33/azulejo --json tagName -q .tagName | sed 's/^v//')
+          echo "atual=$atual" >> "$GITHUB_OUTPUT"
+          echo "nova=$nova" >> "$GITHUB_OUTPUT"
+          if [ -n "$nova" ] && [ "$(printf '%s\n%s\n' "$atual" "$nova" | sort -V | tail -1)" != "$atual" ]; then
+            echo "ha=1" >> "$GITHUB_OUTPUT"
+          fi
+          echo "instalada: $atual · publicada: $nova"
+
+      - name: Baixar e trocar template/
+        if: steps.v.outputs.ha == '1'
+        env:
+          NOVA: ${{ steps.v.outputs.nova }}
+          ATUAL: ${{ steps.v.outputs.atual }}
+        run: |
+          curl -sSL "https://github.com/jlambert33/azulejo/archive/refs/tags/v$NOVA.tar.gz" | tar xz -C /tmp
+          src="/tmp/azulejo-$NOVA"
+          test -f "$src/template/azulejo.cls"
+          rm -rf template
+          cp -r "$src/template" template
+          echo "$NOVA" > .azulejo-version
+          # notas: as seções do CHANGELOG mais novas que a versão instalada
+          awk -v atual="$ATUAL" '/^## /{ if (index($0, "## " atual " ") == 1) exit } f || /^## /{ f=1; print }' "$src/CHANGELOG.md" > /tmp/notas.md
+
+      - name: Abrir o pull request
+        if: steps.v.outputs.ha == '1'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: azulejo-${{ steps.v.outputs.nova }}
+          commit-message: "Azulejo ${{ steps.v.outputs.nova }}"
+          title: "Atualizar o modelo Azulejo para ${{ steps.v.outputs.nova }}"
+          body-path: /tmp/notas.md
+          add-paths: |
+            template
+            .azulejo-version

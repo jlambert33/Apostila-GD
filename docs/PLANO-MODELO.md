@@ -109,6 +109,14 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
   `git subtree pull --prefix=template https://github.com/jlambert33/<modelo> <tag> --squash`
 - O modelo terá **versões numeradas** (1.0, 1.1…), e a atualização pega uma versão publicada, nunca o que está em andamento.
 
+## 3a. Feito no passo 5 (15/12/2026)
+
+- `jlambert33/azulejo` publicado (v1.0.0); a pasta `template/` da apostila é idêntica à da versão.
+- `.azulejo-version` registra a versão instalada; `.github/workflows/azulejo-update.yml` verifica toda
+  segunda (ou pela aba Actions) e, se houver versão nova, abre um pull request trocando `template/`.
+- Regra: mudanças no modelo são feitas no `azulejo` e lançadas como versão; edições diretas em `template/`
+  da apostila são substituídas na atualização seguinte.
+
 ## 4. O repositório do modelo
 
 - **Nome:** **Azulejo** (decidido em 14/12/2026). Repositório novo e público criado pelo Jordan; o antigo será arquivado.
