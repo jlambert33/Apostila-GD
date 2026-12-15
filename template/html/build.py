@@ -489,7 +489,7 @@ SITE_PADRAO = {
     "license_note": "",               # extra sentence after the license text
     "logo": "", "logo_alt": "",       # logo on the site cover (a path inside Images/)
     "logo_height": "",                # height of the logo on the site cover, e.g. "1.5rem" (empty: the default)
-    "theme_color": "#0a2d6e",         # color of the browser bar and of the installable app
+    "theme_color": "",                # browser bar and installed app; empty: the book's main color
     "icon": "",                       # icon of the site and of the installable app: one square PDF or PNG, e.g. "Images/icon.pdf"
                                       # (empty: up to 2 initials of the title, the second in the accent color; html/icons/ with all sizes wins over both)
     "icon_text": "",                  # the initials of that default icon, 1 or 2 characters (empty: from the title)
@@ -521,6 +521,9 @@ def ler_site():
     cfg["name"] = cfg["name"] or t
     cfg["short_name"] = cfg["short_name"] or cfg["name"]
     cfg["description"] = cfg["description"] or (f"{t} — {autor}" if autor else t)
+    if not cfg["theme_color"]:
+        main = cores_livro()[0]
+        cfg["theme_color"] = "#0a2d6e" if main == PALETAS["azulejo"][0] else "#" + main.lower()
     if cfg["pdf"] is not False:
         cfg["pdf"] = cfg["pdf"] or "document.pdf"
     # without storage_prefix/id: the repository name (GITHUB_REPOSITORY in the CI, otherwise the
@@ -1620,14 +1623,85 @@ CSS_LABELS = {"--t-prev": "Previous", "--t-next": "Next", "--t-done": "Done", "-
               "--t-has-question": "Has a question"}   # labels drawn by style.css (app.js swaps them for the reader's language)
 
 
+# ready-made palettes of \\colorpalette{...} (the same as in azulejo.cls): main color (titles, ~30%) and accent (~10%)
+PALETAS = {"azulejo": ("0B2A5B", "C2410C"), "forest": ("1B4332", "B45309"), "graphite": ("2B2D42", "C1121F"),
+           "wine": ("5B1A32", "0F766E"), "petrol": ("0E4D64", "94600B"), "plum": ("3B1F5C", "0E7490")}
+
+
 def cor_config(nome, padrao):
-    """Color \\definecolor{<nome>}{HTML|RGB}{...} of config.tex as RRGGBB (padrao if absent)."""
+    """Color \\definecolor{<nome>}{HTML|RGB}{...} of config.tex as RRGGBB; else the one of \\colorpalette{...}; else padrao."""
     m = re.search(r"\\definecolor\{" + nome + r"\}\{(HTML|RGB)\}\{([^}]*)\}", ler_config())
     if not m:
+        pal = re.search(r"\\colorpalette\{\s*([A-Za-z]+)\s*\}", ler_config())
+        if pal and pal.group(1) in PALETAS and nome in ("maincolor", "accentcolor"):
+            return PALETAS[pal.group(1)][nome == "accentcolor"]
         return padrao
     if m.group(1) == "HTML":
         return m.group(2).strip().upper()
     return "".join("%02X" % int(x) for x in m.group(2).split(","))
+
+
+def _rgb(h):
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+
+
+def _hex(c):
+    return "#%02x%02x%02x" % tuple(max(0, min(255, round(v))) for v in c)
+
+
+def _mistura(a, b, t):
+    """a mixed with b: t = 0 gives a, t = 1 gives b (colors RRGGBB or [r, g, b])."""
+    a = _rgb(a) if isinstance(a, str) else a
+    b = _rgb(b) if isinstance(b, str) else b
+    return [x + (y - x) * t for x, y in zip(a, b)]
+
+
+def _contraste(a, b):
+    def lum(c):
+        c = [v / 255 for v in c]
+        c = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c]
+        return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+    l1, l2 = sorted((lum(a), lum(b)), reverse=True)
+    return (l1 + .05) / (l2 + .05)
+
+
+def _clareia(cor, fundo, minimo):
+    """cor made lighter, same hue and still colorful, just enough to reach the contrast minimo on fundo (dark theme)."""
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(*[v / 255 for v in _rgb(cor)])
+    s = max(s, .55)
+    for i in range(101):
+        c = [v * 255 for v in colorsys.hls_to_rgb(h, l + (1 - l) * i / 100, s)]
+        if _contraste(c, _rgb(fundo)) >= minimo:
+            return c
+    return _rgb("FFFFFF")
+
+
+def cores_livro():
+    """(main, accent) of the book as RRGGBB."""
+    return cor_config("maincolor", PALETAS["azulejo"][0]), cor_config("accentcolor", PALETAS["azulejo"][1])
+
+
+def css_paleta():
+    """CSS variables of the site for the book's colors. Empty for the default palette: style.css already has
+    hand-tuned values for it. Other colors: the same 60-30-10 roles, derived from main and accent."""
+    main, acc = cores_livro()
+    if (main, acc) == PALETAS["azulejo"]:
+        return ""
+    escuro = "12161C"
+    claro = (":root { --p-tit: #%s; --p-sec-1: %s; --p-sec-2: #%s; --p-sec-3: %s;\n"
+             "  --p-dest: #%s; --p-dest-claro: %s; --p-dest-hover: %s; --p-dest-borda: %s; --p-sobre-dest: #fff; }\n"
+             % (main.lower(), _hex(_mistura(main, "000000", .2)), main.lower(), _hex(_mistura(main, "FFFFFF", .15)),
+                acc.lower(), _hex(_mistura(acc, "FFFFFF", .92)), _hex(_mistura(acc, "FFFFFF", .86)),
+                _hex(_mistura(acc, "FFFFFF", .55))))
+    a = _clareia(acc, escuro, 6)
+    noite = ('html[data-tema="escuro"] { --cor: %s; --acc: %s; --sobre-acc: %s; --hover: %s; --hover-b: %s; --atual: %s;\n'
+             '  --p-noite-1: %s; --p-noite-2: %s; --p-noite-3: %s; --p-noite-lad: %s; --p-noite-hip: %s; }\n'
+             % (_hex(_clareia(main, escuro, 9)), _hex(a), _hex(_mistura(acc, "000000", .85)),
+                _hex(_mistura(escuro, a, .13)), _hex(_mistura(escuro, a, .45)), _hex(_mistura(escuro, a, .18)),
+                _hex(_mistura(main, "000000", .45)), _hex(_mistura(main, "000000", .1)), _hex(_mistura(main, "FFFFFF", .12)),
+                _hex(_clareia(main, escuro, 4.5)), _hex(_clareia(main, escuro, 7))))
+    return "/* book colors (config.tex) */\n" + claro + noite
 
 
 def iniciais(cfg):
@@ -1847,7 +1921,8 @@ def main():
         "AssignMapping('BACKMATTER_ELEMENT', 'ltx:index' => 'ltx:chapter');\n1;\n", encoding="utf-8")
     web_doc = web_doc.replace("\\begin{document}", "\\usepackage{azindex}\n\\begin{document}", 1)
     (WEB / "web.tex").write_text(web_doc, encoding="utf-8")
-    (WEB / "style.css").write_text(css_vars(author) + (HTML / "style.css").read_text(encoding="utf-8"), encoding="utf-8")
+    (WEB / "style.css").write_text(css_vars(author) + (HTML / "style.css").read_text(encoding="utf-8") + css_paleta(),
+                                   encoding="utf-8")
     lang = (MODELO / "languages" / f"{idioma_doc()}.tex").read_text(encoding="utf-8")
     if livro():  # \booktype{book}: chapters are "Chapter", as in template/preamble.tex
         lang += "\n\\renewcommand{\\termlecture}{%s}\n" % termos()["termlecture"]

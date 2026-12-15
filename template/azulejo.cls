@@ -53,6 +53,19 @@
 \colorlet{boxcolor}{maincolor!5}
 \definecolor{examplecolor}{HTML}{9AA3B2}
 
+% Ready-made palettes (60-30-10: neutral background, main color, accent): \colorpalette{forest} in config.tex.
+% It sets maincolor and accentcolor (and boxcolor from maincolor); the website follows them.
+\newcommand{\az@pal}[3]{\@namedef{az@pal@#1}{\definecolor{maincolor}{HTML}{#2}\definecolor{accentcolor}{HTML}{#3}}}
+\az@pal{azulejo}{0B2A5B}{C2410C}  % navy + orange (default)
+\az@pal{forest}{1B4332}{B45309}   % dark green + amber
+\az@pal{graphite}{2B2D42}{C1121F} % blue-grey + red
+\az@pal{wine}{5B1A32}{0F766E}     % wine + teal
+\az@pal{petrol}{0E4D64}{94600B}   % petrol blue + ochre
+\az@pal{plum}{3B1F5C}{0E7490}     % plum + cyan
+\newcommand{\colorpalette}[1]{%
+	\@ifundefined{az@pal@#1}{\ClassError{azulejo}{Unknown palette `#1'}{Available: azulejo, forest, graphite, wine, petrol, plum.}}%
+	{\@nameuse{az@pal@#1}\colorlet{boxcolor}{maincolor!5}}}
+
 
 
 \usepackage{calc} % For simpler calculations - used for spacing the index letter headings correctly
