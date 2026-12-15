@@ -43,8 +43,8 @@ def tikz(tipo):
     for _, P, d, i, j in F:
         pct = round(90 - 78 * d ** 1.2)   # how much maincolor (light where the light hits)
         pts = " -- ".join(f"({p[0]-cx:.3f},{p[1]-cy:.3f})" for p in P)
-        # accent: a meridian and a parallel of the torus; the central line of the Möbius strip
-        acc = (i in (8, 9) or j == 3) if tipo == "toro" else (j == 3)
+        # accent: one meridian of the torus, in front; the central line of the Möbius strip
+        acc = (i == 21) if tipo == "toro" else (j == 3)
         fill = f"accentcolor!{max(55, pct + 10)}" if acc else f"maincolor!{pct}"
         linhas.append(rf"\filldraw[fill={fill}] {pts} -- cycle;")
     linhas.append(r"\end{tikzpicture}")
