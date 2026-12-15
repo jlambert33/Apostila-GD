@@ -84,6 +84,20 @@ Antes de extrair qualquer coisa, dividir os arquivos em dois grupos.
   (marcadores, grifos, progresso, exercícios feitos/dúvida, sincronização pelo Drive, leitura offline, app instalável)
   e publicação sem instalar nada (GitHub Actions).
 
+## 2d. Teste do BookML (15/12/2026)
+
+- Compilado o mesmo `web.tex` do nosso site (aulas, figuras já em SVG) com o BookML (última versão), só
+  acrescentando `\usepackage{bookml/bookml}`. Funcionou sem mudar os capítulos; 94 páginas (corta por seção).
+- **Faz parecido:** LaTeXML, visual GitBook, busca, tamanho da letra/tema, menu para baixar o PDF.
+- **Tem e nós não:** pacote SCORM para Moodle; texto alternativo de figuras (`\bmlDescription`); compila só o que
+  mudou (make); TikZ em SVG automático por `\bmlImageEnvironment` (nós fazemos o mesmo no `build.py`).
+- **Não tem:** visual do PDF (caixas, cores, fontes), marcadores, grifos, progresso, exercícios feito/dúvida,
+  sincronização, leitura offline. Carrega jQuery e Fuse.js de CDN: sem internet, menu e busca não funcionam.
+- **Licença GPLv3:** não dá para copiar código dele para o modelo sem o modelo virar GPL. Dá para citar e
+  reimplementar ideias (SCORM, texto alternativo).
+- **Decisão sugerida:** não depender do BookML; citar no LEIA-ME como alternativa; considerar SCORM e texto
+  alternativo como itens futuros do Azulejo.
+
 ## 3. Ligação apostila → modelo (atualizações)
 
 - **Não usar submódulo do Git:** o Overleaf não busca submódulos; a pasta chegaria vazia.
