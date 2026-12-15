@@ -493,7 +493,7 @@ SITE_PADRAO = {
     "icon": "",                       # icon of the site and of the installable app: one square PDF or PNG, e.g. "Images/icon.pdf"
                                       # (empty: up to 2 initials of the title, the second in the accent color; html/icons/ with all sizes wins over both)
     "icon_text": "",                  # the initials of that default icon, 1 or 2 characters (empty: from the title)
-    "pdf": "",                        # file name of the PDF to download (empty: document.pdf)
+    "pdf": "",                        # file name of the PDF to download (empty: document.pdf); false: website only, no PDF
     "storage_prefix": "",             # prefix of the data saved in the browser (empty: from the repository name)
     "id": "",                         # name of the Drive file, of the exported backup and of the offline cache
                                       # (empty: the repository name). Books on the same domain (user.github.io/...)
@@ -521,7 +521,8 @@ def ler_site():
     cfg["name"] = cfg["name"] or t
     cfg["short_name"] = cfg["short_name"] or cfg["name"]
     cfg["description"] = cfg["description"] or (f"{t} — {autor}" if autor else t)
-    cfg["pdf"] = cfg["pdf"] or "document.pdf"
+    if cfg["pdf"] is not False:
+        cfg["pdf"] = cfg["pdf"] or "document.pdf"
     # without storage_prefix/id: the repository name (GITHUB_REPOSITORY in the CI, otherwise the
     # book's folder), so two books made from the template never mix their readers' data
     repo = (os.environ.get("GITHUB_REPOSITORY", "").split("/")[-1] or ROOT.name).lower()
@@ -837,7 +838,7 @@ def pos_processar(site):
                        r'<details class="sumario"><summary>' + tm.get("termcontents", "Contents") + r'</summary>\1</details>', h, count=1, flags=re.S)
         h = re.sub(r'<a class="baixar-pdf"[^>]*>.*?</a>', "", h, flags=re.S)  # the PDF link stays on the cover only
         if f.name == "index.html" and '<nav class="ltx_page_navbar"><a ' not in h:   # the cover does not show the title in the sidebar
-            h = h.replace('<nav class="ltx_page_navbar">', '<nav class="ltx_page_navbar"><a href="./" class="ltx_ref" rel="start"></a>', 1)
+            h = h.replace('<nav class="ltx_page_navbar">', '<nav class="ltx_page_navbar"><a href="./" class="ltx_ref" rel="start" aria-hidden="true" tabindex="-1"></a>', 1)
         if f.name == "bib.html":  # "Cited by: p1" pointing at the \nocite itself does not help the reader
             def _cit(m):
                 resto = re.sub(r'<a href="(?:Pt\d+\.html)?#p\d+"[^>]*>.*?</a>', "", m.group(2), flags=re.S)
@@ -958,7 +959,38 @@ def pos_processar(site):
             t = m.group(0)
             return re.sub(r'\s(width|height)="([\d.]+)"', lambda k: f' {k.group(1)}="{round(float(k.group(2)) * 72.27 / 100)}"', t)
         h = re.sub(r'<object[^>]*\sdata="Images/[^"]+\.svg"[^>]*>', _pt, h)
-        # figures (SVG in <object>): description for screen readers
+        # landmarks: the text is the main region (target of the "Skip to content" link)
+        h = h.replace('<div class="ltx_page_content">', '<div class="ltx_page_content" role="main" id="conteudo" tabindex="-1">', 1)
+        # titles of theorems, proofs...: LaTeXML makes them <h6>; one level below the heading they sit under
+        # (\paragraph titles too: LaTeXML makes them <h4> even right under a section)
+        nivel, secao, pilha = 1, 1, []
+        def _nivel(m):
+            nonlocal nivel, secao
+            if m.group(1):
+                n = int(m.group(1))
+                if "ltx_title_paragraph" in m.group(2) or "ltx_title_subparagraph" in m.group(2):
+                    n = nivel = min(secao + 1, 6)
+                elif n == 6 and "ltx_title_" in m.group(2):
+                    n = min(nivel + 1, 6)
+                else:
+                    nivel = secao = n
+                pilha.append(n)
+                return f"<h{n}{m.group(2)}>"
+            return f"</h{pilha.pop() if pilha else m.group(3)}>"
+        h = re.sub(r"<h([1-6])(\b[^>]*)>|</h([1-6])>", _nivel, h)
+        # figures (SVG in <object>): description for screen readers, from the caption when there is one
+        def _fig_desc(m):
+            blk = m.group(0)
+            cap = re.search(r"<figcaption[^>]*>(.*?)</figcaption>", blk, re.S)
+            if not cap:
+                return blk
+            t = re.sub(r'<math[^>]*alttext="([^"]*)".*?</math>', lambda x: " " + tex_texto(html.unescape(x.group(1))) + " ", cap.group(1), flags=re.S)
+            t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
+            t = re.sub(r"\s+([.,;:])", r"\1", t)
+            if not t:
+                return blk
+            return re.sub(r"<object(?![^>]*aria-label)", '<object role="img" aria-label="' + html.escape(t[:300], quote=True) + '"', blk)
+        h = re.sub(r"<figure\b.*?</figure>", _fig_desc, h, flags=re.S)
         h = re.sub(r'<object(?![^>]*aria-label)([^>]*)>', r'<object role="img" aria-label="' + tm.get("termfigure", "Figure") + r'"\1>', h)
         # security policy: only the site's scripts (and Google sign-in), connections only to Google Drive
         h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", h)
@@ -1412,7 +1444,7 @@ def gerar_capa(site):
     data = data_doc()
     ano = datetime.date.today().year
     cfg = ler_site()
-    pdf = f'<a class="btn btn-sec" href="{esc(cfg["pdf"])}" download>{T('Download the PDF')}</a>' if (site / cfg["pdf"]).exists() else ""
+    pdf = f'<a class="btn btn-sec" href="{esc(cfg["pdf"])}" download>{T('Download the PDF')}</a>' if tem_pdf(site) else ""
     alt_logo = f' style="height:{esc(cfg["logo_height"])}"' if re.fullmatch(r"[\d.]+(rem|em|px)", cfg.get("logo_height") or "") else ""
     logo = f'<img class="capa-logo" src="{esc(cfg["logo"])}" alt="{esc(cfg["logo_alt"])}"{alt_logo}>\n' if cfg["logo"] else ""
     creditos = esc(cfg["credits"] or principal)
@@ -1450,7 +1482,7 @@ def gerar_capa(site):
 <div class="capa-direitos" id="direitos"><h2>{TT('Copyright')}</h2>
 <p>© {ano} {esc(author)}. {creditos}</p>
 {texto_lic}
-<p>{TT('The PDF is based on the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>; this HTML version adapts the same template for reading on the web.')}</p>
+<p>{TT('The PDF is based on the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>; this HTML version adapts the same template for reading on the web.') if tem_pdf(site) else TT('The look of this site adapts the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>.')}</p>
 <p>{TT('Highlights, notes and progress are stored in your browser.') if not google else T('Highlights, notes and progress are stored in your browser; syncing with Google Drive is optional.')}{priv}</p>
 <p class="capa-nota">{TT('Last updated: {data}. Web version generated automatically from the LaTeX source with <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.', data=data)}</p></div>
 """
@@ -1659,13 +1691,20 @@ def css_vars(author):
     return ":root { " + " ".join(f"{k}: {q(x)};" for k, x in v.items()) + " }\n"
 
 
+def tem_pdf(site):
+    """the site offers the PDF: it was not turned off ("pdf": false) and the file is there"""
+    nome = ler_site()["pdf"]
+    return bool(nome) and (site / nome).exists()
+
+
 def escrever_app(site):
     """app.js with the site configuration embedded (html/site.json + title, author and language from config.tex)."""
     import json
     cfg = ler_site()
     t, _, _, autor = capa_textos()
     az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page")}
-    az.update({"title": t, "author": autor, "language": idioma_doc(), "booktype": "book" if livro() else "lectures"})
+    az.update({"title": t, "author": autor, "language": idioma_doc(), "booktype": "book" if livro() else "lectures",
+               "pdf": cfg["pdf"] if tem_pdf(site) else ""})
     # all interface translations (the reader can change the app language in the settings)
     i18n = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HTML / "i18n").glob("*.json"))}
     js = (HTML / "app.js").read_text(encoding="utf-8")
@@ -1829,9 +1868,9 @@ def main():
         shutil.copytree(WEB / d, SITE / d, dirs_exist_ok=True)
     shutil.copy(WEB / "style.css", SITE / "style.css")
     shutil.copytree(HTML / "fonts", SITE / "fonts", dirs_exist_ok=True)
-    escrever_app(SITE)
-    if args.pdf and Path(args.pdf).exists():
+    if ler_site()["pdf"] is not False and args.pdf and Path(args.pdf).exists():
         shutil.copy(args.pdf, SITE / ler_site()["pdf"])
+    escrever_app(SITE)
     pos_processar(SITE)
     gerar_busca(SITE)
     gerar_resultados(SITE)

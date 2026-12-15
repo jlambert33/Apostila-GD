@@ -491,6 +491,18 @@
     }
     var tmFig; addEventListener("resize", function () { clearTimeout(tmFig); tmFig = setTimeout(escalaFig, 200); });
     titulo = ((document.querySelector("h1.ltx_title") || {}).textContent || document.title).replace(/\s+/g, " ").trim();
+    /* accessibility: "Skip to content" and names for the navigation regions */
+    if (document.getElementById("conteudo") && !document.querySelector(".pular")) {
+      var pular = el("a", "pular", esc(T("Skip to content"))); pular.href = "#conteudo";
+      pular.addEventListener("click", function (e) { e.preventDefault(); var c = document.getElementById("conteudo"); c.focus({ preventScroll: true }); c.scrollIntoView(); });
+      document.body.insertBefore(pular, document.body.firstChild);
+    }
+    var navLat = document.querySelector(".ltx_page_navbar");
+    if (navLat) {
+      navLat.setAttribute("aria-label", T("Book navigation"));
+      navLat.querySelectorAll("nav.ltx_TOC").forEach(function (t) { t.setAttribute("role", "presentation"); });
+    }
+    document.querySelectorAll(".ltx_page_main nav.ltx_TOC").forEach(function (t) { t.setAttribute("aria-label", T("Contents")); });
     /* ===== toolbar: search, font size, theme ===== */
     var nav = document.querySelector(".ltx_page_navbar");
     if (nav) {
@@ -570,7 +582,7 @@
       /* ---- toolbar popups (one open at a time) ---- */
       var pops = [];
       function popup(botao, cls, monta, k) {
-        var p = el("div", "pop " + cls); p.hidden = true; fer.appendChild(p); pops.push(p);
+        var p = el("div", "pop " + cls); p.hidden = true; fer.appendChild(p); pops.push(p); p.__botao = botao;
         LADO[k] = function (v) { var q = el("div", "pop-lado " + cls); v.appendChild(q); monta(q); };
         botao.addEventListener("click", function (e) {
           e.stopPropagation();
@@ -587,7 +599,14 @@
         return p;
       }
       document.addEventListener("click", function () { pops.forEach(function (q) { q.hidden = true; }); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") pops.forEach(function (q) { q.hidden = true; }); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        pops.forEach(function (q) {
+          if (q.hidden) return;
+          var dentro = q.contains(document.activeElement); q.hidden = true;
+          if (dentro && q.__botao) q.__botao.focus();   /* the focus goes back to the button that opened it */
+        });
+      });
 
       /* ---- reading settings: each one becomes a data-* attribute on <html> ---- */
       var CFG = [["tema", T("Theme"), [["claro", T("Light")], ["sepia", T("Sepia")], ["escuro", T("Dark")]]],
@@ -642,7 +661,7 @@
           '<li>' + T("Highlights, notes, bookmarks and progress are saved <b>in this browser</b>.") + '</li>' +
           '<li>' + (CLIENTE ? T("To have them on other devices: {user} → <b>Sign in with Google</b> (stored in a hidden folder of your Drive) or <b>Export</b> and <b>Import</b> a file.", { user: IC.user }) :
             T("To have them on other devices: {user} → <b>Export</b> and <b>Import</b> a file.", { user: CONTA ? IC.user : IC.eng })) + '</li>' +
-          '<li>' + T("The full PDF can be downloaded from the <a href=\"index.html\">cover page</a>.") + '</li></ul>' +
+          (cfgSite("pdf", "") ? '<li>' + T("The full PDF can be downloaded from the <a href=\"index.html\">cover page</a>.") + '</li>' : "") + '</ul>' +
           '<h3>' + T("Keyboard (computer)") + '</h3><ul class="aj-teclas">' +
           '<li>' + T("<kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> search") + '</li><li>' + (LIVRO ? T("<kbd>←</kbd> <kbd>→</kbd> previous and next chapter") : T("<kbd>←</kbd> <kbd>→</kbd> previous and next lecture")) + '</li><li>' + T("<kbd>F</kbd> hides or shows the side panel") + '</li><li>' + T("<kbd>Esc</kbd> closes windows") + '</li></ul>' +
           (cfgSite("privacy_page", "privacy.html") ? '<p class="aj-priv"><a href="' + esc(cfgSite("privacy_page", "")) + '">' + T("Privacy policy") + '</a></p>' : "") + '</div>');
@@ -1579,9 +1598,14 @@
         t.classList.toggle("real"); encaixaEquacoes();
       });
     });
-    /* wide equations and items (with sideways scroll) get keyboard focus */
-    document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p").forEach(function (t) {
-      if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", T("Formula (scroll sideways)")); }
+    /* wide equations, items, code and tables (with sideways scroll) get keyboard focus */
+    var nRolo = {};
+    document.querySelectorAll(".ltx_page_content table.ltx_eqn_table, .ltx_page_content .ltx_item > .ltx_para, .ltx_page_content .ltx_p, .ltx_page_content pre.ltx_verbatim, .ltx_page_content .tab-rolo").forEach(function (t) {
+      if (t.scrollWidth > t.clientWidth + 1 && !t.hasAttribute("tabindex")) {
+        var r = t.matches("pre") ? T("Code (scroll sideways)") : t.matches(".tab-rolo") ? T("Table (scroll sideways)") : T("Formula (scroll sideways)");
+        nRolo[r] = (nRolo[r] || 0) + 1;   /* each region needs its own name: "…", "… 2", "… 3" */
+        t.tabIndex = 0; t.setAttribute("role", "region"); t.setAttribute("aria-label", nRolo[r] > 1 ? r + " " + nRolo[r] : r);
+      }
     });
 
     /* ===== layered hints =====
@@ -1607,6 +1631,7 @@
       function pinta() {
         var e = estado();
         cams.forEach(function (c, i) { c.classList.toggle("aberta", i < e.n); });
+        b.setAttribute("aria-expanded", e.n > 0 ? "true" : "false");
         clearTimeout(tCont);
         if (e.n >= cams.length) { bar.hidden = true; return; }
         bar.hidden = false;
@@ -1635,6 +1660,8 @@
         armado = false; clearTimeout(tArm);
         var m = dicasSalvas(); m[k] = { n: e.n + 1, t: Date.now() }; LS.set("gd-dicas", JSON.stringify(m));
         pinta();
+        /* the screen reader goes to the layer that just opened */
+        var nova = cams[e.n]; if (nova) { nova.tabIndex = -1; nova.focus({ preventScroll: true }); }
       });
       pinta();
     });
@@ -2006,7 +2033,7 @@
     if (!mesmaApostila(u)) return;
     if (u.pathname === location.pathname && u.search === location.search) {
       /* link to the page already open, without an anchor (e.g. a search result): the browser would reload it; go to the top */
-      if (!u.hash) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); }
+      if (!u.hash) { e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
       return;   /* anchor on the same page: the browser handles it */
     }
     e.preventDefault(); navega(u.href, true);

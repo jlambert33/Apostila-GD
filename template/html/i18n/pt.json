@@ -329,5 +329,10 @@
   "That page is not saved on this device. Connect to the internet, or choose “Download everything to read offline” in Settings.": "Essa página não está salva neste aparelho. Conecte-se à internet ou escolha “Baixar tudo para ler offline” nas Configurações.",
   "Look it up in the book": "Procurar no livro",
   "Watch": "Assistir",
-  "Open": "Abrir"
+  "Open": "Abrir",
+  "Skip to content": "Pular para o conteúdo",
+  "Book navigation": "Navegação do livro",
+  "Code (scroll sideways)": "Código (role para o lado)",
+  "Table (scroll sideways)": "Tabela (role para o lado)",
+  "The look of this site adapts the <a href=\"https://www.latextemplates.com/template/legrand-orange-book\">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en\">CC BY-NC-SA 4.0</a>.": "O visual deste site adapta o modelo <a href=\"https://www.latextemplates.com/template/legrand-orange-book\">Legrand Orange Book</a> de Mathias Legrand (adaptado por Goro Akechi), licenciado sob <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt\">CC BY-NC-SA 4.0</a>."
 }
