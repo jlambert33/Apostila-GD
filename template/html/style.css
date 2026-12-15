@@ -883,3 +883,7 @@ td.ltx_eqn_cell:has(> .mml-ml) { width: 100%; }
 .lnk .ggb-rot { text-transform: none; letter-spacing: .02em; }
 .lnk-video .ggb-rot { text-transform: uppercase; letter-spacing: .08em; }
 .lnk .ggb-topo { flex-direction: column; align-items: flex-start; }
+/* code blocks: a light background sets them apart from the text */
+.ltx_page_content pre.ltx_verbatim { background: var(--fundo); border: 1px solid var(--linha); border-radius: 8px; padding: .6em .8em; font-size: .88em; line-height: 1.45; }
+/* hyperbolic cover figure: in the dark theme the dark blue of the tiles would vanish into the background */
+html[data-tema="escuro"] .capa-hip { --p-tit: #7aa2e3; }

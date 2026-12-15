@@ -20,7 +20,7 @@ Penrose, hexagons, girih, truchet, cubes and cairo use only the standard library
 """
 import sys, math, random, cmath, pathlib
 
-SEMENTE = int(sys.argv[1]) if len(sys.argv) > 1 else 7
+SEMENTE = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 7
 W, H = 14.8, 6.2          # cm (A5 page width; the figure is scaled to \paperwidth)
 aqui = pathlib.Path(__file__).parent
 
@@ -28,6 +28,49 @@ aqui = pathlib.Path(__file__).parent
 def fade(y):              # y in cm from the top: strong at the top, fading out at the bottom
     t = max(0.0, y / H)
     return max(0.0, 1 - t ** 0.9 * 1.05)
+
+
+VAO = 0.35 / 72.27 * 2.54   # gap between tiles (0.35pt, in cm): half of it on each side
+
+
+def recua(P, d=VAO / 2):
+    """The polygon with every edge moved inwards by d. The tiles are separated by a gap
+    instead of a white outline: PDF viewers draw an outline at least one pixel wide, and in
+    small previews (the file thumbnail) the white outlines covered the whole pattern."""
+    n = len(P)
+    if n < 3:
+        return P
+    area = sum(P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1] for i in range(n))
+    s = 1 if area > 0 else -1          # orientation: which side is inside
+    linhas = []
+    for i in range(n):
+        (x1, y1), (x2, y2) = P[i], P[(i + 1) % n]
+        dx, dy = x2 - x1, y2 - y1
+        l = math.hypot(dx, dy) or 1
+        nx, ny = -dy / l * s, dx / l * s   # normal pointing inwards
+        linhas.append(((x1 + nx * d, y1 + ny * d), (dx, dy)))
+    Q = []
+    for i in range(n):
+        (ax, ay), (adx, ady) = linhas[i - 1]
+        (bx, by), (bdx, bdy) = linhas[i]
+        den = adx * bdy - ady * bdx
+        if abs(den) < 1e-12:               # collinear edges: just move the point
+            Q.append((bx, by)); continue
+        t = ((bx - ax) * bdy - (by - ay) * bdx) / den
+        Q.append((ax + adx * t, ay + ady * t))
+    return Q
+
+
+def converte(arq):
+    """Turns an existing tiles-*.tex from white outlines into gaps (same tiles, same colors)."""
+    import re
+    linhas = arq.read_text(encoding="utf-8").split("\n")
+    for k, l in enumerate(linhas):
+        m = re.match(r"\\filldraw\[fill=([^,\]]+), draw=white, line width=\.35pt\] (.*) -- cycle;$", l)
+        if m:
+            P = [(float(a), float(b)) for a, b in re.findall(r"\(([-\d.]+),([-\d.]+)\)", m.group(2))]
+            linhas[k] = rf"\fill[{m.group(1)}] " + " -- ".join(f"({x:.3f},{y:.3f})" for x, y in recua(P)) + " -- cycle;"
+    arq.write_text("\n".join(linhas), encoding="utf-8")
 
 
 def tikz(nome, polys):
@@ -40,8 +83,8 @@ def tikz(nome, polys):
         if pct < 2:
             continue
         cor = "fig@quente" if dest else "maincolor"
-        pts = " -- ".join(f"({x:.3f},{-y:.3f})" for x, y in P)
-        L.append(rf"\filldraw[fill={cor}!{pct}, draw=white, line width=.35pt] {pts} -- cycle;")
+        pts = " -- ".join(f"({x:.3f},{-y:.3f})" for x, y in recua([(x, y) for x, y in P]))
+        L.append(rf"\fill[{cor}!{pct}] {pts} -- cycle;")
     L.append(r"\end{tikzpicture}")
     (aqui / f"tiles-{nome}.tex").write_text("\n".join(L) + "\n", encoding="utf-8")
     print(nome, sum(1 for _, _, d in polys if d), "highlighted out of", len(polys))
@@ -238,6 +281,11 @@ def cairo():
     tikz("cairo", [(P, fade(y) * 0.88 + rnd.uniform(-0.12, 0.05), k in marc) for k, (P, x, y) in enumerate(pecas)])
 
 
+if "--convert" in sys.argv:          # only turn the outlines of the existing files into gaps
+    for f in sorted(aqui.glob("tiles-*.tex")):
+        converte(f)
+        print("converted", f.name)
+    sys.exit()
 penrose()
 hexagonos()
 girih()

@@ -976,14 +976,20 @@ def tex_texto(t):
     """LaTeX formula -> readable text (for search and excerpts)."""
     t = re.sub(r"\\mathbb\{([A-Z])\}", lambda m: {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ"}.get(m.group(1), m.group(1)), t)
     t = re.sub(r"\\(?:operatorname|mathrm|mathcal|mathbb|mathbf|mathbfit|text|left|right|big|Big|bigl|bigr|displaystyle)\b", "", t)
+    t = t.replace("\\prime", "\u2032")
+    for _ in range(2):   # a^{2} -> a^2, so that the \frac below finds no inner braces
+        t = re.sub(r"([\^_])\{([^{}]*)\}", lambda m: m.group(1) + (m.group(2) if len(m.group(2)) <= 1 or re.fullmatch(r"\\?\w+|\u2032+|\(\w+\)", m.group(2)) else "(" + m.group(2) + ")"), t)
     par = lambda x: x if len(x) <= 1 or re.fullmatch(r"\\?\w+", x) else "(" + x + ")"
-    for _ in range(3):   # \frac{a}{b} -> a/b (a few levels of nesting)
+    for _ in range(3):   # \frac{a}{b} -> a/b and \sqrt{x} -> √x (a few levels of nesting)
+        t = re.sub(r"\\sqrt\s*\{([^{}]*)\}", lambda m: "√" + par(m.group(1)), t)
         t = re.sub(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", lambda m: par(m.group(1)) + "/" + par(m.group(2)), t)
     t = re.sub(r"\\[dt]?frac\s*(\w)\s*(\w)", r"\1/\2", t)
     t = re.sub(r"\\(?:qed|qedhere|blacksquare|square)\b", "", t)
     t = re.sub(r"\\(?:tilde|widetilde|hat|widehat|bar|overline|vec|dot|ddot|check|breve|acute|grave|underline)\b", "", t)
     t = re.sub(r"\\d?frac", "", t).replace("\\prime", "\u2032").replace("\\,", " ").replace("\\;", " ").replace("\\ ", " ")
     t = re.sub(r"\\([A-Za-z]+)", lambda m: _TEX.get(m.group(1), m.group(1)), t)
+    t = re.sub("\\^(\u2032+)", r"\1", t)   # γ^′ -> γ′
+    t = re.sub(r"\^([0-9n])(?![0-9])", lambda m: "⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ"["0123456789n".index(m.group(1))], t)   # x^2 -> x²
     return re.sub(r"[{}\\]", "", t)
 
 
@@ -1279,7 +1285,7 @@ def hiperbolico_svg():
     """The hyperbolic tiling of the cover (template/figures/hyperbolic.tex) in SVG, colored by the CSS palette."""
     tex = (MODELO / "figures" / "hyperbolic.tex").read_text(encoding="utf-8")
     out = []
-    for mm in re.finditer(r"\\filldraw\[fill=(maincolor|accentcolor)!(\d+)[^\]]*\] (.*?) -- cycle;", tex):
+    for mm in re.finditer(r"\\fill(?:draw)?\[(?:fill=)?(maincolor|accentcolor)!(\d+)[^\]]*\] (.*?) -- cycle;", tex):
         cor, pct = mm.group(1), int(mm.group(2))
         pts = " ".join(f"{float(x)*100:.1f},{-float(y)*100:.1f}" for x, y in re.findall(r"\((-?[\d.]+),(-?[\d.]+)\)", mm.group(3)))
         cls = "a" if cor == "accentcolor" else ("e" if pct >= 50 else "c")
@@ -1340,7 +1346,7 @@ def ladrilho_svg():
     cm = re.search(r"\\clip \(0,0\) rectangle \(([\d.]+),(-?[\d.]+)\)", tex)
     W, H = float(cm.group(1)), -float(cm.group(2))
     polis = []
-    for mm in re.finditer(r"\\filldraw\[fill=(maincolor|fig@quente)!(\d+)[^\]]*\] (.*?) -- cycle;", tex):
+    for mm in re.finditer(r"\\fill(?:draw)?\[(?:fill=)?(maincolor|fig@quente)!(\d+)[^\]]*\] (.*?) -- cycle;", tex):
         cor, pct, pts = mm.group(1), int(mm.group(2)), mm.group(3)
         xy = re.findall(r"\((-?[\d.]+),(-?[\d.]+)\)", pts)
         pontos = " ".join(f"{float(x)*10:.1f},{-float(y)*10:.1f}" for x, y in xy)
