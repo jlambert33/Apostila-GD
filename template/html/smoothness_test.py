@@ -10,7 +10,7 @@ Para cada troca de página (rodapé, sumário, busca, voltar), mede:
   - no vídeo gravado: se a região da barra mudou de pixels (sem contar a linha de progresso
     e, no celular, o ☰, que fica azul com o sumário aberto) e se algum quadro ficou em branco.
 
-Uso: python3 html/teste_suavidade.py site
+Uso: python3 template/html/smoothness_test.py site
 """
 import glob
 import http.server

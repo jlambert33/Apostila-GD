@@ -1,7 +1,7 @@
 % config.tex — escolhas desta apostila (o modelo fica em modelo/ e não é editado aqui).
-% O site (modelo/html/build.py) também lê a CAPA e as FIGURAS daqui.
+% O site (template/html/build.py) também lê a CAPA e as FIGURAS daqui.
 
-\idioma{pt}   % idioma do documento (PDF e site): en (padrão) | pt — termos em modelo/idiomas/
+\doclanguage{pt}   % idioma do documento (PDF e site): en (padrão) | pt — termos em template/languages/
 
 % Book information for PDF metadata, remove/comment this block if not required 
 \hypersetup{
@@ -16,35 +16,35 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%% CORES (as mesmas da versão HTML; mude aqui para trocar a paleta) %%%
-\definecolor{cormodelo}{HTML}{0B2A5B}    % principal: títulos, molduras, números
-\definecolor{cordestaque}{HTML}{C2410C}  % destaque: números de seção, marcas, links
-\colorlet{corfundo}{cormodelo!5}         % fundo das caixas de teorema
-\definecolor{corexemplo}{HTML}{9AA3B2}   % filete dos exemplos
+\definecolor{maincolor}{HTML}{0B2A5B}    % principal: títulos, molduras, números
+\definecolor{accentcolor}{HTML}{C2410C}  % destaque: números de seção, marcas, links
+\colorlet{boxcolor}{maincolor!5}         % fundo das caixas de teorema
+\definecolor{examplecolor}{HTML}{9AA3B2}   % filete dos exemplos
 %%% CAPA (o site lê daqui também) %%%
-\renewcommand{\sobretitulo}{Notas de aula}   % linha pequena acima do título (vazio = sem)
-\renewcommand{\titulo}{Geometria Diferencial}
-\renewcommand{\subtitulo}{Dep. Matemática -- ICEx -- Volta Redonda}   % (vazio = sem)
-\renewcommand{\autor}{Jordan Lambert}
-\renewcommand{\logocapa}{Images/logouff_vertical_azul.png}  % (vazio = sem logo)
+\renewcommand{\supertitle}{Notas de aula}   % linha pequena acima do título (vazio = sem)
+\renewcommand{\booktitle}{Geometria Diferencial}
+\renewcommand{\booksubtitle}{Dep. Matemática -- ICEx -- Volta Redonda}   % (vazio = sem)
+\renewcommand{\bookauthor}{Jordan Lambert}
+\renewcommand{\coverlogo}{Images/logouff_vertical_azul.png}  % (vazio = sem logo)
 %%% FIGURAS %%%
 % fundo da capa:       ladrilhos | chapeu | penrose | hexagonos | faixa | nenhuma | arquivo.pdf
 % figura da capa:      toro | moebius | nenhuma | arquivo.pdf
 % abertura das aulas:  ladrilhos | chapeu | penrose | hexagonos | faixa | nenhuma | arquivo.pdf
-% (chapeu/penrose/hexagonos: modelo/cabecalho/gerar_ladrilhos.py; outro sorteio dos destaques: rode com outra semente)
+% (chapeu/penrose/hexagonos: template/figures/make_tiles.py; outro sorteio dos destaques: rode com outra semente)
 % fim de aula (só quando sobra mais de 45% da página): toro | moebius | nenhuma
-% \ornamento[toro|moebius] põe a figura onde você quiser
-\renewcommand{\figuracapa}{chapeu}
-\renewcommand{\estilocapa}{rodape}      % classica | rodape (padrão só em cima, logo e subtítulo no pé)
-\renewcommand{\padraobaixo}{0cm}          % estilo rodape: faixa do padrão no pé da página (ex.: 2.5cm; 0cm = sem)
-\renewcommand{\figuradestaque}{toro}
-\renewcommand{\posicaodestaque}{abaixo}   % acima | abaixo (do título)
-\renewcommand{\figuraaula}{chapeu}
-\renewcommand{\figurafimaula}{toro}
+% \ornament[toro|moebius] põe a figura onde você quiser
+\renewcommand{\coverpattern}{hat}
+\renewcommand{\coverstyle}{footer}      % classica | rodape (padrão só em cima, logo e subtítulo no pé)
+\renewcommand{\coverbottompattern}{0cm}          % estilo rodape: faixa do padrão no pé da página (ex.: 2.5cm; 0cm = sem)
+\renewcommand{\coverfigure}{torus}
+\renewcommand{\coverfigureposition}{below}   % acima | abaixo (do título)
+\renewcommand{\chapterpattern}{hat}
+\renewcommand{\chapterendfigure}{torus}
 % página das partes: mista-lista | mista | lateral | escura | numeral | centro
-\renewcommand{\estiloparte}{mista-lista}
-\renewcommand{\filetepartepos}{separa}   % filete laranja: vertical | sob | separa | topo | moldura
-\renewcommand{\faixaparte}{0cm}            % mista/mista-lista: largura da faixa azul (0cm = só o filete laranja)
-\renewcommand{\fileteparte}{0.05cm}        % espessura do filete laranja
-\renewcommand{\afastafilete}{1.3cm}        % distância do filete à borda esquerda
-\renewcommand{\recuofilete}{1.6cm}         % recuo do filete em cima e embaixo (0cm = página toda)
+\renewcommand{\partstyle}{mixed-list}
+\renewcommand{\partruleposition}{between}   % filete laranja: vertical | sob | separa | topo | moldura
+\renewcommand{\partband}{0cm}            % mista/mista-lista: largura da faixa azul (0cm = só o filete laranja)
+\renewcommand{\partrulewidth}{0.05cm}        % espessura do filete laranja
+\renewcommand{\partruleoffset}{1.3cm}        % distância do filete à borda esquerda
+\renewcommand{\partruleinset}{1.6cm}         % recuo do filete em cima e embaixo (0cm = página toda)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

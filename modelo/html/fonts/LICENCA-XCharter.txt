@@ -1,4 +1,0 @@
-XCharterMath-italica.woff2: letras itálicas (latinas e gregas) de XCharterMathMI (pacote xcharter / newtxmath,
-Michael Sharpe), derivadas do Charter da Bitstream. Convertido de Type 1 para web com gerar_xcharter_math.py.
-Charter: licença livre da Bitstream (uso, modificação e redistribuição permitidos).
-Arquivos de matemática do newtxmath/xcharter: LaTeX Project Public License (LPPL) 1.3.

@@ -38,10 +38,10 @@
 	%fleqn, % Left align equations
 	a5paper, % Paper size, use either 'a4paper' for A4 size or 'letterpaper' for US letter size
 	oneside, % Uncomment for oneside mode, this doesn't start new chapters and parts on odd pages (adding an empty page if required), this mode is more suitable if the book is to be read on a screen instead of printed
-]{modelo/azulejo}
+]{template/azulejo}
 
 \input{config}           % escolhas desta apostila: cores, capa, figuras, partes
-\input{modelo/preambulo} % pacotes e ajustes do modelo (não editar)
+\input{template/preamble} % pacotes e ajustes do modelo (não editar)
 \input{preambulo}        % pacotes próprios desta apostila
 \input{macros}           % macros compartilhadas com a versão HTML
 
@@ -49,7 +49,7 @@
 
 %% CAPA
 \include{paginas_iniciais}
-\ativarfimdeaula
+\enablechapterend
 
 \pagestyle{fancy} % Enable default headers and footers again
 
@@ -59,7 +59,7 @@
 %	PART
 %----------------------------------------------------------------------------------------
 
-\chapterimage{\figuraaula}
+\chapterimage{\chapterpattern}
 %\chapterimage{fundo_triang.png} % Chapter heading image
 \chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
 \chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
@@ -132,7 +132,7 @@
 %\include{capitulos/curvas6}
 
 %\markboth{\sffamily\normalsize\bfseries Exercícios}{\sffamily\normalsize\bfseries Exercícios}
-%\addcontentsline{toc}{chapter}{\textcolor{cormodelo}{Exercícios}}
+%\addcontentsline{toc}{chapter}{\textcolor{maincolor}{Exercícios}}
 
 %----------------------------------------------------------------------------------------
 
@@ -149,7 +149,7 @@
 %	APPENDICES
 %----------------------------------------------------------------------------------------
 
-\chapterimage{\figuraaula} % Chapter heading image
+\chapterimage{\chapterpattern} % Chapter heading image
 \chapterspaceabove{6.75cm} % Whitespace from the top of the page to the chapter title on chapter pages
 \chapterspacebelow{7.25cm} % Amount of vertical whitespace from the top margin to the start of the text on chapter pages
 
@@ -162,7 +162,7 @@
 
 \include{capitulos/apendices}
 
-\imprimirdicas % apêndice "Dicas e respostas" (só aparece se houver alguma dica)
+\printhints % apêndice "Dicas e respostas" (só aparece se houver alguma dica)
 
 %----------------------------------------------------------------------------------------
 

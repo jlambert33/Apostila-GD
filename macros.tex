@@ -1,8 +1,8 @@
-% Macros e ambientes compartilhados entre o PDF (main.tex) e o HTML (modelo/html/).
+% Macros e ambientes compartilhados entre o PDF (main.tex) e o HTML (template/html/).
 % Edite aqui: as duas versões usam este arquivo.
 
 \newcommand{\fim}{\hfill {$\Box$}}
-\newcommand{\destaque}[1]{\colorbox{cormodelo!50}{$\displaystyle #1$}}
+\newcommand{\destaque}[1]{\colorbox{maincolor!50}{$\displaystyle #1$}}
 \newcommand{\iu}{{i\mkern1mu}} %unidade imaginária
 \newcommand{\sen}{\operatorname{sen}}
 \newcommand{\senh}{\operatorname{senh}}
@@ -60,3 +60,18 @@
   \begin{proof}[\bfseries\upshape Solução]}
   {\end{proof}
   \renewcommand{\qedsymbol}{\oldqedsymbol}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Nomes antigos dos ambientes do modelo (o modelo usa theorem, proposition, lemma,
+% corollary, definition, example, exercise, remark): os capítulos continuam com estes.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newenvironment{teo}{\begin{theorem}}{\end{theorem}}
+\newenvironment{prop}{\begin{proposition}}{\end{proposition}}
+\newenvironment{lema}{\begin{lemma}}{\end{lemma}}
+\newenvironment{coro}{\begin{corollary}}{\end{corollary}}
+\newenvironment{defic}{\begin{definition}}{\end{definition}}
+\newenvironment{exem}{\begin{example}}{\end{example}}
+\newenvironment{exer}{\begin{exercise}}{\end{exercise}}
+\ifdefined\obs\else % (na versão HTML, obs já é o ambiente interno de remark)
+\newenvironment{obs}{\begin{remark}}{\end{remark}}
+\fi

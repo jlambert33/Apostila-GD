@@ -2,8 +2,8 @@
 """Gera a versão HTML da apostila a partir do main.tex.
 
 Uso (na raiz do repositório):
-    python3 modelo/html/build.py              # tudo (figuras + HTML)
-    python3 modelo/html/build.py --sem-figs   # reaproveita as figuras de build/figs
+    python3 template/html/build.py              # tudo (figuras + HTML)
+    python3 template/html/build.py --sem-figs   # reaproveita as figuras de build/figs
 
 Saída: pasta site/ (abra site/index.html).
 
@@ -29,7 +29,7 @@ from pathlib import Path
 MODELO = Path(__file__).resolve().parent.parent   # pasta modelo/ (não editada na apostila)
 ROOT = MODELO.parent                              # raiz da apostila
 HTML = MODELO / "html"     # gerador do site (do modelo)
-PROPRIO = ROOT / "html"    # arquivos do site que são da apostila (renomeadas.json, privacidade.html)
+PROPRIO = ROOT / "html"    # the book's own site files (site.json, renamed.json, privacy page, icons)
 BUILD = ROOT / "build"
 SITE = ROOT / "site"
 FIGS = BUILD / "figs"      # compilação com LaTeX de verdade (para as figuras)
@@ -143,8 +143,8 @@ def drop_commands(text):
                     if depth == 0:
                         break
             text = text[:m.start()] + text[j:]
-    # \ornamento[figura]: enfeite do PDF, sem lugar no HTML
-    text = re.sub(r"\\ornamento(?![A-Za-z])(\s*\[[^\]]*\])?", "", text)
+    # \ornament[figura]: enfeite do PDF, sem lugar no HTML
+    text = re.sub(r"\\ornament(?![A-Za-z])(\s*\[[^\]]*\])?", "", text)
     return text
 
 
@@ -196,18 +196,19 @@ def ler_config():
 
 
 SITE_PADRAO = {
-    "nome": "", "nome_curto": "",     # nome do app instalável (vazio: o título do documento)
-    "descricao": "",                  # descrição do app instalável (vazio: título e autor)
-    "linha_lateral": "",              # linha abaixo do autor no topo da lateral (ex.: "Notas de aula · Universidade X")
-    "creditos": "",                   # frase depois do © na capa do site (vazio: o título)
-    "nota_licenca": "",               # frase extra depois do texto da licença
-    "logo": "", "logo_alt": "",       # logotipo na capa do site (caminho dentro de Images/)
-    "cor_tema": "#0a2d6e",            # cor da barra do navegador e do app instalável
-    "pdf": "",                        # nome do PDF para baixar (vazio: documento.pdf)
-    "prefixo": "az",                  # prefixo dos dados salvos no navegador: um diferente por site no mesmo domínio
-    "id": "azulejo",                  # nome do arquivo no Drive, do backup exportado e do cache offline
-    "google_client_id": "",           # sincronização pelo Google Drive (vazio: sem botão de entrar)
-    "formulario": None,               # {"url": ".../formResponse", "campos": {"trecho", "local", "sug", "contato"}} (vazio: sem "Sugerir correção")
+    "name": "", "short_name": "",     # name of the installable app (empty: the document title)
+    "description": "",                # description of the installable app (empty: title and author)
+    "sidebar_line": "",               # line under the author at the top of the sidebar (e.g. "Lecture notes · University X")
+    "credits": "",                    # sentence after the © on the site cover (empty: the title)
+    "license_note": "",               # extra sentence after the license text
+    "logo": "", "logo_alt": "",       # logo on the site cover (a path inside Images/)
+    "theme_color": "#0a2d6e",         # color of the browser bar and of the installable app
+    "pdf": "",                        # file name of the PDF to download (empty: document.pdf)
+    "storage_prefix": "az",           # prefix of the data saved in the browser: use a different one per site on the same domain
+    "id": "azulejo",                  # name of the Drive file, of the exported backup and of the offline cache
+    "google_client_id": "",           # sync through Google Drive (empty: no sign-in button)
+    "correction_form": None,          # {"url": ".../formResponse", "fields": {"excerpt", "location", "suggestion", "contact"}} (empty: no "Suggest a correction")
+    "privacy_page": "privacy.html",   # html/<this file> becomes the privacy page (missing file: no page and no link)
 }
 
 
@@ -219,33 +220,34 @@ def ler_site():
     if arq.exists():
         cfg.update({k: v for k, v in json.loads(arq.read_text(encoding="utf-8")).items() if not k.startswith("_")})
     t, sobre, _, autor = capa_textos()
-    cfg["nome"] = cfg["nome"] or t
-    cfg["nome_curto"] = cfg["nome_curto"] or cfg["nome"]
-    cfg["descricao"] = cfg["descricao"] or (f"{t} — {autor}" if autor else t)
-    cfg["pdf"] = cfg["pdf"] or "documento.pdf"
-    if not re.fullmatch(r"[a-z0-9]{1,16}", cfg["prefixo"] or ""):
+    cfg["name"] = cfg["name"] or t
+    cfg["short_name"] = cfg["short_name"] or cfg["name"]
+    cfg["description"] = cfg["description"] or (f"{t} — {autor}" if autor else t)
+    cfg["pdf"] = cfg["pdf"] or "document.pdf"
+    if not re.fullmatch(r"[a-z0-9]{1,16}", cfg["storage_prefix"] or ""):
         sys.exit("site.json: prefixo deve ter só letras minúsculas e números (até 16)")
     if not re.fullmatch(r"[a-z0-9-]{1,40}", cfg["id"] or ""):
         sys.exit("site.json: id deve ter só letras minúsculas, números e hífen")
-    cfg["privacidade"] = (PROPRIO / "privacidade.html").exists()
+    if not (cfg["privacy_page"] and re.fullmatch(r"[\w-]+\.html", cfg["privacy_page"]) and (PROPRIO / cfg["privacy_page"]).exists()):
+        cfg["privacy_page"] = ""
     return cfg
 
 
 def idioma_doc():
-    """Código do idioma escolhido em config.tex (\\idioma{pt}); padrão en."""
-    m = re.search(r"\\idioma\{([A-Za-z-]+)\}", ler_config())
+    """Código do idioma escolhido em config.tex (\\doclanguage{pt}); padrão en."""
+    m = re.search(r"\\doclanguage\{([A-Za-z-]+)\}", ler_config())
     cod = m.group(1) if m else "en"
-    if not (MODELO / "idiomas" / f"{cod}.tex").exists():
-        sys.exit(f"idioma '{cod}' sem modelo/idiomas/{cod}.tex")
+    if not (MODELO / "languages" / f"{cod}.tex").exists():
+        sys.exit(f"idioma '{cod}' sem template/languages/{cod}.tex")
     return cod
 
 
 def termos():
-    """Termos do documento (\\termoaula etc.) lidos de modelo/idiomas/<idioma>.tex; config.tex pode trocar algum."""
+    """Termos do documento (\\termlecture etc.) lidos de template/languages/<idioma>.tex; config.tex pode trocar algum."""
     out = {}
-    rx = r"\\(?:providecommand|newcommand|renewcommand)\{\\(termo\w+|idioma\w+)\}\{([^{}]*)\}"
+    rx = r"\\(?:providecommand|newcommand|renewcommand)\{\\(term\w+|\w+language)\}\{([^{}]*)\}"
     proprios = {m.group(1): m.group(2) for m in re.finditer(rx, ler_config())}   # config.tex vem antes e vence
-    for m in re.finditer(rx, strip_comments((MODELO / "idiomas" / f"{idioma_doc()}.tex").read_text(encoding="utf-8"))):
+    for m in re.finditer(rx, strip_comments((MODELO / "languages" / f"{idioma_doc()}.tex").read_text(encoding="utf-8"))):
         out[m.group(1)] = m.group(2)
     out.update(proprios)
     return out
@@ -264,16 +266,16 @@ def _i18n(cod):
 
 def T(s, **v):
     """Texto do site no idioma do documento. A chave é o texto em português (como no app.js);
-    as traduções ficam em modelo/html/i18n/<idioma>.json; o que faltar sai em inglês e, sem inglês, em português."""
+    as traduções ficam em template/html/i18n/<idioma>.json; o que faltar sai em inglês e, sem inglês, em português."""
     cod = idioma_doc()
-    r = s if cod == "pt" else (_i18n(cod).get(s) or _i18n("en").get(s) or s)
+    r = s if cod == "en" else (_i18n(cod).get(s) or s)
     for k, x in v.items():
         r = r.replace("{" + k + "}", str(x))
     return r
 
 
 def data_doc():
-    return datetime.date.today().strftime(T("%d/%m/%Y"))
+    return datetime.date.today().strftime(T('%Y-%m-%d'))
 
 
 def capa_textos():
@@ -282,7 +284,7 @@ def capa_textos():
     def g(nome, padrao=""):
         m = re.search(r"\\renewcommand\{\\" + nome + r"\}\{((?:[^{}]|\{[^{}]*\})*)\}", src)
         return m.group(1).strip() if m else padrao
-    return g("titulo", "Geometria Diferencial"), g("sobretitulo"), g("subtitulo"), g("autor")
+    return g("booktitle", "Title"), g("supertitle"), g("booksubtitle"), g("bookauthor")
 
 
 def geogebra_cartoes(h):
@@ -295,8 +297,8 @@ def geogebra_cartoes(h):
         url, gid, txt = m.group(1), m.group(2), m.group(3)
         return (f'<div class="ggb" data-ggb="{gid}"><div class="ggb-topo"><span class="ggb-rot">GeoGebra</span>'
                 f'<span class="ggb-tit">{txt}</span></div>'
-                f'<div class="ggb-acoes"><button type="button" class="ggb-abrir">{T("Abrir aqui")}</button>'
-                f'<a class="ggb-ext" href="{_h.escape(url)}" target="_blank" rel="noopener">{T("Abrir no GeoGebra")} ↗</a></div></div>')
+                f'<div class="ggb-acoes"><button type="button" class="ggb-abrir">{T('Open here')}</button>'
+                f'<a class="ggb-ext" href="{_h.escape(url)}" target="_blank" rel="noopener">{T('Open in GeoGebra')} ↗</a></div></div>')
     return rx.sub(card, h)
 
 
@@ -374,7 +376,7 @@ def expoentes_na_altura(h, tag="msup"):
 def qed_a_direita(h):
     """∎ sempre na margem direita: no fim do parágrafo (fim automático da demonstração) e,
     com \\qedhere, na altura da última linha da fórmula (sai de dentro da fórmula)."""
-    fim = T("fim da demonstração")
+    fim = T('end of proof')
     h = re.sub(r"\s*∎</p>", ' <span class="qed" aria-label="' + fim + '">∎</span></p>', h)
     def tabela(m):
         t = m.group(0)
@@ -415,7 +417,7 @@ def front_matter():
     """Título, autor e prefácio. Título/subtítulo/autor vêm do bloco CAPA de config.tex."""
     src = (ROOT / "paginas_iniciais.tex").read_text(encoding="utf-8")
     t, sobre, sub, author = capa_textos()
-    title = T("{sobre} de {titulo}", sobre=sobre, titulo=t) if sobre else t
+    title = T('{sobre}: {titulo}', sobre=sobre, titulo=t) if sobre else t
     clean = strip_comments(src)
     m = re.search(r"(\\chapter\*\{[^{}]*\}.*?)\\setcounter\{tocdepth\}", clean, re.S)   # o prefácio: primeiro \chapter*
     preface = m.group(1) if m else ""
@@ -429,15 +431,15 @@ def titulo_prefacio():
 
 def head_tema(cfg):
     """Script que aplica tema/fonte antes de pintar (chaves com o prefixo do site), manifesto e ícones."""
-    p = cfg["prefixo"]
+    p = cfg["storage_prefix"]
     return ('<script>try{var d=document.documentElement,L=localStorage,f=L.getItem("' + p + '-fs");'
             'if(L.getItem("' + p + '-foco")=="1")d.classList.add("foco");'
             'var l=L.getItem("' + p + '-lado");if(l)d.setAttribute("data-lado",l);'
             '["tema","fonte","lh","alin"].forEach(function(k){var v=L.getItem("' + p + '-"+k);if(v)d.setAttribute("data-"+k,v)});'
             'f=parseFloat(f);if(f>=.8&&f<=1.6)d.style.setProperty("--fs",f)}catch(e){}</script>'
             '<script src="app.js" defer></script>'
-            '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="' + html.escape(cfg["cor_tema"]) + '">'
-            '<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png">')
+            '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="' + html.escape(cfg["theme_color"]) + '">'
+            '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">')
 
 
 def csp(cfg, head):
@@ -445,7 +447,7 @@ def csp(cfg, head):
     import base64 as _b64, hashlib as _hl
     inline = re.search(r"<script>(.*?)</script>", head, re.S).group(1)
     g = bool(cfg["google_client_id"])
-    form = bool((cfg["formulario"] or {}).get("url"))
+    form = bool((cfg["correction_form"] or {}).get("url"))
     conn = " ".join(["'self'"] + (["https://www.googleapis.com", "https://accounts.google.com/gsi/"] if g else [])
                     + (["https://docs.google.com/forms/"] if form else []))
     return ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; '
@@ -459,15 +461,15 @@ def csp(cfg, head):
 
 
 def direitos(autor):
-    return ('<div class="direitos">© {ano} ' + html.escape(autor) + ' · ' + T("licença") + ' '
-            '<a href="' + T("https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br") + '">CC BY-NC-SA 4.0</a> · '
-            '<a href="index.html#direitos">' + T("direitos autorais") + '</a></div>')
+    return ('<div class="direitos">© {ano} ' + html.escape(autor) + ' · ' + T('license') + ' '
+            '<a href="' + T('https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en') + '">CC BY-NC-SA 4.0</a> · '
+            '<a href="index.html#direitos">' + T('copyright') + '</a></div>')
 
 
 def pos_processar(site):
     """Língua do documento, sumário recolhível, primes em MathML e o script do site (app.js)."""
     cfg, tm = ler_site(), termos()
-    lang = tm.get("idiomahtml", "en")
+    lang = tm.get("htmllanguage", "en")
     HEAD_TEMA = head_tema(cfg)
     CSP = csp(cfg, HEAD_TEMA)
     DIREITOS = direitos(capa_textos()[3])
@@ -481,7 +483,7 @@ def pos_processar(site):
         h = re.sub(r' title="In [^"]*"', "", h)  # dicas em inglês dos links ("In …")
         if 'class="sumario"' not in h:
             h = re.sub(r'(<nav class="ltx_TOC">.*?</nav>)',
-                       r'<details class="sumario"><summary>' + tm.get("termosumario", "Contents") + r'</summary>\1</details>', h, count=1, flags=re.S)
+                       r'<details class="sumario"><summary>' + tm.get("termcontents", "Contents") + r'</summary>\1</details>', h, count=1, flags=re.S)
         h = re.sub(r'<a class="baixar-pdf"[^>]*>.*?</a>', "", h, flags=re.S)  # o PDF fica só na capa
         if f.name == "index.html" and '<nav class="ltx_page_navbar"><a ' not in h:   # a capa não traz o título na barra lateral
             h = h.replace('<nav class="ltx_page_navbar">', '<nav class="ltx_page_navbar"><a href="./" class="ltx_ref" rel="start"></a>', 1)
@@ -492,20 +494,20 @@ def pos_processar(site):
                 return "" if not re.search(r"<a ", resto) else m.group(1) + resto + ".\n</span>"
             h = re.sub(r'(<span class="ltx_bibblock ltx_bib_cited">Cited by: )(.*?)\.\s*</span>', _cit, h, flags=re.S)
             # rótulos em inglês do estilo bibliográfico do LaTeXML
-            h = h.replace('ltx_bib_cited">Cited by: ', 'ltx_bib_cited">' + T("Citado em: "))
+            h = h.replace('ltx_bib_cited">Cited by: ', 'ltx_bib_cited">' + T('Cited by: '))
             h = h.replace('<span class="ltx_bibblock">External Links: ', '<span class="ltx_bibblock">')
-            h = re.sub(r'(ltx_bib_edition">)(\d+) edition<', lambda m: m.group(1) + T("{n}ª ed.", n=m.group(2)) + "<", h)
-            e_ = T(" e ")
+            h = re.sub(r'(ltx_bib_edition">)(\d+) edition<', lambda m: m.group(1) + T('{n} ed.', n=m.group(2)) + "<", h)
+            e_ = T(' and ')
             h = re.sub(r'(<span class="ltx_text ltx_bib_author">)(.*?)(</span>\s*<span class="ltx_text ltx_bib_(?:year|etal))',
                        lambda m: m.group(1) + re.sub(r",? and ", e_, m.group(2)) + m.group(3), h, flags=re.S)
         if f.name == "idx.html":  # "2nd item" → "item 2"
-            h = re.sub(r">(\d+)(?:st|nd|rd|th) item<", lambda m: ">" + T("item {n}", n=m.group(1)) + "<", h)
+            h = re.sub(r">(\d+)(?:st|nd|rd|th) item<", lambda m: ">" + T('item {n}', n=m.group(1)) + "<", h)
         # referências e índice remissivo no menu de todas as páginas (o LaTeXML só os lista em alguns capítulos)
         if (site / "bib.html").exists() or (site / "idx.html").exists():
             m = re.search(r'<nav class="ltx_TOC">.*?</nav>', h, re.S)
             if m:
                 toc, extra = m.group(0), ""
-                for arq, nome, cls in (("bib.html", tm.get("termobibliografia"), "bibliography"), ("idx.html", tm.get("termoindice"), "index")):
+                for arq, nome, cls in (("bib.html", tm.get("termbibliography"), "bibliography"), ("idx.html", tm.get("termindex"), "index")):
                     if (site / arq).exists() and f'ltx_ref_title">{nome}</span>' not in toc:
                         if f.name == arq:
                             extra += f'<li class="ltx_tocentry ltx_tocentry_{cls} ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">{nome}</span></span></li>'
@@ -513,9 +515,9 @@ def pos_processar(site):
                             extra += f'<li class="ltx_tocentry ltx_tocentry_{cls}"><a href="{arq}" class="ltx_ref"><span class="ltx_text ltx_ref_title">{nome}</span></a></li>'
                 novo = toc[:toc.rindex("</ol>")] + extra + "</ol></nav>" if extra else toc
                 if "ltx_tocentry_capa" not in novo:  # a capa (Início) no topo do sumário
-                    ini = ('<li class="ltx_tocentry ltx_tocentry_capa ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">' + T("Início") + '</span></span></li>'
+                    ini = ('<li class="ltx_tocentry ltx_tocentry_capa ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">' + T('Home') + '</span></span></li>'
                            if f.name == "index.html" else
-                           '<li class="ltx_tocentry ltx_tocentry_capa"><a href="index.html" class="ltx_ref"><span class="ltx_text ltx_ref_title">' + T("Início") + '</span></a></li>')
+                           '<li class="ltx_tocentry ltx_tocentry_capa"><a href="index.html" class="ltx_ref"><span class="ltx_text ltx_ref_title">' + T('Home') + '</span></a></li>')
                     novo = novo.replace('<ol class="ltx_toclist">', '<ol class="ltx_toclist">' + ini, 1)
                 h = h.replace(toc, novo, 1)
         # f' em MathML: o LaTeXML usa <msup> com a linha como expoente, que fica solta;
@@ -574,7 +576,7 @@ def pos_processar(site):
             return re.sub(r'\s(width|height)="([\d.]+)"', lambda k: f' {k.group(1)}="{round(float(k.group(2)) * 72.27 / 100)}"', t)
         h = re.sub(r'<object[^>]*\sdata="Images/[^"]+\.svg"[^>]*>', _pt, h)
         # figuras (SVG em <object>): descrição para leitores de tela
-        h = re.sub(r'<object(?![^>]*aria-label)([^>]*)>', r'<object role="img" aria-label="' + tm.get("termofigura", "Figure") + r'"\1>', h)
+        h = re.sub(r'<object(?![^>]*aria-label)([^>]*)>', r'<object role="img" aria-label="' + tm.get("termfigure", "Figure") + r'"\1>', h)
         # política de segurança: só scripts do site (e o do login do Google), conexões só com o Google Drive
         h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", h)
         h = re.sub(r'(<meta (?:charset="[^"]*"|http-equiv="content-type"[^>]*?)\s*/?>)', lambda m: m.group(1) + CSP, h, count=1, flags=re.I)
@@ -802,7 +804,7 @@ def renomear(site):
     """Dá às páginas nomes fixos, tirados do título (curvas-planas-e-curvatura-com-sinal.html
     em vez de Ch3.html). Assim, incluir ou retirar um capítulo não muda o endereço dos outros,
     e as marcas dos alunos (feitos, grifos, marcadores) continuam no lugar certo.
-    Os endereços antigos de html/renomeadas.json (congelado) viram páginas de redirecionamento."""
+    Os endereços antigos de html/renamed.json (congelado) viram páginas de redirecionamento."""
     import html as _html, json
     caps = {c["f"]: c["t"] for c in json.loads((site / "capitulos.json").read_text(encoding="utf-8"))}
     def titulo(f):
@@ -817,7 +819,7 @@ def renomear(site):
         nome = base[f]
         if list(base.values()).count(nome) > 1 and " · " in caps.get(f, ""):   # "Exercícios suplementares" de cada parte
             nome = _slug("exercicios " + re.sub(r"^Parte [IVXLC]+\s+", "", caps[f].split(" · ")[0]))
-        while nome in usados or nome in ("index", "bib", "idx", "privacidade", "busca"):
+        while nome in usados or nome in ("index", "bib", "idx", "busca", ler_site()["privacy_page"][:-5]):
             nome += "-2"
         usados[nome] = f
         novo[f] = nome + ".html"
@@ -829,42 +831,46 @@ def renomear(site):
     for velho, n in novo.items():
         (site / velho).rename(site / n)
     # mapa congelado dos nomes antigos (só da primeira publicação): migração das marcas e redirecionamentos
-    cong = PROPRIO / "renomeadas.json"
+    cong = PROPRIO / "renamed.json"
     if not cong.exists():
         cong.write_text(json.dumps(novo, ensure_ascii=False, indent=1), encoding="utf-8")
     mapa = {k: v for k, v in json.loads(cong.read_text(encoding="utf-8")).items() if (site / v).exists() and not (site / k).exists()}
-    (site / "renomeadas.json").write_text(json.dumps(mapa, ensure_ascii=False), encoding="utf-8")
+    (site / "renamed.json").write_text(json.dumps(mapa, ensure_ascii=False), encoding="utf-8")
     for velho, n in mapa.items():
         (site / velho).write_text(
             '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
-            f'<meta http-equiv="refresh" content="0; url={n}"><title>{T("Endereço mudou")}</title>'
+            f'<meta http-equiv="refresh" content="0; url={n}"><title>{T('Page moved')}</title>'
             f'<script>location.replace("{n}" + location.hash)</script></head>'
-            f'<body><p>{T("Esta página mudou de endereço:")} <a href="{n}">{n}</a>.</p></body></html>', encoding="utf-8")
+            f'<body><p>{T('This page has moved:')} <a href="{n}">{n}</a>.</p></body></html>', encoding="utf-8")
     print(f"renomeadas: {len(novo)} páginas")
 
 
 def gerar_privacidade(site):
     """privacidade.html no mesmo molde das outras páginas (barra, tema, sumário, rodapé),
     a partir do texto em html/privacidade.html. Fica fora da busca e dos índices."""
-    if not (PROPRIO / "privacidade.html").exists():
+    pagina = ler_site()["privacy_page"]
+    if not pagina:
         return
     base = (site / "bib.html").read_text(encoding="utf-8")
-    fonte = (PROPRIO / "privacidade.html").read_text(encoding="utf-8")
+    fonte = (PROPRIO / pagina).read_text(encoding="utf-8")
     corpo = re.search(r"<body>(.*)</body>", fonte, re.S).group(1)
     corpo = re.sub(r'<p><a href="index.html">[^<]*</a></p>\s*', "", corpo, count=1)        # o "voltar" vira a barra do site
     corpo = re.sub(r"<h1>(.*?)</h1>", r'<h1 class="ltx_title ltx_title_document">\1</h1>', corpo, count=1)
     corpo = corpo.replace('class="sub"', 'class="priv-sub"')
-    h = re.sub(r"<title>.*?</title>", "<title>" + T("Política de privacidade") + " ‣ " + html.escape(front_matter()[0]) + "</title>", base, count=1, flags=re.S)
+    h = re.sub(r"<title>.*?</title>", "<title>" + T('Privacy policy') + " ‣ " + html.escape(front_matter()[0]) + "</title>", base, count=1, flags=re.S)
     h = re.sub(r'(<div class="ltx_page_content">).*(</div>\s*<footer)', lambda m: m.group(1) + '<article class="ltx_document privacidade">' + corpo + "</article>" + m.group(2), h, count=1, flags=re.S)
     h = re.sub(r'(<footer class="ltx_page_footer">)\s*<div class="ltx_align_center">.*?</div>', r"\1", h, count=1, flags=re.S)   # sem anterior/próximo
-    nb = termos().get("termobibliografia")
+    nb = termos().get("termbibliography")
     h = h.replace(f'<li class="ltx_tocentry ltx_tocentry_bibliography ltx_ref_self"><span class="ltx_ref ltx_ref_self"><span class="ltx_text ltx_ref_title">{nb}</span></span></li>',
                   f'<li class="ltx_tocentry ltx_tocentry_bibliography"><a href="bib.html" class="ltx_ref"><span class="ltx_text ltx_ref_title">{nb}</span></a></li>')
-    (site / "privacidade.html").write_text(h, encoding="utf-8")
+    (site / pagina).write_text(h, encoding="utf-8")
 
 
 
-CAPA_SUP = "toro"   # superfície da capa: "toro" ou "mobius"
+def capa_sup():
+    """Cover surface of the site: \\coverfigure of config.tex when it is torus or moebius (default: torus)."""
+    m = re.search(r"\\renewcommand\{\\coverfigure\}\{(\w+)\}", ler_config())
+    return "mobius" if m and m.group(1) == "moebius" else "toro"
 
 def superficie_svg(tipo="toro", nu=34, nv=15):
     """Superfície da capa (toro ou faixa de Möbius), desenhada em SVG com o algoritmo do pintor."""
@@ -908,18 +914,18 @@ def superficie_svg(tipo="toro", nu=34, nv=15):
             + "".join(out) + "</g></svg>")
 
 def ladrilho_svg():
-    """Faixa da capa com o mesmo ladrilhamento do PDF (\\figuracapa em config.tex), lido de modelo/cabecalho/lad-*.tex.
+    """Faixa da capa com o mesmo ladrilhamento do PDF (\\coverpattern em config.tex), lido de template/figures/tiles-*.tex.
     As cores vêm do CSS (--p-tit e --p-dest), então seguem a paleta e o tema."""
     src = ler_config()
-    m = re.search(r"\\renewcommand\{\\figuracapa\}\{([A-Za-z]+)\}", src)
-    arq = MODELO / "cabecalho" / f"lad-{m.group(1)}.tex" if m else None
+    m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", src)
+    arq = MODELO / "figures" / f"tiles-{m.group(1)}.tex" if m else None
     if not arq or not arq.exists():
         return ""
     tex = arq.read_text(encoding="utf-8")
     cm = re.search(r"\\clip \(0,0\) rectangle \(([\d.]+),(-?[\d.]+)\)", tex)
     W, H = float(cm.group(1)), -float(cm.group(2))
     polis = []
-    for mm in re.finditer(r"\\filldraw\[fill=(cormodelo|fig@quente)!(\d+)[^\]]*\] (.*?) -- cycle;", tex):
+    for mm in re.finditer(r"\\filldraw\[fill=(maincolor|fig@quente)!(\d+)[^\]]*\] (.*?) -- cycle;", tex):
         cor, pct, pts = mm.group(1), int(mm.group(2)), mm.group(3)
         xy = re.findall(r"\((-?[\d.]+),(-?[\d.]+)\)", pts)
         pontos = " ".join(f"{float(x)*10:.1f},{-float(y)*10:.1f}" for x, y in xy)
@@ -962,25 +968,25 @@ def gerar_capa(site):
     cards = []
     for arq, romano, nome, capsp in partes:
         nums = [int(n) for n, _ in capsp if n.isdigit()]
-        faixa = (T("Aulas {a}–{b}", a=min(nums), b=max(nums)) if len(nums) > 1 else f"{tm['termoaula']} {nums[0]}") if nums else ""
+        faixa = (T('Lectures {a}–{b}', a=min(nums), b=max(nums)) if len(nums) > 1 else f"{tm['termlecture']} {nums[0]}") if nums else ""
         titulos = " · ".join(dict.fromkeys(t for n, t in capsp if (n or not nums) and t != pref))
         if len(titulos) > 110: titulos = titulos[:107].rsplit(" ", 1)[0] + "…"
         cards.append(f'<a class="parte-card" href="{arq}"><span class="parte-num">{esc(romano)}</span><span class="parte-corpo"><span class="parte-tit">{esc(nome)}</span>'
                      f'<span class="parte-faixa">{esc(faixa)}</span><span class="parte-desc">{esc(titulos)}</span></span></a>')
     extras_capa = ""
-    for arq, rot, nome, desc in (("bib.html", T("Ref"), tm["termobibliografia"], T("Livros e artigos citados no texto.")),
-                                 ("idx.html", "A–Z", tm["termoindice"], T("Termos do texto, com links para onde aparecem."))):
+    for arq, rot, nome, desc in (("bib.html", T('Ref'), tm["termbibliography"], T('Books and papers cited in the text.')),
+                                 ("idx.html", "A–Z", tm["termindex"], T('Terms in the text, with links to where they appear.'))):
         if (site / arq).exists():
             extras_capa += (f'<a class="parte-card parte-pref" href="{arq}"><span class="parte-num">{rot}</span><span class="parte-corpo">'
                             f'<span class="parte-tit">{nome}</span><span class="parte-desc">{desc}</span></span></a>')
     data = data_doc()
     ano = datetime.date.today().year
     cfg = ler_site()
-    pdf = f'<a class="btn btn-sec" href="{esc(cfg["pdf"])}" download>{T("Baixar o PDF")}</a>' if (site / cfg["pdf"]).exists() else ""
+    pdf = f'<a class="btn btn-sec" href="{esc(cfg["pdf"])}" download>{T('Download the PDF')}</a>' if (site / cfg["pdf"]).exists() else ""
     logo = f'<img class="capa-logo" src="{esc(cfg["logo"])}" alt="{esc(cfg["logo_alt"])}">\n' if cfg["logo"] else ""
-    creditos = esc(cfg["creditos"] or principal)
-    nota_lic = " " + esc(cfg["nota_licenca"]) if cfg["nota_licenca"] else ""
-    priv = " " + T('Veja a <a href="privacidade.html">política de privacidade</a>.') if cfg["privacidade"] else ""
+    creditos = esc(cfg["credits"] or principal)
+    nota_lic = " " + esc(cfg["license_note"]) if cfg["license_note"] else ""
+    priv = " " + T('See the <a href="{page}">privacy policy</a>.', page=cfg["privacy_page"]) if cfg["privacy_page"] else ""
     google = bool(cfg["google_client_id"])
     curva = ""
     lad = ladrilho_svg()
@@ -988,27 +994,27 @@ def gerar_capa(site):
 {logo}<p class="capa-eyebrow">{esc(eyebrow)}</p>
 <h1 class="capa-titulo">{esc(principal)}</h1>
 <p class="capa-sub">{esc(txt(sub).replace("--", "–")) if sub else ""}</p>
-{superficie_svg(CAPA_SUP)}
+{superficie_svg(capa_sup())}
 <p class="capa-autor">{esc(author)}</p>
-<p class="capa-versao">{T("Versão de {data}", data=data)}</p>
-<div class="capa-stats"><span><b>{n_cap}</b> {T("aulas")}</span><span><b>{n_def}</b> {T("definições")}</span><span><b>{n_teo}</b> {T("teoremas e proposições")}</span><span><b>{n_exem}</b> {T("exemplos")}</span><span><b>{n_exer}</b> {T("exercícios")}</span></div>
-<div class="capa-acoes"><a class="btn" href="Chx1.html">{T("Começar a ler")}</a>{pdf}</div>
+<p class="capa-versao">{T('Version of {data}', data=data)}</p>
+<div class="capa-stats"><span><b>{n_cap}</b> {T('lectures')}</span><span><b>{n_def}</b> {T('definitions')}</span><span><b>{n_teo}</b> {T('theorems and propositions')}</span><span><b>{n_exem}</b> {T('examples')}</span><span><b>{n_exer}</b> {T('exercises')}</span></div>
+<div class="capa-acoes"><a class="btn" href="Chx1.html">{T('Start reading')}</a>{pdf}</div>
 </section>
 <div id="continuar-slot"></div>
-<nav class="ltx_TOC capa-partes"><a class="parte-card parte-pref" href="Chx1.html"><span class="parte-num">★</span><span class="parte-corpo"><span class="parte-tit">{esc(pref)}</span><span class="parte-desc">{T("Objetivos, pré-requisitos e como o material está organizado.")}</span></span></a>
+<nav class="ltx_TOC capa-partes"><a class="parte-card parte-pref" href="Chx1.html"><span class="parte-num">★</span><span class="parte-corpo"><span class="parte-tit">{esc(pref)}</span><span class="parte-desc">{T('Goals, prerequisites and how the material is organized.')}</span></span></a>
 {chr(10).join(cards)}{extras_capa}</nav>
-<section class="capa-dicas"><h2>{T("Como usar este site")}</h2><ul>
-<li>{T("<b>Toque numa referência</b> como “{ref}” para ver o enunciado numa caixa, sem sair do lugar.", ref=tm["termolema"] + " 13.1")}</li>
-<li>{T("<b>Selecione um trecho</b> para procurar a definição, grifar ou anotar.")}</li>
-<li>{T("Marque exercícios como <b>Feito</b> ou <b>Dúvida</b>; o botão de <b>livro</b> no topo mostra seu estudo e abre a sessão de estudo.")}</li>
-<li>{T("Na <b>engrenagem</b>: tamanho e tipo de letra, tema claro, sépia ou escuro, e a <b>ajuda completa</b>.")}{(" " + T("No botão de <b>conta</b>, entre com Google para ter seus grifos e progresso em todos os aparelhos.")) if google else ""}</li>
+<section class="capa-dicas"><h2>{T('How to use this site')}</h2><ul>
+<li>{T('<b>Tap a reference</b> such as “{ref}” to see the statement in a box, without leaving your place.', ref=tm["termlemma"] + " 13.1")}</li>
+<li>{T('<b>Select a passage</b> to look up the definition, highlight it or add a note.')}</li>
+<li>{T('Mark exercises as <b>Done</b> or <b>Question</b>; the <b>book</b> button at the top shows your study and opens a study session.')}</li>
+<li>{T('Under the <b>gear</b>: font size and typeface, light, sepia or dark theme, and the <b>full help</b>.')}{(" " + T('With the <b>account</b> button, sign in with Google to have your highlights and progress on all your devices.')) if google else ""}</li>
 </ul></section>
-<div class="capa-direitos" id="direitos"><h2>{T("Direitos autorais")}</h2>
+<div class="capa-direitos" id="direitos"><h2>{T('Copyright')}</h2>
 <p>© {ano} {esc(author)}. {creditos}</p>
-<p>{T('O conteúdo deste trabalho está licenciado sob a <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">Licença Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>: pode ser copiado, adaptado e compartilhado para fins não comerciais, com crédito ao autor e sob a mesma licença.')}{nota_lic}</p>
-<p>{T('O PDF é baseado no modelo <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a>, de Mathias Legrand (adaptado por Goro Akechi), licenciado sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">CC BY-NC-SA 4.0</a>; esta versão HTML adapta o mesmo modelo para leitura na web.')}</p>
-<p>{T("Grifos, notas e progresso ficam no seu navegador.") if not google else T("Grifos, notas e progresso ficam no seu navegador; a sincronização com o Google Drive é opcional.")}{priv}</p>
-<p class="capa-nota">{T('Última atualização: {data}. Versão web gerada automaticamente a partir do LaTeX com <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.', data=data)}</p></div>
+<p>{T('This work is licensed under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)</a>: it may be copied, adapted and shared for non-commercial purposes, with credit to the author and under the same license.')}{nota_lic}</p>
+<p>{T('The PDF is based on the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>; this HTML version adapts the same template for reading on the web.')}</p>
+<p>{T('Highlights, notes and progress are stored in your browser.') if not google else T('Highlights, notes and progress are stored in your browser; syncing with Google Drive is optional.')}{priv}</p>
+<p class="capa-nota">{T('Last updated: {data}. Web version generated automatically from the LaTeX source with <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.', data=data)}</p></div>
 """
     h = re.sub(r'<h1 class="ltx_title ltx_title_document".*?</nav>', lambda m: html_capa, h, count=1, flags=re.S)
     f.write_text(h, encoding="utf-8")
@@ -1116,17 +1122,17 @@ def gerar_pwa(site):
     """App instalável: manifesto, ícones, service worker (leitura sem internet) e a lista para "Baixar tudo"."""
     import hashlib, json
     cfg = ler_site()
-    shutil.copytree(HTML / "icones", site / "icones", dirs_exist_ok=True)
-    if (PROPRIO / "icones").is_dir():          # ícones próprios da apostila substituem os do modelo
-        shutil.copytree(PROPRIO / "icones", site / "icones", dirs_exist_ok=True)
+    shutil.copytree(HTML / "icons", site / "icons", dirs_exist_ok=True)
+    if (PROPRIO / "icons").is_dir():          # ícones próprios da apostila substituem os do modelo
+        shutil.copytree(PROPRIO / "icons", site / "icons", dirs_exist_ok=True)
     manifesto = {
-        "name": cfg["nome"], "short_name": cfg["nome_curto"],
-        "description": cfg["descricao"],
-        "lang": termos().get("idiomahtml", "en"), "start_url": "./", "scope": "./", "display": "standalone",
-        "background_color": "#ffffff", "theme_color": cfg["cor_tema"],
-        "icons": [{"src": "icones/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-                  {"src": "icones/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-                  {"src": "icones/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+        "name": cfg["name"], "short_name": cfg["short_name"],
+        "description": cfg["description"],
+        "lang": termos().get("htmllanguage", "en"), "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": "#ffffff", "theme_color": cfg["theme_color"],
+        "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                  {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
     (site / "manifest.webmanifest").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1), encoding="utf-8")
     fora = {"sw.js", "offline.json", "versao.json", cfg["pdf"]}
     arqs = sorted(str(f.relative_to(site)).replace("\\", "/") for f in site.rglob("*")
@@ -1138,13 +1144,28 @@ def gerar_pwa(site):
     # versão publicada: o app compara com a da cópia offline baixada e avisa quando há conteúdo novo
     (site / "versao.json").write_text(json.dumps({"v": h.hexdigest()[:12]}), encoding="utf-8")
 
+CSS_LABELS = {"--t-prev": "Previous", "--t-next": "Next", "--t-done": "Done", "--t-question": "Question",
+              "--t-has-question": "Has a question"}   # labels drawn by style.css (app.js swaps them for the reader's language)
+
+
+def css_vars(author):
+    """CSS variables used by style.css: sidebar title and line, and the labels in CSS content."""
+    def q(x):
+        return '"' + x.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\A ") + '"'
+    t = capa_textos()[0]
+    lateral = "\n".join(x for x in (author, ler_site()["sidebar_line"]) if x)
+    v = {"--az-title": t, "--az-sidebar": lateral}
+    v.update({k: T(x) for k, x in CSS_LABELS.items()})
+    return ":root { " + " ".join(f"{k}: {q(x)};" for k, x in v.items()) + " }\n"
+
+
 def escrever_app(site):
     """app.js com a configuração do site (html/site.json + título, autor e idioma de config.tex) embutida."""
     import json
     cfg = ler_site()
     t, _, _, autor = capa_textos()
-    az = {k: cfg[k] for k in ("prefixo", "id", "nome_curto", "linha_lateral", "google_client_id", "formulario", "privacidade")}
-    az.update({"titulo": t, "autor": autor, "idioma": idioma_doc()})
+    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "correction_form", "privacy_page")}
+    az.update({"title": t, "author": autor, "language": idioma_doc()})
     # todas as traduções da interface (o leitor pode trocar o idioma do app em Configurações)
     i18n = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HTML / "i18n").glob("*.json"))}
     js = (HTML / "app.js").read_text(encoding="utf-8")
@@ -1154,6 +1175,12 @@ def escrever_app(site):
         i, j = js.index(marca), js.rindex(marca)
         js = js[:i] + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + js[j + len(marca):]
     (site / "app.js").write_text(js, encoding="utf-8")
+
+
+def env_names(env):
+    """The template environment plus the author's aliases (\\newenvironment{x}{\\begin{env}}... in macros.tex)."""
+    src = strip_comments((ROOT / "macros.tex").read_text(encoding="utf-8")) if (ROOT / "macros.tex").exists() else ""
+    return [env] + re.findall(r"\\newenvironment\{(\w+)\}\{\\begin\{" + env + r"\}\}", src)
 
 
 def main():
@@ -1186,8 +1213,8 @@ def main():
         elif kind == "file":
             name = it[1]
             f_txt, w_txt = process_chapter(name, counter)
-            n_exem += w_txt.count(r"\begin{exem}")
-            n_exer += w_txt.count(r"\begin{exer}")
+            n_exem += sum(w_txt.count("\\begin{%s}" % e) for e in env_names("example"))
+            n_exer += sum(w_txt.count("\\begin{%s}" % e) for e in env_names("exercise"))
             for base, txt in ((FIGS, f_txt), (WEB, w_txt)):
                 dest = base / (name + ".tex")
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1212,7 +1239,7 @@ def main():
         if f.is_file() and f.suffix in (".tex", ".bib", ".sty", ".cls", ".ist") and f.name != "main.tex":
             shutil.copy(f, FIGS / f.name)
     shutil.copytree(ROOT / "Images", FIGS / "Images", dirs_exist_ok=True)
-    shutil.copytree(MODELO, FIGS / "modelo", dirs_exist_ok=True, ignore=shutil.ignore_patterns("html"))
+    shutil.copytree(MODELO, FIGS / MODELO.name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("html"))
     figs_tex = (
         pre
         + "\n\\usetikzlibrary{external}\n"
@@ -1256,22 +1283,20 @@ def main():
     bib = re.sub(r"([,}])[ \t]*%.*$", r"\1", bib, flags=re.M)
     (WEB / "biblio.bib").write_text(bib, encoding="utf-8")
     data = data_doc()
-    preface_w = (preface.replace(r"\total{totalExemplos}", str(n_exem))
-                      .replace(r"\total{totalExercicios}", str(n_exer)))
+    preface_w = (preface.replace(r"\total{totalexamples}", str(n_exem))
+                      .replace(r"\total{totalexercises}", str(n_exer)))
     head = (HTML / "preamble.tex").read_text(encoding="utf-8")
     web_doc = (
         head
-        + f"\n\\title{{{title}\\\\ \\large {sub}}}\n\\author{{{author}}}\n\\date{{{T("Versão de {data}", data=data)}}}\n"
+        + f"\n\\title{{{title}\\\\ \\large {sub}}}\n\\author{{{author}}}\n\\date{{{T('Version of {data}', data=data)}}}\n"
         + "\\begin{document}\n\\maketitle\n"
         + preface_w + "\n"
         + web_text
         + "\n\\end{document}\n"
     )
     (WEB / "web.tex").write_text(web_doc, encoding="utf-8")
-    css = (HTML / "style.css").read_text(encoding="utf-8")
-    lateral = "\\A ".join(x.replace("\\", "\\\\").replace('"', '\\"') for x in (author, ler_site()["linha_lateral"]) if x)
-    (WEB / "style.css").write_text(css.replace('"__LATERAL__"', '"' + lateral + '"'), encoding="utf-8")
-    shutil.copy(MODELO / "idiomas" / f"{idioma_doc()}.tex", WEB / "idioma.tex")
+    (WEB / "style.css").write_text(css_vars(author) + (HTML / "style.css").read_text(encoding="utf-8"), encoding="utf-8")
+    shutil.copy(MODELO / "languages" / f"{idioma_doc()}.tex", WEB / "language.tex")
 
     if SITE.exists():
         shutil.rmtree(SITE)

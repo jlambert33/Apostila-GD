@@ -67,7 +67,7 @@ math { font-size: 1.08em; }
 .ltx_page_content, .ltx_page_main { font-family: "Charis Web", "Charis SIL", "Charter", Georgia, serif; }
 /* letras da matemática (x, y, σ, γ...) e algarismos iguais aos do PDF (XCharter / Charter);
    sinais, parênteses e a montagem das fórmulas seguem no STIX (que tem a tabela MATH) */
-@font-face { font-family: "XCharter Math It"; src: url(fonts/XCharterMath-italica.woff2) format("woff2"); font-display: swap; unicode-range: U+1D434-1D71B, U+210E; }
+@font-face { font-family: "XCharter Math It"; src: url(fonts/XCharterMath-italic.woff2) format("woff2"); font-display: swap; unicode-range: U+1D434-1D71B, U+210E; }
 math { font-family: "XCharter Math It", "STIX Math Web", "STIX Two Math", math; font-size: 1.04em; }
 math mn { font-family: "Charis Web", "STIX Math Web", math; }
 
@@ -121,7 +121,7 @@ html { scroll-behavior: smooth; }
 .ltx_page_navbar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--vidro);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .ltx_page_navbar > a { order: 2; flex: 1; min-width: 0; font-size: 0; text-decoration: none; color: var(--cor); white-space: nowrap; }
-.ltx_page_navbar > a::before { content: "Geometria Diferencial"; font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+.ltx_page_navbar > a::before { content: var(--az-title); font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
 .ltx_page_navbar > a::after { display: none; }
 details.sumario { order: 1; }
 details.sumario > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem;
@@ -174,8 +174,8 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
 .ltx_page_footer a[rel]:hover { background: var(--hover); border-color: var(--hover-b); }
 .ltx_page_footer a[rel]::before { display: block; margin-bottom: .25rem; font-size: .7rem; font-weight: 700; letter-spacing: .07em;
   text-transform: uppercase; color: var(--muted); }
-.ltx_page_footer a[rel="prev"]::before { content: "\2190  Anterior"; }
-.ltx_page_footer a[rel="next"]::before { content: "Próximo  \2192"; }
+.ltx_page_footer a[rel="prev"]::before { content: "\2190  " var(--t-prev); }
+.ltx_page_footer a[rel="next"]::before { content: var(--t-next) "  \2192"; }
 .ltx_page_footer a[rel="next"] { grid-column: 2; text-align: right; }
 .ltx_page_footer .ltx_tag_ref { color: var(--acc); font-weight: 700; }
 
@@ -187,7 +187,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
   .ltx_page_navbar::before { display: none; }
   .ltx_page_navbar > a { display: block; font-size: 0; margin: 0 .4rem 1.1rem; }
   .ltx_page_navbar > a::before { font-size: 1.25rem; }
-  .ltx_page_navbar > a::after { content: "__LATERAL__";   /* autor e linha_lateral (build.py) */ white-space: pre-line; display: block; margin-top: .2rem; font-size: .8rem; line-height: 1.45; font-weight: 400; color: var(--muted); }
+  .ltx_page_navbar > a::after { content: var(--az-sidebar); white-space: pre-line; display: block; margin-top: .2rem; font-size: .8rem; line-height: 1.45; font-weight: 400; color: var(--muted); }
   details.sumario > summary { display: none; }
   details.sumario > .ltx_TOC, details.sumario[open] > .ltx_TOC { display: block; position: static; inset: auto; padding: 0; background: none; overflow: visible; }
   .ltx_page_main { grid-column: 2; max-width: 48rem; }
@@ -324,16 +324,16 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
   cursor: pointer; font: 600 .72rem system-ui, sans-serif; letter-spacing: .02em; }
 .feito-grp { display: inline-flex; gap: .35rem; vertical-align: middle; margin-left: .5em; flex-wrap: wrap; }
 .feito-grp .feito-btn { margin-left: 0; }
-.feito-btn::before { content: "\25CB  Feito"; }
-.duvida-btn::before { content: "?  Dúvida"; }
+.feito-btn::before { content: "\25CB  " var(--t-done); }
+.duvida-btn::before { content: "?  " var(--t-question); }
 .feito-btn.duvida-btn.on { background: #d9822b; border-color: #d9822b; color: #fff; }
-.feito-btn.duvida-btn.on::before { content: "?  Com dúvida"; }
+.feito-btn.duvida-btn.on::before { content: "?  " var(--t-has-question); }
 .ltx_theorem.duvida { border-top-color: #d9822b !important; }
 .prog-duv { color: #d9822b; font-weight: 700; }
 .feito-btn.on { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
-.feito-btn.on::before { content: "\2713  Feito"; }
+.feito-btn.on::before { content: "\2713  " var(--t-done); }
 .ltx_theorem.feito { border-top-color: #2e9e5b !important; }
-@media (max-width: 30rem) { .feito-btn.duvida-btn.on::before { content: "?  Dúvida"; } }
+@media (max-width: 30rem) { .feito-btn.duvida-btn.on::before { content: "?  " var(--t-question); } }
 
 /* progresso */
 .prog-total { padding: .9rem .3rem 1rem; font: 1rem system-ui, sans-serif; }
@@ -806,7 +806,7 @@ table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; }
 
 /* raiz: no STIX o traço de cima não emenda certinho com o sinal (degrau visível com zoom).
    O sinal vem do Latin Modern (emenda limpa, como no PDF); o que está dentro da raiz continua em STIX. */
-@font-face { font-family: "Raiz LM"; src: url(fonts/LatinModernMath-raiz.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Raiz LM"; src: url(fonts/LatinModernMath-root.woff2) format("woff2"); font-display: swap; }
 math msqrt, math mroot { font-family: "Raiz LM", "STIX Math Web", math; }
 math msqrt > *, math mroot > * { font-family: "STIX Math Web", "STIX Two Math", math; }
 

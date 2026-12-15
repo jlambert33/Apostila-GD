@@ -1,15 +1,15 @@
 % Figuras da capa e da abertura das aulas.
-% Escolha em config.tex:  \renewcommand{\figuracapa}{...}  e  \renewcommand{\figuraaula}{...}
+% Escolha em config.tex:  \renewcommand{\coverpattern}{...}  e  \renewcommand{\chapterpattern}{...}
 %   ladrilhos : ladrilhos gerados com a cor do modelo (padrão)
-%   chapeu (monotile), penrose, hexagonos : ladrilhamentos com toques do destaque (modelo/cabecalho/lad-*.tex,
-%               gerados por modelo/cabecalho/gerar_ladrilhos.py)
+%   chapeu (monotile), penrose, hexagonos : ladrilhamentos com toques do destaque (template/figures/tiles-*.tex,
+%               gerados por template/figures/make_tiles.py)
 %   toro, moebius : superfície desenhada com a cor do modelo (só capa)
 %   faixa     : faixa lisa na cor do modelo (só aulas)
 %   nenhuma   : sem figura
 %   qualquer outro texto: nome de um arquivo de imagem (largura da página)
 \usetikzlibrary{fadings}
 
-% Ladrilhos: desenhados uma vez, no início do documento, com a cor atual de cormodelo.
+% Ladrilhos: desenhados uma vez, no início do documento, com a cor atual de maincolor.
 \newcommand{\fig@desenhaladrilhos}{%
   \pgfmathsetseed{2024}%
   \begin{tikzpicture}
@@ -20,18 +20,18 @@
         \pgfmathsetmacro{\x}{\i*\size}\pgfmathsetmacro{\y}{(\j-1)*\size}
         \pgfmathsetmacro{\basePct}{(\j/\rows)*80+5}
         \pgfmathsetmacro{\shadePct}{max(min(\basePct+(rnd*10-20),100),0)+7*rnd}
-        \fill[cormodelo!\shadePct] (\x,\y) -- ({\x+\size},\y) -- ({\x+\size},{\y+\size}) -- cycle;
+        \fill[maincolor!\shadePct] (\x,\y) -- ({\x+\size},\y) -- ({\x+\size},{\y+\size}) -- cycle;
         \pgfmathsetmacro{\basePct}{(\j+0.5)/\rows*80+5}
         \pgfmathsetmacro{\shadePct}{max(min(\basePct+(rnd*10-20),100),0)+7*rnd}
-        \fill[cormodelo!\shadePct] (\x,\y) -- (\x,{\y+\size}) -- ({\x+\size},{\y+\size}) -- cycle;
+        \fill[maincolor!\shadePct] (\x,\y) -- (\x,{\y+\size}) -- ({\x+\size},{\y+\size}) -- cycle;
       \else
         \pgfmathsetmacro{\x}{\i*\size}\pgfmathsetmacro{\y}{\j*\size}
         \pgfmathsetmacro{\basePct}{(\j+0.5)/\rows*80+5}
         \pgfmathsetmacro{\shadePct}{max(min(\basePct+(rnd*10-20),100),0)+7*rnd}
-        \fill[cormodelo!\shadePct] (\x,\y) -- ({\x+\size},\y) -- ({\x+\size},{\y-\size}) -- cycle;
+        \fill[maincolor!\shadePct] (\x,\y) -- ({\x+\size},\y) -- ({\x+\size},{\y-\size}) -- cycle;
         \pgfmathsetmacro{\basePct}{(\j)/\rows*80+5}
         \pgfmathsetmacro{\shadePct}{max(min(\basePct+(rnd*10-20),100),0)+7*rnd}
-        \fill[cormodelo!\shadePct] (\x,\y) -- (\x,{\y-\size}) -- ({\x+\size},{\y-\size}) -- cycle;
+        \fill[maincolor!\shadePct] (\x,\y) -- (\x,{\y-\size}) -- ({\x+\size},{\y-\size}) -- cycle;
       \fi
     }
   }
@@ -41,71 +41,71 @@
 % Cada padrão é desenhado uma vez por compilação, numa caixa, e reaproveitado em todas as páginas.
 % (não desenha nas compilações auxiliares das figuras externalizadas da versão HTML)
 \newcommand{\fig@desenho}[1]{%
-  \edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos\fig@desenhaladrilhos\else\input{modelo/cabecalho/lad-#1.tex}\fi}
+  \edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos\fig@desenhaladrilhos\else\input{template/figures/tiles-#1.tex}\fi}
 \newcommand{\fig@prepbox}[1]{% #1 = nome do padrão
   \@ifundefined{fig@box@#1}{%
     \expandafter\newsavebox\csname fig@box@#1\endcsname
     \expandafter\sbox\csname fig@box@#1\endcsname{\resizebox{\paperwidth}{!}{\fig@desenho{#1}}}}{}}
 % \fig@sepadrao{nome}{se for padrão}{senão}
-\newcommand{\fig@sepadrao}[3]{\edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos #2\else\IfFileExists{modelo/cabecalho/lad-#1.tex}{#2}{#3}\fi}
+\newcommand{\fig@sepadrao}[3]{\edef\fig@t{#1}\ifx\fig@t\fig@w@ladrilhos #2\else\IfFileExists{template/figures/tiles-#1.tex}{#2}{#3}\fi}
 \newcommand{\fig@caixa}[1]{\usebox{\csname fig@box@#1\endcsname}}
 \newcommand{\fig@prepara}{%
-  \colorlet{fig@quente}{cordestaque!65!cormodelo}%
-  \edef\fig@a{\figuraaula}\expandafter\fig@sepadrao\expandafter{\fig@a}{\expandafter\fig@prepbox\expandafter{\fig@a}}{}%
-  \edef\fig@a{\figuracapa}\expandafter\fig@sepadrao\expandafter{\fig@a}{\expandafter\fig@prepbox\expandafter{\fig@a}}{}}
+  \colorlet{fig@quente}{accentcolor!65!maincolor}%
+  \edef\fig@a{\chapterpattern}\expandafter\fig@sepadrao\expandafter{\fig@a}{\expandafter\fig@prepbox\expandafter{\fig@a}}{}%
+  \edef\fig@a{\coverpattern}\expandafter\fig@sepadrao\expandafter{\fig@a}{\expandafter\fig@prepbox\expandafter{\fig@a}}{}}
 \AtBeginDocument{%
   \ifdefined\tikzexternalrealjob
     \ifnum\pdfstrcmp{\jobname}{\tikzexternalrealjob}=0 \fig@prepara\fi
   \else\fig@prepara\fi}
 
-\newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{modelo/cabecalho/#1.tex}}}
+\newcommand{\fig@superficie}[1]{\resizebox{0.5\paperwidth}{!}{\input{template/figures/#1.tex}}}
 
-\def\fig@w@ladrilhos{ladrilhos}\def\fig@w@faixa{faixa}\def\fig@w@nenhuma{nenhuma}
-\def\fig@w@toro{toro}\def\fig@w@moebius{moebius}
+\def\fig@w@ladrilhos{triangles}\def\fig@w@faixa{band}\def\fig@w@nenhuma{none}
+\def\fig@w@toro{torus}\def\fig@w@moebius{moebius}
 
 % Abertura das aulas (chamada dentro do tikzpicture do título)
-\newcommand{\figuraabertura}[1]{%
+\newcommand{\chapteropening}[1]{%
   \edef\fig@x{#1}%
   \ifx\fig@x\@empty\else\ifx\fig@x\fig@w@nenhuma\else
   \expandafter\fig@sepadrao\expandafter{\fig@x}{%
     \node[anchor=north west, inner sep=0pt] at (current page.north west) {\fig@caixa{\fig@x}};}{%
   \ifx\fig@x\fig@w@faixa
-    \fill[cormodelo] (current page.north west) rectangle ([yshift=-2.55cm]current page.north east);%
-    \fill[cordestaque] ([yshift=-2.55cm]current page.north west) rectangle ([yshift=-2.68cm]current page.north east);%
+    \fill[maincolor] (current page.north west) rectangle ([yshift=-2.55cm]current page.north east);%
+    \fill[accentcolor] ([yshift=-2.55cm]current page.north west) rectangle ([yshift=-2.68cm]current page.north east);%
   \else
     \node[anchor=north west, inner sep=0pt] at (current page.north west) {\includegraphics[width=\paperwidth]{\fig@x}};%
   \fi}\fi\fi}
 
 % ---------------------------------------------------------------- CAPA
-% \capa monta a capa inteira a partir das escolhas de config.tex:
-%   \figuracapa     fundo:      ladrilhos | faixa | nenhuma | arquivo
-%   \figuradestaque figura:     toro | moebius | nenhuma | arquivo
-%   \sobretitulo, \titulo, \subtitulo, \autor, \logocapa  (vazios = não aparecem)
+% \makecover monta a capa inteira a partir das escolhas de config.tex:
+%   \coverpattern     fundo:      ladrilhos | faixa | nenhuma | arquivo
+%   \coverfigure figura:     toro | moebius | nenhuma | arquivo
+%   \supertitle, \booktitle, \booksubtitle, \bookauthor, \coverlogo  (vazios = não aparecem)
 \newcommand{\fig@destaque}[1]{%
   \edef\fig@y{#1}%
-  \ifx\fig@y\fig@w@toro \resizebox{#1}{!}{\input{modelo/cabecalho/toro.tex}}%
-  \else\ifx\fig@y\fig@w@moebius \resizebox{#1}{!}{\input{modelo/cabecalho/moebius.tex}}%
+  \ifx\fig@y\fig@w@toro \resizebox{#1}{!}{\input{template/figures/torus.tex}}%
+  \else\ifx\fig@y\fig@w@moebius \resizebox{#1}{!}{\input{template/figures/moebius.tex}}%
   \else \includegraphics[width=#1]{\fig@y}\fi\fi}
 \newcommand{\fig@figura}[2]{% #1 = nome, #2 = largura
   \edef\fig@y{#1}%
-  \ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{modelo/cabecalho/toro.tex}}%
-  \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{modelo/cabecalho/moebius.tex}}%
+  \ifx\fig@y\fig@w@toro \resizebox{#2}{!}{\input{template/figures/torus.tex}}%
+  \else\ifx\fig@y\fig@w@moebius \resizebox{#2}{!}{\input{template/figures/moebius.tex}}%
   \else \includegraphics[width=#2]{\fig@y}\fi\fi}
 \newcommand{\fig@sevazio}[3]{\edef\fig@t{#1}\ifx\fig@t\@empty #2\else #3\fi}
 
-% \estilocapa: classica (padrão em cima e embaixo, tudo no centro)
+% \coverstyle: classica (padrão em cima e embaixo, tudo no centro)
 %              rodape    (padrão só em cima; logo e subtítulo num bloco no pé da página)
-\newcommand{\estilocapa}{classica}
+\newcommand{\coverstyle}{classic}
 % no estilo rodape: altura da faixa do padrão no pé da página (0cm = sem faixa)
-\newcommand{\padraobaixo}{0cm}
+\newcommand{\coverbottompattern}{0cm}
 % posição da figura de destaque (toro): acima | abaixo (do título)
-\newcommand{\posicaodestaque}{acima}
-\def\fig@w@abaixo{abaixo}
-\def\fig@w@rodape{rodape}
-\newcommand{\capa}{%
+\newcommand{\coverfigureposition}{above}
+\def\fig@w@abaixo{below}
+\def\fig@w@rodape{footer}
+\newcommand{\makecover}{%
   \thispagestyle{empty}%
-  \edef\fig@x{\figuracapa}\edef\fig@d{\figuradestaque}\edef\fig@e{\estilocapa}\edef\fig@p{\posicaodestaque}%
-  \ifx\fig@p\fig@w@abaixo\let\fig@dbaixo\fig@d\def\fig@d{nenhuma}\else\def\fig@dbaixo{nenhuma}\fi
+  \edef\fig@x{\coverpattern}\edef\fig@d{\coverfigure}\edef\fig@e{\coverstyle}\edef\fig@p{\coverfigureposition}%
+  \ifx\fig@p\fig@w@abaixo\let\fig@dbaixo\fig@d\def\fig@d{none}\else\def\fig@dbaixo{none}\fi
   \def\fig@vb{1.1cm}%
   \ifx\fig@e\fig@w@rodape
     \ifx\fig@d\fig@w@nenhuma\def\fig@ys{-0.40\paperheight}\else\def\fig@ys{-0.22\paperheight}\fi\def\fig@vs{1.5cm}%
@@ -118,19 +118,19 @@
   \expandafter\fig@sepadrao\expandafter{\fig@x}{%
     \node[anchor=north west,inner sep=0pt] at (current page.north west) {\fig@caixa{\fig@x}};
     \ifx\fig@e\fig@w@rodape
-      \ifdim\padraobaixo>0pt
+      \ifdim\coverbottompattern>0pt
       \begin{scope}
-        \clip (current page.south west) rectangle ([yshift=\padraobaixo]current page.south east);
+        \clip (current page.south west) rectangle ([yshift=\coverbottompattern]current page.south east);
         \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\fig@caixa{\fig@x}}};
-        \fill[white, path fading=south] ([yshift=-0.2pt]current page.south west) ++(0,0.35*\padraobaixo) rectangle ([yshift=\padraobaixo+1pt]current page.south east);
+        \fill[white, path fading=south] ([yshift=-0.2pt]current page.south west) ++(0,0.35*\coverbottompattern) rectangle ([yshift=\coverbottompattern+1pt]current page.south east);
       \end{scope}
       \fi
     \else
     \node[anchor=south west,inner sep=0pt] at (current page.south west) {\rotatebox{180}{\fig@caixa{\fig@x}}};
     \fi
   }{\ifx\fig@x\fig@w@faixa
-    \fill[cormodelo] ([yshift=1.4cm]current page.south west) rectangle (current page.south east);
-    \fill[cordestaque] ([yshift=1.4cm]current page.south west) rectangle ([yshift=1.55cm]current page.south east);
+    \fill[maincolor] ([yshift=1.4cm]current page.south west) rectangle (current page.south east);
+    \fill[accentcolor] ([yshift=1.4cm]current page.south west) rectangle ([yshift=1.55cm]current page.south east);
   \else\ifx\fig@x\fig@w@nenhuma
   \else
     \node[inner sep=0pt] at (current page.center) {\includegraphics[width=\paperwidth]{\fig@x}};
@@ -138,50 +138,50 @@
   % figura de destaque + texto
   \node[anchor=north, inner sep=0pt, text width=0.8\paperwidth, align=center, font=\sffamily]
     at ([yshift=\fig@ys]current page.north) {%
-    \ifx\fig@d\fig@w@nenhuma\else \fig@figura{\figuradestaque}{0.42\paperwidth}\par\vspace{\fig@vs}\fi
+    \ifx\fig@d\fig@w@nenhuma\else \fig@figura{\coverfigure}{0.42\paperwidth}\par\vspace{\fig@vs}\fi
     \ifx\fig@e\fig@w@rodape\else
-    \fig@sevazio{\logocapa}{}{\includegraphics[width=1.9cm]{\logocapa}\par\vspace{12pt}}%
+    \fig@sevazio{\coverlogo}{}{\includegraphics[width=1.9cm]{\coverlogo}\par\vspace{12pt}}%
     \fi
-    \fig@sevazio{\sobretitulo}{}{{\large\color{cordestaque}\MakeUppercase{\sobretitulo}\par}\vspace{4pt}}%
-    {\Huge\bfseries\color{cormodelo}\titulo\par}%
+    \fig@sevazio{\supertitle}{}{{\large\color{accentcolor}\MakeUppercase{\supertitle}\par}\vspace{4pt}}%
+    {\Huge\bfseries\color{maincolor}\booktitle\par}%
     \ifx\fig@e\fig@w@rodape\else
-    \fig@sevazio{\subtitulo}{}{\vspace{8pt}{\large\subtitulo\par}}%
+    \fig@sevazio{\booksubtitle}{}{\vspace{8pt}{\large\booksubtitle\par}}%
     \fi
-    \vspace{16pt}{\LARGE\bfseries\autor\par}%
-    \vspace{5pt}{\small \termoversao: \today\par}%
+    \vspace{16pt}{\LARGE\bfseries\bookauthor\par}%
+    \vspace{5pt}{\small \termversion: \today\par}%
     \ifx\fig@dbaixo\fig@w@nenhuma\else\vspace{\fig@vb}\fig@figura{\fig@dbaixo}{0.38\paperwidth}\par\fi};
   % bloco institucional no pé da página
   \ifx\fig@e\fig@w@rodape
-    \draw[cordestaque, line width=1pt] ([xshift=1.6cm, yshift=2.6cm+\padraobaixo]current page.south west) -- ([xshift=-1.6cm, yshift=2.6cm+\padraobaixo]current page.south east);
-    \node[anchor=north west, inner sep=0pt] at ([xshift=1.6cm, yshift=2.3cm+\padraobaixo]current page.south west)
-      {\fig@sevazio{\logocapa}{}{\includegraphics[height=1.3cm]{\logocapa}}};
-    \node[anchor=north east, inner sep=0pt, align=right, font=\sffamily\small, text=cormodelo] at ([xshift=-1.6cm, yshift=2.25cm+\padraobaixo]current page.south east)
-      {\subtitulo};
+    \draw[accentcolor, line width=1pt] ([xshift=1.6cm, yshift=2.6cm+\coverbottompattern]current page.south west) -- ([xshift=-1.6cm, yshift=2.6cm+\coverbottompattern]current page.south east);
+    \node[anchor=north west, inner sep=0pt] at ([xshift=1.6cm, yshift=2.3cm+\coverbottompattern]current page.south west)
+      {\fig@sevazio{\coverlogo}{}{\includegraphics[height=1.3cm]{\coverlogo}}};
+    \node[anchor=north east, inner sep=0pt, align=right, font=\sffamily\small, text=maincolor] at ([xshift=-1.6cm, yshift=2.25cm+\coverbottompattern]current page.south east)
+      {\booksubtitle};
   \fi
   \end{tikzpicture}%
   \newpage}
 
 % ---------------------------------------------------- FIM DE AULA
 % Se a última página de uma aula ficar com mais de 45% em branco, põe a
-% figura \figurafimaula (clara) no pé da página. Ligado por \ativarfimdeaula.
+% figura \chapterendfigure (clara) no pé da página. Ligado por \enablechapterend.
 \newif\iffig@fimaula
 \newcommand{\fig@ornamento}{%
-  \iffig@fimaula\edef\fig@y{\figurafimaula}\ifx\fig@y\fig@w@nenhuma\else
+  \iffig@fimaula\edef\fig@y{\chapterendfigure}\ifx\fig@y\fig@w@nenhuma\else
   \par
   \ifdim\pagegoal<\maxdimen
     \ifdim\dimexpr\pagegoal-\pagetotal\relax>0.45\textheight
       \vfill
-      {\centering\colorlet{cormodelo}{cormodelo!45}\fig@figura{\figurafimaula}{0.38\textwidth}\par}%
+      {\centering\colorlet{maincolor}{maincolor!45}\fig@figura{\chapterendfigure}{0.38\textwidth}\par}%
       \vspace*{0.04\textheight}%
     \fi
   \fi\fi\fi}
-% \ornamento[figura]: a figura (clara, centrada) onde você quiser; padrão: toro.
-% Ex.: \vfill\ornamento  (no pé da página)  ou  \ornamento[moebius]. A versão HTML ignora.
-\newcommand{\ornamento}[1][toro]{%
+% \ornament[figura]: a figura (clara, centrada) onde você quiser; padrão: toro.
+% Ex.: \vfill\ornament  (no pé da página)  ou  \ornament[moebius]. A versão HTML ignora.
+\newcommand{\ornament}[1][torus]{%
   \par\vspace{1.2em}%
-  {\centering\colorlet{cormodelo}{cormodelo!45}\fig@figura{#1}{0.38\textwidth}\par}%
+  {\centering\colorlet{maincolor}{maincolor!45}\fig@figura{#1}{0.38\textwidth}\par}%
   \vspace{1.2em}}
-\newcommand{\ativarfimdeaula}{\fig@fimaulatrue}
+\newcommand{\enablechapterend}{\fig@fimaulatrue}
 % (cada aula está num \include, que já termina a página: o gancho fica no fim do arquivo)
 \AddToHook{include/end}{\fig@ornamento}
 \AtBeginDocument{\pretocmd{\chapter}{\fig@ornamento}{}{}}

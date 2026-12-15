@@ -4,7 +4,7 @@
 var VERSAO = "__VERSAO__";
 var CACHE = "__ID__-" + VERSAO;
 var BASICO = ["./", "index.html", "app.js", "style.css", "capitulos.json", "manifest.webmanifest",
-  "icones/icon-192.png", "icones/icon-512.png", "icones/favicon-32.png"];
+  "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(BASICO); }).then(function () { return self.skipWaiting(); }));

@@ -20,7 +20,7 @@
 %----------------------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{modelo/azulejo}[2022/01/26 The Legrand Orange Book Class v3.0]
+\ProvidesClass{template/azulejo}[2022/01/26 The Legrand Orange Book Class v3.0]
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}} % Pass through any options to the base class
 \ProcessOptions\relax % Process given options
@@ -40,14 +40,14 @@
 \usepackage[svgnames, table]{xcolor} % Required for defining and using custom colors
 
 % Cores padrão (redefina em config.tex, bloco "CORES"):
-%   cormodelo   = títulos, molduras, números de teorema   (cor principal)
-%   cordestaque = toques pequenos: números de seção, marcas, links  (destaque)
-%   corfundo    = fundo das caixas de teorema
-%   corexemplo  = filete dos exemplos
-\definecolor{cormodelo}{HTML}{0B2A5B}
-\definecolor{cordestaque}{HTML}{C2410C}
-\colorlet{corfundo}{cormodelo!5}
-\definecolor{corexemplo}{HTML}{9AA3B2}
+%   maincolor   = títulos, molduras, números de teorema   (cor principal)
+%   accentcolor = toques pequenos: números de seção, marcas, links  (destaque)
+%   boxcolor    = fundo das caixas de teorema
+%   examplecolor  = filete dos exemplos
+\definecolor{maincolor}{HTML}{0B2A5B}
+\definecolor{accentcolor}{HTML}{C2410C}
+\colorlet{boxcolor}{maincolor!5}
+\definecolor{examplecolor}{HTML}{9AA3B2}
 
 
 
@@ -158,86 +158,86 @@
 %-------------------------------------------
 
 % Command to create and output the parts pages
-% Abertura das partes. Estilo escolhido em config.tex: \renewcommand{\estiloparte}{...}
+% Abertura das partes. Estilo escolhido em config.tex: \renewcommand{\partstyle}{...}
 %   lateral : faixa vertical na cor do modelo, com o número grande
 %   escura  : página inteira na cor do modelo, texto claro
 %   numeral : numeral grande e claro atrás do título (como o original), fundo branco
 %   centro  : tudo centrado, só número e título
 %   mista   : faixa lateral + número e título centrados no branco
 %   mista-lista : como mista, com a lista das aulas embaixo
-\newcommand{\estiloparte}{lateral}
+\newcommand{\partstyle}{side}
 % estilos mista/mista-lista: largura da faixa azul (0cm = só o filete) e espessura do filete laranja
-\newcommand{\faixaparte}{1.1cm}
-\newcommand{\fileteparte}{0.12cm}
+\newcommand{\partband}{1.1cm}
+\newcommand{\partrulewidth}{0.12cm}
 % distância do filete à borda esquerda (ou à faixa) e recuo em cima e embaixo
-\newcommand{\afastafilete}{0cm}
-\newcommand{\recuofilete}{0cm}
-\def\parte@mista{mista}\def\parte@mistalista{mista-lista}
-\def\parte@lateral{lateral}\def\parte@escura{escura}\def\parte@numeral{numeral}\def\parte@centro{centro}
+\newcommand{\partruleoffset}{0cm}
+\newcommand{\partruleinset}{0cm}
+\def\parte@mista{mixed}\def\parte@mistalista{mixed-list}
+\def\parte@lateral{side}\def\parte@escura{dark}\def\parte@numeral{numeral}\def\parte@centro{center}
 \newcommand{\parte@lista}{\printcontents[part]{l}{0}{\setcounter{tocdepth}{0}}}
 \newcommand{\outputpartpage}[2]{%
-	\edef\parte@x{\estiloparte}%
+	\edef\parte@x{\partstyle}%
 	\begin{tikzpicture}[remember picture, overlay]
 	\ifx\parte@x\parte@escura
-		\fill[cormodelo] (current page.south west) rectangle (current page.north east);
+		\fill[maincolor] (current page.south west) rectangle (current page.north east);
 		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-0.16\paperheight, text width=\textwidth, align=left] at (current page.north west) {%
-			{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cordestaque}#1\par}\vspace{8pt}%
+			{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{accentcolor}#1\par}\vspace{8pt}%
 			{\fontsize{26pt}{30pt}\selectfont\sffamily\bfseries\color{white}#2\par}\vspace{28pt}%
-			{\color{white}\def\parte@cor{white}\hypersetup{linkcolor=white}\colorlet{cormodelo}{white}\parte@lista}};
+			{\color{white}\def\parte@cor{white}\hypersetup{linkcolor=white}\colorlet{maincolor}{white}\parte@lista}};
 	\else\ifx\parte@x\parte@numeral
-		\node[anchor=north east, inner sep=0pt, xshift=-0.4cm, yshift=-0.4cm] at (current page.north east) {\fontsize{200pt}{200pt}\selectfont\sffamily\bfseries\textcolor{cormodelo!10}{#1}};
+		\node[anchor=north east, inner sep=0pt, xshift=-0.4cm, yshift=-0.4cm] at (current page.north east) {\fontsize{200pt}{200pt}\selectfont\sffamily\bfseries\textcolor{maincolor!10}{#1}};
 		\node[anchor=north west, inner sep=0pt, xshift=\Gm@lmargin, yshift=-0.22\paperheight, text width=\textwidth, align=left] at (current page.north west) {%
-			{\fontsize{26pt}{30pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}\vspace{10pt}%
-			{\color{cordestaque}\rule{\textwidth}{1pt}\par}\vspace{22pt}\parte@lista};
+			{\fontsize{26pt}{30pt}\selectfont\sffamily\bfseries\color{maincolor}#2\par}\vspace{10pt}%
+			{\color{accentcolor}\rule{\textwidth}{1pt}\par}\vspace{22pt}\parte@lista};
 	\else\ifx\parte@x\parte@centro
 		\node[anchor=center, inner sep=0pt, text width=0.8\paperwidth, align=center] at ([yshift=0.05\paperheight]current page.center) {%
-			{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{\termoparte}\par}\vspace{2pt}%
-			{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
-			{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
-			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}};
+			{\large\sffamily\bfseries\color{accentcolor}\MakeUppercase{\termpart}\par}\vspace{2pt}%
+			{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{maincolor}#1\par}\vspace{14pt}%
+			{\color{accentcolor}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}%
+			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{maincolor}#2\par}};
 	\else\ifx\parte@x\parte@mista \parte@mistadesenho{#1}{#2}{}%
 	\else\ifx\parte@x\parte@mistalista \parte@mistadesenho{#1}{#2}{x}%
 	\else % lateral
-		\fill[cormodelo] (current page.south west) rectangle ([xshift=2.6cm]current page.north west);
-		\fill[cordestaque] ([xshift=2.6cm]current page.south west) rectangle ([xshift=2.75cm]current page.north west);
+		\fill[maincolor] (current page.south west) rectangle ([xshift=2.6cm]current page.north west);
+		\fill[accentcolor] ([xshift=2.6cm]current page.south west) rectangle ([xshift=2.75cm]current page.north west);
 		\node[anchor=north, inner sep=0pt] at ([xshift=1.3cm, yshift=-0.16\paperheight]current page.north west) {\fontsize{48pt}{48pt}\selectfont\sffamily\bfseries\color{white}#1};
 		\node[anchor=north west, inner sep=0pt, xshift=3.6cm, yshift=-0.16\paperheight, text width=\paperwidth-4.8cm, align=left] at (current page.north west) {%
-			{\small\sffamily\bfseries\color{cordestaque}\MakeUppercase{\termoparte}~#1\par}\vspace{4pt}%
-			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}\vspace{26pt}\parte@lista};
+			{\small\sffamily\bfseries\color{accentcolor}\MakeUppercase{\termpart}~#1\par}\vspace{4pt}%
+			{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{maincolor}#2\par}\vspace{26pt}\parte@lista};
 	\fi\fi\fi\fi\fi
 	\end{tikzpicture}
 }
-% \filetepartepos (estilos mista/mista-lista): onde vai o filete laranja
-%   vertical : linha vertical à esquerda (usa \faixaparte, \afastafilete, \recuofilete)
+% \partruleposition (estilos mista/mista-lista): onde vai o filete laranja
+%   vertical : linha vertical à esquerda (usa \partband, \partruleoffset, \partruleinset)
 %   sob      : traço curto sob o número
 %   separa   : linha da largura do texto entre o título e a lista de aulas
 %   topo     : linha da largura do texto no alto da página, acima de "PARTE"
 %   moldura  : duas linhas finas, acima de "PARTE" e abaixo do título
-\newcommand{\filetepartepos}{vertical}
-\def\parte@w@vertical{vertical}\def\parte@w@sob{sob}\def\parte@w@separa{separa}\def\parte@w@topo{topo}\def\parte@w@moldura{moldura}
-\newcommand{\parte@fio}[1]{{\color{cordestaque}\rule{#1}{\fileteparte}\par}}
+\newcommand{\partruleposition}{vertical}
+\def\parte@w@vertical{vertical}\def\parte@w@sob{under}\def\parte@w@separa{between}\def\parte@w@topo{top}\def\parte@w@moldura{frame}
+\newcommand{\parte@fio}[1]{{\color{accentcolor}\rule{#1}{\partrulewidth}\par}}
 \newcommand{\parte@mistadesenho}[3]{% #3 não vazio = com lista
-	\edef\parte@f{\filetepartepos}%
+	\edef\parte@f{\partruleposition}%
 	\if\relax\detokenize{#3}\relax\def\parte@ys{0.05\paperheight}\else\def\parte@ys{0.17\paperheight}\fi
-	\ifdim\faixaparte>0pt
-	\fill[cormodelo] (current page.south west) rectangle ([xshift=\faixaparte]current page.north west);
+	\ifdim\partband>0pt
+	\fill[maincolor] (current page.south west) rectangle ([xshift=\partband]current page.north west);
 	\fi
 	\ifx\parte@f\parte@w@vertical
-	\fill[cordestaque] ([xshift=\faixaparte+\afastafilete, yshift=\recuofilete]current page.south west) rectangle ([xshift=\faixaparte+\afastafilete+\fileteparte, yshift=-\recuofilete]current page.north west);
+	\fill[accentcolor] ([xshift=\partband+\partruleoffset, yshift=\partruleinset]current page.south west) rectangle ([xshift=\partband+\partruleoffset+\partrulewidth, yshift=-\partruleinset]current page.north west);
 	\fi
 	\ifx\parte@f\parte@w@topo
-	\fill[cordestaque] ([xshift=\Gm@lmargin, yshift=-2.2cm]current page.north west) rectangle ([xshift=-\Gm@rmargin, yshift=-2.2cm-\fileteparte]current page.north east);
+	\fill[accentcolor] ([xshift=\Gm@lmargin, yshift=-2.2cm]current page.north west) rectangle ([xshift=-\Gm@rmargin, yshift=-2.2cm-\partrulewidth]current page.north east);
 	\fi
-	\node[anchor=center, inner sep=0pt, text width=0.7\paperwidth, align=center] at ([xshift=0.5*\faixaparte, yshift=\parte@ys]current page.center) {%
+	\node[anchor=center, inner sep=0pt, text width=0.7\paperwidth, align=center] at ([xshift=0.5*\partband, yshift=\parte@ys]current page.center) {%
 		\ifx\parte@f\parte@w@moldura\parte@fio{0.45\paperwidth}\vspace{16pt}\fi
-		{\large\sffamily\bfseries\color{cordestaque}\MakeUppercase{\termoparte}\par}\vspace{2pt}%
-		{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{cormodelo}#1\par}\vspace{14pt}%
+		{\large\sffamily\bfseries\color{accentcolor}\MakeUppercase{\termpart}\par}\vspace{2pt}%
+		{\fontsize{60pt}{60pt}\selectfont\sffamily\bfseries\color{maincolor}#1\par}\vspace{14pt}%
 		\ifx\parte@f\parte@w@sob\parte@fio{2.4cm}\vspace{14pt}\else
-		\ifx\parte@f\parte@w@vertical{\color{cordestaque}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}\else\vspace{6pt}\fi\fi
-		{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{cormodelo}#2\par}%
+		\ifx\parte@f\parte@w@vertical{\color{accentcolor}\rule{1.5cm}{1.5pt}\par}\vspace{14pt}\else\vspace{6pt}\fi\fi
+		{\fontsize{24pt}{29pt}\selectfont\sffamily\bfseries\color{maincolor}#2\par}%
 		\ifx\parte@f\parte@w@moldura\vspace{16pt}\parte@fio{0.45\paperwidth}\fi};
 	\if\relax\detokenize{#3}\relax\else
-	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.5*\faixaparte, yshift=0.13\paperheight]current page.south) {\small\mbox{}\par\vspace*{-\baselineskip}%
+	\node[anchor=south, inner sep=0pt, text width=0.62\paperwidth, align=left] at ([xshift=0.5*\partband, yshift=0.13\paperheight]current page.south) {\small\mbox{}\par\vspace*{-\baselineskip}%
 		\ifx\parte@f\parte@w@separa{\centering\parte@fio{0.62\paperwidth}}\vspace{14pt}\fi
 		\parte@lista};
 	\fi}
@@ -279,7 +279,7 @@
         %\tikzset{external/export=false}
 	\begin{tikzpicture}[remember picture, overlay, ]
 		% If a chapter image has been specified
-		\figuraabertura{\thechapterimage}
+		\chapteropening{\thechapterimage}
 		% Box with the chapter title
 		\draw[anchor=west] (current page.north west) node [
 			anchor=north west, % Anchor point of the chapter box
@@ -287,7 +287,7 @@
 			yshift=-3.0cm, % Vertical distance from the top of the page
 			line width=2pt, % Border line thickness
 			rounded corners=10pt, % Rounded corners amount
-			draw=cormodelo, % Border line color
+			draw=maincolor, % Border line color
 			fill=white, % Box background color
 			fill opacity=0.6, % Background transparency
 			text opacity=1, % Text transparency
@@ -296,7 +296,7 @@
 			align=flush left, % Text alignment inside box
 			text width=1.2\linewidth, % Box width (wider than page to go off the right side)
 			font=\huge\sffamily\bfseries, % Font styling for chapter title
-		] {\parbox{0.85\linewidth}{\strut\raggedright\expandafter\ifstrequal\expandafter{#1}{}{}{\textcolor{cordestaque}{#1.} }#2\vspace{-3pt}}}; % Chapter title in a fixed width box for wrapping
+		] {\parbox{0.85\linewidth}{\strut\raggedright\expandafter\ifstrequal\expandafter{#1}{}{}{\textcolor{accentcolor}{#1.} }#2\vspace{-3pt}}}; % Chapter title in a fixed width box for wrapping
 	\end{tikzpicture}
 }
 
@@ -328,7 +328,7 @@
 	{\section} % Section type being modified
 	[block] % Shape type, can be: hang, block, display, runin, leftmargin, rightmargin, drop, wrap, frame
 	{\bfseries\sffamily\Large} % Format of the whole section
-	{{\textcolor{cordestaque}{\thesection}\hspace{.4em}}#1} % Format of the section label
+	{{\textcolor{accentcolor}{\thesection}\hspace{.4em}}#1} % Format of the section label
 	{0cm} % Space between the title and label
 	{} % Code before the label
 	[] % Code after the label
@@ -350,7 +350,7 @@
 	{\subsection} % Section type being modified
 	[block] % Shape type, can be: hang, block, display, runin, leftmargin, rightmargin, drop, wrap, frame
 	{\bfseries\sffamily\large} % Format of the whole section
-	{{\textcolor{cordestaque}{\thesubsection}\hspace{.4em}}#1} % Format of the section label
+	{{\textcolor{accentcolor}{\thesubsection}\hspace{.4em}}#1} % Format of the section label
 	{0cm} % Space between the title and label
 	{} % Code before the label
 	[] % Code after the label
@@ -418,14 +418,14 @@
 	\setlength\fboxsep{0pt}% Remove box padding
 	\contentslabel[%
 		% Part number box
-		\colorbox{cormodelo!20}{% Background color
+		\colorbox{maincolor!20}{% Background color
 			\strut\parbox[c][.7cm]{1.1cm}{% Box size
-				\color{cormodelo!70}\Large\sffamily\bfseries\centering\thecontentslabel% Part number
+				\color{maincolor!70}\Large\sffamily\bfseries\centering\thecontentslabel% Part number
 			}%
 		}%
 		\hspace{4pt}%
 		% Part title box
-		\colorbox{cormodelo!40}{% Background color
+		\colorbox{maincolor!40}{% Background color
 			\strut\parbox[c][.7cm]{\linewidth-1.25cm}{% Box size
 				\centering\Large\sffamily #1% Part title
 			}%
@@ -438,7 +438,7 @@
 	\setlength\fboxsep{0pt}% Remove box padding
 	\contentslabel[%
 		% Part title box
-		\colorbox{cormodelo!40}{% Background color
+		\colorbox{maincolor!40}{% Background color
 			\strut\parbox[c][.7cm]{\linewidth}{% Box size
 				\centering\Large\sffamily #1% Part title
 			}%
@@ -458,10 +458,10 @@
 
 \titlecontents{chapter} % Section type being modified
 	[1.25cm] % Left indentation
-	{\addvspace{12pt}\large\sffamily\bfseries\hypersetup{linkcolor=cormodelo}} % Before code
-	{\color{cormodelo}\contentslabel[\Large\thecontentslabel]{1.25cm}} % Formatting of numbered sections of this type
+	{\addvspace{12pt}\large\sffamily\bfseries\hypersetup{linkcolor=maincolor}} % Before code
+	{\color{maincolor}\contentslabel[\Large\thecontentslabel]{1.25cm}} % Formatting of numbered sections of this type
 	{} % Formatting of numberless sections of this type
-	{\color{cormodelo!60}\normalsize\;\titlerule*[6pt]{.}\;\color{cormodelo}\thecontentspage} % Formatting of the filler to the right of the heading and the page number
+	{\color{maincolor!60}\normalsize\;\titlerule*[6pt]{.}\;\color{maincolor}\thecontentspage} % Formatting of the filler to the right of the heading and the page number
 	[] % After code
 
 %------------------------------------------------
@@ -520,9 +520,9 @@
 
 \titlecontents{lchapter} % Chapter headings on part pages
 	[1cm] % Left indentation (o número fica dentro da margem)
-	{\addvspace{7pt}\normalsize\sffamily\hypersetup{linkcolor=cormodelo}} % Before code
-	{\color{cormodelo}\contentslabel[\bfseries\thecontentslabel]{1cm}} % Formatting of numbered sections of this type
-	{\color{cormodelo}} % Formatting of numberless sections of this type
+	{\addvspace{7pt}\normalsize\sffamily\hypersetup{linkcolor=maincolor}} % Before code
+	{\color{maincolor}\contentslabel[\bfseries\thecontentslabel]{1cm}} % Formatting of numbered sections of this type
+	{\color{maincolor}} % Formatting of numberless sections of this type
 	{~\color{black!25}\titlerule*[6pt]{.}~\color{black!55}\thecontentspage} % Formatting of the filler to the right of the heading and the page number
 
 %------------------------------------------------
@@ -622,7 +622,7 @@
 	numbered, % Add section numbers to bookmarks
 	addtohook={%
 		\ifnum\bookmarkget{level}=-1 % Customize part bookmarks
-			\bookmarksetup{color=cormodelo, bold}% Bold and colored
+			\bookmarksetup{color=maincolor, bold}% Bold and colored
 		\fi
 		\ifnum\bookmarkget{level}=0 % Customize chapter bookmarks
 			\bookmarksetup{bold}% Bold
@@ -639,7 +639,7 @@
 
 	\begin{tikzpicture}[remember picture, overlay]
 		\node [inner sep=0pt] at (current page.center) {#1}; % Background image
-		\node [anchor=center, inner sep=1.25cm, rectangle, fill=cormodelo!00!white, fill opacity=0.6, text opacity=1, minimum height=0.2\paperheight, minimum width=\paperwidth, text width=0.8\paperwidth] at (current page.center) {#2}; % Title highlight box with title(s) and author(s)
+		\node [anchor=center, inner sep=1.25cm, rectangle, fill=maincolor!00!white, fill opacity=0.6, text opacity=1, minimum height=0.2\paperheight, minimum width=\paperwidth, text width=0.8\paperwidth] at (current page.center) {#2}; % Title highlight box with title(s) and author(s)
 	\end{tikzpicture}
 	
 	\newpage
@@ -664,8 +664,8 @@
 	{} % Theorem head font
 	{} % Punctuation after theorem head
 	{0.25em} % Space after theorem head
-	{\small\sffamily\bfseries\color{cormodelo}\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
-	\thmnote{\the\thm@notefont\sffamily\bfseries\color{cormodelo}(#3)\hspace{0.25em}}} % Optional theorem note
+	{\small\sffamily\bfseries\color{maincolor}\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
+	\thmnote{\the\thm@notefont\sffamily\bfseries\color{maincolor}(#3)\hspace{0.25em}}} % Optional theorem note
 
 %------------------------------------------------
 
@@ -678,9 +678,9 @@
 	{} % Theorem head font
 	{} % Punctuation after theorem head
 	{0.25em} % Space after theorem head
-	{\small\sffamily\bfseries\color{cormodelo}\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
-	%\thmnote{\the\thm@notefont\sffamily\bfseries\color{cormodelo}---~#3.\hspace{0.25em}}} % Optional theorem note
-    \thmnote{\the\thm@notefont\sffamily\bfseries\color{cormodelo}(\textbf{#3})\hspace{0.25em}}} % Changed: Optional theorem note now in bold and parentheses
+	{\small\sffamily\bfseries\color{maincolor}\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
+	%\thmnote{\the\thm@notefont\sffamily\bfseries\color{maincolor}---~#3.\hspace{0.25em}}} % Optional theorem note
+    \thmnote{\the\thm@notefont\sffamily\bfseries\color{maincolor}(\textbf{#3})\hspace{0.25em}}} % Changed: Optional theorem note now in bold and parentheses
 %------------------------------------------------
 
 % Black theorem number and optional black title no padding above and below
@@ -692,7 +692,7 @@
 	{} % Theorem head font
 	{} % Punctuation after theorem head
 	{0.25em} % Space after theorem head
-	{\small\sffamily\bfseries{\color{cordestaque}\raisebox{1.25pt}{\tiny\ensuremath{\blacksquare}}}~\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
+	{\small\sffamily\bfseries{\color{accentcolor}\raisebox{1.25pt}{\tiny\ensuremath{\blacksquare}}}~\thmname{#1}~\thmnumber{\@ifnotempty{#1}{}\@upn{#2}} % Theorem text (e.g. Theorem 2.1)
 	\thmnote{\the\thm@notefont\sffamily\bfseries---~#3.\hspace{0.25em}}} % Optional theorem note
 
 %------------------------------------------------
@@ -719,23 +719,23 @@
 
 % Orange theorem number and optional black title with no padding above and below
 %\theoremstyle{cormodelonumbox}
-\newtheorem{theoremeT}{\termoteorema}[chapter] % Theorems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{propT}[theoremeT]{\termoproposicao}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{lemaT}[theoremeT]{\termolema}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{problem}{\termoproblema}[chapter] % Problems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{theoremeT}{\termtheorem}[chapter] % Theorems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{propT}[theoremeT]{\termproposition}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{lemaT}[theoremeT]{\termlemma}%[chapter] % Propositions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{problem}{\termproblem}[chapter] % Problems, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 \newtheorem{exerciseT}{}[chapter] % Exercises, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{corollaryT}[theoremeT]{\termocorolario}%[chapter] % Corollaries, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{corollaryT}[theoremeT]{\termcorollary}%[chapter] % Corollaries, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 % Black theorem number and optional black title no padding above and below
 \theoremstyle{blacknumex}
-\newtheorem{exampleT}{\termoexemplo}[chapter] % Examples, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{notation}{\termonotacao}[chapter] % Notations, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{exampleT}{\termexample}[chapter] % Examples, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{notation}{\termnotation}[chapter] % Notations, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 %\newtheorem*{notation*}{Notação}[chapter]
-\newtheorem{vocabulary}{\termovocabulario}[chapter] % Vocabularies, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{vocabulary}{\termvocabulary}[chapter] % Vocabularies, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
 
 % Black theorem number and optional black title with padding above and below
 \theoremstyle{blacknumbox}
-\newtheorem{definitionT}{\termodefinicao}[chapter] % Definitions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
-\newtheorem{ferramentaT}{\termoferramenta}[chapter]
+\newtheorem{definitionT}{\termdefinition}[chapter] % Definitions, the first argument is the theorem name, the second the theorem title used before the number and the third optional argument is whether to number under chapters (e.g. 2.1) or sections (e.g. 2.1.1)
+\newtheorem{ferramentaT}{\termtool}[chapter]
 
 %----------------------------------------------------------------------------------------
 %	COLORED THEOREM BOXES
@@ -747,8 +747,8 @@
 \newmdenv[
 	skipabove=10pt, % Whitespace above box
 	skipbelow=10pt, % Whitespace below box
-	backgroundcolor=corfundo, % Background color
-	linecolor=cormodelo, % Border color
+	backgroundcolor=boxcolor, % Background color
+	linecolor=maincolor, % Border color
 	innerleftmargin=7pt, % Inside left margin width
 	innerrightmargin=7pt, % Inside right margin width
 	innertopmargin=0pt, % Inside top margin height
@@ -761,7 +761,7 @@
 	skipabove=10pt, % Whitespace above box
 	skipbelow=10pt, % Whitespace below box
 	backgroundcolor=black!5, % Background color
-	linecolor=cormodelo, % Border color
+	linecolor=maincolor, % Border color
 	innerleftmargin=10pt, % Inside left margin width
 	innerrightmargin=10pt, % Inside right margin width
 	innertopmargin=10pt, % Inside top margin height
@@ -778,9 +778,9 @@
 	leftline=false, % Left line visible
 	topline=true, % Top line visible
 	bottomline=false, % Bottom line visible
-	linecolor=cormodelo, % Line color
+	linecolor=maincolor, % Line color
 	linewidth=0.5pt, % Line width
-	backgroundcolor=cormodelo!0, % Background color
+	backgroundcolor=maincolor!0, % Background color
 	innerleftmargin=5pt, % Inside left margin width
 	innerrightmargin=5pt, % Inside right margin width
 	innertopmargin=2pt, % Inside top margin height
@@ -797,7 +797,7 @@
 	leftline=true, % Left line visible
 	topline=false, % Top line visible
 	bottomline=false, % Bottom line visible
-	linecolor=cormodelo, % Border color
+	linecolor=maincolor, % Border color
 	linewidth=4pt, % Border width
 	innerleftmargin=5pt, % Inside left margin width
 	innerrightmargin=5pt, % Inside right margin width
@@ -815,7 +815,7 @@
 	leftline=true, % Left line visible
 	topline=false, % Top line visible
 	bottomline=false, % Bottom line visible
-	linecolor=corexemplo, % Line color
+	linecolor=examplecolor, % Line color
 	linewidth=1pt, % Line width
 	innerleftmargin=8pt, % Inside left margin width
 	innerrightmargin=0pt, % Inside right margin width
@@ -841,43 +841,43 @@
 %\renewcounter{exerciseT}[part]
 
 % change font for answers header
-\renewcommand{\AnswerHeader}{\scriptsize\sffamily\bfseries\color{cormodelo}{\ExerciseHeaderNB.}\smallskip}
+\renewcommand{\AnswerHeader}{\scriptsize\sffamily\bfseries\color{maincolor}{\ExerciseHeaderNB.}\smallskip}
 % change font for answers list header
 %\renewcommand{\AnswerListHeader}{{\small\textbf{\AnswerListName\
 %(\ExerciseListName\ \ExerciseHeaderNB)\ ---\ }}}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \usepackage{totcount}
-\newtotcounter{totalExercicios}
-\newtotcounter{totalExemplos}
+\newtotcounter{totalexercises}
+\newtotcounter{totalexamples}
 
 % Creates an environment for each type of theorem and assigns it a theorem text style from the THEOREM STYLES block above and a colored box from above
-\newenvironment{teo}{\begin{tBox}\begin{theoremeT}}{\end{theoremeT}\end{tBox}}
+\newenvironment{theorem}{\begin{tBox}\begin{theoremeT}}{\end{theoremeT}\end{tBox}}
 
-\newenvironment{prop}{\begin{tBox}\begin{propT}}{\end{propT}\end{tBox}}
+\newenvironment{proposition}{\begin{tBox}\begin{propT}}{\end{propT}\end{tBox}}
 
-\newenvironment{lema}{\begin{tBox}\begin{lemaT}}{\end{lemaT}\end{tBox}}
+\newenvironment{lemma}{\begin{tBox}\begin{lemaT}}{\end{lemaT}\end{tBox}}
 
-\newenvironment{exer}{\stepcounter{totalExercicios}\begin{Exercise}\end{Exercise}\begin{eBox}\begin{exerciseT}\small}{\end{exerciseT}\end{eBox}}
+\newenvironment{exercise}{\stepcounter{totalexercises}\begin{Exercise}\end{Exercise}\begin{eBox}\begin{exerciseT}\small}{\end{exerciseT}\end{eBox}}
 
-\newenvironment{defic}{\begin{dBox}\begin{definitionT}}{\end{definitionT}\end{dBox}}
+\newenvironment{definition}{\begin{dBox}\begin{definitionT}}{\end{definitionT}\end{dBox}}
 
-\newenvironment{exem}{\stepcounter{totalExemplos}\begin{cBox}\begin{exampleT}}{\hfill{}\end{exampleT}\end{cBox}}	
+\newenvironment{example}{\stepcounter{totalexamples}\begin{cBox}\begin{exampleT}}{\hfill{}\end{exampleT}\end{cBox}}	
 
-\newenvironment{coro}{\begin{tBox}\begin{corollaryT}}{\end{corollaryT}\end{tBox}}
+\newenvironment{corollary}{\begin{tBox}\begin{corollaryT}}{\end{corollaryT}\end{tBox}}
 
-\newenvironment{resp}{\begin{Answer}\begin{scriptsize}}{\end{scriptsize}\end{Answer}
-\vspace{-\dimexpr\parskip+1\baselineskip}\hfill {\color{cormodelo!70}\fbox{\tiny R}}}%\Adiciona sinal que tem resposta no exercícios
+\newenvironment{solution}{\begin{Answer}\begin{scriptsize}}{\end{scriptsize}\end{Answer}
+\vspace{-\dimexpr\parskip+1\baselineskip}\hfill {\color{maincolor!70}\fbox{\tiny R}}}%\Adiciona sinal que tem resposta no exercícios
 
-\newenvironment{ferramenta}{\begin{cBox}\begin{ferramentaT}}{\end{ferramentaT}\end{cBox}}
+\newenvironment{tool}{\begin{cBox}\begin{ferramentaT}}{\end{ferramentaT}\end{cBox}}
 
 %\setlength{\AnswerSkipBefore}{0pt}
 %\setlength{\AnswerSkipAfter}{0pt}
 
-\newenvironment{secExercicios}
-{\section{\termoexercicios}
+\newenvironment{exercisesection}
+{\section{\termexercises}
 \begin{multicols*}{2}
-\begin{Answer}[number=\termocapitulo\ \thechapter]
+\begin{Answer}[number=\termchapter\ \thechapter]
 \centering
 \end{Answer}}
 {\end{multicols*}}
@@ -885,7 +885,7 @@
 %	REMARK ENVIRONMENT
 %----------------------------------------------------------------------------------------
 
-\newenvironment{obs}{\begin{obsBox}\begin{adjustwidth}{10pt}{10pt}}{\end{adjustwidth}\end{obsBox}}
+\newenvironment{remark}{\begin{obsBox}\begin{adjustwidth}{10pt}{10pt}}{\end{adjustwidth}\end{obsBox}}
 
 
 \newenvironment{videoT}{%
@@ -930,7 +930,7 @@
     \begin{obsBox} \hspace{7pt}
     \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
     % Botão
-    {\sffamily\bfseries\raisebox{-.3\height}{\includegraphics[height=1.4em]{modelo/imagens/geogebra.pdf}} \hspace{4pt} #2}
+    {\sffamily\bfseries\raisebox{-.3\height}{\includegraphics[height=1.4em]{template/images/geogebra.pdf}} \hspace{4pt} #2}
     \end{obsBox}
 }
 
@@ -956,7 +956,7 @@
     \markboth{\sffamily\normalsize\bfseries #1}{\sffamily\normalsize\bfseries #1}%
     
     % 4. Restauração do padrão para os capítulos subsequentes
-    \chapterimage{\figuraaula}%
+    \chapterimage{\chapterpattern}%
     \chapterspaceabove{6.75cm}%
     \chapterspacebelow{7.25cm}%
 }
@@ -970,16 +970,16 @@
 % Figuras de capa e de abertura das aulas (redefina em config.tex):
 %   capa (fundo): ladrilhos | faixa | nenhuma | <arquivo.pdf>
 %   aulas:  ladrilhos | faixa | nenhuma | <arquivo.pdf>
-% Idioma do documento (termos em modelo/idiomas/<código>.tex; escolha em config.tex)
-\newcommand{\idioma}[1]{\def\idiomadoc{#1}}
-\def\idiomadoc{en}
-\newcommand{\figuracapa}{ladrilhos}
-\newcommand{\figuraaula}{ladrilhos}
-\newcommand{\figuradestaque}{nenhuma}
-\newcommand{\figurafimaula}{nenhuma}
-\newcommand{\sobretitulo}{}
-\newcommand{\titulo}{Título}
-\newcommand{\subtitulo}{}
-\newcommand{\autor}{}
-\newcommand{\logocapa}{}
-\input{modelo/cabecalho/figuras}
+% Idioma do documento (termos em template/languages/<código>.tex; escolha em config.tex)
+\newcommand{\doclanguage}[1]{\def\thedoclanguage{#1}}
+\def\thedoclanguage{en}
+\newcommand{\coverpattern}{triangles}
+\newcommand{\chapterpattern}{triangles}
+\newcommand{\coverfigure}{none}
+\newcommand{\chapterendfigure}{none}
+\newcommand{\supertitle}{}
+\newcommand{\booktitle}{Title}
+\newcommand{\booksubtitle}{}
+\newcommand{\bookauthor}{}
+\newcommand{\coverlogo}{}
+\input{template/figures/figures}

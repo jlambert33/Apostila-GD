@@ -1,7 +1,7 @@
-"""Gera modelo/cabecalho/toro.tex e modelo/cabecalho/moebius.tex: superfícies da capa em TikZ.
+"""Gera template/figures/torus.tex e template/figures/moebius.tex: superfícies da capa em TikZ.
 
-As faces usam a cor `cormodelo` misturada com branco, então mudam junto com a paleta.
-Rode uma vez (python3 modelo/cabecalho/gerar_superficies.py) se mudar a forma ou o ângulo.
+As faces usam a cor `maincolor` misturada com branco, então mudam junto com a paleta.
+Rode uma vez (python3 template/figures/make_surfaces.py) se mudar a forma ou o ângulo.
 """
 import math, pathlib
 
@@ -38,17 +38,17 @@ def tikz(tipo):
     F = faces(tipo)
     xs = [p[0] for f in F for p in f[1]]; ys = [p[1] for f in F for p in f[1]]
     cx, cy = (min(xs)+max(xs))/2, (min(ys)+max(ys))/2
-    linhas = [f"% Gerado por modelo/cabecalho/gerar_superficies.py ({tipo}). Não edite à mão.",
-              r"\begin{tikzpicture}[line join=round, draw=cormodelo!70, line width=.25pt]"]
+    linhas = [f"% Gerado por template/figures/make_surfaces.py ({tipo}). Não edite à mão.",
+              r"\begin{tikzpicture}[line join=round, draw=maincolor!70, line width=.25pt]"]
     for _, P, d in F:
-        pct = round(90 - 78 * d ** 1.2)   # quanto de cormodelo (claro onde a luz bate)
+        pct = round(90 - 78 * d ** 1.2)   # quanto de maincolor (claro onde a luz bate)
         pts = " -- ".join(f"({p[0]-cx:.3f},{p[1]-cy:.3f})" for p in P)
-        linhas.append(rf"\filldraw[fill=cormodelo!{pct}] {pts} -- cycle;")
+        linhas.append(rf"\filldraw[fill=maincolor!{pct}] {pts} -- cycle;")
     linhas.append(r"\end{tikzpicture}")
     return "\n".join(linhas) + "\n"
 
 aqui = pathlib.Path(__file__).parent
-for t, nome in (("toro", "toro.tex"), ("moebius", "moebius.tex")):
+for t, nome in (("toro", "torus.tex"), ("moebius", "moebius.tex")):
     (aqui / nome).write_text(tikz(t), encoding="utf-8")
 print("ok")
 

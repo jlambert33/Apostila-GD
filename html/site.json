@@ -1,20 +1,26 @@
 {
-  "_comentario": "Escolhas do site desta apostila (o modelo lê daqui; o que faltar usa o padrão de modelo/html/build.py). Título, autor e idioma vêm de config.tex.",
-  "nome": "Apostila GD — Geometria Diferencial",
-  "nome_curto": "Apostila GD",
-  "descricao": "Notas de aula de Geometria Diferencial (UFF Volta Redonda), de Jordan Lambert.",
-  "linha_lateral": "Notas de aula · UFF Volta Redonda",
-  "creditos": "Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.",
-  "nota_licenca": "Versões anteriores a dezembro de 2026 foram publicadas sob CC BY-SA 4.0. Usos comerciais: fale com o autor.",
+  "_comment": "This book's site settings (the template reads them; anything missing uses the defaults in template/html/build.py). Title, author and language come from config.tex.",
+  "name": "Apostila GD — Geometria Diferencial",
+  "short_name": "Apostila GD",
+  "description": "Notas de aula de Geometria Diferencial (UFF Volta Redonda), de Jordan Lambert.",
+  "sidebar_line": "Notas de aula · UFF Volta Redonda",
+  "credits": "Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.",
+  "license_note": "Versões anteriores a dezembro de 2026 foram publicadas sob CC BY-SA 4.0. Usos comerciais: fale com o autor.",
   "logo": "Images/uff-blue.svg",
   "logo_alt": "UFF",
-  "cor_tema": "#0a2d6e",
+  "theme_color": "#0a2d6e",
   "pdf": "Apostila-GD.pdf",
-  "prefixo": "gd",
+  "storage_prefix": "gd",
   "id": "apostila-gd",
   "google_client_id": "330079860839-gori29n6dc0ue58ml5uo2gh3kn9olash.apps.googleusercontent.com",
-  "formulario": {
+  "correction_form": {
     "url": "https://docs.google.com/forms/d/e/1FAIpQLSfQ86c2G2HqS9eNFCC0SqNA9MKEeB_xcnsFlAhr0qeViQJYaw/formResponse",
-    "campos": {"trecho": "entry.230147507", "local": "entry.2144819164", "sug": "entry.1111779912", "contato": "entry.537141269"}
-  }
+    "fields": {
+      "excerpt": "entry.230147507",
+      "location": "entry.2144819164",
+      "suggestion": "entry.1111779912",
+      "contact": "entry.537141269"
+    }
+  },
+  "privacy_page": "privacidade.html"
 }

@@ -1,16 +1,16 @@
-% modelo/preambulo.tex — pacotes e ajustes do modelo Azulejo. Não edite na apostila:
+% template/preamble.tex — pacotes e ajustes do modelo Azulejo. Não edite na apostila:
 % as escolhas ficam em config.tex e os pacotes próprios em preambulo.tex.
 
 \let\cleardoublepage\clearpage
 
 %%%% idioma %%%%
-% \idioma{..} em config.tex escolhe modelo/idiomas/<código>.tex (padrão: en)
-\input{modelo/idiomas/\idiomadoc}
-\newcommand{\idiomaingles}{english}
-\ifx\idiomababel\idiomaingles
+% \doclanguage{..} em config.tex escolhe template/languages/<código>.tex (padrão: en)
+\input{template/languages/\thedoclanguage}
+\newcommand{\englishbabel}{english}
+\ifx\babellanguage\englishbabel
 	\usepackage[english]{babel}
 \else
-	\edef\idiomatmp{\noexpand\usepackage[english,\idiomababel]{babel}}\idiomatmp
+	\edef\babelcall{\noexpand\usepackage[english,\babellanguage]{babel}}\babelcall
 \fi
 % (utf8 já é o padrão do LaTeX; carregar inputenc depois do biblatex só gerava aviso)
 \usepackage{csquotes}
@@ -22,9 +22,9 @@
 \usepackage{hyperref}
 \hypersetup{
 	colorlinks=true,
-	urlcolor=cordestaque, % \url e \href
+	urlcolor=accentcolor, % \url e \href
 	linkcolor=black, % \ref e \nameref
-	citecolor=cordestaque, % \cite
+	citecolor=accentcolor, % \cite
 	linktoc=all, % links no nome e no número de página do sumário
 	hypertexnames=false, % alvos de link únicos (exercícios suplementares repetiam o número da aula 5)
 }
@@ -37,14 +37,14 @@
 %%%% índice remissivo %%%%
 \usepackage{makeidx}
 \usepackage{imakeidx}
-\makeindex[options=-s modelo/indice.ist, title=\termoindice, columns=2, intoc]
+\makeindex[options=-s template/index.ist, title=\termindex, columns=2, intoc]
 
-%%%% dicas e respostas dos exercícios (ver modelo/dicas.sty) %%%%
-\usepackage{modelo/dicas}
+%%%% dicas e respostas dos exercícios (ver template/hints.sty) %%%%
+\usepackage{template/hints}
 
 % "Aula 3" em vez de "Capítulo 3" (o termo vem do arquivo de idioma)
-\expandafter\addto\csname captions\idiomababel\endcsname{\renewcommand{\chaptername}{\termoaula}}
+\expandafter\addto\csname captions\babellanguage\endcsname{\renewcommand{\chaptername}{\termlecture}}
 
-\chapterimage{\figuraaula} % figura de abertura das aulas (escolha em config.tex)
+\chapterimage{\chapterpattern} % figura de abertura das aulas (escolha em config.tex)
 \chapterspaceabove{6.5cm}
 \chapterspacebelow{6.75cm}

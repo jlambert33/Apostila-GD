@@ -1,0 +1,75 @@
+% Preâmbulo da versão HTML (compilada com LaTeXML).
+% O PDF usa main.tex + LegrandOrangeBook.cls; aqui usamos um equivalente
+% simples, porque o LaTeXML não entende a classe nem o mdframed.
+% As macros de matemática vêm de ../macros.tex (compartilhadas com o PDF).
+
+\documentclass{book}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumerate}
+\usepackage{multicol}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{makeidx}
+
+\definecolor{maincolor}{RGB}{0, 51, 102}
+
+% --- Rótulos no idioma do documento (build.py copia template/languages/<código>.tex as language.tex) ---
+\input{language}
+\renewcommand{\chaptername}{\termlecture}
+\renewcommand{\partname}{\termpart}
+\renewcommand{\appendixname}{\termappendix}
+\renewcommand{\contentsname}{\termcontents}
+\renewcommand{\bibname}{\termbibliography}
+\renewcommand{\indexname}{\termindex}
+\renewcommand{\proofname}{\termproof}
+\renewcommand{\figurename}{\termfigure}
+
+% --- Ambientes tipo teorema (mesmos nomes e numeração do PDF) ---
+\theoremstyle{plain}
+\newtheorem{theoremeT}{\termtheorem}[chapter]
+\newtheorem{propT}[theoremeT]{\termproposition}
+\newtheorem{lemaT}[theoremeT]{\termlemma}
+\newtheorem{corollaryT}[theoremeT]{\termcorollary}
+\theoremstyle{definition}
+\newtheorem{definitionT}{\termdefinition}[chapter]
+\newtheorem{exampleT}{\termexample}[chapter]
+\newtheorem{exerciseT}{\termexercise}[chapter]
+\newtheorem{ferramentaT}{\termtool}[chapter]
+\newtheorem{notation}{\termnotation}[chapter]
+\theoremstyle{remark}
+\newtheorem*{obs}{\termremark}
+\newtheorem*{dicaT}{\termhint}
+\newtheorem*{respostaT}{\termanswer}
+
+\newenvironment{theorem}{\begin{theoremeT}}{\end{theoremeT}}
+\newenvironment{proposition}{\begin{propT}}{\end{propT}}
+\newenvironment{lemma}{\begin{lemaT}}{\end{lemaT}}
+\newenvironment{corollary}{\begin{corollaryT}}{\end{corollaryT}}
+\newenvironment{definition}{\begin{definitionT}}{\end{definitionT}}
+\newenvironment{example}{\begin{exampleT}}{\end{exampleT}}
+\newenvironment{exercise}{\begin{exerciseT}}{\end{exerciseT}}
+\newenvironment{tool}{\begin{ferramentaT}}{\end{ferramentaT}}
+\newenvironment{hint}{\begin{dicaT}}{\end{dicaT}}
+\newenvironment{remark}{\begin{obs}}{\end{obs}}
+\newenvironment{answer}{\begin{respostaT}}{\end{respostaT}}
+\newcommand{\printhints}{}
+
+% --- the author's macros (shared with the PDF); after the environments, so aliases can see them ---
+\input{macros}
+
+\providecommand{\qedhere}{}
+
+% --- Comandos da classe usados no texto ---
+\newcommand{\geogebra}[2]{\par\noindent\textbf{GeoGebra:} \href{#1}{#2}\par}
+\newcommand{\video}[2]{\par\noindent\textbf{\termvideo:} \href{#1}{#2}\par}
+\newcommand{\link}[2]{\par\noindent\href{#1}{#2}\par}
+
+% --- Figuras TikZ: o build.py troca cada tikzpicture por \htmlfig{nome},
+%     que aponta para um SVG gerado com o LaTeX de verdade. ---
+\newcommand{\htmlfig}[1]{\begin{center}\includegraphics{figs/#1.svg}\end{center}}

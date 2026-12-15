@@ -1,4 +1,4 @@
-"""Gera os ladrilhamentos das aberturas (modelo/cabecalho/lad-*.tex), em TikZ.
+"""Gera os ladrilhamentos das aberturas (template/figures/tiles-*.tex), em TikZ.
 
   chapeu     ladrilhamento aperiódico pelo "chapéu" (Smith, Myers, Kaplan, Goodman-Strauss, 2023);
              os chapéus refletidos da metade de cima ficam com o tom de destaque (não é sorteio).
@@ -6,10 +6,10 @@
   hexagonos  colmeia; até 9 hexágonos com o tom de destaque.
   (penrose e hexagonos: destaques espalhados — parecem ao acaso, mas com distância mínima entre eles)
 
-As cores são cormodelo e "fig@quente" (cordestaque misturado ao cormodelo, definido em figuras.tex),
+As cores são maincolor e "fig@quente" (accentcolor misturado ao maincolor, defined in figures.tex),
 então seguem a paleta. As peças destacadas são sorteadas aqui, uma vez, com semente fixa:
 o desenho é o mesmo em toda compilação. Para sortear outro, rode com outra semente:
-    python3 modelo/cabecalho/gerar_ladrilhos.py 12
+    python3 template/figures/make_tiles.py 12
 Penrose e hexágonos só usam a biblioteca padrão; o chapéu precisa do pacote einstein-tiling
 (pip install einstein-tiling). A compilação do LaTeX não precisa de nada disso.
 """
@@ -27,18 +27,18 @@ def fade(y):              # y em cm a partir do topo: forte em cima, some embaix
 
 def tikz(nome, polys):
     """polys: lista de (pontos [(x, y a partir do topo)], intensidade 0..1, destacada?)"""
-    L = [f"% Gerado por modelo/cabecalho/gerar_ladrilhos.py ({nome}, semente {SEMENTE}). Não edite à mão.",
+    L = [f"% Gerado por template/figures/make_tiles.py ({nome}, semente {SEMENTE}). Não edite à mão.",
          r"\begin{tikzpicture}[x=1cm, y=1cm, line join=round]",
          rf"\clip (0,0) rectangle ({W},{-H});"]
     for P, p, dest in polys:
         pct = max(0, min(100, round(p * 100)))
         if pct < 2:
             continue
-        cor = "fig@quente" if dest else "cormodelo"
+        cor = "fig@quente" if dest else "maincolor"
         pts = " -- ".join(f"({x:.3f},{-y:.3f})" for x, y in P)
         L.append(rf"\filldraw[fill={cor}!{pct}, draw=white, line width=.35pt] {pts} -- cycle;")
     L.append(r"\end{tikzpicture}")
-    (aqui / f"lad-{nome}.tex").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (aqui / f"tiles-{nome}.tex").write_text("\n".join(L) + "\n", encoding="utf-8")
     print(nome, sum(1 for _, _, d in polys if d), "destacadas de", len(polys))
 
 
@@ -81,7 +81,7 @@ def chapeu():
         f = fade(centro_y(Q)); base = {"H": 0.80, "T": 0.62, "P": 0.70, "F": 0.55}[name]
         dest = refl and centro_y(Q) < 0.5 * H
         out.append((Q, f * base + rnd.uniform(-0.04, 0.04), dest))
-    tikz("chapeu", out)
+    tikz("hat", out)
 
 
 def penrose():
@@ -130,7 +130,7 @@ def hexagonos():
             pecas.append((P, cx, cy))
     marc = espalhados([(k, cx, cy) for k, (_, cx, cy) in enumerate(pecas)], 9, 1.95, rnd)
     out = [(P, fade(cy) * 0.85 + rnd.uniform(-0.1, 0.05), k in marc) for k, (P, cx, cy) in enumerate(pecas)]
-    tikz("hexagonos", out)
+    tikz("hexagons", out)
 
 
 penrose()

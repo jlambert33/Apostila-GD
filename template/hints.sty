@@ -1,0 +1,94 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{template/hints}[2026/12/13 Dicas em camadas e respostas para os exercicios]
+% ---------------------------------------------------------------------------
+% Uso, dentro de um exercício (de preferência no fim dele):
+%
+%   \begin{exer}
+%     Calcule a curvatura de $\gamma(t)=(t,t^2)$.
+%     \begin{dica} Use $\kappa=\|\gamma'\times\gamma''\|/\|\gamma'\|^3$. \end{dica}
+%     \begin{dica} $\gamma'=(1,2t)$ e $\gamma''=(0,2)$. \end{dica}
+%     \begin{resposta} $\kappa(t)=2/(1+4t^2)^{3/2}$. \end{resposta}
+%   \end{exer}
+%
+% No PDF: o texto das dicas e respostas não aparece no exercício; ele vai para
+% o apêndice "Dicas e respostas" (comando \printhints, em main.tex), com
+% links nos dois sentidos. Dicas e respostas ficam em seções separadas.
+% No site: viram botões que abrem uma camada de cada vez.
+% Exercícios sem dica continuam iguais.
+% ---------------------------------------------------------------------------
+\RequirePackage{environ}
+\RequirePackage{xcolor}
+\AtBeginDocument{\providecolor{maincolor}{named}{black}}
+
+% dicas e respostas ficam guardadas na memória (sem arquivo auxiliar: funciona com
+% -outdir, no Overleaf e no CI) e são impressas por \printhints, no fim do livro
+\gdef\hints@listadic{}
+\gdef\hints@listares{}
+
+\newcounter{hintN}
+\@addtoreset{hintN}{exerciseT}
+\newif\ifhints@temdica
+\newif\ifhints@temres
+\gdef\hints@marcadic{}
+\gdef\hints@marcares{}
+
+% link "Dicas p. 241" (só o número da página, sem link duplo)
+\newcommand\hints@link[2]{\hyperref[#1]{#2,~p.~\pageref*{#1}}}
+
+\NewEnviron{hint}{%
+  \global\hints@temdicatrue
+  \stepcounter{hintN}%
+  \edef\hints@ex{\theexerciseT}%
+  \ifx\hints@ex\hints@marcadic\else
+    \xdef\hints@marcadic{\hints@ex}%
+    \par\smallskip\noindent\hypertarget{hintex:\hints@ex}{}%
+    {\footnotesize\sffamily\color{maincolor}$\triangleright$~\hints@link{hints:\hints@ex}{\termhints}}%
+  \fi
+  \xdef\hints@listadic{\unexpanded\expandafter{\hints@listadic}%
+    \noexpand\hints@item{\hints@ex}{\arabic{hintN}}{\unexpanded\expandafter{\BODY}}}%
+  \ignorespacesafterend
+}
+
+\NewEnviron{answer}{%
+  \global\hints@temrestrue
+  \edef\hints@ex{\theexerciseT}%
+  \ifx\hints@ex\hints@marcares\else
+    \xdef\hints@marcares{\hints@ex}%
+    \ifx\hints@ex\hints@marcadic\quad\else\par\smallskip\noindent\fi
+    \hypertarget{answerex:\hints@ex}{}%
+    {\footnotesize\sffamily\color{maincolor}$\triangleright$~\hints@link{answer:\hints@ex}{\termanswer}}%
+  \fi
+  \xdef\hints@listares{\unexpanded\expandafter{\hints@listares}%
+    \noexpand\hints@resp{\hints@ex}{\unexpanded\expandafter{\BODY}}}%
+  \ignorespacesafterend
+}
+
+% ---- apêndice -------------------------------------------------------------
+\gdef\hints@ultimo{}
+\newcommand\hints@item[3]{%
+  \def\hints@este{#1}%
+  \ifx\hints@este\hints@ultimo\else
+    \par\medskip\noindent\phantomsection\label{hints:#1}%
+    \hyperlink{hintex:#1}{\textbf{\sffamily\color{maincolor}\termexercise\ #1}}\par\nopagebreak
+    \global\let\hints@ultimo\hints@este
+  \fi
+  \noindent\textit{\termhint\ #2.}~#3\par}
+\newcommand\hints@resp[2]{%
+  \par\medskip\noindent\phantomsection\label{answer:#1}%
+  \hyperlink{answerex:#1}{\textbf{\sffamily\color{maincolor}\termexercise\ #1}}\par\nopagebreak
+  \noindent #2\par}
+
+\newcommand\printhints{%
+  \ifnum0\ifhints@temdica1\fi\ifhints@temres1\fi>0
+    \chapter{\termhintsandanswers}
+    \ifhints@temdica
+      \section*{\termhints}
+      \gdef\hints@ultimo{}\hints@listadic
+    \fi
+    \ifhints@temres
+      \clearpage\section*{\termanswers}
+      \hints@listares
+    \fi
+    \clearpage
+  \fi}
+\endinput

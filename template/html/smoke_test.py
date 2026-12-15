@@ -4,7 +4,7 @@ Abre as páginas num navegador de verdade e falha se aparecer erro de JavaScript
 bloqueio da política de segurança (CSP), figura que não carrega ou se as funções
 principais (barra, busca, painel, configurações, dicas, exercícios) pararem de funcionar.
 
-Uso:  python3 modelo/html/teste_fumaca.py [pasta_do_site]
+Uso:  python3 template/html/smoke_test.py [pasta_do_site]
 """
 import functools
 import http.server
