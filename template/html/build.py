@@ -245,7 +245,7 @@ def idioma_doc():
 def termos():
     """Document terms (\\termlecture etc.) read from template/languages/<language>.tex; config.tex may override some."""
     out = {}
-    rx = r"\\(?:providecommand|newcommand|renewcommand)\{\\(term\w+|\w+language)\}\{([^{}]*)\}"
+    rx = r"\\(?:providecommand|newcommand|renewcommand)\{\\(term\w+|url\w+|\w+language)\}\{([^{}]*)\}"
     proprios = {m.group(1): m.group(2) for m in re.finditer(rx, ler_config())}   # config.tex comes first and wins
     for m in re.finditer(rx, strip_comments((MODELO / "languages" / f"{idioma_doc()}.tex").read_text(encoding="utf-8"))):
         out[m.group(1)] = m.group(2)
@@ -794,11 +794,12 @@ def _slug(t, maxi=40):
     t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
     if len(t) > maxi:
         t = t[:maxi + 1].rsplit("-", 1)[0]
-    # Portuguese function words a slug should not end with (language-specific; kept so existing URLs stay stable)
-    soltas = ("e", "de", "da", "do", "das", "dos", "a", "o", "em", "com", "para", "por")
-    while "-" in t and t.rsplit("-", 1)[1] in soltas:   # does not end in "-e", "-de"...
+    # words a page name should not end with ("-de", "-of"...): \urlstopwords in the language file
+    tm = termos()
+    soltas = {w.strip() for w in tm.get("urlstopwords", "").split(",") if w.strip()}
+    while "-" in t and t.rsplit("-", 1)[1] in soltas:
         t = t.rsplit("-", 1)[0]
-    return t or "pagina"
+    return t or tm.get("urlpage", "page")
 
 
 def renomear(site):
@@ -814,14 +815,16 @@ def renomear(site):
         t = re.sub(r'<span class="ltx_tag[^"]*">.*?</span>', " ", m.group(1), flags=re.S) if m else f
         return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
     alvo = [f.name for f in site.glob("*.html") if re.match(r"(Ch\d+|Chx\d+|A\d+|Pt\d+)\.html$", f.name)]
-    base = {f: ("parte-" if f.startswith("Pt") else "") + _slug(titulo(f)) for f in alvo}
+    tm = termos()
+    parte = _slug(tm.get("urlpart", "part")) + "-"
+    base = {f: (parte if f.startswith("Pt") else "") + _slug(titulo(f)) for f in alvo}
     usados, novo = {}, {}
     for f in sorted(alvo, key=lambda x: (x[:2], int(re.sub(r"\D", "", x) or 0))):
         nome = base[f]
-        # language-specific heuristic of the original book: one "Exercícios suplementares" chapter per part
-        # gets a stable slug "exercicios-<part title>" (kept as is so existing URLs do not change)
+        # chapters with the same title (e.g. one "Exercises" chapter per part) get "<exercises>-<part title>"
         if list(base.values()).count(nome) > 1 and " · " in caps.get(f, ""):
-            nome = _slug("exercicios " + re.sub(r"^Parte [IVXLC]+\s+", "", caps[f].split(" · ")[0]))
+            nome = _slug(tm.get("termexercises", "Exercises") + " "
+                         + re.sub(r"^" + re.escape(tm.get("termpart", "Part")) + r" [IVXLC]+\s+", "", caps[f].split(" · ")[0]))
         while nome in usados or nome in ("index", "bib", "idx", "busca", ler_site()["privacy_page"][:-5]):
             nome += "-2"
         usados[nome] = f

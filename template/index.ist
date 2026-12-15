@@ -5,6 +5,6 @@ headings_flag 1
 heading_prefix "{\\bfseries "
 heading_suffix "\\hfil}\\nopagebreak\n"
 
-% Optional: headings for symbols/numbers (language-specific; change them for your language)
-symhead_positive "Símbolos"
-numhead_positive "Números"
+% Headings for symbols/numbers: \termsymbols and \termnumbers come from template/languages/<code>.tex
+symhead_positive "\\termsymbols"
+numhead_positive "\\termnumbers"
