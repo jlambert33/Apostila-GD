@@ -43,7 +43,6 @@ img, svg { max-width: 100%; height: auto; }
 .ltx_theorem_obs { background: var(--caixa); border: 1px solid var(--linha2); }
 .ltx_theorem .ltx_title_theorem { font-family: system-ui, sans-serif; font-size: .94em; color: var(--cor); }
 .ltx_proof { margin: .8em 0; }
-math { font-size: 1.08em; }
 @media (max-width: 40rem) {
   html { font-size: 106%; }
   .ltx_page_main { padding: 0 .7rem 3rem; }
@@ -126,20 +125,19 @@ html { scroll-behavior: smooth; }
 /* the blur lives in a pseudo-element: backdrop-filter on the nav itself would trap the drawer (position: fixed) inside it */
 .ltx_page_navbar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--vidro);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.ltx_page_navbar > a { order: 2; flex: 1; min-width: 0; font-size: 0; text-decoration: none; color: var(--cor); white-space: nowrap; }
+.ltx_page_navbar > a { order: 2; flex: 1; min-width: 0; font-size: 0; text-decoration: none; color: var(--cor); }
 .ltx_page_navbar > a::before { content: var(--az-title); font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
 .ltx_page_navbar > a::after { display: none; }
 details.sumario { order: 1; }
-details.sumario > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem;
-  padding: .45rem .95rem; border: 1px solid var(--linha2); border-radius: 999px; background: var(--bg); color: var(--cor);
-  font-weight: 600; font-size: .92rem; user-select: none; -webkit-tap-highlight-color: transparent; }
+details.sumario > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; border: 1px solid var(--linha2); border-radius: 999px; background: var(--bg); color: var(--cor);
+  font-weight: 600; user-select: none; -webkit-tap-highlight-color: transparent; }
 details.sumario > summary::-webkit-details-marker { display: none; }
 details.sumario > summary::before { content: ""; width: 14px; height: 2px; background: currentColor; border-radius: 2px;
   box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
 details.sumario[open] > summary { background: var(--acc); border-color: var(--acc); color: var(--sobre-acc); }
 details.sumario > .ltx_TOC { display: none; }
 @media (max-width: 63.99rem) {
-details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem; left: .5rem; right: .5rem; z-index: 95; overflow-y: auto;
+details.sumario[open] > .ltx_TOC { display: block; position: fixed; left: .5rem; right: .5rem; z-index: 95; overflow-y: auto;
   max-height: calc(100vh - 5rem); background: var(--bg); padding: .7rem .8rem 1rem; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   border: 1px solid var(--linha2); border-radius: 16px; box-shadow: 0 10px 32px rgba(0,0,0,.22); transform-origin: top left; animation: popIn .16s ease-out; box-sizing: border-box; }
 @supports (height: 100dvh) { details.sumario[open] > .ltx_TOC { max-height: calc(100dvh - 5rem); } }
@@ -173,7 +171,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
 
 /* previous / next: large cards at the bottom */
 .ltx_page_footer { max-width: 46rem; margin: 0 auto; padding: 0 .8rem 2.5rem; box-sizing: border-box; }
-.ltx_page_footer .ltx_align_center { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; text-align: left; }
+.ltx_page_footer .ltx_align_center { display: grid; gap: .7rem; text-align: left; }
 .ltx_page_footer a[rel]:not([rel="prev"]):not([rel="next"]) { display: none !important; }
 .ltx_page_footer a[rel] { display: block; padding: .8rem 1rem; border: 1px solid var(--linha); border-radius: 14px; background: var(--fundo);
   color: var(--texto); text-decoration: none; font-size: .95rem; line-height: 1.3; transition: background .15s, border-color .15s; }
@@ -187,8 +185,8 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
 
 /* wide screens: fixed sidebar menu */
 @media (min-width: 64rem) {
-  body { display: grid; grid-template-columns: 21rem minmax(0, 1fr); grid-template-rows: 1fr auto; }
-  .ltx_page_navbar { display: block; height: 100vh; grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; padding: 1.3rem 1rem 2rem;
+  body { display: grid; grid-template-rows: 1fr auto; }
+  .ltx_page_navbar { height: 100vh; grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; padding: 1.3rem 1rem 2rem;
     background: var(--fundo); border-right: 1px solid var(--linha); border-bottom: 0; }
   .ltx_page_navbar::before { display: none; }
   .ltx_page_navbar > a { display: block; font-size: 0; margin: 0 .4rem 1.1rem; }
@@ -197,7 +195,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; top: 3.9rem;
   details.sumario > summary { display: none; }
   details.sumario > .ltx_TOC, details.sumario[open] > .ltx_TOC { display: block; position: static; inset: auto; padding: 0; background: none; overflow: visible; }
   .ltx_page_main { grid-column: 2; max-width: 48rem; }
-  .ltx_page_footer { grid-column: 2; width: 100%; max-width: 48rem; padding: 0 1rem 3rem; }
+  .ltx_page_footer { grid-column: 2; max-width: 48rem; padding: 0 1rem 3rem; }
 }
 
 /* ---- theme button, progress, continue/resume ---- */
@@ -222,15 +220,15 @@ html[data-tema="escuro"] .ltx_page_content a { text-decoration-color: rgba(251,1
 html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 
 /* ---- tools (search, Aa, theme) ---- */
-.ferramentas { order: 3; flex: none; position: relative; display: flex; gap: .4rem; margin-left: auto; }
-.fbtn { width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--linha2);
+.ferramentas { order: 3; flex: none; position: relative; display: flex; margin-left: auto; }
+.fbtn { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--linha2);
   border-radius: 50%; background: var(--bg); color: var(--cor); cursor: pointer; -webkit-tap-highlight-color: transparent; font: 700 1rem/1 Georgia, serif; }
 .aa-v { min-width: 3.2rem; text-align: center; font-size: .85rem; color: var(--muted); cursor: pointer; }
 @media (max-width: 36rem) { .ltx_page_navbar > a { display: none; } }
 @media (min-width: 64rem) {
   .ltx_page_navbar { display: flex; flex-direction: column; }
   .ltx_page_navbar > a { order: 1; }
-  .ferramentas { order: 2; margin: 0 .4rem 1rem; }
+  .ferramentas { order: 2; }
   details.sumario { order: 3; }
 }
 
@@ -276,7 +274,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 
 /* panel: index and bookmarks */
 .abas { flex: 1; display: flex; gap: .4rem; }
-.abas button { flex: 1; border: 1px solid var(--linha2); background: var(--fundo); color: var(--cor); font: 600 .95rem system-ui, sans-serif; padding: .6rem; border-radius: 12px; cursor: pointer; }
+.abas button { flex: 1; border: 1px solid var(--linha2); background: var(--fundo); color: var(--cor); font: 600 .95rem system-ui, sans-serif; border-radius: 12px; cursor: pointer; }
 .abas button.on { background: var(--acc); border-color: var(--acc); color: var(--sobre-acc); }
 .filtro { width: 100%; box-sizing: border-box; font: 1rem system-ui, sans-serif; padding: .65rem .9rem; border-radius: 12px; border: 1px solid var(--linha2); background: var(--fundo); color: var(--texto); outline: none; margin: .4rem 0; }
 .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0 .4rem; }
@@ -298,7 +296,7 @@ html[data-tema="escuro"] .ltx_page_navbar > a { color: var(--cor); }
 
 /* selection bar */
 .sel-bar { position: fixed; left: 50%; top: 5rem; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: .2rem; padding: .35rem;
-  background: var(--cor); border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,.3); max-width: calc(100% - 1.2rem); }
+  background: var(--cor); border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,.3); }
 .sel-bar > button { border: 0; background: none; color: var(--bg); font: 600 .92rem system-ui, sans-serif; padding: .55rem .9rem; border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .sel-bar > button:active { background: rgba(127,127,127,.35); }
 .sel-bar .sw { display: flex; gap: .45rem; padding: 0 .55rem; border-left: 1px solid rgba(127,127,127,.5); border-right: 1px solid rgba(127,127,127,.5); margin: 0 .15rem; }
@@ -412,7 +410,6 @@ html[data-tema="escuro"] .capa-lad polygon.q { fill: #fb923c; }
 /* phone: fixed bar (sticky copes poorly with Chrome's address bar collapsing) */
 @media (max-width: 63.99rem) {
   html { scroll-padding-top: 4rem; }
-  body { padding-top: 3.5rem; }
   .ltx_page_navbar { position: fixed; top: 0; left: 0; right: 0; }
   .foco-btn { display: none !important; }
 }
@@ -460,15 +457,12 @@ html[data-tema="escuro"] .capa-lad polygon.q { fill: #fb923c; }
 .ltx_theorem.camada > .ltx_title_theorem { font: 700 .78rem system-ui, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #a8760d; margin-bottom: .2rem; }
 .ltx_theorem_respostaT.camada > .ltx_title_theorem { color: #23794a; }
 .ltx_theorem_dicaT.camada .ltx_tag_theorem[data-n]::after { content: " " attr(data-n); }
-html[data-tema="escuro"] .ltx_theorem.camada > .ltx_title_theorem { color: #f0c463; }
-html[data-tema="escuro"] .ltx_theorem_respostaT.camada > .ltx_title_theorem { color: #7fdc8c; }
 .dicas-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-top: .8rem; font-family: system-ui, sans-serif; }
 .dicas-bar[hidden] { display: none; }
 .dicas-btn { border: 1px solid #d9a42b; background: transparent; color: #a8760d; border-radius: 999px; padding: .42rem .95rem; font: 600 .82rem system-ui, sans-serif; cursor: pointer; }
 .dicas-btn::before { content: "\1F4A1  " attr(data-l); }
 .dicas-btn.armado { background: #d9a42b; color: #fff; }
 .dicas-btn:disabled { opacity: .6; cursor: default; }
-html[data-tema="escuro"] .dicas-btn { color: #f0c463; }
 html[data-tema="escuro"] .dicas-btn.armado { color: #1a1f27; }
 .dicas-info { font-size: .78rem; color: var(--muted); }
 .dicas-info::before { content: attr(data-l); }
@@ -563,7 +557,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .cfg-pop { max-height: calc(100vh - 6rem); overflow-y: auto; }
 
 /* settings: top and signed-in user */
-.cfg-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: .7rem; }
+.cfg-topo { display: flex; align-items: center; justify-content: space-between; }
 .cfg-topo b { font-size: 1rem; color: var(--cor); }
 .cfg-ajuda { border: 1px solid var(--linha2); background: none; color: var(--cor); border-radius: 999px; padding: .3rem .75rem; font: 600 .8rem system-ui, sans-serif; cursor: pointer; }
 .cfg-user { display: flex; align-items: center; gap: .6rem; margin: .1rem 0 .55rem; }
@@ -588,8 +582,7 @@ html[data-tema="escuro"] mark.grifo.g-amarelo { background: rgba(240,228,66,.32)
 .fbtn-conta img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .fbtn-conta span { font: 700 .85rem system-ui, sans-serif; color: var(--acc); }
 /* the Contents button is just the ☰ icon (the text remains for screen readers) */
-details.sumario > summary { font-size: 0; gap: 0; width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; box-sizing: border-box; }
-@media (max-width: 24rem) { .ferramentas { gap: .3rem; } }
+details.sumario > summary { font-size: 0; gap: 0; padding: 0; justify-content: center; box-sizing: border-box; }
 
 /* account status: badge in the button's corner (symbol + color, readable with color blindness too) */
 .fbtn-conta { position: relative; }
@@ -658,7 +651,7 @@ html, body { overflow-x: clip; }
 @media (min-width: 64rem) { .toc-cab { display: none; } }
 
 /* installable app */
-.cfg-app { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--linha); }
+.cfg-app { border-top: 1px solid var(--linha); }
 .app-btn { display: block; width: 100%; margin-bottom: .45rem; border: 0; border-radius: 12px; padding: .6rem; background: var(--acc); color: var(--sobre-acc); font: 700 .88rem system-ui, sans-serif; cursor: pointer; }
 .app-btn.sec { background: var(--fundo); color: var(--cor); }
 .app-st { margin: 0 0 .5rem !important; font-size: .82rem; color: var(--nav-t2); }
@@ -703,7 +696,7 @@ html[data-tema="escuro"] .cfg-acao.perigo { color: #ff8a80; }
 .lp-volta { border: 0; background: var(--fundo); color: var(--cor); border-radius: 999px; padding: .4rem .8rem; font: 600 .85rem system-ui, sans-serif; cursor: pointer; }
 .lado-previa .previa-ir { flex: none; }
 .lp-rot { display: block; color: var(--cor); font-size: 1rem; margin-bottom: .5rem; }
-.lp-corpo { font-family: var(--serif, Georgia, serif); font-size: .95rem; overflow-x: auto; }
+.lp-corpo { font-family: var(--serif, Georgia, serif); overflow-x: auto; }
 .lp-corpo .ltx_theorem { margin: 0; }
 .lp-corpo { font-size: .86rem; }
 .lp-corpo .ltx_theorem, .lp-corpo table.ltx_equation, .lp-corpo table.ltx_equationgroup, .lp-corpo .ltx_p { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
