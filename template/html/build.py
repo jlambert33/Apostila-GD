@@ -615,7 +615,20 @@ def geogebra_cartoes(h):
                 f'<span class="ggb-tit">{txt}</span></div>'
                 f'<div class="ggb-acoes"><button type="button" class="ggb-abrir">{T('Open here')}</button>'
                 f'<a class="ggb-ext" href="{_h.escape(url)}" target="_blank" rel="noopener">{T('Open in GeoGebra')} ↗</a></div></div>')
-    return rx.sub(card, h)
+    h = rx.sub(card, h)
+    # \\link and \\video: the same card, with one button that opens the page
+    rot_video = termos().get("termvideo", "Video")
+    rx2 = re.compile(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">(@link|' + re.escape(rot_video) + r'):</span>\s*'
+                     r'<a href="([^"]+)"[^>]*>(.*?)</a></p>', re.S)
+    def card2(m):
+        tipo, url, txt = m.group(1), _h.unescape(m.group(2)), m.group(3)
+        video = tipo != "@link"
+        rot = rot_video if video else re.sub(r"^www\.", "", re.sub(r"^[a-z]+://([^/]+).*$", r"\1", url))
+        botao = T("Watch") if video else T("Open")
+        return (f'<div class="ggb lnk{" lnk-video" if video else ""}"><div class="ggb-topo"><span class="ggb-rot">{_h.escape(rot)}</span>'
+                f'<span class="ggb-tit">{txt}</span></div>'
+                f'<div class="ggb-acoes"><a class="ggb-abrir" href="{_h.escape(url)}" target="_blank" rel="noopener">{botao} ↗</a></div></div>')
+    return rx2.sub(card2, h)
 
 
 def _fim_elemento(h, i):

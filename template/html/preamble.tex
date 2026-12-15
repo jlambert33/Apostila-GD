@@ -68,7 +68,7 @@
 % --- Class commands used in the text ---
 \newcommand{\geogebra}[2]{\par\noindent\textbf{GeoGebra:} \href{#1}{#2}\par}
 \newcommand{\video}[2]{\par\noindent\textbf{\termvideo:} \href{#1}{#2}\par}
-\newcommand{\link}[2]{\par\noindent\href{#1}{#2}\par}
+\newcommand{\link}[2]{\par\noindent\textbf{@link:} \href{#1}{#2}\par}% marker: build.py makes a card
 
 % --- TikZ figures: build.py replaces each tikzpicture with \htmlfig{name},
 %     which points to an SVG produced by real LaTeX. ---

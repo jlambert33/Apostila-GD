@@ -327,5 +327,7 @@
   "chapters": "capítulos",
   "your <b>study</b>: where you stopped, <b>progress</b> per chapter, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.": "seu <b>estudo</b>: onde parou, <b>progresso</b> por capítulo, exercícios <b>pendentes</b> e com <b>dúvida</b>; e o <b>modo foco</b> (tela cheia, tela acesa, barra que some ao rolar). Com ele ligado, um botão redondo fica na borda (no computador, no canto): toque nele para sair. Sem cronômetro: o modo foco termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.",
   "That page is not saved on this device. Connect to the internet, or choose “Download everything to read offline” in Settings.": "Essa página não está salva neste aparelho. Conecte-se à internet ou escolha “Baixar tudo para ler offline” nas Configurações.",
-  "Look it up in the book": "Procurar no livro"
+  "Look it up in the book": "Procurar no livro",
+  "Watch": "Assistir",
+  "Open": "Abrir"
 }
