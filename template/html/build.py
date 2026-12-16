@@ -1635,7 +1635,10 @@ def gerar_capa(site):
             rotulo = _html.unescape(m.group(2)).split(" ‣ ")[0]
             mm = re.match(r"\S+ ([A-Z])\s+(.*)", rotulo)
             apendices.append((m.group(1), mm.group(1) if mm else "", mm.group(2) if mm else rotulo))
+    simb = [(f.name, "α", tm.get("termsymbollist", "Symbols"), T('The notation, with links to where each symbol is defined.'))
+            for f in sorted(site.glob("*.html")) if 'class="notacoes"' in f.read_text(encoding="utf-8")]
     for arq, rot, nome, desc in ([("bib.html", T('Ref'), tm["termbibliography"], T('Books and papers cited in the text.'))]
+                                 + simb
                                  + [(a, l or "+", esc(n), "") for a, l, n in apendices]
                                  + [("idx.html", "A–Z", tm["termindex"], T('Terms in the text, with links to where they appear.'))]):
         if (site / arq).exists():
@@ -1785,7 +1788,14 @@ def sumario_completo(site):
         pos = next((i + 1 for i, (tp, _) in enumerate(raiz_ordem) if tp == "bibliography"),
                    next((i for i, (tp, _) in enumerate(raiz_ordem) if tp == "index"), len(raiz_ordem)))
         raiz_ordem[pos:pos] = [("chapter", a) for a in apendices]
-    # what is already at the top level (Bibliography, Index, appendices) is not repeated inside the last part
+    # the list of symbols (\printsymbols, after the bibliography in main.tex) is not inside the last part either
+    simbolos = sorted(f.name for f in site.glob("*.html") if 'class="notacoes"' in f.read_text(encoding="utf-8"))
+    if simbolos:
+        raiz_ordem = [(tp, href) for tp, href in raiz_ordem if href not in simbolos]
+        pos = next((i + 1 for i, (tp, _) in enumerate(raiz_ordem) if tp == "bibliography"),
+                   next((i for i, (tp, h) in enumerate(raiz_ordem) if h in apendices or tp == "index"), len(raiz_ordem)))
+        raiz_ordem[pos:pos] = [("chapter", s) for s in simbolos]
+    # what is already at the top level (Bibliography, Index, appendices, symbols) is not repeated inside the last part
     no_topo = {href for tp, href in raiz_ordem if tp != "part"}
     for k in filhos_parte:
         filhos_parte[k] = [c for c in filhos_parte[k] if c not in no_topo]
@@ -1798,14 +1808,17 @@ def sumario_completo(site):
             else:
                 partes.append(entrada(href, tp, nome, ramo(href, nome) if tp == "chapter" else ""))
         novo = m.group(1) + '<ol class="ltx_toclist">' + "".join(partes) + "</ol>" + m.group(3)
-        (site / nome).write_text(h[:m.start()] + novo + h[m.end():], encoding="utf-8")
+        resto = h[m.end():]
+        for s in simbolos:   # nor in the chapter list of the part page
+            resto = re.sub(r'<li class="ltx_tocentry[^"]*">\s*<a href="' + re.escape(s) + r'"[^>]*>.*?</a>\s*</li>', "", resto, flags=re.S)
+        (site / nome).write_text(h[:m.start()] + novo + resto, encoding="utf-8")
     # the browser title of the back pages (bibliography, appendices, index) does not name the last part
     rotulos = []
     for f in site.glob("*.html"):
         mt = re.search(r"<title>([^<‣]*?) ‣ ", f.read_text(encoding="utf-8"))
         if mt and re.search(r'<li class="ltx_tocentry ltx_tocentry_part ltx_ref_self"', f.read_text(encoding="utf-8")):
             rotulos.append(mt.group(1).strip())
-    for nome in ["bib.html", "idx.html"] + apendices:
+    for nome in ["bib.html", "idx.html"] + apendices + simbolos:
         f = site / nome
         if rotulos and f.exists():
             h = f.read_text(encoding="utf-8")
