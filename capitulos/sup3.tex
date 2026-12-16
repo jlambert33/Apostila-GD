@@ -154,15 +154,15 @@ Consideremos a aplicação $f: S_1 \to S_2$ do plano $yz$ para o cilindro unitá
 
 Para mostrar que $f$ é diferenciável, escolhemos parametrizações regulares adequadas que cubram os pontos em questão:
 \begin{itemize} 
-    \item Para $S_1$ (o plano $yz$), usamos $\sigma_1(u,v) = (0,u,v)$, com $(u,v) \in \mathbb{R}^2$.
-    \item Para $S_2$ (o cilindro), usamos $\sigma_2(u,v) = (\cos u, \operatorname{sen} u, v)$, com $(u,v) \in U_2 \subset \mathbb{R}^2$.
+    \item Para $S_1$ (o plano $yz$), usamos $\sigma_1(u,v) = (0,u,v)$, com $(u,v) \in U = (a, a+2\pi)\times\mathbb{R}$, onde $a\in\mathbb{R}$ é escolhido de modo que o ponto considerado esteja em $\sigma_1(U)$.
+    \item Para $S_2$ (o cilindro), usamos $\sigma_2(u,v) = (\cos u, \operatorname{sen} u, v)$, com $(u,v) \in U$ (o mesmo domínio, de largura $2\pi$, no qual $\sigma_2$ é injetiva).
 \end{itemize}
 
 Analisando a aplicação em coordenadas locais, obtemos a composição:
 \[ (f \circ \sigma_1)(u,v) = f(0,u,v) = (\cos u, \operatorname{sen} u, v). \]
-Note que a imagem de $(f \circ \sigma_1)$ é precisamente a parametrização $\sigma_2(u,v)$. Portanto, a aplicação expressa nos domínios planos, $\sigma_2^{-1} \circ f \circ \sigma_1: \mathbb{R}^2 \to U_2$, atua simplesmente como a aplicação identidade: $(u,v) \mapsto (u,v)$.
+Note que a imagem de $(f \circ \sigma_1)$ é precisamente a parametrização $\sigma_2(u,v)$. Em particular, $f(\sigma_1(U)) = \sigma_2(U)$ e a aplicação expressa nos domínios planos, $\sigma_2^{-1} \circ f \circ \sigma_1: U \to U$, é simplesmente a identidade $(u,v) \mapsto (u,v)$.
 
-Como a aplicação identidade é estritamente diferenciável em $\mathbb{R}^2$, concluímos que $f$ é uma aplicação diferenciável. 
+Como a identidade é diferenciável e todo ponto do plano está em uma faixa $\sigma_1(U)$ deste tipo, concluímos que $f$ é uma aplicação diferenciável. 
 
 No entanto, note que $f$ \textit{não} é injetiva. Por exemplo, os pontos $(0, y, z)$ e $(0, y+2\pi, z)$ pertencem ao plano e são mapeados para o exato mesmo ponto no cilindro, uma vez que o plano se enrola infinitas vezes sobre $S_2$. Se restringirmos o domínio a uma faixa vertical de largura menor que $2\pi$, a aplicação passa a ser bijetiva sobre a sua imagem.
 \end{exem}

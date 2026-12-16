@@ -88,14 +88,14 @@ Se $\gamma: [a, b] \to \mathbb{R}^n$ é uma curva fechada parametrizada por comp
 \end{obs}
 
 
-\begin{exem} Considere uma circunferência de raio $r$ com parametrização dada por $\gamma(s) = (r \cos(s/r), r \sen(s/r))$ para $s \in [0, 2\pi r]$. Temos $\gamma(0) = (r, 0)$ e $\gamma(2\pi r) = (r, 0)$. Suas primeiras derivadas são $\gamma'(s) = (-\sen s/r, \cos s/r)$, o que nos dá $\gamma'(0) = (0, 1)$ e $\gamma'(2\pi r) = (0, 1)$. Todas as derivadas de ordem superior também coincidem nos pontos $0$ e $2\pi r$. Esta é uma curva fechada p.p.c.a cujo comprimento é $\ell = 2\pi r$. \end{exem}
+\begin{exem} Considere uma circunferência de raio $r$ com parametrização dada por $\gamma(s) = (r \cos(s/r), r \sen(s/r))$ para $s \in [0, 2\pi r]$. Temos $\gamma(0) = (r, 0)$ e $\gamma(2\pi r) = (r, 0)$. Suas primeiras derivadas são $\gamma'(s) = (-\sen(s/r), \cos(s/r))$, o que nos dá $\gamma'(0) = (0, 1)$ e $\gamma'(2\pi r) = (0, 1)$. Todas as derivadas de ordem superior também coincidem nos pontos $0$ e $2\pi r$. Esta é uma curva fechada p.p.c.a cujo comprimento é $\ell = 2\pi r$. \end{exem}
 
 \begin{defic}[Curvatura Total com Sinal]\index{Curvatura!total com sinal} Seja $\gamma: [0, \ell] \to \mathbb{R}^2$ uma curva plana fechada p.p.c.a com comprimento $\ell$. A \textbf{curvatura total com sinal} de $\gamma$ é definida por: 
 $$ K_s = \int_0^\ell \ksinal(s) ds.$$ \end{defic}
 
 \begin{prop} A curvatura total com sinal de uma curva plana fechada p.p.c.a $\gamma: [0, \ell] \to \mathbb{R}^2$ é um múltiplo inteiro de $2\pi$. Ou seja, $$ K_s = 2n\pi, \quad n \in \mathbb{Z}.$$ %Este resultado expressa que a mudança líquida no ângulo do vetor tangente após percorrer a curva uma vez completa é um múltiplo de $2\pi$. 
 \end{prop}
-\begin{proof} Seja $\gamma$ uma curva p.p.c.a em $\mathbb{R}^2$ com comprimento $\ell$. Conforme visto na Proposição \ref{prop:curvatura_com_sinal}, a curvatura com sinal $\ksinal(s)$ de uma curva p.p.c.a é dada pela derivada do índice de rotação $\varphi(s)$, ou seja, $\ksinal(s) = \varphi'(s)$.
+\begin{proof} Seja $\gamma$ uma curva p.p.c.a em $\mathbb{R}^2$ com comprimento $\ell$. Conforme visto na Proposição \ref{prop:curvatura_com_sinal}, a curvatura com sinal $\ksinal(s)$ de uma curva p.p.c.a é dada pela derivada da função ângulo $\varphi(s)$, ou seja, $\ksinal(s) = \varphi'(s)$.
 Assim, a curvatura total $K_s$ pode ser expressa como a integral da derivada do ângulo $\varphi(s)$:
 $$ K_s = \int_0^\ell \ksinal(s) ds = \int_0^\ell \varphi'(s) ds = \varphi(\ell) - \varphi(0).$$
 
@@ -108,7 +108,7 @@ Isso significa que o ângulo $\varphi(0)$ deve diferir de $\varphi(\ell)$ por um
 \end{equation*}
 \end{proof}
 
-A curvatura total de uma curva fechada pode ser vista como o número de voltas completas que ela efetua ao redor de si mesma.
+Dividida por $2\pi$, a curvatura total com sinal de uma curva fechada é o número de voltas completas que o vetor tangente dá ao longo da curva.
 
 \begin{center}
 \begin{tikzpicture}[scale=.9, x=0.75pt,y=0.75pt,yscale=-1.5,xscale=1.5]
@@ -145,11 +145,11 @@ A intuição por trás do Teorema da Curva de Jordan é clara, mas a sua demonst
 
 Embora o Teorema da Curva de Jordan garanta a existência de um interior e um exterior para qualquer curva simples fechada no plano, a identificação prática dessas regiões nem sempre é trivial. Curvas com complexidades visuais, como laços e emaranhados, desafiam a intuição direta.
 
-\begin{teo}[Umlaufsatz de Hopf -- Teorema de Rotação]\index{Teorema!do índice de rotação} A curvatura com sinal total de uma curva suave, simples fechada em $\mathbb{R}^2$ é $\pm 2\pi$. \end{teo}
+\begin{teo}[Umlaufsatz de Hopf -- Teorema de Rotação]\index{Teorema!do índice de rotação} A curvatura com sinal total de uma curva regular, simples e fechada em $\mathbb{R}^2$ é $\pm 2\pi$. \end{teo}
 
 %O sinal da curvatura total indica se a curva rotaciona positivamente na direção anti-horária ou negativamente na direção horária.
 
-A profundidade do teorema reside na conexão estrita entre uma restrição puramente topológica (a curva não possuir autointerseções) e um invariante global (o índice de rotação). O fato de a integral da curvatura ao longo do período resultar em um múltiplo inteiro de $2\pi$ é uma propriedade de qualquer curva fechada regular. O desafio analítico do teorema é provar que a ausência de autointerseções restringe esse inteiro estritamente a $\pm 1$. A clássica demonstração de Heinz Hopf (1935) soluciona o problema e envolve técnicas mais avançadas de topologia.
+A profundidade do teorema reside na conexão estrita entre uma restrição puramente topológica (a curva não possuir autointerseções) e um invariante global: o \textbf{índice de rotação}\index{Indice de rotação@Índice de rotação} $K_s/2\pi$, isto é, o número de voltas dadas pelo vetor tangente. O fato de a integral da curvatura ao longo do período resultar em um múltiplo inteiro de $2\pi$ é uma propriedade de qualquer curva fechada regular. O desafio analítico do teorema é provar que a ausência de autointerseções restringe esse inteiro estritamente a $\pm 1$. A clássica demonstração de Heinz Hopf (1935) soluciona o problema e envolve técnicas mais avançadas de topologia.
 
 \begin{obs}
 É possível, em computação gráfica e geometria computacional, utilizar abordagens algorítmicas para verificar se um dado ponto está no interior ou exterior de uma curva simples fechada. Um dos métodos simples é o \textit{Ray Casting Algorithm}\index{Ray Casting@\textit{Ray Casting Algorithm}}. A ideia básica do algoritmo é a seguinte:
@@ -187,7 +187,7 @@ A profundidade do teorema reside na conexão estrita entre uma restrição puram
 
 O problema de determinar a curva fechada que delimita a maior área possível para um perímetro fixado é um dos tópicos mais clássicos da matemática. Embora a resposta geométrica (o círculo) seja intuitiva e permeie a literatura desde a antiguidade clássica, a construção de uma prova rigorosa impulsionou o desenvolvimento de ferramentas profundas na análise e na geometria.
 
-No escopo da geometria diferencial, o problema isoperimétrico é formulado como uma relação algébrica entre invariantes globais. O teorema central estabelece que, para qualquer curva plana $\gamma$, simples e fechada, com comprimento $\ell$ e que delimita uma região de área $A(\gamma)$, vale a desigualdade:$$4\pi A \leq L^2.$$
+No escopo da geometria diferencial, o problema isoperimétrico é formulado como uma relação algébrica entre invariantes globais. O teorema central estabelece que, para qualquer curva plana $\gamma$, simples e fechada, com comprimento $\ell$ e que delimita uma região de área $A(\gamma)$, vale a desigualdade:$$4\pi A \leq \ell^2.$$
 
 A estrutura da geometria garante, ainda, que o caso de igualdade $4\pi A = \ell^2$ é satisfeito se, e somente se, o traço de $\gamma$ for um círculo. Apresentaremos a demonstração analítica devida a Erhard Schmidt (1939). 
 %A escolha por esta abordagem justifica-se por sua notável economia de pré-requisitos e seu apelo geométrico direto: através de uma curva de comparação adequada, a prova reduz a desigualdade global a uma aplicação pontual da desigualdade de Cauchy-Schwarz acoplada ao Teorema de Green, contornando a necessidade de expandir a curva em séries de Fourier.
@@ -280,7 +280,7 @@ O Teorema dos Quatro Vértices é um dos resultados globais mais célebres da ge
 
 \begin{defic}[Vértice]\index{Vértice} Um vértice de uma curva plana $\gamma$ é um ponto onde a derivada da curvatura com sinal, $\ksinal'(t)$, é zero.  \end{defic}
 
-Intuitivamente, os vértices são pontos onde a curvatura com sinal atinge um máximo ou um mínimo local.
+Em particular, os pontos onde a curvatura com sinal atinge um máximo ou um mínimo local são vértices.
 
 Para formular o escopo clássico do teorema e construir sua demonstração, precisamos da noção de convexidade para curvas parametrizadas.
 
@@ -346,7 +346,7 @@ Note que, se uma curva é convexa, então sua curvatura com sinal preserva o mes
 
 %Na geometria diferencial plana, uma curva simples e fechada $\gamma: [0, L] \to \mathbb{R}^2$ é definida como convexa se a sua curvatura não muda de sinal e nunca se anula, isto é, $\kappa(s) > 0$ (ou $\kappa(s) < 0$) para todo $s \in [0,L]$.
 
-A convexidade de uma curva está relacionada com a convexidade topológica da região delimitada pela curva: se $\gamma$ é uma curva simples, fechada e convexa então a região fechada delimitada pela curva é convexa, isto é, o segmento de reta ligando dois pontos quaisquer da região está inteiramente contida na região. De fato, basta observar que a região fechada delimitada pela curva coincide com a interseção de todos os semiplanos que contêm a curva. Como todo semiplano é um conjunto convexo, e a interseção arbitrária de conjuntos convexos é um conjunto convexo, segue imediatamente que a região é um conjunto convexo.
+A convexidade de uma curva está relacionada com a convexidade da região delimitada pela curva. Pode-se mostrar que, se $\gamma$ é uma curva simples, fechada e convexa então a região fechada delimitada pela curva é convexa, isto é, o segmento de reta ligando dois pontos quaisquer da região está inteiramente contido na região. Não demonstraremos este fato, que usaremos na prova do teorema a seguir.
 
 \begin{teo}[Teorema dos Quatro Vértices]\index{Teorema!dos Quatro Vértices}
 Toda curva plana, simples, fechada e convexa possui pelo menos quatro vértices.
@@ -354,7 +354,7 @@ Toda curva plana, simples, fechada e convexa possui pelo menos quatro vértices.
 \begin{proof}
 Seja $\gamma: [0, \ell] \to \mathbb{R}^2$ uma curva plana, simples, fechada, convexa e parametrizada pelo comprimento de arco $s$. A curvatura com sinal $\ksinal(s)$ é contínua no intervalo $[0, \ell]$ e deve atingir seus valores máximo e mínimo globais. Como a curva não pode ter curvatura constante (a menos que seja um círculo, o qual possui infinitos vértices), esses extremos ocorrem em pelo menos dois pontos distintos, digamos $p = \gamma(s_1)$ e $q = \gamma(s_2)$. Nesses pontos, $\ksinal'(s) = 0$, o que garante a existência de pelo menos dois vértices.
 
-Suponha, por absurdo, que a curva possua \textit{exatamente} estes dois vértices. Neste caso, a derivada $\ksinal'(s)$ muda de sinal apenas em $p$ e $q$. 
+Suponha, por absurdo, que a derivada $\ksinal'(s)$ mude de sinal apenas em $p$ e $q$ (isto acontece, por exemplo, se a curva possui \textit{exatamente} estes dois vértices). 
 
 %Seja $K \subset \mathbb{R}^2$ a região compacta e convexa cujo bordo é a curva $\gamma$. Sejam $p$ e $q$ dois pontos distintos em $\gamma$. Pela proposição anterior, o segmento de reta $[p,q]$ está inteiramente contido no interior de $K$.
 
@@ -381,7 +381,7 @@ $$ \int_0^\ell \ksinal'(s) \, ds = \ksinal(\ell) - \ksinal(0) = 0. $$
 
 Para calcular o termo vetorial restante, aplicamos integração por partes:
 $$ \int_0^\ell \ksinal'(s) \gamma(s) \, ds = \Big[ \ksinal(s) \gamma(s) \Big]_0^\ell - \int_0^\ell \ksinal(s) \gamma'(s) \, ds = - \int_0^\ell \ksinal(s) T(s) \, ds, $$
-onde $T(s)$ é o vetor tangente unitário. Sabendo que $T(s) = (\cos \varphi(s), \sen \varphi(s))$, onde $\varphi(s)$ é o índice de rotação, e lembrando que $\ksinal(s) = \varphi'(s)$, podemos integrar o campo diretamente:
+onde $T(s)$ é o vetor tangente unitário. Sabendo que $T(s) = (\cos \varphi(s), \sen \varphi(s))$, onde $\varphi(s)$ é a função ângulo, e lembrando que $\ksinal(s) = \varphi'(s)$, podemos integrar o campo diretamente:
 \begin{align*}
 \int_0^\ell \ksinal(s) T(s) \, ds 
 &= \int_0^\ell \varphi'(s) (\cos \varphi(s), \sen \varphi(s)) \, ds \\
@@ -391,7 +391,7 @@ onde $T(s)$ é o vetor tangente unitário. Sabendo que $T(s) = (\cos \varphi(s),
 Substituindo esses resultados na expansão original, obtemos:
 $$ \int_0^\ell \ksinal'(s) \left( v \cdot \gamma(s) - c \right) \, ds = v \cdot (0,0) - c(0) = 0. $$
 
-Chegamos a uma contradição. Logo, a curva deve possuir mais do que dois vértices. Como o número de mudanças de sinal de uma função periódica e contínua em seu domínio fechado deve ser necessariamente par, concluímos que $\gamma$ deve possuir pelo menos quatro vértices.
+Chegamos a uma contradição. Logo, $\ksinal'$ muda de sinal em algum ponto além de $p$ e $q$. Como o número de mudanças de sinal de uma função periódica e contínua deve ser necessariamente par, $\ksinal'$ muda de sinal em pelo menos quatro pontos e, portanto, $\gamma$ possui pelo menos quatro vértices.
 \end{proof}
 
 %Historicamente, a formulação original do teorema, elaborada independentemente por S. Mukhopadhyay em 1909 e aprimorada de forma analítica por Gustav Herglotz, foi estabelecida especificamente para curvas convexas (frequentemente denominadas ``ovais'' na literatura clássica).
@@ -450,5 +450,5 @@ Embora a hipótese de convexidade limite a geometria inicial do problema, o resu
 \end{exer}
 
 \begin{exer}
-    Mostre que o limaçon $\gamma(t) = (((1+2\cos t)\cos t), (1+2\cos t)\sen t)$, para $t\in\R$, tem apenas dois vértices. Por que isto não contradiz o Teorema dos Quatro Vértices?
+    Mostre que o limaçon $\gamma(t) = ((1+2\cos t)\cos t, (1+2\cos t)\sen t)$, para $t\in\R$, tem apenas dois vértices. Por que isto não contradiz o Teorema dos Quatro Vértices?
 \end{exer}

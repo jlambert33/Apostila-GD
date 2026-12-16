@@ -89,9 +89,9 @@ Considere a esfera $S^2_R$ de raio $R$ centrada na origem, com vetor normal apon
 
 O paralelo é um círculo euclidiano contido num plano horizontal, cujo raio é $r = R \cos \phi$. Como é um círculo, a sua curvatura total como curva do $\mathbb{R}^3$ é constante e igual ao inverso do seu raio: $\kappa = \frac{1}{R \cos \phi}$. O seu vetor normal principal $n$ aponta para o centro deste círculo menor (no eixo $z$).
 
-O ângulo $\theta$ entre o vetor normal principal da curva $n$ e o vetor normal da esfera $N$ é exatamente a latitude $\phi$. Pelo Teorema de Meusnier, a curvatura normal deste paralelo é:
-\[ k_n = \kappa \cos \theta = \left( \frac{1}{R \cos \phi} \right) \cos \phi = \frac{1}{R}. \]
-(Como esperado, pois todo o ponto da esfera de raio $R$ curva em direção ao centro com fator $1/R$).
+O vetor $n$ é horizontal e aponta para o eixo, enquanto $N = p/R$ aponta para fora da esfera. Assim, o ângulo $\theta$ entre $n$ e $N$ é $\theta = \pi - \phi$. Pelo Teorema de Meusnier, a curvatura normal deste paralelo é:
+\[ k_n = \kappa \cos \theta = \left( \frac{1}{R \cos \phi} \right) (-\cos \phi) = -\frac{1}{R}. \]
+(Como esperado: com $N(p) = p/R$, a Segunda Forma Fundamental da esfera é $\II_p(w) = -\|w\|^2/R$ (Exemplo \ref{exem:II_esfera}), logo $k_n = -1/R$ em qualquer direção.)
 
 Para descobrir o quanto este paralelo se curva \textit{intrinsecamente} sobre a esfera, utilizamos a relação $\kappa^2 = k_g^2 + k_n^2$:
 \begin{align*}

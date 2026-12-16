@@ -116,6 +116,12 @@ Se $\tilde{\sigma}$ for outra parametrização cobrindo $p$, a mudança de parâ
 \end{proof}
 
 Como $\sigma$ é parametrização regular, os vetores $\sigma_u$ e $\sigma_v$ são linearmente independentes, formando assim uma base natural para o subespaço $T_pS$.
+
+\begin{obs}
+Como conjunto de vetores, $T_pS$ é um subespaço de $\mathbb{R}^3$ e, portanto, passa pela origem. Ao desenharmos os vetores tangentes com origem em $p$, obtemos o \textbf{plano tangente afim}
+$$p + T_pS = \{\, p + w \mid w \in T_pS \,\},$$
+que é o plano ``colado'' à superfície no ponto $p$. Por exemplo, no cilindro $x^2+y^2=1$ e em $p=(1,0,0)$, temos $T_pS = \{x = 0\}$, enquanto o plano tangente afim é $p + T_pS = \{x = 1\}$. No restante do texto não faremos distinção entre os dois e chamaremos ambos de plano tangente; o contexto deixará claro de qual deles se trata.
+\end{obs}
 %eometricamente, estes vetores base emergem de curvas especiais da superfície.
 
 \begin{defic}[Curvas de parâmetro]
@@ -196,11 +202,11 @@ As \textbf{curvas de parâmetro}\index{Curva!de parâmetro} associadas a uma car
 \sigma_v &= (0, 0, 1).
 \end{align*}
 
- Para um ponto $p = \sigma(u_0, v_0)$, o plano tangente $T_pS$ é gerado por $\sigma_u(u_0, v_0)$ e $\sigma_v(u_0, v_0)$. Por exemplo, em $p = \sigma(0,0) = (1,0,0)$, os vetores são $\sigma_u(0,0) = (0,1,0)$ e $\sigma_v(0,0) = (0,0,1)$. O plano tangente é $T_pS = \text{span}\{(0,1,0), (0,0,1)\}$, que é o plano $x=1$. Note que o vetor normal a este plano é $(1,0,0)$, que é o vetor posição do ponto $p$ (com a coordenada $x$ fixa para o plano). \end{exem}
+ Para um ponto $p = \sigma(u_0, v_0)$, o plano tangente $T_pS$ é gerado por $\sigma_u(u_0, v_0)$ e $\sigma_v(u_0, v_0)$. Por exemplo, em $p = \sigma(0,0) = (1,0,0)$, os vetores são $\sigma_u(0,0) = (0,1,0)$ e $\sigma_v(0,0) = (0,0,1)$. O plano tangente é $T_pS = \text{span}\{(0,1,0), (0,0,1)\}$, que é o plano $x=0$; o plano tangente afim em $p$ é o plano $x=1$. Note que o vetor normal a estes planos é $(1,0,0)$, que coincide com o vetor posição do ponto $p$. \end{exem}
 
 \begin{exem} Consideremos a esfera unitária $S^2 = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2+z^2=1\}$, uma superfície regular. Uma parametrização regular utilizando uma revolução é $\sigma(u, v) = (\cos u \cos v, \cos u \sen v, \sen u)$ para $-\pi/2 < u < \pi/2$ e $0 < v < 2\pi$. Os vetores parciais são:
 \begin{align*}\sigma_u &= (-\sen u \cos v, -\sen u \sen v, \cos u), \\ \sigma_v &= (-\cos u \sen v, \cos u \cos v, 0).\end{align*}
- Para um ponto $p = \sigma(u_0, v_0)$, o plano tangente $T_pS$ é gerado por $\sigma_u(u_0, v_0)$ e $\sigma_v(u_0, v_0)$. Por exemplo, em $p = \sigma(0,0) = (1,0,0)$ (um ponto no equador), os vetores são $\sigma_u(0,0) = (0,0,1)$ e $\sigma_v(0,0) = (0,1,0)$. O plano tangente é $T_pS = \text{span}\{(0,0,1), (0,1,0)\}$, que é o plano $x=1$. \end{exem}
+ Para um ponto $p = \sigma(u_0, v_0)$, o plano tangente $T_pS$ é gerado por $\sigma_u(u_0, v_0)$ e $\sigma_v(u_0, v_0)$. Por exemplo, em $p = \sigma(0,0) = (1,0,0)$ (um ponto no equador), os vetores são $\sigma_u(0,0) = (0,0,1)$ e $\sigma_v(0,0) = (0,1,0)$. O plano tangente é $T_pS = \text{span}\{(0,0,1), (0,1,0)\}$, que é o plano $x=0$; o plano tangente afim em $p$ é o plano $x=1$. \end{exem}
 
 
 
@@ -225,15 +231,15 @@ A diferencial $\dif{f}{p}: T_pS \to \mathbb{R}$ de uma função diferenciável $
 \begin{proof}
 Seja $\sigma: U \subset \mathbb{R}^2 \to W$ uma parametrização em torno de $p \in S$, com $\sigma(u_0, v_0) = p$. O conjunto $\{\sigma_u, \sigma_v\}$ forma uma base para $T_pS$. A representação local da função é a composição $f \circ \sigma: U \to \mathbb{R}$.
 
-Seja $w \in T_pS$ um vetor tangente, que na base local se escreve de forma única como $w = a \sigma_u + b \sigma_v$, com $a,b \in \mathbb{R}$. Considere a curva $\gamma(t) = \sigma(u_0 + at, v_0 + bt)$ contida em $S$. Por construção, $\gamma(0)=p$ e $\gamma'(0)=w$. 
+Seja $w \in T_pS$ um vetor tangente, que na base local se escreve de forma única como $w = a \sigma_u + b \sigma_v$, com $a,b \in \mathbb{R}$. Seja $\gamma$ uma curva qualquer em $S$ com $\gamma(0)=p$ e $\gamma'(0)=w$. Escrevendo $\gamma(t) = \sigma(u(t), v(t))$, com $u$ e $v$ suaves, a regra da cadeia dá $w = \gamma'(0) = u'(0)\sigma_u + v'(0)\sigma_v$; pela unicidade das coordenadas de $w$ na base $\{\sigma_u, \sigma_v\}$, temos $u'(0)=a$ e $v'(0)=b$.
 
 Calculando a diferencial através desta curva, obtemos:
 \begin{align*}
 \dif{f}{p}(w) &= (f\circ \gamma)'(0)\\
-&= \frac{d}{dt}\bigg|_{t=0} (f \circ \sigma)(u_0+at, v_0+bt) \\
+&= \frac{d}{dt}\bigg|_{t=0} (f \circ \sigma)(u(t), v(t)) \\
 &= \frac{\partial (f \circ \sigma)}{\partial u}(u_0,v_0) \cdot a + \frac{\partial (f \circ \sigma)}{\partial v}(u_0,v_0) \cdot b.
 \end{align*}
-A expressão final depende exclusivamente das componentes $a$ e $b$ do vetor $w$ e das derivadas parciais da representação local $f \circ \sigma$. Logo, o resultado independe da curva $\gamma$. 
+A expressão final depende exclusivamente das componentes $a$ e $b$ do vetor $w$ e das derivadas parciais da representação local $f \circ \sigma$. Logo, o resultado independe da curva $\gamma$ escolhida. 
 
 A linearidade de $\dif{f}{p}$ decorre imediatamente da linearidade da expressão algébrica em relação às componentes $(a,b)$. Em notação vetorial,
 $$\dif{f}{p}(w) = \nabla (f \circ \sigma)(u_0,v_0) \cdot (a,b),$$ o que caracteriza uma transformação linear de $\mathbb{R}^2$ em $\mathbb{R}$.
@@ -261,13 +267,13 @@ A diferencial $\dif{f}{p}: T_pS_1 \to T_{f(p)}S_2$ independe da curva $\gamma$ e
 Considere parametrizações regulares $\sigma: U \to W$ em $p = \sigma(u_0, v_0)$ e $\tilde{\sigma}: \tilde{U} \to \tilde{W}$ em $f(p) = \tilde{\sigma}(\tilde{u}_0, \tilde{v}_0)$. A aplicação expressa em coordenadas locais é a composição $\tilde{\sigma}^{-1} \circ f \circ \sigma: U \to \tilde{U}$, que denotaremos por 
 $$\tilde{\sigma}^{-1} \circ f \circ \sigma(u,v) =(\alpha(u,v), \beta(u,v)).$$
     
-Seja $w = a \sigma_u + b \sigma_v \in T_pS_1$. Tomando a curva $\gamma(t) = \sigma(u_0 + at, v_0 + bt)$, a diferencial $\dif{f}{p}(w)$ é a derivada da curva $f \circ \gamma = \tilde{\sigma} \circ (\alpha, \beta)$ em $t=0$:
+Seja $w = a \sigma_u + b \sigma_v \in T_pS_1$ e seja $\gamma$ uma curva qualquer em $S_1$ com $\gamma(0)=p$ e $\gamma'(0)=w$. Como na proposição anterior, escrevemos $\gamma(t) = \sigma(u(t), v(t))$, com $u'(0)=a$ e $v'(0)=b$. A diferencial $\dif{f}{p}(w)$ é a derivada da curva $f \circ \gamma = \tilde{\sigma} \circ (\alpha, \beta)\circ(u,v)$ em $t=0$:
 \begin{align*}
 \dif{f}{p}(w) &= (f\circ \gamma)'(0)\\
-&= \frac{d}{dt}\bigg|_{t=0} \tilde{\sigma}(\alpha(u_0+at, v_0+bt), \beta(u_0+at, v_0+bt)) \\
+&= \frac{d}{dt}\bigg|_{t=0} \tilde{\sigma}\big(\alpha(u(t), v(t)), \beta(u(t), v(t))\big) \\
 &= \tilde{\sigma}_{\tilde{u}} \big(a \alpha_u(u_0, v_0) + b \alpha_v(u_0, v_0)\big) + \tilde{\sigma}_{\tilde{v}} \big(a \beta_u(u_0, v_0) + b \beta_v(u_0, v_0)\big),
 \end{align*}
-onde as derivadas da carta $\tilde{\sigma}$ são avaliadas em $(\tilde{u}_0, \tilde{v}_0)$. Como a expressão depende apenas de $(a,b)$ e das parciais de $\alpha$ e $\beta$, a diferencial está bem definida. 
+onde as derivadas da carta $\tilde{\sigma}$ são avaliadas em $(\tilde{u}_0, \tilde{v}_0)$. Como a expressão depende apenas de $(a,b)$ e das parciais de $\alpha$ e $\beta$, e não da curva $\gamma$, a diferencial está bem definida. 
 
 Ademais, ao adotarmos as bases coordenadas $\{\sigma_u, \sigma_v\}$ e $\{\tilde{\sigma}_{\tilde{u}}, \tilde{\sigma}_{\tilde{v}}\}$, a representação matricial de $\dif{f}{p}$ é exatamente a matriz Jacobiana da representação local em $(u_0, v_0)$:
 \[ [\dif{f}{p}] = \begin{pmatrix} \alpha_u & \alpha_v \\ \beta_u & \beta_v \end{pmatrix} = J(\tilde{\sigma}^{-1} \circ f \circ \sigma). \]
@@ -322,7 +328,7 @@ Para (3), seja $g = f^{-1}$. Como $g \circ f = \mathrm{Id}_{S_1}$ e $f \circ g =
 A propriedade (3) acima admite uma volta local de extrema importância, caracterizando o análogo do Teorema da Função Inversa para as variedades bidimensionais.
 
 \begin{prop}[Teorema da Função Inversa para Superfícies]\index{Teorema!da Função Inversa para Superfícies} \label{prop:difeo_local}
-Sejam $S$ e $\tilde{S}$ superfícies e $f: S \to \tilde{S}$ uma aplicação diferenciável. A aplicação $f$ é um difeomorfismo local\index{Difeomorfismo!local} em $p \in S$ se, e somente se, a transformação linear $\dif{f}{p}: T_p S \to T_{f(p)} \tilde{S}$ for invertível para todo $p\in S$.
+Sejam $S$ e $\tilde{S}$ superfícies e $f: S \to \tilde{S}$ uma aplicação diferenciável. A aplicação $f$ é um difeomorfismo local\index{Difeomorfismo!local} em $p \in S$ se, e somente se, a transformação linear $\dif{f}{p}: T_p S \to T_{f(p)} \tilde{S}$ for invertível.
 \end{prop}
 \begin{proof}
 Se $f$ é um difeomorfismo local, sua restrição a uma vizinhança é um difeomorfismo, e a Proposição \ref{prop:prop-fundamentais-diferencial} garante que $\dif{f}{p}$ é invertível.
