@@ -180,6 +180,8 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; left: .5rem;
 .ltx_page_footer .ltx_tag_ref { color: var(--acc); font-weight: 700; }
 
 /* wide screens: fixed sidebar menu */
+/* computer: no elastic bounce at the top and bottom of the page (it moved the sidebar and the toolbar) */
+@media (min-width: 64rem) { html, body { overscroll-behavior-y: none; } }
 @media (min-width: 64rem) {
   body { display: grid; grid-template-rows: 1fr auto; }
   .ltx_page_navbar { height: 100vh; grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; scrollbar-gutter: stable; padding: 1.3rem 1rem 2rem;

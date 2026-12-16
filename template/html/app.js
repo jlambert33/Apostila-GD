@@ -36,6 +36,7 @@
       var velho = SINC[k] ? LS.get(k) : null;
       try { localStorage.setItem(K(k), v); } catch (e) { if (SINC[k]) toast(T("Not enough space to save in this browser")); return; }
       if (SINC[k]) { try { registra(k, velho, v); } catch (e) {} if (window.__sincDepois) window.__sincDepois(); }
+      if (SINC[k] && k !== "gd-pos" && window.__dadosMudaram) window.__dadosMudaram();
     }
   };
 
@@ -174,6 +175,7 @@
     try {
       gravar.forEach(function (x) { localStorage.setItem(K(x[0]), x[1]); });
       localStorage.setItem(K("gd-sinc-meta"), JSON.stringify(m));
+      if (gravar.length && window.__dadosMudaram) window.__dadosMudaram();
     } catch (e) { var eEsp = new Error(T("no space left in the browser")); eEsp.espaco = 1; throw eEsp; }
     if (juntaAparelhos(doc.aparelhos)) mud.push("cfg");
     return mud;
@@ -574,6 +576,23 @@
         mostraLado(k);
       }
       window.__lado = { ok: function () { return MQ.matches; }, mostra: mostraLado, rende: function () { rendeLado(root.getAttribute("data-lado") || "sumario", null, true); } };
+      /* the bookmarks and study panels follow what the reader does on the page (highlights, bookmarks, exercises),
+         in other tabs and on synced devices: redrawn in place, keeping the scroll and the open list */
+      var tDados;
+      window.__dadosMudaram = function () {
+        clearTimeout(tDados); tDados = setTimeout(function () {
+          var k = root.getAttribute("data-lado");
+          if (!MQ.matches || root.classList.contains("foco") || (k !== "marc" && k !== "est") || !LADO[k]) return;
+          if (vista.querySelector(".lado-previa")) return;   /* a preview is open: redrawn when the reader goes back */
+          var a = document.activeElement; if (a && vista.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+          var on = vista.querySelector(".est-links .on"); if (on) estAbrir = on.getAttribute("data-ir");
+          var y = nav.scrollTop, h = vista.offsetHeight;
+          vista.style.minHeight = h + "px";   /* no jump while the lists reload */
+          rolando = true; vista.innerHTML = ""; LADO[k](vista, null, true); nav.scrollTop = y;
+          setTimeout(function () { vista.style.minHeight = ""; nav.scrollTop = y; rolando = false; }, 300);
+        }, 150);
+      };
+      addEventListener("storage", function (e) { if (e.key && e.key.indexOf(PFX) === 0 && !/-pos$|-lado/.test(e.key)) window.__dadosMudaram(); });
       bSum.addEventListener("click", function (e) { e.stopPropagation(); clicaLado("sumario"); });
       var moLado = new MutationObserver(pintaLado); moLado.observe(root, { attributes: true, attributeFilter: ["class"] });
       LIMPA.push(function () { moLado.disconnect(); });
@@ -1088,7 +1107,7 @@
       else if (tag && !tag.querySelector("a")) { tag.parentNode.insertBefore(lk, tag); lk.appendChild(tag); }
       var rotuloM = alvoB.textContent.replace(/\s+/g, " ").replace(/\.\s*$/, "").trim();
       var mk = el("button", "link-btn mk-btn" + (temMarc(arquivo, id) ? " on" : ""), MARC);
-      mk.type = "button"; mk.title = T("Bookmark to come back later"); mk.setAttribute("aria-label", T("Bookmark"));
+      mk.type = "button"; mk.setAttribute("data-mk", id); mk.title = T("Bookmark to come back later"); mk.setAttribute("aria-label", T("Bookmark"));
       mk.addEventListener("click", function (e) {
         e.preventDefault(); e.stopPropagation();
         var novo = alternaMarc(arquivo, id, rotuloM, titulo);
@@ -1460,6 +1479,7 @@
     function feitos() { return obj(J(LS.get("gd-feitos"), {})); }
     /* value: number = done (date); "d" = question */
     function ehFeito(v) { return typeof v === "number"; }
+    var PINTA_EX = [];
     document.querySelectorAll(".ltx_page_content .ltx_theorem_exerciseT[id]").forEach(function (ex) {
       var k = arquivo + "#" + ex.id;
       var g = el("span", "feito-grp"), bf = el("button", "feito-btn"), bd = el("button", "feito-btn duvida-btn");
@@ -1479,8 +1499,14 @@
       }
       bf.addEventListener("click", function (e) { alterna("f", e); });
       bd.addEventListener("click", function (e) { alterna("d", e); });
-      pinta();
+      pinta(); PINTA_EX.push(pinta);
       (ex.querySelector(".ltx_title_theorem") || ex).appendChild(g);
+    });
+    /* the same book open in another tab: highlights, bookmarks and exercises follow it */
+    addEventListener("storage", function (e) {
+      if (!e.key || !/-(grifos|marc|feitos)$/.test(e.key) || e.key.indexOf(PFX) !== 0) return;
+      renderGrifos(); PINTA_EX.forEach(function (f) { f(); });
+      document.querySelectorAll(".mk-btn[data-mk]").forEach(function (b) { b.classList.toggle("on", temMarc(arquivo, b.getAttribute("data-mk"))); });
     });
 
 
