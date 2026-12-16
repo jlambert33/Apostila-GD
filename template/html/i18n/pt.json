@@ -352,6 +352,8 @@
   "Trying {o} from the reference.": "Testando {o}, da referência.",
   "This is the template's example. Try other colors, tile patterns and cover figures in the reference: the colors change every page, the pattern and the figure change this cover.": "Este é o exemplo do modelo. Experimente outras cores, ladrilhos e figuras de capa na referência: as cores mudam todas as páginas; o ladrilho e a figura mudam esta capa.",
   "Try them": "Experimentar",
+  "Shuffle": "Sortear",
+  "Could not load the samples. Try again when online.": "Não foi possível carregar as amostras. Tente de novo com internet.",
   "This chapter": "Este capítulo",
   "This lecture": "Esta aula",
   "Whole book": "Livro todo",

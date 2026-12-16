@@ -1736,11 +1736,33 @@
         if (ex.fig && capaFig) troca(capaFig, ex.figSvg);
         var av = el("p", "exp-aviso", T("Trying {o} from the reference.", { o: [ex.pal, ex.lad, ex.fig].filter(Boolean).join(", ") }) + ' <button type="button">' + T("Back to the book's choices") + '</button>');
         av.querySelector("button").onclick = function () { ex = {}; grava(); location.reload(); };
+        if (AZ.showcase && (capaLad || capaFig)) botaoSorteia(av);
         cont.insertBefore(av, cont.firstChild);
       } else if (AZ.showcase && (capaLad || capaFig) && !naRef && cont) {
         var cv = el("p", "exp-aviso exp-convite", T("This is the template's example. Try other colors, tile patterns and cover figures in the reference: the colors change every page, the pattern and the figure change this cover.") +
           ' <a href="' + AZ.showcase + '">' + T("Try them") + '</a>');
+        botaoSorteia(cv);
         cont.insertBefore(cv, cont.firstChild);
+      }
+      /* "Shuffle": a palette, a pattern and a figure at random, taken from the samples of the reference page */
+      function botaoSorteia(onde) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "exp-sorteia"; b.textContent = T("Shuffle");
+        onde.appendChild(document.createTextNode(" · ")); onde.appendChild(b);
+        b.onclick = function () {
+          b.disabled = true;
+          fetch(AZ.showcase.split("#")[0]).then(function (r) { return r.text(); }).then(function (t) {
+            var d = new DOMParser().parseFromString(t, "text/html");
+            function um(sel, atr, atual) {
+              var l = [].slice.call(d.querySelectorAll(sel)).filter(function (x) { return x.getAttribute(atr) !== atual && x.querySelector(atr === "data-pal" ? "*" : "svg"); });
+              return l.length ? l[Math.floor(Math.random() * l.length)] : null;
+            }
+            var p = um(".palgrade .pal", "data-pal", ex.pal), l = um(".amostra[data-lad]", "data-lad", ex.lad), f = um(".amostra[data-fig]", "data-fig", ex.fig);
+            if (p) { ex.pal = p.getAttribute("data-pal"); ex.css = p.getAttribute("data-css") || ""; }
+            if (l) { ex.lad = l.getAttribute("data-lad"); ex.ladSvg = l.querySelector("svg").outerHTML; }
+            if (f) { ex.fig = f.getAttribute("data-fig"); ex.figSvg = f.querySelector("svg").outerHTML; }
+            grava(); location.reload();
+          }).catch(function () { b.disabled = false; toast(T("Could not load the samples. Try again when online.")); });
+        };
       }
       var prev = document.querySelector(".ltx_page_content .capinha"), volta = document.querySelector(".pal-volta");
       if (!prev && !volta) return;

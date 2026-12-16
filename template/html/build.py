@@ -539,7 +539,7 @@ SITE_PADRAO = {
     "copy_latex": True,               # hold (or right-click) a formula to copy its LaTeX; false: off
     "lecture_summary": True,          # "Lecture summary" (definitions and results) at the end of each lecture; false: off
                                       # (\\nosummary in one lecture turns it off there; appendices never have one)
-    "showcase": False,                # true: the home page invites readers to try the palettes, patterns and figures
+    "showcase": False,                # true: the home page invites readers to try (or shuffle) the palettes, patterns and figures
                                       # of the reference appendix (\\colorpalettes etc.); meant for the template's example
 }
 
