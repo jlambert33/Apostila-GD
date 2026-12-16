@@ -154,7 +154,7 @@ A seguir, estabelecemos as condições para que uma superfície de revolução s
 \begin{prop}\label{prop:revolucao_regular}
 Seja $S$ uma superfície de revolução gerada pela rotação de uma curva geratriz suave $\gamma$, contida no plano $xz$ , em torno do eixo $z$. Suponha que $\gamma$ é parametrizada por $\gamma(t) = (x(t), 0, z(t))$ com $t$ em um intervalo aberto $I \subset \mathbb{R}$. Então $S$ é superfície regular se a curva geratriz $\gamma(t)$ satisfaz as seguintes condições: % para todo $u \in I$:
 \begin{enumerate}
-    \item $\gamma: I \to \gamma(I)$ é um homeomorfismo (em particular, $\gamma$ é injetiva);
+    \item $\gamma: I \to \gamma(I)$ é um homeomorfismo;
     \item $\gamma$ não intercepta o eixo de rotação, i.e., $x(t) \neq 0$ para todo $t \in I$;
     \item $\gamma$ é regular, ou seja, $(x'(t))^2 + (z'(t))^2 \neq 0$, para todo $t\in I$.
 \end{enumerate}
@@ -168,7 +168,11 @@ Vamos verificar as três condições para que $\sigma$ seja uma parametrização
 \begin{enumerate}
 \item \textit{$\sigma$ é suave}: A suavidade de $\sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u))$ segue diretamente da suavidade da curva $\gamma(u)=(x(u),z(u))$ (ou seja, $x$ e $z$ são suaves) e da suavidade das funções trigonométricas $\cos v$ e $\sen v$.
 
-\item \textit{$\sigma$ é um homeomorfismo}: A parametrização $\sigma$ é injetiva pois a curva geratriz $\gamma$ é injetiva e o domínio do ângulo $v$ tem comprimento menor que $2\pi$. A demonstração de que a aplicação inversa $\sigma^{-1}$ é contínua encontra-se detalhada no Apêndice \ref{ap:inversa_revolucao}.
+\item \textit{$\sigma$ é um homeomorfismo}: A parametrização $\sigma$ é injetiva pois a curva geratriz $\gamma$ é injetiva e o domínio do ângulo $v$ tem comprimento menor que $2\pi$. Resta ver que $\sigma^{-1}(x,y,z) = (u(x,y,z), v(x,y,z))$ é contínua. Como $I$ é um intervalo e $x(t)\neq 0$, podemos supor $x(t)>0$ (caso contrário, trocamos $x(t)$ por $-x(t)$, o que gera a mesma superfície). Se $\sigma(u,v)=(x,y,z)$, então $x(u) = \sqrt{x^2+y^2}$ e, portanto, $\gamma(u) = \bigl(\sqrt{x^2+y^2},0,z\bigr)$. Como $\gamma: I \to \gamma(I)$ é um homeomorfismo,
+    $$ u(x,y,z) = \gamma^{-1}\bigl(\sqrt{x^2+y^2},\,0,\,z\bigr) $$
+    é contínua. Para o ângulo, escrevendo $r=\sqrt{x^2+y^2}$, temos $\cos v = x/r$ e $\sen v = y/r$. As identidades $\tg\frac{v}{2} = \frac{\sen v}{1+\cos v}$ e $\mathrm{cotg}\frac{v}{2} = \frac{\sen v}{1-\cos v}$ fornecem
+    $$ v = 2\,\mathrm{arc}\tg\frac{y}{x+r} \ \text{ em } \tilde U \qquad\text{e}\qquad v = \pi - 2\,\mathrm{arc}\tg\frac{y}{-x+r} \ \text{ em } U, $$
+    pois em $\tilde U$ temos $v\in(-\pi,\pi)$ e $x+r>0$, enquanto em $U$ temos $v\in(0,2\pi)$ e $-x+r>0$. Em ambos os casos, $v$ é contínua.
     
 \item \textit{$\sigma$ é regular}: Calculando as derivadas parciais de $\sigma$: 
     \begin{align*}
