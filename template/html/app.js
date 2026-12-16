@@ -435,14 +435,16 @@
     }
   }
 
-  /* figure size: LaTeX figures come out small on screen (size in PDF points); "Medium" follows the PDF proportion */
   /* Same proportion as the PDF: the figure takes the same fraction of the text column as it takes of the text width
      in the PDF (A5, 335 pt), never wider than the column. Small/Medium/Large multiply that fraction. */
-  var FIG = { p: 0.8, m: 1, g: 1.25 }, LARG_PDF = 335;
+  /* Settings → Figures: − 100% + (100%: as in the PDF). Old choices: Small, Medium, Large */
+  var FIG_ANT = { p: 0.8, m: 1, g: 1.25 }, LARG_PDF = 335;
+  function figK() { var v = LS.get("gd-fig"); if (FIG_ANT[v]) return FIG_ANT[v]; v = parseFloat(v); return isFinite(v) ? Math.max(0.7, Math.min(1.5, v)) : 1; }
   function escalaFig() {
     var cont = document.querySelector(".ltx_page_content"), W = cont ? cont.clientWidth : 0;
-    var f = (FIG[LS.get("gd-fig")] || FIG.m) * (W > 0 ? W / LARG_PDF : 1.35);
+    var f = figK() * (W > 0 ? W / LARG_PDF : 1.35);
     document.querySelectorAll(".ltx_page_content .ltx_graphics").forEach(function (g) {
+      pincaFig(g);
       var w = parseFloat(g.getAttribute("width") || g.getAttribute("data-w")), h = parseFloat(g.getAttribute("height") || g.getAttribute("data-h"));
       if (!(w > 0 && h > 0)) {
         /* no size in the HTML: find it from the file itself (SVG inside the <object> or image) and apply after loading */
@@ -456,8 +458,37 @@
         g.addEventListener("load", mede); mede();   /* already loaded: measure now; otherwise, on load */
         return;
       }
-      g.style.width = Math.round(W > 0 ? Math.min(w * f, W) : w * f) + "px"; g.style.height = "auto"; g.style.aspectRatio = w + " / " + h;
+      var z = g.__zoom || 1;
+      g.style.width = Math.round((W > 0 ? Math.min(w * f, W) : w * f) * z) + "px"; g.style.height = "auto"; g.style.aspectRatio = w + " / " + h;
+      if (g.parentElement.__esm) g.parentElement.__esm();
     });
+  }
+  /* pinching a figure resizes only that figure (the page itself does not zoom); wider than the column, it slides
+     sideways with faded edges, like the tables; a tap brings it back. On the computer: Ctrl + wheel (trackpad pinch) */
+  function pincaFig(g) {
+    if (g.__pinca) return; g.__pinca = 1;
+    var r = document.createElement("span"); r.className = "fig-rolo" + (g.classList.contains("ltx_centering") ? " centro" : ""); g.before(r); r.appendChild(g); esmaece(r);
+    var d0 = 0, z0 = 1, ultima = 0;
+    var dist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+    var zoom = function (z, cx) {
+      z = Math.max(0.5, Math.min(4, z)); var a = g.__zoom || 1; if (Math.abs(z - a) < 0.005) return;
+      var x = r.scrollLeft + (cx == null ? r.clientWidth / 2 : cx - r.getBoundingClientRect().left);
+      g.__zoom = z; r.classList.toggle("ampliada", z !== 1); escalaFig();
+      r.scrollLeft = x * z / a - (cx == null ? r.clientWidth / 2 : cx - r.getBoundingClientRect().left);   /* keeps the point under the fingers */
+    };
+    r.addEventListener("touchstart", function (e) { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = g.__zoom || 1; } }, { passive: true });
+    r.addEventListener("touchmove", function (e) {
+      if (e.touches.length !== 2 || !d0) return;
+      e.preventDefault(); ultima = Date.now();
+      zoom(z0 * dist(e.touches) / d0, (e.touches[0].clientX + e.touches[1].clientX) / 2);
+    }, { passive: false });
+    r.addEventListener("touchend", function (e) { if (e.touches.length < 2) d0 = 0; }, { passive: true });
+    r.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });   /* Safari: no page zoom from here */
+    r.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey) return; e.preventDefault(); ultima = Date.now();
+      zoom((g.__zoom || 1) * Math.exp(-e.deltaY / 200), e.clientX);
+    }, { passive: false });
+    r.addEventListener("click", function () { if ((g.__zoom || 1) !== 1 && Date.now() - ultima > 400) { g.__zoom = 1; r.classList.remove("ampliada"); r.scrollLeft = 0; escalaFig(); } });
   }
 
   /* wide tables keep the size of the text and slide sideways; a fade on the edge shows there is more */
@@ -632,15 +663,18 @@
                  ["fonte", T("Font"), [["serif", T("Original")], ["sans", T("Sans serif")]]],
                  ["lh", T("Lines"), [["normal", T("Normal")], ["amplo", T("Wide")]]],
                  ["alin", T("Align"), [["esq", T("Left")], ["just", T("Justified")]]],
-                 ["fig", T("Figures"), [["p", T("Small")], ["m", T("Medium")], ["g", T("Large")]], "m"],
-                 ["form", T("Formulas"), [["encaixa", T("Fit")], ["leve", T("Shrink a little")], ["natural", T("Actual size")]]]];
+                 ["form", T("Formulas"), [["encaixa", T("Fit")], ["natural", T("Actual size")]]]];
       /* interface language (synced with the reader's other devices, like the study data). With no choice stored it follows
          the document; the buttons show the language code, with the full name as tooltip */
       var IDIOMAS = [["en", "English"]].concat(Object.keys(I18N).filter(function (k) { return k !== "en" && temIdioma(k); }).sort().map(function (k) {
         return [k, typeof I18N[k]._nome === "string" && I18N[k]._nome ? I18N[k]._nome : k]; }));
 
       function padrao(c) { return c[3] || c[2][0][0]; }
-      function cfg(k) { return LS.get("gd-" + k) || padrao(CFG.filter(function (c) { return c[0] === k; })[0]); }
+      function cfg(k) {   /* a value no longer offered (e.g. "shrink a little") counts as the default */
+        var c = CFG.filter(function (x) { return x[0] === k; })[0], v = LS.get("gd-" + k);
+        return v && c[2].some(function (o) { return o[0] === v; }) ? v : padrao(c);
+      }
+      function setFig(v) { v = Math.max(0.7, Math.min(1.5, Math.round(v * 10) / 10)); LS.set("gd-fig", String(v)); escalaFig(); }
       function setCfg(k, v) { LS.set("gd-" + k, v); root.setAttribute("data-" + k, v); if (k === "fig") escalaFig(); if (k === "form") dispatchEvent(new Event("gd-formulas")); }
       function fs() { var v = parseFloat(LS.get("gd-fs")); return isFinite(v) ? v : 1; }
       function setFs(v) { v = Math.max(0.82, Math.min(1.5, Math.round(v * 100) / 100)); root.style.setProperty("--fs", v); LS.set("gd-fs", v); }
@@ -664,7 +698,7 @@
           '<li><span class="aj-b">' + IC.marc + '</span> ' + T("your <b>bookmarks</b>, <b>highlights</b> and <b>notes</b>.") + '</li>' +
           '<li><span class="aj-b">' + IC.busca + '</span> ' + T("<b>search</b> in definitions, results, index and text; with the field empty, browse by type (all definitions, theorems…).") + '</li>' +
           '<li><span class="aj-b">' + IC.livro + '</span> ' + (LIVRO ? T("your <b>study</b>: where you stopped, <b>progress</b> per chapter, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.") : T("your <b>study</b>: where you stopped, <b>progress</b> per lecture, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.")) + '</li>' +
-          '<li><span class="aj-b">' + IC.eng + '</span> ' + T("text size and font, theme (light, sepia, dark), line spacing, alignment, figure size and whether wide formulas shrink to fit the screen; and this help.") + '</li>' +
+          '<li><span class="aj-b">' + IC.eng + '</span> ' + T("text size and font, theme (light, sepia, dark), line spacing, alignment, figure size (100%: as in the PDF) and whether wide formulas shrink to fit the screen; and this help.") + " " + T("Pinch a figure to enlarge only it; a tap brings it back.") + '</li>' +
           (!CONTA ? "" : '<li><span class="aj-b">' + IC.user + '</span> ' + (CLIENTE ? T("your account: sign in with Google to sync your data across devices. Once signed in, your photo or initials appear.") :
             T("your data: export and import a file to take highlights, notes and progress to another device.")) + '</li>') +
           '<li><span class="aj-b">' + IC.foco + '</span> ' + T("on a computer, hides the side panel so you can focus on reading.") + '</li></ul>' +
@@ -850,6 +884,8 @@
         p.innerHTML = '<div class="cfg-topo"><b>' + T("Settings") + '</b><button type="button" class="cfg-ajuda" data-ajuda="1">' + T("? Help") + '</button></div>' +
           '<div class="cfg-l"><span>' + T("Text") + '</span><div class="seg"><button type="button" data-d="-1" aria-label="' + T("Smaller") + '">A−</button>' +
           '<button type="button" class="aa-v" data-d="0" title="' + T("Back to 100%") + '">' + Math.round(fs() * 100) + '%</button><button type="button" data-d="1" aria-label="' + T("Larger") + '">A+</button></div></div>' +
+          '<div class="cfg-l"><span>' + T("Figures") + '</span><div class="seg"><button type="button" data-fd="-1" aria-label="' + T("Smaller figures") + '">−</button>' +
+          '<button type="button" class="aa-v" data-fd="0" title="' + T("Back to 100% (as in the PDF)") + '">' + Math.round(figK() * 100) + '%</button><button type="button" data-fd="1" aria-label="' + T("Larger figures") + '">+</button></div></div>' +
           CFG.map(function (c) {
             return '<div class="cfg-l"><span>' + c[1] + '</span><div class="seg">' + c[2].map(function (o) {
               return '<button type="button" data-k="' + c[0] + '" data-v="' + o[0] + '" class="' + (cfg(c[0]) === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
@@ -869,8 +905,9 @@
             return;
           }
           if (b.hasAttribute("data-d")) { var d = parseInt(b.getAttribute("data-d"), 10); setFs(d ? fs() + 0.06 * d : 1); }
+          else if (b.hasAttribute("data-fd")) { var fd = parseInt(b.getAttribute("data-fd"), 10); setFig(fd ? figK() + 0.1 * fd : 1); }
           else if (b.hasAttribute("data-k")) setCfg(b.getAttribute("data-k"), b.getAttribute("data-v"));
-          else if (b.classList.contains("cfg-reset")) { setFs(1); CFG.forEach(function (c) { setCfg(c[0], padrao(c)); }); }
+          else if (b.classList.contains("cfg-reset")) { setFs(1); setFig(1); CFG.forEach(function (c) { setCfg(c[0], padrao(c)); }); }
           else if (b.hasAttribute("data-s")) { acaoDados(b.getAttribute("data-s"), p, montaCfg); return; }
           else if (b.hasAttribute("data-ajuda")) { p.hidden = true; abreAjuda(); return; }
           LS.set("gd-cfg-ts", String(Date.now())); if (window.__sincDepois) window.__sincDepois();   /* saves this device's settings to Drive */
@@ -1696,7 +1733,7 @@
     function encaixaEquacoes() {
       /* Settings → Formulas: fit (down to 64%), shrink a little (down to 85%) or actual size.
          Tapping a shrunk formula shows it at actual size (scrolling sideways); tapping again goes back. */
-      var modo = LS.get("gd-form") || "encaixa", encaixa = modo !== "natural", MIN = modo === "leve" ? 85 : 64;
+      var encaixa = LS.get("gd-form") !== "natural", MIN = 64;   /* an old "shrink a little" counts as fit */
       document.querySelectorAll(".ltx_page_content table.ltx_eqn_table").forEach(function (t) {
         t.style.fontSize = ""; t.classList.remove("rola", "aperta", "reduzida");
         var w = t.clientWidth, sw = t.scrollWidth;
@@ -1723,7 +1760,7 @@
         var w = p.clientWidth, mw = m.getBoundingClientRect().width;
         if (!w) { var bl = p.parentElement.closest(".ltx_theorem, li, .ltx_page_content") || p, cs = getComputedStyle(bl);
           w = bl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); }
-        if (w > 0 && mw > w) m.style.fontSize = Math.max(modo === "leve" ? 88 : 75, Math.floor(100 * w / mw) - 2) + "%";
+        if (w > 0 && mw > w) m.style.fontSize = Math.max(75, Math.floor(100 * w / mw) - 2) + "%";
       });
     }
     encaixaEquacoes();

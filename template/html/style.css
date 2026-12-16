@@ -982,3 +982,11 @@ html[data-tema="escuro"] .ladgrade .capa-lad polygon.q, html[data-tema="escuro"]
   .fbtn:not(.ativo):hover { background: var(--hover); border-color: var(--hover-b); }
 }
 .marc-item button:focus-visible, .busca-x:focus-visible, .previa-x:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+/* a figure resized by pinching: only it grows; wider than the column, it slides sideways with faded edges */
+.fig-rolo { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; touch-action: pan-x pan-y; scrollbar-width: none; }
+.fig-rolo::-webkit-scrollbar { display: none; }
+.fig-rolo > .ltx_graphics { display: block; pointer-events: none; }   /* the gesture reaches the page, not the SVG inside */
+.fig-rolo.ampliada > .ltx_graphics { max-width: none; }
+.fig-rolo.ampliada { cursor: zoom-out; }
+.fig-rolo.centro { display: block; width: fit-content; margin-left: auto; margin-right: auto; }
