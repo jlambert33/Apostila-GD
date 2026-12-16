@@ -10,13 +10,17 @@
   cairo      Cairo pentagonal tiling; up to 9 pentagons in the accent tone.
   truchet    Truchet tiles: squares with two quarter-circle arcs, turned at random, that join into
              curves; up to 7 tiles in the accent tone.
-  (penrose, hexagons and girih: scattered highlights — they look random, but keep a minimum distance apart)
+  portuguese Portuguese pattern tiles (azulejo de padrão): a four-petal flower in each square and quarter
+             rings in the corners that join into round medallions; up to 5 flowers in the accent tone.
+  copacabana the waves of the Copacabana promenade (Portuguese pavement): dark bands on white, with steep
+             sides and round crests; up to 6 pieces of wave in the accent tone.
+  (penrose, hexagons, girih, portuguese and copacabana: scattered highlights — they look random, but keep a minimum distance apart)
 
 The colors are maincolor and "fig@quente" (accentcolor mixed into maincolor, defined in figures.tex),
 so they follow the palette. The highlighted pieces are drawn at random here, once, with a fixed seed:
 the picture is the same in every compilation. For a different draw, run with another seed:
     python3 template/figures/make_tiles.py 12
-Penrose, hexagons, girih, truchet, cubes and cairo use only the standard library; the hat needs the einstein-tiling package
+Penrose, hexagons, girih, truchet, cubes, cairo, portuguese and copacabana use only the standard library; the hat needs the einstein-tiling package
 (pip install einstein-tiling). Compiling the LaTeX needs none of this.
 """
 import sys, math, random, cmath, pathlib
@@ -300,6 +304,63 @@ def triangulos():
     tikz("triangles", [(P, fade(y) * 0.9 + rnd.uniform(-0.14, 0.06), k in marc) for k, (P, x, y) in enumerate(pecas)])
 
 
+def _arco(cx, cy, r, a0, a1, n=16):
+    """the points of an arc (angles in degrees, y measured from the top)"""
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * t / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * t / n)))
+            for t in range(n + 1)]
+
+
+def _petala(cx, cy, ang, L, w, n=18):
+    """a leaf from (cx, cy) outwards, at angle ang (radians), length L and half-width w"""
+    pts = [(L * k / n, w * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    pts += [(L * (1 - k / n), -w * math.sin(math.pi * (1 - k / n))) for k in range(1, n)]
+    c, s = math.cos(ang), math.sin(ang)
+    return [(cx + x * c - y * s, cy + x * s + y * c) for x, y in pts]
+
+
+def portugues():
+    """Portuguese pattern tiles: in each square a four-petal flower (with small leaves on the diagonals and a
+    bud in the centre); in the corners a quarter ring and a quarter disc, which join with the three
+    neighbours into a round medallion; up to 5 flowers in the accent tone."""
+    s = 1.48; out = []; flores = []
+    for j in range(int(H / s) + 1):
+        for i in range(int(W / s) + 1):
+            x, y = i * s, j * s; cx, cy = x + s / 2, y + s / 2; p = fade(cy)
+            out.append(([(x, y), (x + s, y), (x + s, y + s), (x, y + s)], p * .14, False))
+            k0 = len(out)
+            for a in range(4):            # petals towards the edges
+                out.append((_petala(cx, cy, math.radians(90 * a), s * .36, s * .12), p * .85, False))
+            for a in range(4):            # small leaves on the diagonals
+                d = math.radians(45 + 90 * a)
+                out.append((_petala(cx + s * .12 * math.cos(d), cy + s * .12 * math.sin(d), d, s * .2, s * .06), p * .6, False))
+            out.append((_arco(cx, cy, s * .065, 0, 360, 24)[:-1], p * .95, False))
+            flores.append((list(range(k0, k0 + 4)), cx, cy))
+            for qx, qy, a0 in ((x, y, 0), (x + s, y, 90), (x + s, y + s, 180), (x, y + s, 270)):
+                out.append((_arco(qx, qy, s * .25, a0, a0 + 90) + _arco(qx, qy, s * .17, a0 + 90, a0), p * .75, False))
+                out.append(([(qx, qy)] + _arco(qx, qy, s * .1, a0, a0 + 90, 12), p * .85, False))
+    for n in espalhados([(n, x, y) for n, (_, x, y) in enumerate(flores)], 5, 3.0, random.Random(SEMENTE)):
+        for k in flores[n][0]:
+            P, p, _ = out[k]; out[k] = (P, p, True)
+    tikz("portuguese", out)
+
+
+def copacabana():
+    """The waves of the Copacabana promenade: bands of the same height, dark and white in turn, with steep sides
+    and round crests (sign(sin)·|sin|^0.55). The dark bands are cut at the steep sides, where they are
+    thinnest (the cut does not show on white); up to 6 of these pieces in the accent tone."""
+    h, lam, A = 0.44, 1.5, 0.40
+    onda = lambda x: A * math.copysign(abs(math.sin(2 * math.pi * x / lam)) ** 0.55, math.sin(2 * math.pi * x / lam))
+    X = [i * 0.03 for i in range(int((W + .4) / 0.03) + 1)]; pecas = []
+    for k in range(-3, int(H / h) + 4, 2):
+        for n in range(0, int(W / (lam / 2)) + 2):
+            x0, x1 = n * lam / 2, (n + 1) * lam / 2
+            xs = [x for x in X if x0 <= x <= x1]
+            P = [(x, k * h + onda(x)) for x in xs] + [(x, (k + 1) * h + onda(x)) for x in reversed(xs)]
+            pecas.append((P, (x0 + x1) / 2, k * h + h / 2))
+    marc = espalhados([(n, x, y) for n, (_, x, y) in enumerate(pecas)], 6, 2.6, random.Random(SEMENTE))
+    tikz("copacabana", [(P, fade(max(0, y)) * .9, n in marc) for n, (P, x, y) in enumerate(pecas)])
+
+
 if "--convert" in sys.argv:          # only turn the outlines of the existing files into gaps
     for f in sorted(aqui.glob("tiles-*.tex")):
         converte(f)
@@ -307,7 +368,7 @@ if "--convert" in sys.argv:          # only turn the outlines of the existing fi
     sys.exit()
 if "--only" in sys.argv:              # e.g. --only triangles: regenerate one pattern
     {"triangles": triangulos, "penrose": penrose, "hexagons": hexagonos, "girih": girih,
-     "truchet": truchet, "cubes": cubos, "cairo": cairo}[sys.argv[sys.argv.index("--only") + 1]]()
+     "truchet": truchet, "cubes": cubos, "cairo": cairo, "portuguese": portugues, "copacabana": copacabana}[sys.argv[sys.argv.index("--only") + 1]]()
     sys.exit()
 triangulos()
 penrose()
@@ -316,6 +377,8 @@ girih()
 truchet()
 cubos()
 cairo()
+portugues()
+copacabana()
 try:
     chapeu()
 except ImportError:

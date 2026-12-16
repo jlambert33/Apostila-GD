@@ -703,7 +703,7 @@ def geogebra_cartoes(h):
     if marca("tilepatterns") in h:
         grade = "".join(f'<button type="button" class="amostra" data-lad="{n}"><figure>{ladrilho_svg(n)}'
                         f'<figcaption><code>{n}</code></figcaption></figure></button>'
-                        for n in ("triangles", "hat", "penrose", "hexagons", "girih", "truchet", "cubes", "cairo"))
+                        for n in ("triangles", "hat", "penrose", "hexagons", "girih", "truchet", "cubes", "cairo", "portuguese", "copacabana"))
         h = h.replace(marca("tilepatterns"), f'<div class="figgrade ladgrade">{grade}</div>')
     if marca("templatepreview") in h:
         titulo = _h.escape(re.sub(r"\\[A-Za-z]+|[{}]", "", capa_textos()[0]).strip())
@@ -1620,7 +1620,9 @@ def ladrilho_svg(nome=None):
         cx, cy = x - r * math.cos(math.radians(a0)), y - r * math.sin(math.radians(a0))
         ex, ey = cx + r * math.cos(math.radians(a1)), cy + r * math.sin(math.radians(a1))
         polis.append(f'<path class="a" stroke-width="{lw*0.353:.2f}" d="M{x*10:.1f},{-y*10:.1f} A{r*10:.1f},{r*10:.1f} 0 0 0 {ex*10:.1f},{-ey*10:.1f}"/>')
-    return (f'<svg class="capa-lad" viewBox="0 0 {W*10:.0f} {H*10:.0f}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'
+    # patterns with thin pieces (waves, petals, rings): no outline, which would eat them (the gaps are in the file)
+    fino = ' data-fino=""' if nome in ("copacabana", "portuguese") else ""
+    return (f'<svg class="capa-lad"{fino} viewBox="0 0 {W*10:.0f} {H*10:.0f}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'
             + "".join(polis) + "</svg>")
 
 
@@ -1906,7 +1908,8 @@ CSS_LABELS = {"--t-prev": "Previous", "--t-next": "Next", "--t-done": "Done", "-
 
 # ready-made palettes of \\colorpalette{...} (the same as in azulejo.cls): main color (titles, ~30%) and accent (~10%)
 PALETAS = {"azulejo": ("0B2A5B", "C2410C"), "forest": ("1B4332", "B45309"), "graphite": ("2B2D42", "C1121F"),
-           "wine": ("5B1A32", "0F766E"), "petrol": ("0E4D64", "94600B"), "plum": ("3B1F5C", "0E7490")}
+           "wine": ("5B1A32", "0F766E"), "petrol": ("0E4D64", "94600B"), "plum": ("3B1F5C", "0E7490"),
+           "ink": ("1C1917", "A16207"), "terracotta": ("7C2D12", "0369A1")}
 
 
 def cor_config(nome, padrao):

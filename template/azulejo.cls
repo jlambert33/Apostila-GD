@@ -63,8 +63,10 @@
 \az@pal{wine}{5B1A32}{0F766E}     % wine + teal
 \az@pal{petrol}{0E4D64}{94600B}   % petrol blue + ochre
 \az@pal{plum}{3B1F5C}{0E7490}     % plum + cyan
+\az@pal{ink}{1C1917}{A16207}      % near black + gold
+\az@pal{terracotta}{7C2D12}{0369A1} % terracotta + petrol blue
 \newcommand{\colorpalette}[1]{%
-	\@ifundefined{az@pal@#1}{\ClassError{azulejo}{Unknown palette `#1'}{Available: azulejo, forest, graphite, wine, petrol, plum.}}%
+	\@ifundefined{az@pal@#1}{\ClassError{azulejo}{Unknown palette `#1'}{Available: azulejo, forest, graphite, wine, petrol, plum, ink, terracotta.}}%
 	{\@nameuse{az@pal@#1}\colorlet{boxcolor}{maincolor!5}}}
 
 
