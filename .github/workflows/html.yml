@@ -23,6 +23,7 @@ jobs:
 
       - name: Instalar LaTeX e LaTeXML
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list   # not needed here; when it is down, apt-get update fails
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             latexml latexmk biber make poppler-utils gnuplot-nox \
