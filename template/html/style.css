@@ -961,3 +961,16 @@ html[data-tema="escuro"] .ladgrade .capa-lad polygon.q, html[data-tema="escuro"]
 .exp-aviso { font: .85rem system-ui, sans-serif; color: var(--muted); text-align: center; margin: 0 0 1rem !important; padding: .5rem .8rem;
   border: 1px dashed var(--linha2); border-radius: .6rem; }
 .exp-aviso button { background: none; border: 0; padding: .2rem .1rem; font: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* one hover behaviour for every list and button in the panels: rows get the hover tint; small
+   buttons (×, back, chips, segments) get a soft background; the selected ones keep their look */
+@media (hover: hover) {
+  .marc-item:hover { background: var(--hover); }
+  .marc-item button, .busca-x, .previa-x, .previa-volta { border-radius: 8px; transition: background .12s, color .12s; }
+  .marc-item button:hover, .busca-x:hover, .previa-x:hover, .previa-volta:hover { background: var(--linha); color: var(--cor); }
+  .chips button:not([aria-pressed="true"]):hover { background: var(--hover); border-color: var(--hover-b); color: var(--cor); }
+  .escopo button:not([aria-pressed="true"]):hover, .seg button:not(.on):hover { background: var(--hover); color: var(--cor); }
+  .est-links button:not(.on):hover, .marcar-aqui:hover, .lista-busca:hover { background: var(--hover); }
+  .fbtn:not(.ativo):hover { background: var(--hover); border-color: var(--hover-b); }
+}
+.marc-item button:focus-visible, .busca-x:focus-visible, .previa-x:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
