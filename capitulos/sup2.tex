@@ -151,10 +151,10 @@ $$ \sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u)).$$
 
 A seguir, estabelecemos as condições para que uma superfície de revolução seja regular.
 
-\begin{prop}
-Seja $S$ uma superfície de revolução gerada pela rotação de uma curva geratriz suave $\gamma$, contida no plano $xz$ , em torno do eixo $z$. Suponha que $\gamma$ é parametrizada por $\gamma(t) = (x(t), 0, z(t))$ para $t \in I \subset \mathbb{R}$. Então $S$ é superfície regular se a curva geratriz $\gamma(t)$ satisfaz as seguintes condições: % para todo $u \in I$:
+\begin{prop}\label{prop:revolucao_regular}
+Seja $S$ uma superfície de revolução gerada pela rotação de uma curva geratriz suave $\gamma$, contida no plano $xz$ , em torno do eixo $z$. Suponha que $\gamma$ é parametrizada por $\gamma(t) = (x(t), 0, z(t))$ com $t$ em um intervalo aberto $I \subset \mathbb{R}$. Então $S$ é superfície regular se a curva geratriz $\gamma(t)$ satisfaz as seguintes condições: % para todo $u \in I$:
 \begin{enumerate}
-    \item $\gamma$ é injetiva, ou seja, não possui autointerseções em $I$;
+    \item $\gamma: I \to \gamma(I)$ é um homeomorfismo (em particular, $\gamma$ é injetiva);
     \item $\gamma$ não intercepta o eixo de rotação, i.e., $x(t) \neq 0$ para todo $t \in I$;
     \item $\gamma$ é regular, ou seja, $(x'(t))^2 + (z'(t))^2 \neq 0$, para todo $t\in I$.
 \end{enumerate}
@@ -166,7 +166,7 @@ forma um atlas quando se restringe aos abertos, digamos, $U = I\times(0, 2\pi)$ 
 
 Vamos verificar as três condições para que $\sigma$ seja uma parametrização regular:
 \begin{enumerate}
-\item \textit{$\sigma$ é suave}: A suavidade de $\sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u))$ segue diretamente da suavidade da curva $\gamma(u)=(x(u),z(u))$ (ou seja, $f$ e $g$ são suaves) e da suavidade das funções trigonométricas $\cos v$ e $\sen v$.
+\item \textit{$\sigma$ é suave}: A suavidade de $\sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u))$ segue diretamente da suavidade da curva $\gamma(u)=(x(u),z(u))$ (ou seja, $x$ e $z$ são suaves) e da suavidade das funções trigonométricas $\cos v$ e $\sen v$.
 
 \item \textit{$\sigma$ é um homeomorfismo}: A parametrização $\sigma$ é injetiva pois a curva geratriz $\gamma$ é injetiva e o domínio do ângulo $v$ tem comprimento menor que $2\pi$. A demonstração de que a aplicação inversa $\sigma^{-1}$ é contínua encontra-se detalhada no Apêndice \ref{ap:inversa_revolucao}.
     

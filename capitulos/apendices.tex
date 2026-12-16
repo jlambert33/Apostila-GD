@@ -249,9 +249,13 @@ Detalhamos aqui a prova da continuidade da aplicação inversa da parametrizaç�
 Dada a parametrização $\sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u))$, a sua inversa é da forma:
 $$\sigma^{-1}(x,y,z) = \left( u(x,y,z), v(x,y,z) \right).$$
 
-Primeiramente, a injetividade de $\gamma$ garante que $u$ é o único valor tal que $\gamma(u) = (x(u),0,z(u))= \left(\sqrt{x^2+y^2},0,z\right)$. Como $\gamma$ é regular então $x'(u)>0$ ou $z'(u)>0$. Se $x'(u)>0$ então, pelo Teorema da Função Inversa, $u(x,y,z) = f^{-1}(\sqrt{x^2+y^2})$ é contínua em $(x,y,z)$. Analogamente, se $z'(u)>0$ então $u(x,y,z) = g^{-1}(z)$ é contínua em $(x,y,z)$.
+Primeiramente, se $\sigma(u,v) = (x,y,z)$, então $x(u) = \sqrt{x^2+y^2}$ (pois $x(u) > 0$) e, portanto, $\gamma(u) = \left(\sqrt{x^2+y^2},0,z\right)$. Como $\gamma: I \to \gamma(I)$ é um homeomorfismo,
+\begin{equation*}
+    u(x,y,z) = \gamma^{-1}\left(\sqrt{x^2+y^2},\,0,\,z\right)
+\end{equation*}
+é contínua, por ser composta de funções contínuas.
         
-Agora, para $v\neq \pi$ temos
+Para a coordenada $v$, escrevemos $r = \sqrt{x^2+y^2} = x(u)$, de modo que $\cos v = x/r$ e $\sen v = y/r$. Na carta $\tilde U = I \times (-\pi, \pi)$ temos $v \neq \pi$ e
 \begin{align*}
     \tg \frac{v}{2} &= \frac{\sen \frac{v}{2}}{\cos\frac{v}{2}} = \frac{2\sen \frac{v}{2}\cos \frac{v}{2}}{2\cos^2\frac{v}{2}} = \frac{\sen v}{1+\cos v} \\
     &= \frac{\frac{y}{x(u)}}{1+\frac{x}{x(u)}} = \frac{y}{x+\sqrt{x^2+y^2}}
@@ -260,11 +264,15 @@ implicando que
 \begin{equation*}
     v(x,y,z) = 2\mathrm{arc}\tg\frac{y}{x+\sqrt{x^2+y^2}}
 \end{equation*}
-Assim, se $v\neq \pi$ então $v$ é contínua em $(x,y,z)$. Analogamente, se $v$ está em um pequeno intervalo em torno de $\pi$, obtemos que
+que é contínua em toda a carta $\tilde U$, pois o denominador só se anula quando $v = \pi$. Na carta $U = I \times (0, 2\pi)$ temos $v \neq 0$, $\frac{v}{2} \in (0, \pi)$ e
+\begin{align*}
+    \mathrm{cotg} \frac{v}{2} &= \frac{\cos \frac{v}{2}}{\sen\frac{v}{2}} = \frac{2\sen \frac{v}{2}\cos \frac{v}{2}}{2\sen^2\frac{v}{2}} = \frac{\sen v}{1-\cos v} = \frac{y}{-x+\sqrt{x^2+y^2}}.
+\end{align*}
+Como $\mathrm{cotg}\frac{v}{2} = \tg\left(\frac{\pi}{2} - \frac{v}{2}\right)$ e $\frac{\pi}{2}-\frac{v}{2} \in \left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$, obtemos
 \begin{equation*}
-    v(x,y,z) = 2\mathrm{arc}\tg\frac{y}{-x+\sqrt{x^2+y^2}}
+    v(x,y,z) = \pi - 2\mathrm{arc}\tg\frac{y}{-x+\sqrt{x^2+y^2}},
 \end{equation*}
-Logo, $v(x,y,z)$ é contínua em $(x,y,z)$.
+que é contínua em toda a carta $U$, pois o denominador só se anula quando $v = 0$. Logo, $v(x,y,z)$ é contínua nas duas cartas.
 
 \section{Aula 8: Difeomorfismo do mapa de mudança de parâmetros}\label{ap:mudanca_parametros}
 
