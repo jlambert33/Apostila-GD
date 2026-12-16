@@ -95,7 +95,7 @@ $$ K_s = \int_0^\ell \ksinal(s) ds.$$ \end{defic}
 
 \begin{prop} A curvatura total com sinal de uma curva plana fechada p.p.c.a $\gamma: [0, \ell] \to \mathbb{R}^2$ é um múltiplo inteiro de $2\pi$. Ou seja, $$ K_s = 2n\pi, \quad n \in \mathbb{Z}.$$ %Este resultado expressa que a mudança líquida no ângulo do vetor tangente após percorrer a curva uma vez completa é um múltiplo de $2\pi$. 
 \end{prop}
-\begin{proof} Seja $\gamma$ uma curva p.p.c.a em $\mathbb{R}^2$ com comprimento $\ell$. Conforme visto na Proposição \ref{prop:curvatura_com_sinal}, a curvatura com sinal $\ksinal(s)$ de uma curva p.p.c.a é dada pela derivada do índice de rotação $\varphi(s)$, ou seja, $\ksinal(s) = \varphi'(s)$.
+\begin{proof} Seja $\gamma$ uma curva p.p.c.a em $\mathbb{R}^2$ com comprimento $\ell$. Conforme visto na Proposição \ref{prop:curvatura_com_sinal}, a curvatura com sinal $\ksinal(s)$ de uma curva p.p.c.a é dada pela derivada da função ângulo $\varphi(s)$, ou seja, $\ksinal(s) = \varphi'(s)$.
 Assim, a curvatura total $K_s$ pode ser expressa como a integral da derivada do ângulo $\varphi(s)$:
 $$ K_s = \int_0^\ell \ksinal(s) ds = \int_0^\ell \varphi'(s) ds = \varphi(\ell) - \varphi(0).$$
 
@@ -149,7 +149,7 @@ Embora o Teorema da Curva de Jordan garanta a existência de um interior e um ex
 
 %O sinal da curvatura total indica se a curva rotaciona positivamente na direção anti-horária ou negativamente na direção horária.
 
-A profundidade do teorema reside na conexão estrita entre uma restrição puramente topológica (a curva não possuir autointerseções) e um invariante global (o índice de rotação). O fato de a integral da curvatura ao longo do período resultar em um múltiplo inteiro de $2\pi$ é uma propriedade de qualquer curva fechada regular. O desafio analítico do teorema é provar que a ausência de autointerseções restringe esse inteiro estritamente a $\pm 1$. A clássica demonstração de Heinz Hopf (1935) soluciona o problema e envolve técnicas mais avançadas de topologia.
+A profundidade do teorema reside na conexão estrita entre uma restrição puramente topológica (a curva não possuir autointerseções) e um invariante global: o \textbf{índice de rotação}\index{Indice de rotação@Índice de rotação} $K_s/2\pi$, isto é, o número de voltas dadas pelo vetor tangente. O fato de a integral da curvatura ao longo do período resultar em um múltiplo inteiro de $2\pi$ é uma propriedade de qualquer curva fechada regular. O desafio analítico do teorema é provar que a ausência de autointerseções restringe esse inteiro estritamente a $\pm 1$. A clássica demonstração de Heinz Hopf (1935) soluciona o problema e envolve técnicas mais avançadas de topologia.
 
 \begin{obs}
 É possível, em computação gráfica e geometria computacional, utilizar abordagens algorítmicas para verificar se um dado ponto está no interior ou exterior de uma curva simples fechada. Um dos métodos simples é o \textit{Ray Casting Algorithm}\index{Ray Casting@\textit{Ray Casting Algorithm}}. A ideia básica do algoritmo é a seguinte:
@@ -381,7 +381,7 @@ $$ \int_0^\ell \ksinal'(s) \, ds = \ksinal(\ell) - \ksinal(0) = 0. $$
 
 Para calcular o termo vetorial restante, aplicamos integração por partes:
 $$ \int_0^\ell \ksinal'(s) \gamma(s) \, ds = \Big[ \ksinal(s) \gamma(s) \Big]_0^\ell - \int_0^\ell \ksinal(s) \gamma'(s) \, ds = - \int_0^\ell \ksinal(s) T(s) \, ds, $$
-onde $T(s)$ é o vetor tangente unitário. Sabendo que $T(s) = (\cos \varphi(s), \sen \varphi(s))$, onde $\varphi(s)$ é o índice de rotação, e lembrando que $\ksinal(s) = \varphi'(s)$, podemos integrar o campo diretamente:
+onde $T(s)$ é o vetor tangente unitário. Sabendo que $T(s) = (\cos \varphi(s), \sen \varphi(s))$, onde $\varphi(s)$ é a função ângulo, e lembrando que $\ksinal(s) = \varphi'(s)$, podemos integrar o campo diretamente:
 \begin{align*}
 \int_0^\ell \ksinal(s) T(s) \, ds 
 &= \int_0^\ell \varphi'(s) (\cos \varphi(s), \sen \varphi(s)) \, ds \\
@@ -450,5 +450,5 @@ Embora a hipótese de convexidade limite a geometria inicial do problema, o resu
 \end{exer}
 
 \begin{exer}
-    Mostre que o limaçon $\gamma(t) = (((1+2\cos t)\cos t), (1+2\cos t)\sen t)$, para $t\in\R$, tem apenas dois vértices. Por que isto não contradiz o Teorema dos Quatro Vértices?
+    Mostre que o limaçon $\gamma(t) = ((1+2\cos t)\cos t, (1+2\cos t)\sen t)$, para $t\in\R$, tem apenas dois vértices. Por que isto não contradiz o Teorema dos Quatro Vértices?
 \end{exer}

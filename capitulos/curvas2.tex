@@ -54,8 +54,8 @@ onde $\gammap(u)$ é o vetor tangente à curva no ponto $\gamma(u)$
 O comprimento de arco $s(t)$ possui as seguintes propriedades:
 \begin{itemize}
     \item $s(t_0) = 0$, pois o comprimento da curva de $t_0$ a $t_0$ é zero.
-    \item Se $t > t_0$, então $s(t) > 0$. O comprimento é positivo se estamos avançando na direção positiva da curva.
-    \item Se $t < t_0$, então $s(t) < 0$. Isso indica que estamos medindo o comprimento no sentido inverso da parametrização.
+    \item Se $t > t_0$, então $s(t) \geq 0$ (e $s(t)>0$ se $\gamma$ é regular). O comprimento é positivo se estamos avançando na direção positiva da curva.
+    \item Se $t < t_0$, então $s(t) \leq 0$ (e $s(t)<0$ se $\gamma$ é regular). Isso indica que estamos medindo o comprimento no sentido inverso da parametrização.
     %Por exemplo, se $s(t) = \int_{t_0}^t \|\gammap(u)\|du$, e $t < t_0$, podemos escrever $s(t) = -\int_{t}^{t_0} \|\gammap(u)\|du$.
 \end{itemize}
 
@@ -151,9 +151,9 @@ $$ \phi'(\tilde t) = \frac{1}{(\phi^{-1})'(\phi(\tilde t))}. $$
     \begin{equation*}
 \gamma(t) = (r \cos t, r \sen t),
 \end{equation*}
-    com $t \in [0, 2\pi)$.
+    com $t \in (0, 2\pi)$.
     Podemos reparametrizá-lo usando $\phi(\tilde{t}) = \tilde{t}/r$. Então, $\tilde{\gamma}(\tilde{t}) = \gamma(\phi(\tilde{t})) = (r \cos(\tilde{t}/r), r \sen(\tilde{t}/r))$.
-    Neste caso, $\phi: [0, 2\pi r) \to [0, 2\pi)$ é bijetiva, suave e sua inversa $\phi^{-1}(t) = rt$ também é suave.
+    Neste caso, $\phi: (0, 2\pi r) \to (0, 2\pi)$ é bijetiva, suave e sua inversa $\phi^{-1}(t) = rt$ também é suave.
     Note que a velocidade de $\tilde{\gamma}(\tilde{t})$ é $1/r$ vezes a velocidade de $\gamma(t)$. Como já visto, esta nova parametrização é p.p.c.a.
 \end{exem}
 
@@ -168,7 +168,7 @@ $$ \phi'(\tilde t) = \frac{1}{(\phi^{-1})'(\phi(\tilde t))}. $$
 
 %Uma propriedade importante é que qualquer reparametrização de uma curva regular é também uma curva regular [4]. Isso significa que a regularidade é uma propriedade intrínseca da forma geométrica da curva, e não da sua parametrização específica.
 
-A regularidade de uma curva é uma propriedade intrínseca, que é preservada sob reparametrização.
+A regularidade de uma curva é preservada sob reparametrização.
 
 \begin{prop}\label{prop:regular}
 Toda reparametrização de uma curva regular é regular.
@@ -190,12 +190,11 @@ Seja $\tilde{\gamma}: \tilde{I} \to \mathbb{R}^n$ uma reparametrização de $\ga
     A curva possui reparametrização por comprimento de arco se, e somente se, $\gamma$ é regular.
 \end{prop}
 \begin{proof}
-Suponha que $\tilde{\gamma}$ é uma reparametrização por comprimento de arco de $\gamma$, ou seja, $\|\tilde{\gamma}'(\tilde{t})\| = 1$ para todo $\tilde{t}$, o que significa que $\tilde{\gamma}$ é regular. Pela Proposição \ref{prop:regular}, tem-se que $\gamma$ também é regular. 
+Suponha que $\tilde{\gamma}$ é uma reparametrização por comprimento de arco de $\gamma$, ou seja, $\|\tilde{\gamma}'(\tilde{t})\| = 1$ para todo $\tilde{t}$, o que significa que $\tilde{\gamma}$ é regular. Como $\gamma = \tilde\gamma\circ\phi^{-1}$ é uma reparametrização de $\tilde\gamma$, pela Proposição \ref{prop:regular} tem-se que $\gamma$ também é regular. 
 
 Agora, suponha que $\gamma$ é regular e considere a função comprimento de arco $s(t)$ para algum ponto inicial. Pela Proposição \ref{prop:s_suave}, $s(t)$ é suave. Além disso, $s'(t) = \|\gammap(t)\| > 0$ para todo $t \in I$. Sendo a derivada estritamente positiva em todo o intervalo $I$, a função $s: I \to \R$ é estritamente crescente e, consequentemente, injetiva.
-Logo, $s$ é uma bijeção sobre sua imagem $J = s(I)$, admitindo uma função inversa $\phi = s^{-1}: J \to I$. Como $s'(t) > 0$ em $I$ e $s$ é suave,
-$$\phi'(\tilde{t}) = \frac{1}{(\phi^{-1})'(\phi(\tilde{t}))} = \frac{1}{s'(t)}, \quad \text{em que } t=\phi(\tilde{t}),$$
-conclui-se que $\phi$ é suave em todo o domínio $J$.
+Logo, $s$ é uma bijeção sobre sua imagem $J = s(I)$, admitindo uma função inversa $\phi = s^{-1}: J \to I$. Como $s$ é suave e $s'(t) > 0$ em $I$, o Teorema da Função Inversa (em uma variável) garante que $\phi$ é suave em todo o domínio $J$, com
+$$\phi'(\tilde{t}) = \frac{1}{(\phi^{-1})'(\phi(\tilde{t}))} = \frac{1}{s'(t)}, \quad \text{em que } t=\phi(\tilde{t}).$$
 % , e sua derivada é:
 % $$ \phi'(\tilde{t}) = \frac{1}{s'(\phi(\tilde{t}))} = \frac{1}{\|\gamma'(\phi(\tilde{t}))\|}. $$
 
@@ -213,7 +212,7 @@ $$ \tilde{\gamma}'(\tilde{t}) = \gamma'(\phi(\tilde{t})) \phi'(\tilde{t}) = \gam
 % \end{align*}
 
  Tomando a norma:
- $$ \|\tilde{\gamma}'(\tilde t)\| = \|\gammap(\phi(\tilde t)))\| \cdot \left| \frac{1}{\|\gammap(\phi(\tilde t)))\|} \right| = 1.$$
+ $$ \|\tilde{\gamma}'(\tilde t)\| = \|\gammap(\phi(\tilde t))\| \cdot \left| \frac{1}{\|\gammap(\phi(\tilde t))\|} \right| = 1.$$
  
  Portanto, $\tilde{\gamma}(\tilde t)$ é uma reparametrização p.p.c.a de $\gamma$.
 \end{proof}

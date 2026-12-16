@@ -389,7 +389,7 @@ Seja $\gamma: I \to \mathbb{R}^2$ uma curva plana regular parametrizada pelo com
 
 Na forma matricial, o sistema é expresso como:
 \begin{equation*}
-    \begin{pmatrix} T' \\ N'\end{pmatrix} = \begin{pmatrix} 0 & \ksinal  \\ -\ksinal & 0  \end{pmatrix} \begin{pmatrix} T \\ N  \end{pmatrix}.
+    \begin{pmatrix} T' \\ \Nsinal'\end{pmatrix} = \begin{pmatrix} 0 & \ksinal  \\ -\ksinal & 0  \end{pmatrix} \begin{pmatrix} T \\ \Nsinal  \end{pmatrix}.
 \end{equation*}
 \end{prop}
 
@@ -450,7 +450,7 @@ Portanto, $T'(t) \cdot \Nsinal(t) = \frac{\det(\gamma'(t), \gamma''(t))}{v^2}$. 
 \begin{exem}
 Considere a elipse parametrizada por 
 $$\gamma(t) = (a \cos t, b \sen t),$$
-com constantes $a > b > 0$ e $t \in [0, 2\pi)$. 
+com constantes $a > b > 0$ e $t \in \R$. 
 
 Primeiro, calculamos as derivadas da parametrização:
 \begin{align*}
@@ -487,12 +487,12 @@ Substituindo o determinante e a velocidade na fórmula da curvatura, obtemos:
 % \[ \ksinal_{min} = \frac{ab}{(a^2)^{3/2}} = \frac{b}{a^2}. \]
 \end{exem}
 
-\section{Índice de rotação}
+\section{Função ângulo}
 
 A curvatura com sinal possui uma interpretação simples quando analisamos a taxa de variação da rotação do vetor tangente com relação a uma direção fixa.
 
-\begin{defic}[Índice de rotação]
-    O \textbf{índice de rotação}\index{Indice de rotação@Índice de rotação} de uma curva p.p.c.a $\gamma(s)$ em $\mathbb{R}^2$ é uma função $\varphi:I\to\R$ suave dada por
+\begin{defic}[Função ângulo]
+    A \textbf{função ângulo}\index{Função!ângulo} de uma curva p.p.c.a $\gamma(s)$ em $\mathbb{R}^2$ é uma função $\varphi:I\to\R$ suave dada por
     $$\gamma'(s)=(\cos\varphi(s),\sen\varphi(s)),$$
     com condição $\varphi(s_0)=\varphi_0$.
 \end{defic}
@@ -538,7 +538,7 @@ A curvatura com sinal possui uma interpretação simples quando analisamos a tax
 
 \newpage
 \begin{prop}\label{prop:curvatura_com_sinal}
-Se $\gamma(s)$ é uma curva p.p.c.a e $\varphi(s)$ é o seu índice de rotação, então a curvatura com sinal $\ksinal$ é dada por:
+Se $\gamma(s)$ é uma curva p.p.c.a e $\varphi(s)$ é a sua função ângulo, então a curvatura com sinal $\ksinal$ é dada por:
 \begin{equation*}
     \ksinal = \frac{d\varphi}{ds}.
 \end{equation*}
@@ -608,7 +608,7 @@ Assim, a curva $\gamma(s)$ construída tem a curvatura com sinal desejada.
 
 %\textbf{Unicidade:}
 Suponha que $\tilde{\gamma}(s)$ seja outra curva p.p.c.a com a mesma curvatura com sinal $\kappa(s)$.
-Seja $\tilde{\varphi}(s)$ o índice de rotação de $\tilde{\gamma}(s)$. Então, $\tilde\gamma'(s) = (\cos \tilde\varphi(s), \sen \tilde\varphi(s))$, implicando que
+Seja $\tilde{\varphi}(s)$ a função ângulo de $\tilde{\gamma}(s)$. Então, $\tilde\gamma'(s) = (\cos \tilde\varphi(s), \sen \tilde\varphi(s))$, implicando que
 $$
 \tilde\gamma(s) = \left(\int_{s_0}^s\cos \tilde\varphi(u) du, \int_{s_0}^s\sen \tilde\varphi(u) du\right) + p.
 $$
@@ -632,7 +632,7 @@ Portanto,
 
 \begin{exem}
 Considere a curvatura com sinal $\ksinal(s) = s$.
-Para encontrar a curva correspondente, calculamos o índice de rotação:
+Para encontrar a curva correspondente, calculamos a função ângulo:
 $\varphi(s) = \int_{0}^s t dt = \frac{s^2}{2}$ (assumindo $\varphi(0) = 0$).
 Então, a curva $\gamma(s)$ é dada por:
 \begin{equation*}
@@ -691,5 +691,5 @@ Estas integrais são conhecidas como as integrais de Fresnel e a curva resultant
 \end{exer}
 
 \begin{exer}
-    Utilize a demonstração do Teorema Fundamental das Curvas Planas para obter a parametrização por comprimento de arco $\gamma(s)$ da curva cuja curvatura com sinal é constante e igual a $\ksinal(s) = \kappa > 0$, sujeita às condições iniciais $\gamma(0) = (0, 1/\kappa)$ e $\gamma'(0) = (1, 0)$.
+    Utilize a demonstração do Teorema Fundamental das Curvas Planas para obter a parametrização por comprimento de arco $\gamma(s)$ da curva cuja curvatura com sinal é constante e igual a $\ksinal(s) = \kappa > 0$, sujeita às condições iniciais $\gamma(0) = (0, -1/\kappa)$ e $\gamma'(0) = (1, 0)$. Verifique que se trata da circunferência de raio $1/\kappa$ centrada na origem.
 \end{exer}
