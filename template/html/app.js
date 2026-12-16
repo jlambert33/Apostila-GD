@@ -1717,7 +1717,7 @@
       });
       /* inline formula wider than the text: shrinks until it fits (down to 75% at most) */
       document.querySelectorAll(".ltx_page_content math[display='inline']").forEach(function (m) {
-        m.style.fontSize = ""; if (!encaixa) return;
+        m.style.fontSize = ""; if (!encaixa || m.closest("table.ltx_eqn_table")) return;   /* cells of align: the whole table shrinks as one */
         var p = m.closest(".ltx_p, .ltx_para, li"); if (!p) return;
         /* a paragraph that runs in after a theorem title is inline (width 0): measure its block instead */
         var w = p.clientWidth, mw = m.getBoundingClientRect().width;
