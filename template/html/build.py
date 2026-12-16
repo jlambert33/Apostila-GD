@@ -984,9 +984,11 @@ def pos_processar(site):
             extra = ""
             if m.group(3) == "\u02dc":   # wider tilde, slightly higher, as in the PDF
                 extra = f";transform:translateY(-.1em) scale(1.6,1.12);transform-origin:calc(50% + {d / 2:g}em) 100%"
+            elif m.group(3) in "\u02d9\u00a8":   # \dot, \ddot: a little higher, they touched the letter
+                extra = ";transform:translateY(-.14em)"
             lado = "left" if d >= 0 else "right"   # the padding widens the box: the accent moves by d/2
             return f'{m.group(1)}<mo style="padding-{lado}:{abs(d):g}em{extra}">{m.group(3)}</mo></mover>'
-        h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9])</mo></mover>', _acento, h)
+        h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9\u00a8])</mo></mover>', _acento, h)
         # ∇ is a prefix of f (∇f), not a binary operator: no space around it
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
         # \mid is a relation in TeX (thick space on each side); LaTeXML writes it with no space
