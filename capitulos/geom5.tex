@@ -19,7 +19,7 @@ $$
 Assim, a curvatura Gaussiana $K$ é independente da escolha da orientação da superfície. A curvatura Média $H$, no entanto, muda de sinal se a orientação for revertida.
 
 Para calcular $K$ e $H$ na prática, precisamos da representação matricial da aplicação de Weingarten $\mathcal W$ em relação à base local $\{\sigma_u, \sigma_v\}$ do plano tangente $T_p S$.
-Sejam $A_\I$ e $A_{\\II}$ as matrizes que representam as Formas Fundamentais:
+Sejam $A_\I$ e $A_{\II}$ as matrizes que representam as Formas Fundamentais:
 $$ A_\I = \begin{pmatrix} E & F \\ F & G \end{pmatrix} \quad \text{e} \quad A_{\II} = \begin{pmatrix} e & f \\ f & g \end{pmatrix}. $$
 
 O determinante de $A_\I$ é $\det(A_\I) = EG - F^2$, e este valor é sempre positivo para uma superfície regular, o que garante que $A_\I$ é invertível.
@@ -63,7 +63,7 @@ H &= \frac{1}{2} \text{tr}(\mathcal{W}) = \frac{1}{2} \cdot \frac{(eG - fF) + (g
 
 \end{proof}
 
-\begin{exem}  Considere uma superfície de revolução parametrizada por $$\sigma(u, v) = (x(u) \cos v, x(u) \sin v, z(u)),$$
+\begin{exem}\label{exem:revolucao_K}  Considere uma superfície de revolução parametrizada por $$\sigma(u, v) = (x(u) \cos v, x(u) \sin v, z(u)),$$
 onde $x(u) > 0$ e $(x')^2 + (z')^2 = 1$.
 Os coeficientes das formas fundamentais são: \begin{itemize} 
 \item Primeira Forma: $E=1$, $F=0$, $G=x^2$. Logo, $EG - F^2 = x^2$. 

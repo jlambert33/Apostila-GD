@@ -7,7 +7,7 @@ A aplicação de Weingarten $\mathcal{W}_p: T_pS \to T_pS$ é um operador linear
 $$ \langle \mathcal{W}_p(v), w \rangle_p = \langle v, \mathcal{W}_p(w) \rangle_p.$$
 \end{prop}
 \begin{proof}
-Consideremos a base $\{\sigma_u, \sigma_v\}$ de $T_pS$. O resultado segue diretamente do Lema \ref{lem:segundaforma} aplicado as fórmulas $\mathcal{W}(\sigma_u)=-N_u$, $\mathcal{W}(\sigma_v)=-N_v$.
+Consideremos a base $\{\sigma_u, \sigma_v\}$ de $T_pS$. O resultado segue diretamente do Lema \ref{lem:segundaforma} aplicado às fórmulas $\mathcal{W}(\sigma_u)=-N_u$, $\mathcal{W}(\sigma_v)=-N_v$.
 \end{proof}
 
 Uma vez que $\mathcal{W}$ é auto-adjunto, podemos aplicar um resultado fundamental da Álgebra Linear:
@@ -31,7 +31,7 @@ Seja $\mathcal W: T_pS \to T_pS$ a aplicação de Weingarten em um ponto $p \in 
 Se as curvaturas principais $k_1$ e $k_2$ são distintas ($k_1 \neq k_2$), os vetores principais $t_1$ e $t_2$ são necessariamente ortogonais. Mesmo que sejam iguais, podemos sempre encontrar uma base ortonormal de vetores principais.
 
 \begin{prop}
-As curvaturas Gaussianas $K$ e média $H$ estão diretamente relacionadas às curvaturas principais $k_1$ e $k_2$ da seguinte forma:
+As curvaturas Gaussiana $K$ e média $H$ estão diretamente relacionadas às curvaturas principais $k_1$ e $k_2$ da seguinte forma:
 \begin{equation*}
 K = k_1 k_2 \quad \text{ e } \quad H = \frac{1}{2}(k_1 + k_2).
 \end{equation*}
@@ -58,7 +58,7 @@ $$ \gammap = \cos \theta \cdot t_1 + \sen \theta \cdot t_2. $$
 A curvatura normal $k_n(\gammap)$ é dada pela Segunda Forma Fundamental avaliada em $\gammap$:
 $$ k_n = \II_p(\gammap) = \langle \mathcal W(\gammap), \gammap \rangle.$$
 Substituindo $\gammap$:
-\begin{align*} k_n &= \langle \mathcal W(\cos (\theta\cdot t_1 + \sen \theta\cdot t_2), \cos \theta\cdot t_1 + \sen \theta\cdot t_2 \rangle \\ &= \langle \cos \theta\cdot \mathcal W(t_1) + \sen \theta \cdot \mathcal W(t_2), \cos \theta \cdot t_1 + \sen \theta \cdot t_2 \rangle \end{align*}
+\begin{align*} k_n &= \langle \mathcal W(\cos \theta\cdot t_1 + \sen \theta\cdot t_2), \cos \theta\cdot t_1 + \sen \theta\cdot t_2 \rangle \\ &= \langle \cos \theta\cdot \mathcal W(t_1) + \sen \theta \cdot \mathcal W(t_2), \cos \theta \cdot t_1 + \sen \theta \cdot t_2 \rangle \end{align*}
 Como $t_1$ e $t_2$ são autovetores, temos $W(t_1) = k_1 t_1$ e $W(t_2) = k_2 t_2$:
 $$ k_n = \langle k_1 \cos \theta \cdot t_1 + k_2\sen \theta \cdot t_2, \cos \theta\cdot t_1 + \sen \theta\cdot t_2 \rangle $$
 Usando as propriedades de ortonormalidade da base:
@@ -159,7 +159,7 @@ A forma geométrica desta aproximação (um paraboloide) depende do sinal de $k_
     \item \textbf{Ponto Elíptico:} $k_1$ e $k_2$ têm o mesmo sinal. A superfície localmente se assemelha a um {paraboloide elíptico} e fica inteiramente de um lado do plano tangente;
     \item \textbf{Ponto Hiperbólico:} $k_1$ e $k_2$ têm sinais opostos. A superfície localmente se assemelha a um {paraboloide hiperbólico} (uma sela) e atravessa o plano tangente;
     \item \textbf{Ponto Parabólico:} Exatamente uma curvatura principal é nula. A superfície se assemelha a um {cilindro parabólico};
-    \item \textbf{Ponto Planar:} Ambas as curvaturas principais são nulas ($k_1 = k_2 = 0$). A aproximação quadrática é $z=0$ .
+    \item \textbf{Ponto Planar:} Ambas as curvaturas principais são nulas ($k_1 = k_2 = 0$). A aproximação quadrática é $z=0$.
 \end{itemize}
 \end{obs}
 
@@ -233,7 +233,7 @@ Quando $k_1 = k_2 = 0$, a superfície é localmente aproximada por um plano ($z 
     Descrever os pontos elípticos, hiperbólicos, parabólicos e planos das seguintes superfícies:
 \begin{enumerate}[a)]
 \item Esfera;
-\item Parabolóide hiperbólico;
+\item Paraboloide hiperbólico;
 \item Cilindro sobre $y=x^{3}$.
 \end{enumerate}
 \end{exer}

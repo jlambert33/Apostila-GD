@@ -74,7 +74,7 @@ $$\sigma(u,v) = (v \cos u, v \sen u, au),$$ com $a \neq 0$ constante e $(u,v) \i
 \end{exer}
 
 \begin{exer}
-    Seja $S\subset \R^{3}$ uma superfície regular, e seja $f:S \to \R$ dada por $f(p)=\|p-p_{0}\|$, onde $p\in S$ e $p_{0}\not\in S$, isto é, $d$ é a distância de $p$ a um ponto fixo $p_{0}$ que não está em $S$. Prove que $d$ é diferenciável.
+    Seja $S\subset \R^{3}$ uma superfície regular, e seja $f:S \to \R$ dada por $f(p)=\|p-p_{0}\|$, onde $p\in S$ e $p_{0}\not\in S$, isto é, $d$ é a distância de $p$ a um ponto fixo $p_{0}$ que não está em $S$. Prove que $f$ é diferenciável.
 \end{exer}
 
 % \begin{exer}
@@ -132,7 +132,7 @@ $$\sigma(u,v) = (v \cos u, v \sen u, au),$$ com $a \neq 0$ constante e $(u,v) \i
 \begin{exer}
 Dizemos que $p \in S$ é um \textbf{ponto crítico}\index{Ponto!crítico} de uma função diferenciável $f: S \to \R$, definida sobre uma superfície regular $S$, quando a sua diferencial se anula neste ponto, isto é, $df_p = 0$.
 \begin{enumerate}
-    \item[a)] Fixado um ponto $p_0 \notin S$, considere a função $f: S \to \R$ distância de $p$ a $p_0$, definida por $f(p) = \|p - p_0\|$. Mostre que $f$ é um ponto crítico em $p \in S$ se, e somente se, a reta determinada por $p$ e $p_0$ for ortogonal ao plano tangente de $S$ no ponto $p$.
+    \item[a)] Fixado um ponto $p_0 \notin S$, considere a função $f: S \to \R$ distância de $p$ a $p_0$, definida por $f(p) = \|p - p_0\|$. Mostre que $p \in S$ é um ponto crítico de $f$ se, e somente se, a reta determinada por $p$ e $p_0$ for ortogonal ao plano tangente de $S$ no ponto $p$.
     
     \item[b)] Dado um vetor unitário constante $v \in \R^3$, defina a função $h: S \to \R$ altura $h(p) = p \cdot v$. Mostre que $p \in S$ é um ponto crítico para a função $h$ se, e somente se, a direção do vetor $v$ for normal à superfície em $p$.
 \end{enumerate}
@@ -155,7 +155,7 @@ Considere $S$ uma superfície regular conexa. Mostre que, se existir uma reta fi
 \end{exer}
 
 \begin{exer}
-Suponha que duas superfícies regulares $S$ e $\tilde{S}$ são difeomorfas e que $S$ é orientável. Prove que $\tilde{S}$ também é orientável.
+Suponha que duas superfícies regulares $S$ e $\tilde{S}$ sejam difeomorfas e que $S$ é orientável. Prove que $\tilde{S}$ também é orientável.
 \end{exer}
 
 \begin{exer}
@@ -164,7 +164,7 @@ Seja $\gamma: I \to \mathbb{R}^3$ uma curva parametrizada pelo comprimento de ar
 onde $N(s)$ e $B(s)$ são, respectivamente, os vetores normal e binormal do triedro de Frenet associado a $\gamma$, com $s \in I$ e $\theta \in (0, 2\pi)$.
 
 \begin{enumerate}
-    \item[a)] Utilizando as equações de Frenet, mostre que $\sigma_s$ e $\sigma_\theta$ são linearmente independentes se curvatura de $\gamma$ satisfaz a condição $\kappa(s) < r^{-1}$ para todo $s \in I$.
+    \item[a)] Utilizando as equações de Frenet, mostre que $\sigma_s$ e $\sigma_\theta$ são linearmente independentes se a curvatura de $\gamma$ satisfaz a condição $\kappa(s) < r^{-1}$ para todo $s \in I$.
     
     \item[c)] Assumindo que $\sigma$ é parametrização regular, mostre que o vetor normal unitário à superfície tubular no ponto $\sigma(s, \theta)$ aponta para o centro do tubo e é dado por
     \[ N_\sigma(s, \theta) = -\big(N(s) \cos \theta + B(s) \sen \theta\big). \]

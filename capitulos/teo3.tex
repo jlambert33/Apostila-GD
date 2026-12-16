@@ -137,7 +137,7 @@ $$ k_n(w) =\gammap'(0) \cdot N(m) = \gammap'(0) \cdot \frac{m}{r} = \frac{1}{r} 
 
 %Como $m \cdot \gammap'(0) \le -1$, concluímos que $k_n(w) \le -1/r$.
 
-Isso vale para \textit{qualquer} direção $w$. Portanto, as curvaturas principais $k_1(m)$ e $k_2(m)$ (que são os valores mínimo e máximo de $k_n$) devem ambas satisfazem a desigualdade.
+Isso vale para \textit{qualquer} direção $w$. Portanto, as curvaturas principais $k_1(m)$ e $k_2(m)$ (que são os valores mínimo e máximo de $k_n$) devem ambas satisfazer a desigualdade.
 Finalmente, a curvatura Gaussiana em $m$ é:
 $$ K(m) = k_1(m) k_2(m) \ge \left(-\frac{1}{r}\right) \left(-\frac{1}{r}\right) = \frac{1}{r^2} > 0.$$
 
@@ -149,16 +149,16 @@ Este teorema nos diz que não existem superfícies compactas em $\mathbb{R}^3$ c
 \end{obs}
 
 
-\begin{prop}
+\begin{prop}\label{prop:compacta_umbilica}
     Uma superfície $S$ compacta, conexa e totalmente umbílica é uma esfera.
 \end{prop}
 \begin{proof}
-    Como $S$ é compacta, pelo Teorema \ref{teo:compacta_curvatura} existe $m\in S$ tal que $K(m)>0$. Pelo fato de ser conexa e totalmente umbílica, então $K$ é constante positiva para toda supefície. Pelo Teorema \ref{teo:total_umbilica}, a superfície $S$ é um aberto de uma esfera $S_r$. Além disso, $S$ compacto implica que é fechado em $\R^3$, que por sua vez também é fechado na esfera $S_r$. Logo, $S$ conexo em $S_r$. Como $S_r$ é conexa então $S$ é toda esfera $S_r$.
+    Como $S$ é compacta, pelo Teorema \ref{teo:compacta_curvatura} existe $m\in S$ tal que $K(m)>0$. Pelo fato de ser conexa e totalmente umbílica, então $K$ é constante positiva para toda a superfície. Pelo Teorema \ref{teo:total_umbilica}, a superfície $S$ é um aberto de uma esfera $S_r$. Além disso, $S$ compacto implica que é fechado em $\R^3$, que por sua vez também é fechado na esfera $S_r$. Logo, $S$ é aberto e fechado em $S_r$. Como $S_r$ é conexa então $S$ é toda a esfera $S_r$.
 \end{proof}
 
 O próximo teorema, um resultado notável de Liebmann, afirma que a esfera é a \textit{única} superfície com essa propriedade. Para prová-lo, precisamos de um lema técnico fundamental de Hilbert.
 
-\begin{prop}[Lema de Hilbert]\index{Lema de Hilbert}
+\begin{prop}[Lema de Hilbert]\index{Lema de Hilbert}\label{prop:hilbert}
 Seja $m$ um ponto de uma superfície $S$ que não é umbílico ($k_1(m) > k_2(m)$). Se a curvatura principal $k_1$ tem um máximo local em $m$, e a curvatura principal $k_2$ tem um mínimo local em $m$, então a curvatura Gaussiana $K(m)$ deve ser menor ou igual a zero.
 \end{prop}
 
@@ -188,5 +188,5 @@ Temos duas possibilidades para o ponto $m$:
     Isso força que $k_1(p) = k_2(p)$ para \textit{todos} os pontos $p \in S$.
 \end{enumerate}
 
-A única possibilidade é que $S$ seja totalmente umbílico. Pela Proposição 15.4 (da aula anterior), uma superfície compacta e totalmente umbílica é uma esfera. Como $K = k_1 k_2 = k^2$ é constante, o raio é $r = 1/\sqrt{K}$.
+A única possibilidade é que $S$ seja totalmente umbílica. Pela Proposição \ref{prop:compacta_umbilica}, uma superfície compacta e totalmente umbílica é uma esfera. Como $K = k_1 k_2 = k^2$ é constante, o raio é $r = 1/\sqrt{K}$.
 \end{proof}

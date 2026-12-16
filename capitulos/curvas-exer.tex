@@ -67,7 +67,7 @@ Prove que:
 \end{enumerate}
 \end{exer}
 
-\begin{exer}
+\begin{exer}\label{exer:tractriz}
     A \textbf{tractriz}\index{Tractriz} é a curva parametrizada $\gamma:(0,\pi) \to \R^2$ dada por
     $$
     \gamma(t)=\left(\sen t, \cos t+\ln \tg\frac{t}{2}\right),
@@ -187,12 +187,12 @@ Prove que:
 \end{exer}
 
 \begin{exer}
-    Seja $\gamma : I \to \mathbb{R}^2$ uma curva plana p.p.c.a. Prove que se $k(s_0) > 0$, $s_0 \in I$, então existe uma vizinhança $I_0 = (s_0 - \epsilon, s_0 + \epsilon)$ de $s_0$ em $I$ tal que $\gamma(I_0)$ está contido no semi-plano determinado pela reta tangente a $\gamma$ em $s_0$ no qual aponta o vetor $N(s_0)$. É verdade o recíproco?
+    Seja $\gamma : I \to \mathbb{R}^2$ uma curva plana p.p.c.a. Prove que se $k(s_0) > 0$, $s_0 \in I$, então existe uma vizinhança $I_0 = (s_0 - \epsilon, s_0 + \epsilon)$ de $s_0$ em $I$ tal que $\gamma(I_0)$ está contido no semiplano determinado pela reta tangente a $\gamma$ em $s_0$ no qual aponta o vetor $N(s_0)$. É verdadeira a recíproca?
 \end{exer}
 
 \begin{exer}
 Seja $\gamma: I \to \mathbb{R}^2$ uma curva parametrizada regular plana com parâmetro $t$
-arbitrário, e seja $\Nsinal(t)$ e $\ksinal(t)$ a curvatura com sinal. Suponha que $\ksinal(t) \neq 0, t \in I$. Definimos a \textbf{evoluta}\index{Evoluta} de $\gamma$ como a curva
+arbitrário, e sejam $\Nsinal(t)$ o vetor normal com sinal e $\ksinal(t)$ a curvatura com sinal. Suponha que $\ksinal(t) \neq 0, t \in I$. Definimos a \textbf{evoluta}\index{Evoluta} de $\gamma$ como a curva
 $$\beta(t) = \gamma(t) + \frac{1}{k(t)} \Nsinal(t), \quad t \in I,$$
 Mostre que a tangente em $t$ da evoluta de $\gamma$ é normal a $\gamma$ em $t$.
 % \begin{enumerate}[a.]
@@ -224,7 +224,7 @@ A \textbf{curva paralela}\index{Curva!paralela} de $\gamma$ a uma distância con
 Mostre que:
 
 \begin{enumerate}
-    \item[\textbf{a)}] O comprimento da curva $\gamma_r$ é dada por $\ell + 2\pi r$.
+    \item[\textbf{a)}] O comprimento da curva $\gamma_r$ é dado por $\ell + 2\pi r$.
     %\textit{Dica: Para curvas planas, verifique que $\Nsinal'=-\ksinal T$.}
     \item[\textbf{b)}] A área limitada por $\gamma_r$ é dada por $A(\gamma) + r \ell + \pi r^2$, onde $A(\gamma)$ é a área limitada por $\gamma$.
     \textit{Dica: Prove que $\frac{d}{ds}\det(\gamma, \Nsinal)=1-\ksinal \det(\gamma, T)$.}

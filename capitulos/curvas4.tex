@@ -1,6 +1,6 @@
 \chapter{Curvas no espaço, curvatura e torção}
 
-Esta aula, iremos generalizar o estudo de curvatura para curvas em $R^3$. Assim como para curvas planas, a noção de curvatura $\kappa$ mede o quão rapidamente o vetor tangente unitário $T(s)$ muda de direção em relação ao comprimento de arco $s$. No entanto, para curvas no espaço, o comportamento da curva pode ser mais complexo, pois ela pode se ``torcer'' para fora de um plano.
+Nesta aula, iremos generalizar o estudo de curvatura para curvas em $R^3$. Assim como para curvas planas, a noção de curvatura $\kappa$ mede o quão rapidamente o vetor tangente unitário $T(s)$ muda de direção em relação ao comprimento de arco $s$. No entanto, para curvas no espaço, o comportamento da curva pode ser mais complexo, pois ela pode se ``torcer'' para fora de um plano.
 
 \begin{defic}[Curvatura]\index{Curvatura}
     Seja $\gamma(s)$ uma curva parametrizada pelo comprimento de arco (p.p.c.a). A \textbf{curvatura} $\kappa(s)$ de $\gamma$ no ponto $\gamma(s)$ é a magnitude de sua aceleração:
@@ -37,7 +37,7 @@ B(s) = T(s) \times N(s).
 \end{equation*}
 \end{defic}
 
-Com essa definição, os vetores $T(s)$, $N(s)$ e $B(s)$ formam um referencial ortonormal direto em cada ponto da curva, conhecido como \textbf{triedro de Frenet}\index{Triedro de Frenet} ou referencial de Frenet-Serre.
+Com essa definição, os vetores $T(s)$, $N(s)$ e $B(s)$ formam um referencial ortonormal direto em cada ponto da curva, conhecido como \textbf{triedro de Frenet}\index{Triedro de Frenet} ou referencial de Frenet-Serret.
 \begin{center}
     \tdplotsetmaincoords{70}{30}
 \begin{tikzpicture}[tdplot_main_coords, scale=2.5]
@@ -58,7 +58,7 @@ Isso significa que:
 \begin{itemize}
     \item $\|T(s)\| = \|N(s)\| = \|B(s)\| = 1$.
     \item Os vetores são mutuamente ortogonais: $T(s) \cdot N(s) = N(s) \cdot B(s) = B(s) \cdot T(s) = 0$.
-    \item Pode se escrever $B = T \times N$, $N = B \times T$ e $T = N \times B$.
+    \item Pode-se escrever $B = T \times N$, $N = B \times T$ e $T = N \times B$.
 \end{itemize}
 
 O plano gerado por $T(s)$ e $N(s)$ é chamado de \textbf{plano osculador}\index{Plano!osculador} da curva. Intuitivamente, este plano é aquele que ``melhor se ajusta'' à curva em um dado ponto, e a curvatura $\kappa(s)$ mede o quão rapidamente a curva se afasta de uma linha reta dentro desse plano. O vetor binormal $B(s)$ é ortogonal a este plano. A torção, que veremos a seguir, medirá o quão rapidamente o plano osculador gira.
@@ -231,7 +231,7 @@ Tomando a norma de ambos os lados, obtemos $\|\gamma' \times \gamma''\| = \kappa
 
 %A fórmula para $\tau$ é obtida diferenciando $\gamma''$ e calculando o produto escalar $(\gamma' \times \gamma'') \cdot \gamma'''$.
 
-Para calcular o produto misto $(\gamma' \times \gamma'') \cdot \gamma'''$, sabemos que $\gamma' \times \gamma''= \kappa v^3 B$ e que $B$ é ortogonal à $T$ e $N$. Assim, basta calcular $\gamma'''$ com respeito à componente $B$. Derivando $\gamma''$:
+Para calcular o produto misto $(\gamma' \times \gamma'') \cdot \gamma'''$, sabemos que $\gamma' \times \gamma''= \kappa v^3 B$ e que $B$ é ortogonal a $T$ e $N$. Assim, basta calcular $\gamma'''$ com respeito à componente $B$. Derivando $\gamma''$:
 \begin{align*}
     \gamma'''&= (v'T + \kappa v^2 N)' = \cdots + \kappa v^2 N' = \cdots + \kappa v^2 (-\kappa v T + \tau v B)\\
     & = \cdots + \kappa v^3 \tau B.

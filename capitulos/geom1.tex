@@ -125,7 +125,7 @@ Os coeficientes da Primeira Forma Fundamental são $E=1$, $F=0$, e $G=r^2 \cos^2
 Dada uma curva regular $\gamma: I \to S$, o comprimento de arco é obtido pela integral: 
 $$s(t) = \int_{t_0}^{t} \|\gamma'(\tau)\| d\tau = \int_{t_0}^{t} \sqrt{\langle\gamma'(\tau), \gamma'(\tau)\rangle}\, d\tau.$$
 %Podemos interpretar o produto escalar $\gamma'(t) \cdot \gamma'(t)$ como um produto interno de vetores pertencentes ao plano tangente $T_p S$. Isso formaliza a noção da Primeira Forma Fundamental.
-Suponha que a curva é obtida a partir de uma parametrização $\gamma(t) = \sigma(u(t), v(t))$ uma curva em $S$. Seu vetor tangente é dado pela regra da cadeia: $\gamma'(t) = u'(t)\sigma_u + v'(t)\sigma_v$.
+Suponha que a curva é obtida a partir de uma parametrização $\sigma$, isto é, $\gamma(t) = \sigma(u(t), v(t))$ é uma curva em $S$. Seu vetor tangente é dado pela regra da cadeia: $\gamma'(t) = u'(t)\sigma_u + v'(t)\sigma_v$.
 O quadrado da norma do vetor tangente, $\langle \gamma', \gamma' \rangle$, é dado por: $$\langle \gamma', \gamma' \rangle = E(u')^2 + 2F u' v' + G (v')^2.$$
 Portanto, o comprimento de arco da curva $\gamma$ é dado por: 
 $$s(t) = \int_{t_0}^{t} \sqrt{E(u')^2 + 2F u' v' + G (v')^2}\, d\tau$$
@@ -221,10 +221,10 @@ A área total da esfera é calculada integrando sobre o domínio $u \in (-\pi r/
 \begin{exer}
 Calcule a primeira forma fundamental das superfícies:
 \begin{enumerate}[a)]
-    \item Elipsóide: $\sigma(u,v) = (a\sen u \cos v, b\sen u \sen v, c\cos u)$.
-    \item Parabolóide elíptico: $\sigma(u,v) = (au\cos v, bu \sen v, u^2)$.
-    \item Parabolóide hiperbólico: $\sigma(u,v) = (au \cosh v, bu \senh v, u^{2})$.
-    \item Hiperbóide de duas folhas: $\sigma(u,v) = (a\senh u \cos v, b\senh u \sen v, c\cosh u)$.
+    \item Elipsoide: $\sigma(u,v) = (a\sen u \cos v, b\sen u \sen v, c\cos u)$.
+    \item Paraboloide elíptico: $\sigma(u,v) = (au\cos v, bu \sen v, u^2)$.
+    \item Paraboloide hiperbólico: $\sigma(u,v) = (au \cosh v, bu \senh v, u^{2})$.
+    \item Hiperboloide de duas folhas: $\sigma(u,v) = (a\senh u \cos v, b\senh u \sen v, c\cosh u)$.
 \end{enumerate}
 \end{exer}
 

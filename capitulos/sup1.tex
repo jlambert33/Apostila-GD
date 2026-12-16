@@ -30,7 +30,7 @@ Dado um subconjunto $S \subset \mathbb{R}^3$ e um ponto $p \in S$, uma \textbf{v
 \begin{enumerate}
 \item $\sigma$ é suave;
 
-\item $\sigma$ é um homeomorfismo de $U$ em $W$. Como $\sigma$ é continua pela condição 1, então $\sigma^{-1}:W\to U$ deve ser contínua; 
+\item $\sigma$ é um homeomorfismo de $U$ em $W$. Como $\sigma$ é contínua pela condição 1, então $\sigma^{-1}:W\to U$ deve ser contínua; 
 
 \item (Condição de regularidade)\index{Condição! de regularidade} 
 %Para todo $(u,v) \in U$, a aplicação diferencial $D_{(u,v)}\sigma$ é injetiva. Esta condição é chamada de regularidade e é equivalente a afirmar que 
@@ -114,7 +114,7 @@ $$\sigma(u,v) = p + ua + vb$$
 \end{enumerate}
 \end{exem}
 
-\begin{exem} O \textbf{cilindro}\index{Cilindro} $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=1\}$ é uma superfície regular. A parametrização natural seria $\sigma:\R^2\to\R^3$ dada por $\sigma(u,v) = (\cos v, \sen v, u)$ é suave e regular, pois $\sigma_u = (0,0,1)$ e $\sigma_v = (-\sen v, \cos v, 0)$ são LI. Contuto, esta aplicação, definido em $\R^2$, não é um homeomorfismo, pois não é injetivo.
+\begin{exem} O \textbf{cilindro}\index{Cilindro} $S = \{(x,y,z) \in \mathbb{R}^3 \mid x^2+y^2=1\}$ é uma superfície regular. A parametrização natural seria $\sigma:\R^2\to\R^3$ dada por $\sigma(u,v) = (\cos v, \sen v, u)$, que é suave e regular, pois $\sigma_u = (0,0,1)$ e $\sigma_v = (-\sen v, \cos v, 0)$ são LI. Contudo, esta aplicação, definida em $\R^2$, não é um homeomorfismo, pois não é injetiva.
 Para obter um homeomorfismo, restringimos o domínio. Se tomarmos $U = \{(u,v) \in \mathbb{R}^2 \mid 0 < v < 2\pi\}$, a aplicação $\sigma|_U$ é um homeomorfismo, mas sua imagem não cobre todo o cilindro $S$ (exclui a reta $\{(1,0,z)\}$). Para cobrir todo o cilindro, precisamos de um atlas com pelo menos mais uma parametrização, por exemplo, $\sigma|_{\tilde{U}}$, onde $\tilde{U} = \{(u,v) \in \mathbb{R}^2 \mid -\pi < v < \pi\}$. Juntas, as imagens de $\sigma|_U$ e $\sigma|_{\tilde{U}}$ cobrem todo o cilindro, mostrando que ele é uma superfície regular.
 \begin{center}
     \begin{tikzpicture}[line width=0.6pt,>=stealth]
@@ -413,7 +413,7 @@ Um subconjunto $A \subset \R^n$ é \textbf{conexo por caminhos} se, para quaisqu
 Um subconjunto $A \subset \R^n$ é \textbf{conexo} se, dados conjuntos abertos $U, V \subset \R^n$ tais que $A \subset U \cup V$ e $A \cap U \cap V = \emptyset$, tivermos $A \cap U = \emptyset$ ou $A \cap V = \emptyset$.
 \end{defic}
 
-Todo conjunto conexo por caminhos é conexo. O recíproco, no entanto, não é verdadeiro em geral. A importância da conexidade para o estudo de superfícies baseia-se no fato de ser um invariante topológico, conforme assegura o próximo resultado.
+Todo conjunto conexo por caminhos é conexo. A recíproca, no entanto, não é verdadeira em geral. A importância da conexidade para o estudo de superfícies baseia-se no fato de ser um invariante topológico, conforme assegura o próximo resultado.
 
 \begin{prop}[Invariância Topológica da Conexidade -- \emph{Análise no $\R^n$}]
 Seja $F: A \subset \R^n \to \R^m$ uma aplicação contínua. Se $A$ é um conjunto conexo (respectivamente, conexo por caminhos), então a sua imagem $F(A)$ é conexa (respectivamente, conexa por caminhos).
@@ -495,9 +495,9 @@ Como um homeomorfismo preserva conexidade por caminhos, temos uma contradição.
 \end{tikzpicture}
 \end{center}
 
-No entanto, se removermos o vértice, o conjunto $S - {(0,0,0)}$ é uma superfície regular. Podemos cobri-lo com um atlas de duas parametrizações, uma para a folha superior ($z>0$) e outra para a inferior ($z<0$):
+No entanto, se removermos o vértice, o conjunto $S - \{(0,0,0)\}$ é uma superfície regular. Podemos cobri-lo com um atlas de duas parametrizações, uma para a folha superior ($z>0$) e outra para a inferior ($z<0$):
 \begin{align*} \sigma_+(u,v) &= (u, v, \sqrt{u^2+v^2}) \\
-\sigma_-(u,v) &= (u, v, -\sqrt{u^2+v^2}) \end{align*} ambas definidas no domínio $U = \mathbb{R}^2 \setminus {(0,0)}$. \end{exem}
+\sigma_-(u,v) &= (u, v, -\sqrt{u^2+v^2}) \end{align*} ambas definidas no domínio $U = \mathbb{R}^2 \setminus \{(0,0)\}$. \end{exem}
 
 \section{Mudança de parâmetros}
 
@@ -691,7 +691,7 @@ em todos os pontos, concluindo a prova.
 Estes resultados garantem que a estrutura suave de uma superfície regular independe da carta escolhida, assegurando que as transições entre diferentes parametrizações regulares preservem a regularidade local.
 
 \begin{obs}
-As propriedades geométricas locais e globais das superfícies regulares independem da escolha particular do sistema de coordenadas. Desse modo, podmeos selecionar a parametrização ou reparametrização que tornar os cálculos algébricos mais tratáveis para o problema em questão.
+As propriedades geométricas locais e globais das superfícies regulares independem da escolha particular do sistema de coordenadas. Desse modo, podemos selecionar a parametrização ou reparametrização que torne os cálculos algébricos mais tratáveis para o problema em questão.
 \end{obs}
 
 % \begin{prop}\label{prop:reparametrizacao_regular} Seja $\sigma: U \to W$ uma parametrização regular e $\Phi: \tilde{U} \to U$ um difeomorfismo entre abertos de $\mathbb{R}^2$. Então a composição $\tilde{\sigma} = \sigma \circ \Phi: \tilde{U} \to W$ é também uma parametrização regular. 
@@ -738,7 +738,7 @@ $$\sigma(u,v) = (u+v, 1-4uv, u-v)$$
         \pi_{N}^{-1}(u,v)=\left(\frac{2u}{u^{2}+v^{2}+1}, \frac{2v}{u^{2}+v^{2}+1}, \frac{u^{2}+v^{2}-1}{u^{2}+v^{2}+1} \right)
         $$
     }
-    e que $\pi_{N}^{-1}$ define um parametrização regular para a esfera.
+    e que $\pi_{N}^{-1}$ define uma parametrização regular para a esfera.
 \end{exer}
 
 \begin{exer}

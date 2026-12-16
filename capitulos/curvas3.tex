@@ -3,12 +3,12 @@
 O objetivo desta aula é quantificar o quanto uma curva contida no plano se desvia de uma reta. Diferentemente do espaço tridimensional, o plano $\mathbb{R}^2$ possui uma orientação natural fixa. Isso nos permite não apenas medir a intensidade com que uma curva se dobra, mas também distinguir algebricamente se ela vira para a ``esquerda'' ou para a ``direita''.
 
 \section{O Referencial Móvel Planar}
-\index{Refeferencial móvel!planar}
+\index{Referencial móvel!planar}
 
 Seja $\gamma: I \to \mathbb{R}^2$ uma curva plana parametrizada pelo comprimento de arco (p.p.c.a.). A velocidade da curva em cada ponto define o \textbf{vetor tangente unitário}\index{Vetor!tangente unitário}:
 \[ T(s) = \gamma'(s). \]
 
-Como estamos no plano, existe uma única maneira (a menos de sinal) de escolher um vetor ortogonal a $T(s)$ para formar uma base. Definimos o \textbf{vetor normal com sinal}\index{Vetor!normal com sinal} $\Nsinal(s)$ como a rotação de $T(s)$ em $90^\circ$ grau no sentido anti-horário. Se $T(s) = (x(s), y(s))$, então:
+Como estamos no plano, existe uma única maneira (a menos de sinal) de escolher um vetor ortogonal a $T(s)$ para formar uma base. Definimos o \textbf{vetor normal com sinal}\index{Vetor!normal com sinal} $\Nsinal(s)$ como a rotação de $T(s)$ em $90^\circ$ no sentido anti-horário. Se $T(s) = (x(s), y(s))$, então:
 \[\Nsinal(s) = (-y(s), x(s)). \]
 
 O conjunto $\{T(s), \Nsinal(s)\}$ forma uma base ortonormal com orientação positiva em cada ponto da curva, denominado referencial móvel planar.
@@ -24,7 +24,7 @@ Derivando esta identidade em relação a $s$, obtemos $ T'(s)\cdot T(s)  = 0$. I
 A \textbf{curvatura com sinal} $\ksinal(s)$ de uma curva p.p.c.a. $\gamma$ no ponto $\gamma(s)$ é o escalar definido pela relação:
 \[ \gamma''(s) = \ksinal(s) \Nsinal(s). \]
 \end{defic}
-A curvatura com sinal pode ser calculado como $\kappa_s(s)=\gamma''(s)\cdot N_s(s)$. O sinal de $\ksinal(s)$ carrega a informação geométrica da concavidade:
+A curvatura com sinal pode ser calculada como $\kappa_s(s)=\gamma''(s)\cdot N_s(s)$. O sinal de $\ksinal(s)$ carrega a informação geométrica da concavidade:
 \begin{itemize}
     \item Se $\ksinal(s) > 0$, a aceleração aponta na mesma direção de $\Nsinal(s)$, indicando que a curva está virando para a esquerda em relação ao sentido de percurso.
     \item Se $\ksinal(s) < 0$, a aceleração aponta na direção oposta, e a curva vira para a direita.
@@ -376,11 +376,11 @@ Este limite estabelece que, localmente, a curva afasta-se de sua reta tangente d
 %     \end{center}
 % \end{exem}
 
-Podemos descrever a variação de maneira simples as derivadas dos vetores tangente e normal com sinal associados à curva plana.
+Podemos descrever de maneira simples a variação das derivadas dos vetores tangente e normal com sinal associados à curva plana.
 
 %No estudo de curvas planas, é útil associar a cada ponto da curva um referencial ortonormal móvel, o que nos permite descrever a geometria da curva de forma intrínseca.
 
-\begin{prop}[Equações de Frenet-Serre para curvas planas]\index{Equações de Frenet-Serre!curvas planas}
+\begin{prop}[Equações de Frenet-Serret para curvas planas]\index{Equações de Frenet-Serret!curvas planas}
 Seja $\gamma: I \to \mathbb{R}^2$ uma curva plana regular parametrizada pelo comprimento de arco $s$. A curva satisfaz o seguinte sistema de equações:
 \begin{align*}
     T'(s) &= \ksinal(s) \Nsinal(s), \\
@@ -397,7 +397,7 @@ Na forma matricial, o sistema é expresso como:
 Por definição, temos que 
 $T'(s) = \gamma'' = \ksinal(s)\Nsinal(s).$
 
-Para analisar a derivada do vetor normal com sinal, lembramos que $\Nsinal$ é unitário, ou seja, a derivada $\Nsinal'(s)$ é ortogonal à  $\Nsinal(s)$. Sendo assim, $\Nsinal'(s)$ é um múltiplo do vetor tangente:
+Para analisar a derivada do vetor normal com sinal, lembramos que $\Nsinal$ é unitário, ou seja, a derivada $\Nsinal'(s)$ é ortogonal a $\Nsinal(s)$. Sendo assim, $\Nsinal'(s)$ é um múltiplo do vetor tangente:
 \[ \Nsinal'(s) = a(s) T(s), \]
 onde $a(s)$ é uma função escalar a ser determinada. Para descobrir $a(s)$, utilizamos o fato de que os vetores da base são ortogonais em qualquer ponto da curva:
 \[ T(s)\cdot \Nsinal(s) = 0. \]

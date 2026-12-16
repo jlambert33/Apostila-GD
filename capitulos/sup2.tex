@@ -35,7 +35,7 @@ Logo, o gráfico de $f$ é uma superfície regular.
 Uma maneira comum de descrever uma superfície, que já conhecemos de Cálculo, é através da equação de uma superfície de nível.
 
 \begin{defic}[Superfície de Nível]\index{Superfície!de nível}
-Dada uma função $f: V \subset \mathbb{R}^3 \to \mathbb{R}$ e uma constante $c\in \R$, um \textbf{superfície de nível $c$} é o conjunto de pontos $(x, y, z) \in \mathbb{R}^3$ tais que
+Dada uma função $f: V \subset \mathbb{R}^3 \to \mathbb{R}$ e uma constante $c\in \R$, uma \textbf{superfície de nível $c$} é o conjunto de pontos $(x, y, z) \in \mathbb{R}^3$ tais que
 \[
 f^{-1}(c) = \{(x,y,z)\in \R^3 \mid f(x, y, z) = c \}.
 \]
@@ -101,7 +101,7 @@ Este vetor se anula em $(0,0,0)$, que é um ponto do cone (o vértice) e, portan
 \end{exem}
 
 \begin{exem}
-    O conjunto $S=\{(x,y,z)\in\R^3\mid z^2 = 0\}$ é a superfície de nível $f^{-1}(0)$ de $f(x,y,z) = z^2$. Seu gradiente $ \nabla f(x,y,z) = (0, 0, 2z)$ se anula em todo $S$ e, assim, não podemos aplicar o corolário. No entanto, $S$ corresponde ao plano $xy$, que é uma superfície regular. 
+    O conjunto $S=\{(x,y,z)\in\R^3\mid z^2 = 0\}$ é a superfície de nível $f^{-1}(0)$ de $f(x,y,z) = z^2$. Seu gradiente $ \nabla f(x,y,z) = (0, 0, 2z)$ se anula em todo $S$ e, assim, não podemos aplicar o teorema. No entanto, $S$ corresponde ao plano $xy$, que é uma superfície regular. 
 \end{exem}
 
 \section{Superfícies de Revolução}
@@ -152,7 +152,7 @@ $$ \sigma(u,v) = (x(u)\cos v, x(u)\sen v, z(u)).$$
 A seguir, estabelecemos as condições para que uma superfície de revolução seja regular.
 
 \begin{prop}\label{prop:revolucao_regular}
-Seja $S$ uma superfície de revolução gerada pela rotação de uma curva geratriz suave $\gamma$, contida no plano $xz$ , em torno do eixo $z$. Suponha que $\gamma$ é parametrizada por $\gamma(t) = (x(t), 0, z(t))$ com $t$ em um intervalo aberto $I \subset \mathbb{R}$. Então $S$ é superfície regular se a curva geratriz $\gamma(t)$ satisfaz as seguintes condições: % para todo $u \in I$:
+Seja $S$ uma superfície de revolução gerada pela rotação de uma curva geratriz suave $\gamma$, contida no plano $xz$, em torno do eixo $z$. Suponha que $\gamma$ é parametrizada por $\gamma(t) = (x(t), 0, z(t))$ com $t$ em um intervalo aberto $I \subset \mathbb{R}$. Então $S$ é superfície regular se a curva geratriz $\gamma(t)$ satisfaz as seguintes condições: % para todo $u \in I$:
 \begin{enumerate}
     \item $\gamma: I \to \gamma(I)$ é um homeomorfismo;
     \item $\gamma$ não intercepta o eixo de rotação, i.e., $x(t) \neq 0$ para todo $t \in I$;
@@ -343,7 +343,7 @@ Os vetores tangentes são $\sigma_u = \gamma'(u)$ e $\sigma_v = a$. A condição
 \begin{exem}
 Um cone generalizado é uma superfície regrada onde todas as geratrizes passam por um ponto fixo $p$, o vértice. Podemos tomar a curva diretriz $\gamma(u)$ e definir o vetor diretor como $\delta(u) = \gamma(u) - p$. A parametrização é:
 $$ \sigma(u,v) = \gamma(u) + v(\gamma(u) - p) = (1+v)\gamma(u) - vp.$$
-Neste caso, temos $\sigma_u = (1+v)\gamma'(u)$ e $\sigma_v = \gamma(u)-p$. A parametrização é regular se estes vetores forem linearmente independentes, o que ocorre se $v \neq -1$ (i.e., o vértice não pertence ao cone) e nenhuma reta do cone é tangente à $\gamma$. Para injetividade, a condição é que os pontos $\gamma(u)$ e $\gamma(u')$ não sejam colineares com o vértice $p$ para $u \neq u'$.
+Neste caso, temos $\sigma_u = (1+v)\gamma'(u)$ e $\sigma_v = \gamma(u)-p$. A parametrização é regular se estes vetores forem linearmente independentes, o que ocorre se $v \neq -1$ (i.e., o vértice não pertence ao cone) e nenhuma reta do cone é tangente a $\gamma$. Para injetividade, a condição é que os pontos $\gamma(u)$ e $\gamma(u')$ não sejam colineares com o vértice $p$ para $u \neq u'$.
 \end{exem}
 
 \newpage
@@ -364,7 +364,7 @@ $$\frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}=1,$$ com constantes reais $a,b
 % ==========================================
 
 \begin{exer}
-Considere a \textbf{catenária}\index{Caternária} parametrizada por $\gamma(u) = (\cosh u, 0, u)$, com $u \in \R$. 
+Considere a \textbf{catenária}\index{Catenária} parametrizada por $\gamma(u) = (\cosh u, 0, u)$, com $u \in \R$. 
 \begin{enumerate}[a)]
     \item Obtenha a parametrização $\sigma(u,v)$ do catenoide, a superfície de revolução gerada pela rotação de $\gamma$ em torno do eixo $z$.
     \item Verifique que o catenoide é uma superfície regular.

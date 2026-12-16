@@ -137,7 +137,7 @@ Uma curva  em $\mathbb{R}^2$ é dita \textbf{simples}\index{Curva!simples} se el
 
 \begin{defic}[Curvas de Jordan] Uma curva contínua, simples e fechada em $\mathbb{R}^2$ é dita \textbf{curva de Jordan}\index{Curva!de Jordan}. \end{defic}
 
-O próximo resultado é um teorema importante da topologia que afirma que curvas simples fechadas (contínuas) demarcam uma região interna e externa a curva.
+O próximo resultado é um teorema importante da topologia que afirma que curvas simples fechadas (contínuas) demarcam uma região interna e externa à curva.
 
 \begin{teo}[Teorema das curvas de Jordan -- \emph{Topologia}]\index{Teorema!das curvas de Jordan} Toda curva simples fechada no plano $\mathbb{R}^2$ divide o plano em duas regiões disjuntas: uma região interior limitada e uma região exterior ilimitada. \end{teo}
 
@@ -145,11 +145,11 @@ A intuição por trás do Teorema da Curva de Jordan é clara, mas a sua demonst
 
 Embora o Teorema da Curva de Jordan garanta a existência de um interior e um exterior para qualquer curva simples fechada no plano, a identificação prática dessas regiões nem sempre é trivial. Curvas com complexidades visuais, como laços e emaranhados, desafiam a intuição direta.
 
-\begin{teo}[de Hopf's Umlaufsatz - Teorema de Rotação]\index{Teorema!do índice de rotação} A curvatura com sinal total de uma curva suave, simples fechada em $\mathbb{R}^2$ é $\pm 2\pi$. \end{teo}
+\begin{teo}[Umlaufsatz de Hopf -- Teorema de Rotação]\index{Teorema!do índice de rotação} A curvatura com sinal total de uma curva suave, simples fechada em $\mathbb{R}^2$ é $\pm 2\pi$. \end{teo}
 
 %O sinal da curvatura total indica se a curva rotaciona positivamente na direção anti-horária ou negativamente na direção horária.
 
-A profundidade do teorema reside na conexão estrita entre uma restrição puramente topológica (a curva não possuir autointerseções) e um invariante global (o índice de rotação). O fato de a integral da curvatura ao longo do período resultar em um múltiplo inteiro de $2\pi$ é uma propriedade de qualquer curva fechada regular. O desafio analítico do teorema é provar que a ausência de autointerseções restringe esse inteiro estritamente a $\pm 1$. A clássica demonstração de Heinz Hopf (1935) soluciona o problema envolve técnicas mais avançadas de topologia.
+A profundidade do teorema reside na conexão estrita entre uma restrição puramente topológica (a curva não possuir autointerseções) e um invariante global (o índice de rotação). O fato de a integral da curvatura ao longo do período resultar em um múltiplo inteiro de $2\pi$ é uma propriedade de qualquer curva fechada regular. O desafio analítico do teorema é provar que a ausência de autointerseções restringe esse inteiro estritamente a $\pm 1$. A clássica demonstração de Heinz Hopf (1935) soluciona o problema e envolve técnicas mais avançadas de topologia.
 
 \begin{obs}
 É possível, em computação gráfica e geometria computacional, utilizar abordagens algorítmicas para verificar se um dado ponto está no interior ou exterior de uma curva simples fechada. Um dos métodos simples é o \textit{Ray Casting Algorithm}\index{Ray Casting@\textit{Ray Casting Algorithm}}. A ideia básica do algoritmo é a seguinte:
@@ -256,7 +256,7 @@ Para analisar o caso de igualdade $A(\gamma) = \frac{\ell^2}{4\pi}$, é necessá
 A igualdade na desigualdade de Cauchy-Schwarz exige que os vetores $(x(s), \tilde{y}(s))$ e $(y'(s), -x'(s))$ sejam linearmente dependentes para todo $s$. Como suas normas são $R$ e $1$, respectivamente, concluímos que $(x(s), \tilde{y}(s)) = R (y'(s), -x'(s))$. Em particular, comparando a primeira coordenada, obtemos a relação:
 $$ y'(s) = \frac{1}{R} x(s). $$
 
-Podemos efetuar a mesma construção geométrica para o máximo e o mínimo da coordenada $y(s)$, considerando que $y$ varia de $-r$ a $r$. Refazendo o argumento de para esta escolha, a condição de igualdade exigirá que a mesma área satisfaça $A(\gamma) = \pi r^2$. Como a área da curva é um invariante geométrico, temos $r = R$. Assim, aplicando a igualdade de Cauchy-Schwarz nesta nova direção, obtemos de forma análoga a relação:
+Podemos efetuar a mesma construção geométrica para o máximo e o mínimo da coordenada $y(s)$, considerando que $y$ varia de $-r$ a $r$. Refazendo o argumento para esta escolha, a condição de igualdade exigirá que a mesma área satisfaça $A(\gamma) = \pi r^2$. Como a área da curva é um invariante geométrico, temos $r = R$. Assim, aplicando a igualdade de Cauchy-Schwarz nesta nova direção, obtemos de forma análoga a relação:
 $$ x'(s) = -\frac{1}{R} y(s). $$
 
 % Podemos efetuar a mesma construção geométrica para o máximo e o mínimo de $y(s)$, com $y$ variando de $-r$ a $r$. Refazendo o argumento para esta escolha, temos que $\pi r^2=\piR^2$, isto é, $r=R$. Assim, obtemos de forma análoga a relação:
@@ -346,7 +346,7 @@ Note que, se uma curva é convexa, então sua curvatura com sinal preserva o mes
 
 %Na geometria diferencial plana, uma curva simples e fechada $\gamma: [0, L] \to \mathbb{R}^2$ é definida como convexa se a sua curvatura não muda de sinal e nunca se anula, isto é, $\kappa(s) > 0$ (ou $\kappa(s) < 0$) para todo $s \in [0,L]$.
 
-A convexidade de uma curva está relacionada com a convexidade topológica da região delimitada pela curva: se $\gamma$ é uma curva simples, fechada e convexa então a região fechada delimitada pela curva é convexa, isto é, o segmento de reta ligando dois pontos quaisquer da região está inteiramente contida na região. De fato, basta observar que a região fechada delimitada pela curva coincide com a interseção de todos os semiplanos que contém a curva. Como todo semiplano é um conjunto convexo, e a interseção arbitrária de conjuntos convexos é um conjunto convexo, segue imediatamente que a região é um conjunto convexo.
+A convexidade de uma curva está relacionada com a convexidade topológica da região delimitada pela curva: se $\gamma$ é uma curva simples, fechada e convexa então a região fechada delimitada pela curva é convexa, isto é, o segmento de reta ligando dois pontos quaisquer da região está inteiramente contida na região. De fato, basta observar que a região fechada delimitada pela curva coincide com a interseção de todos os semiplanos que contêm a curva. Como todo semiplano é um conjunto convexo, e a interseção arbitrária de conjuntos convexos é um conjunto convexo, segue imediatamente que a região é um conjunto convexo.
 
 \begin{teo}[Teorema dos Quatro Vértices]\index{Teorema!dos Quatro Vértices}
 Toda curva plana, simples, fechada e convexa possui pelo menos quatro vértices.
@@ -358,7 +358,7 @@ Suponha, por absurdo, que a curva possua \textit{exatamente} estes dois vértice
 
 %Seja $K \subset \mathbb{R}^2$ a região compacta e convexa cujo bordo é a curva $\gamma$. Sejam $p$ e $q$ dois pontos distintos em $\gamma$. Pela proposição anterior, o segmento de reta $[p,q]$ está inteiramente contido no interior de $K$.
 
-Considere a reta $R$ que passa por $p$ e $q$ divide o plano em dois semiplanos. Pela convexidade, a o segmento de reta $[p,q]$ deve estar contido na região fechada delimitada por $\gamma$. Note que $R$ não pode intersectar o bordo $\gamma$ em nenhum outro ponto $r$ além de $p$ e $q$. Caso contrário, na vizinhança de $r$, não teríamos convexidade da região.
+Considere a reta $R$ que passa por $p$ e $q$. Ela divide o plano em dois semiplanos. Pela convexidade, o segmento de reta $[p,q]$ deve estar contido na região fechada delimitada por $\gamma$. Note que $R$ não pode intersectar o bordo $\gamma$ em nenhum outro ponto $r$ além de $p$ e $q$. Caso contrário, na vizinhança de $r$, não teríamos convexidade da região.
 
 Logo, os pontos $p$ e $q$ dividem $\gamma$ em exatamente dois arcos, $C_1$ e $C_2$ e cada um deve estar inteiramente contido em um dos semiplanos.
 

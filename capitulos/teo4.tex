@@ -190,8 +190,8 @@ Derivando $\gamma'(s)$ em relação a $s$, obtemos o vetor aceleração:
 A curvatura geodésica $k_g$ é a projeção da aceleração na direção do conormal $V$:
 \begin{align*}
     k_g &= \gamma''\cdot V \\
-        &= (\varphi V + \cos\varphi Z' + \sen\varphi W')\cdot V \\
-        &= \varphi' + (\cos\varphi Z + \sen\varphi W')\cdot( cos\varphi W - \sen\varphi Z) \\
+        &= (\varphi' V + \cos\varphi Z' + \sen\varphi W')\cdot V \\
+        &= \varphi' + (\cos\varphi Z' + \sen\varphi W')\cdot(\cos\varphi W - \sen\varphi Z) \\
         &= \varphi' + \cos^2\varphi (Z'\cdot W) - \sen^2\varphi (W'\cdot Z).
 \end{align*}
 
@@ -244,7 +244,7 @@ Substituindo estas identidades na expressão subtraída, os sinais negativos can
 O lado direito é exatamente a expansão algébrica do produto triplo entre os vetores $Z \times W$ e $N_u \times N_v$:
 \[ (Z \cdot N_u)(W \cdot N_v) - (Z \cdot N_v)(W \cdot N_u) = (Z \times W) \cdot (N_u \times N_v). \]
 
-Como o referencial é positivamente orientado, $Z \times W = N$temos:
+Como o referencial é positivamente orientado, $Z \times W = N$, temos:
 \[ Z_u \cdot W_v - Z_v \cdot W_u = N \cdot (N_u \times N_v) = K 
 \|\sigma_u\times\sigma_v\|= K \sqrt{EG-F^2}. \]
 
@@ -368,8 +368,8 @@ Mais ainda, vale que:
 \end{enumerate}
 \end{teo}
 
-\begin{exem}%[Característica de Euler de Superfícies Clássicas]
-\begin{itemize}Característica de Euler de Superfícies Clássicas:
+\begin{exem}[Característica de Euler de Superfícies Clássicas]
+\begin{itemize}
     \item \textbf{Esfera ($S^2$):} Possui gênero $g=0$. Projetando um tetraedro na esfera, obtemos $V=4, E=6, F=4$, o que resulta em $\chi(S^2) = 4 - 6 + 4 = 2$. Um cubo projetado resulta em $V=8, E=12, F=6$, confirmando $\chi = 8 - 12 + 6 = 2$.
     \item \textbf{Toro ($T^2$):} Possui gênero $g=1$ (uma alça). Uma triangulação do toro planificado (um retângulo com arestas opostas identificadas) pode ser feita com um único vértice $V=1$ e três arestas $E=3$ que dividem a superfície em $F=2$ faces. Logo, $\chi(T^2) = 1 - 3 + 2 = 0$.
     \item \textbf{Bitoro:} Superfície de gênero $g=2$ (duas alças). Consequentemente, $\chi = 2 - 2(2) = -2$.
@@ -432,7 +432,7 @@ Seja $R \subset S$ uma região regular em uma superfície orientada $S$. Suponha
 \[ \sum_{l=1}^{p} \int_{\gamma_l} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=1}^{m} \theta_i = 2\pi \chi(R). \]
 \end{teo}
 \begin{proof}
-    A demonstração é uma generalização do caso anterior e está disponível no Apêndica \ref{ap:gauss-bonnet}.
+    A demonstração é uma generalização do caso anterior e está disponível no Apêndice \ref{ap:gauss-bonnet}.
 \end{proof}
 
 % \begin{proof}
@@ -499,7 +499,7 @@ Seja $R \subset S$ uma região regular em uma superfície orientada $S$. Suponha
 % \[ \iint_{S} K \, dA = 2\pi \chi(S). \]
 % \end{coro}
 
-Sendo o lado direito um invariante topológico (dado por $2-2g$, onde $g$ é o género da superfície), deformações isométricas ou não-isométricas na métrica da superfície não alteram a integral da curvatura gaussiana. 
+Sendo o lado direito um invariante topológico (dado por $2-2g$, onde $g$ é o gênero da superfície), deformações isométricas ou não-isométricas na métrica da superfície não alteram a integral da curvatura gaussiana. 
 
 \begin{coro}[Triângulos Geodésicos]\index{Triângulo Geodésico}
 Seja $T \subset S$ um triângulo geodésico (uma região simples, $\chi=1$, limitada por três arcos de geodésicas, $k_g=0$). Se $\gamma_1, \gamma_2, \gamma_3$ são os ângulos internos de $T$, então:
@@ -510,10 +510,10 @@ Seja $T \subset S$ um triângulo geodésico (uma região simples, $\chi=1$, limi
 Pelo Teorema de Gauss-Bonnet, sendo $k_g \equiv 0$ e $\chi(T)=1$, temos $\iint_T K \, dA + \sum_{i=1}^3 \theta_i = 2\pi$. Como os ângulos externos relacionam-se aos internos por $\theta_i = \pi - \gamma_i$, a substituição imediata gera $\iint_T K \, dA + 3\pi - \sum \gamma_i = 2\pi$, resultando na tese.
 \end{proof}
 
-Este corolário estabelece uma ponte quantitativa direta entre curvatura e o comportamento dos triângulos nas três geometrias canónicas de curvatura constante:
+Este corolário estabelece uma ponte quantitativa direta entre curvatura e o comportamento dos triângulos nas três geometrias canônicas de curvatura constante:
 
 \begin{exem}[As Três Geometrias Clássicas]
-\begin{itemize} Considere os seguintes casos:
+Considere os seguintes casos: \begin{itemize}
     \item \textbf{Plano ($K \equiv 0$):} A integral de $K$ anula-se. A relação reduz-se ao axioma clássico $\sum \gamma_i = \pi$.
     \item \textbf{Esfera de Raio $r$ ($K \equiv 1/r^2 > 0$):} A integral é estritamente positiva, resultando na geometria elíptica onde a soma dos ângulos excede $\pi$:
     \[ \sum_{i=1}^{3} \gamma_i = \pi + \frac{A(T)}{r^2} > \pi. \]
@@ -603,7 +603,7 @@ Este corolário estabelece uma ponte quantitativa direta entre curvatura e o com
 % 3. Numa superfície de curvatura K < 0 (pseudo-esfera ou selim), mostrando os lados curvados "para dentro", onde a soma dos ângulos internos é estritamente menor que \pi.
 % ---------------------------------------------------------
 
-Por fim, a imposição de restrições de sinal à curvatura Gaussiana fornece informações da topologia da superfície e o comportamento de suas geodésicas.
+Por fim, a imposição de restrições de sinal à curvatura Gaussiana fornece informações sobre a topologia da superfície e o comportamento de suas geodésicas.
 
 \begin{teo}[Restrições por Curvatura Negativa]
 Seja $S$ uma superfície regular tal que $K \le 0$ em toda a sua extensão. Então:

@@ -31,12 +31,12 @@ O plano tangente $T_p S$ de uma superfície em um ponto $p \in S$ é completamen
 
 %A definição acima possui natureza extrínseca, avaliando o campo em relação ao espaço ambiente. Para o desenvolvimento do cálculo intrínseco sobre a superfície, precisamos garantir que a diferenciabilidade de um campo tangente possa ser lida estritamente nas cartas locais.
 
-Dada uma parametrização regular $\sigma: U \rightarrow W$ ao redor de $p \in S$, definimos o campo de vetores  normal unitário associado à $\sigma$, $N_{\sigma}: U \rightarrow \mathbb{R}^3$, por:
+Dada uma parametrização regular $\sigma: U \rightarrow W$ ao redor de $p \in S$, definimos o campo de vetores  normal unitário associado a $\sigma$, $N_{\sigma}: U \rightarrow \mathbb{R}^3$, por:
 $$N_{\sigma} = \frac{\sigma_u \times \sigma_v}{\|\sigma_u \times \sigma_v\|}.$$
 
 Sempre que for conveniente, podemos escrever $N_{\sigma}: \sigma(U) \rightarrow \mathbb{R}^3$ e $N_\sigma(p)=N_\sigma(u,v)$, com $p=\sigma(u,v)$.
 
-Como os vetores $\sigma_u$ e $\sigma_v$ são linearmente independentes (LI), o produto vetorial $\sigma_u \times \sigma_v$ é não nulo. Embora o plano tangente $T_p S$ seja independente da escolha de parametrização regular, o campo de vetores normal unitário $N_{\sigma}$ depende deste.
+Como os vetores $\sigma_u$ e $\sigma_v$ são linearmente independentes (LI), o produto vetorial $\sigma_u \times \sigma_v$ é não nulo. Embora o plano tangente $T_p S$ seja independente da escolha de parametrização regular, o campo de vetores normal unitário $N_{\sigma}$ depende desta escolha.
 Se $\tilde{\sigma}: \tilde{U} \rightarrow \mathbb{R}^3$ é uma outra parametrização regular para a superfície, e $\Phi = \sigma^{-1} \circ \tilde{\sigma}$ é a mudança de parâmetros, o produto vetorial está relacionado ao determinante Jacobiano de $\Phi$ pela relação: $$\tilde{\sigma}_{\tilde{u}} \times \tilde{\sigma}_{\tilde{v}} = \det(J(\Phi))\sigma_u \times \sigma_v.$$
 
 Portanto, o campo de vetores normal associado a $\tilde{\sigma}$ é 
@@ -44,7 +44,7 @@ Portanto, o campo de vetores normal associado a $\tilde{\sigma}$ é
 N_{\tilde{\sigma}} &= \frac{\det(J(\Phi))}{|\det(J(\Phi))|}  N_{\sigma} = \pm N_{\sigma}.
 \end{align*}
 
-\begin{defic}[Superfície orientável]\index{Superfície!orientável} Uma superfície $S$ é dita \textbf{orientável} se existe um atlas $\mathcal{A}$ para $S$ tal que todos as aplicações de mudança de parâmetros $\Phi$ entre quaisquer duas parametrizações regulares neste atlas têm determinante jacobiano positivo, ou seja, $\det(J(\Phi)) > 0$. %A escolha de tal atlas é chamada de \textbf{orientação} e 
+\begin{defic}[Superfície orientável]\index{Superfície!orientável} Uma superfície $S$ é dita \textbf{orientável} se existe um atlas $\mathcal{A}$ para $S$ tal que todas as aplicações de mudança de parâmetros $\Phi$ entre quaisquer duas parametrizações regulares neste atlas têm determinante jacobiano positivo, ou seja, $\det(J(\Phi)) > 0$. %A escolha de tal atlas é chamada de \textbf{orientação} e 
 Neste caso, a superfície se diz \textbf{orientada}.
 
 Se não existe um atlas com esta propriedade, dizemos que a superfície é \textbf{não-orientável}\index{Superfície!não-orientável}.
@@ -64,7 +64,7 @@ $$
 N_\sigma(u,v) = \pm N(p).
 $$
 
-Defina $f:W\to \R$ por $f(p)=N(p)\cdot N_\sigma(u,v)=\pm 1$. Como $f$ é continua e $W$ conexo, a função $f$ é constante. Se $f\equiv -1$, substituímos $\sigma$ no atlas $\mathcal{A}$ pela parametrização $\tilde{\sigma}(u,v)=\sigma(v,u)$ onde os parâmetros $u$ e $v$ são trocados.
+Defina $f:W\to \R$ por $f(p)=N(p)\cdot N_\sigma(u,v)=\pm 1$. Como $f$ é contínua e $W$ conexo, a função $f$ é constante. Se $f\equiv -1$, substituímos $\sigma$ no atlas $\mathcal{A}$ pela parametrização $\tilde{\sigma}(u,v)=\sigma(v,u)$ onde os parâmetros $u$ e $v$ são trocados.
 
 Fazendo isso para todas as parametrizações, teremos que a mudança de parâmetros entre duas parametrizações quaisquer tem determinante jacobiano positivo.
 % A prova desta proposição envolve tomar um atlas cujos mapas de transição têm determinante Jacobiano positivo. Assim, o campo normal $N_{\sigma}$ definido por um patch será igual ao campo normal $N_{\tilde{\sigma}}$ na intersecção, garantindo que a escolha do normal seja suave em toda a superfície.
@@ -202,7 +202,7 @@ Clique no link abaixo para visualizar o vetor normal da faixa de Möbius ao long
 % \noindent Note que o ângulo orientado é determinado a menos de um múltiplo inteiro de $2\pi$. Além disso, a troca do vetor normal $N$ por $-N$ altera o sinal do ângulo orientado, ou seja, $\widehat{wv} = -\widehat{vw}$.
 
 \begin{prop}
-    Dada função $f:V\subset\R^3\to \R$ suave e $c$ valor regular, a superfície de nível $S=f^{-1}(c)$ é orientável\index{Superfície!de nível}.
+    Dada uma função $f:V\subset\R^3\to \R$ suave e $c$ valor regular, a superfície de nível $S=f^{-1}(c)$ é orientável\index{Superfície!de nível}.
 \end{prop}
 \begin{proof}
     Vejamos que $\nabla f:S\to \R^3$ é um campo de vetores normal de $S$.

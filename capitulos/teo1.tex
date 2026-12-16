@@ -171,7 +171,7 @@ Para calcular $\Gamma_{ij}^k$, aplicamos o produto escalar das equações acima 
 \end{cases}
 \]
 
-As equações foram agrupadas de modo que podemos resolver os três sistemas e calcular os símbolos de Christoffel em temos dos coeficiente $E$, $F$ e $G$ da Primeira Forma Fundamental.
+As equações foram agrupadas de modo que podemos resolver os três sistemas e calcular os símbolos de Christoffel em termos dos coeficientes $E$, $F$ e $G$ da Primeira Forma Fundamental.
 
 \begin{prop}
 \label{prop:christoffel_intrinseco}
@@ -233,7 +233,7 @@ Sabemos que o cilindro é localmente isométrico a um plano. Logo, o Teorema Egr
 \end{exem}
 
 \begin{exem}[Superfícies de Revolução]
-Para uma superfície de revolução parametrizada por $\sigma(u,v) = (x(u) \cos v, x(u) \sin v, z(u))$, onde $u$ é o comprimento do arco da curva geratriz (ou seja, $(x')^2 + (z')^2 = 1$), calculamos $K = -x''(u) / x(u)$ (Exemplo ??). Como $x(u)$ é o raio do paralelo, uma propriedade intrínseca, e $x''(u)$ pode ser calculado a partir de $x$ e $x'$ (que são intrínsecos), a curvatura $K$ é intrínseca.
+Para uma superfície de revolução parametrizada por $\sigma(u,v) = (x(u) \cos v, x(u) \sin v, z(u))$, onde $u$ é o comprimento do arco da curva geratriz (ou seja, $(x')^2 + (z')^2 = 1$), calculamos $K = -x''(u) / x(u)$ (Exemplo \ref{exem:revolucao_K}). Como $x(u)$ é o raio do paralelo, uma propriedade intrínseca, e $x''(u)$ pode ser calculado a partir de $x$ e $x'$ (que são intrínsecos), a curvatura $K$ é intrínseca.
 \end{exem}
 
 
@@ -244,12 +244,12 @@ Considere o helicoide $\sigma(u,v) = (u \cos v, u \sen v, v)$ e a superfície de
 \[ K = \tilde{K} = -\frac{1}{(1+u^2)^2}. \]
 No entanto, as suas Primeiras Formas Fundamentais são:
 \[ \I = du^2 + (1+u^2)dv^2, \quad \tilde{\I} = \left(1 + \frac{1}{u^2}\right)du^2 + u^2 dv^2. \]
-Como não existe uma reparametrização que iguale as duas (pois $E=1$ e $\tilde{E}=1+1/u^2$), as superfícies possuem a mesma ``forma intrínseca'' no ponto de vista da curvatura gaussiana, mas não são localmente isométricas.
+Como não existe uma reparametrização que iguale as duas (pois $E=1$ e $\tilde{E}=1+1/u^2$), as superfícies possuem a mesma ``forma intrínseca'' do ponto de vista da curvatura gaussiana, mas não são localmente isométricas.
 \end{exem}
 
 \section{Teoremas Fundamentais da Teoria de Superfícies}
 
-As Equações de Gauss e Codazzi-Mainardi não são apenas identidades que toda a superfície deve obedecer; elas são as \emph{condições de integrabilidade} que garantem que um conjunto abstrato de coeficientes possa, de facto, definir uma superfície no $\mathbb{R}^3$. Elas culminam no Teorema Fundamental da Teoria de Superfícies.
+As Equações de Gauss e Codazzi-Mainardi não são apenas identidades que toda a superfície deve obedecer; elas são as \emph{condições de integrabilidade} que garantem que um conjunto abstrato de coeficientes possa, de fato, definir uma superfície no $\mathbb{R}^3$. Elas culminam no Teorema Fundamental da Teoria de Superfícies.
 
 \begin{teo}[Teorema de Bonnet (Existência e Unicidade)]\index{Teorema!de Bonnet}\ \\
 %\begin{itemize}
@@ -289,8 +289,8 @@ Como as equações de compatibilidade são válidas, o Teorema de Bonnet assegur
 Das equações de definição de Christoffel, como os $\Gamma_{ij}^k$ e $f, g$ são zero, obtemos:
 \[ \sigma_{uu} = 0, \quad \sigma_{uv} = 0, \quad \sigma_{vv} = N. \]
 
-Integrando $\sigma_{uu} = 0$ em ordem a $u$, resulta $\sigma_u = a(v)$. Como $\sigma_{uv} = 0$, a derivada de $a(v)$ tem de ser zero, logo $\sigma_a = a$ constante. 
-Integrando novamente em ordem a $u$, obtemos a forma da superfície:
+Integrando $\sigma_{uu} = 0$ em relação a $u$, resulta $\sigma_u = a(v)$. Como $\sigma_{uv} = 0$, a derivada de $a(v)$ tem de ser zero, logo $\sigma_a = a$ constante. 
+Integrando novamente em relação a $u$, obtemos a forma da superfície:
 \begin{equation} \label{eq:cilindro_forma}
     \sigma(u,v) = au + b(v), 
 \end{equation}
@@ -305,7 +305,7 @@ Assim, $-N_u = 0$ e $-N_v = 0 \cdot \sigma_u + 1 \cdot \sigma_v = \sigma_v$.
 Substituindo $N = b''(v)$ em $N_v = -\sigma_v$, obtemos:
 \[ b'''(v) = -b'(v). \]
 
-Integrando em ordem a $v$, vem $b''(v) + b(v) = c$ (vetor constante). Definindo uma nova curva $B(v) = b(v) - c$ (uma translação geométrica pura), a equação simplifica-se para a EDO de 2a ordem vetorial:
+Integrando em relação a $v$, vem $b''(v) + b(v) = c$ (vetor constante). Definindo uma nova curva $B(v) = b(v) - c$ (uma translação geométrica pura), a equação simplifica-se para a EDO de 2a ordem vetorial:
 \[ B''(v) + B(v) = 0, \]
 cuja solução geral é $B(v) = c_1\cos v  + d_1\sen v$, com $c_1, d_1 \in \mathbb{R}^3$ vetores constantes. 
 
@@ -327,7 +327,7 @@ Substituindo $a$ e $B(v)$ na equação inicial, a menos de um movimento rígido,
 Construímos rigorosamente o cilindro circular reto partindo apenas das suas propriedades métricas intrínsecas e extrínsecas.
 \end{exem}
 
-Finalmente, o Lema de Hilbert (Proposição 16.5), que usamos para provar o Teorema de Liebmann, é ele próprio uma consequência direta das Equações de Codazzi-Mainardi.
+Finalmente, o Lema de Hilbert (Proposição \ref{prop:hilbert}), que usaremos para provar o Teorema de Liebmann, é ele próprio uma consequência direta das Equações de Codazzi-Mainardi.
 
 \begin{prop}[Lema de Hilbert]
 Seja $m$ um ponto de uma superfície $S$ que não é umbílico $(k_{1}(m)>k_{2}(m))$. Se a curvatura principal $k_{1}$ tem um máximo local em $m$, e a curvatura principal $k_{2}$ tem um mínimo local em $m$, então a curvatura Gaussiana $K(m)$ deve ser menor ou igual a zero.

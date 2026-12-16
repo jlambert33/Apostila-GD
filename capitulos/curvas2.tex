@@ -64,11 +64,11 @@ Se partimos de outro ponto de partida, digamos $\tilde t_0$, então o compriment
     s(t) &= \int_{t_0}^t \|\gammap(u)\|du = \int_{t_0}^{\tilde t_0} \|\gammap(u)\|du + \int_{\tilde t_0}^t \|\gammap(u)\|du \\
     &= C + \tilde s(t)
 \end{align*}
-onde $C = \int_{t_0}^{\tilde t_0} \|\gammap(u)\|du$ é uma constante. Isso significa que a escolha do ponto inicial $t_0$ para calcular $s(t)$ apenas difere por uma constante.
+onde $C = \int_{t_0}^{\tilde t_0} \|\gammap(u)\|du$ é uma constante. Isso significa que a escolha do ponto inicial $t_0$ para calcular $s(t)$ altera o resultado apenas por uma constante.
 
 A função $s(t)$ é diferenciável pois, pelo Teorema Fundamental do Cálculo:
 $$
-s'(t) = \dfrac{d}{dt}\int_{t_o}^t \|\gammap(u)\| du = \|\gammap(t)\|.
+s'(t) = \dfrac{d}{dt}\int_{t_0}^t \|\gammap(u)\| du = \|\gammap(t)\|.
 $$
 
 Veja que pensando em $\gamma(t)$ como objeto em movimento, $s'(t)$ é sua velocidade no instante $t$.
@@ -193,7 +193,7 @@ Seja $\tilde{\gamma}: \tilde{I} \to \mathbb{R}^n$ uma reparametrização de $\ga
 Suponha que $\tilde{\gamma}$ é uma reparametrização por comprimento de arco de $\gamma$, ou seja, $\|\tilde{\gamma}'(\tilde{t})\| = 1$ para todo $\tilde{t}$, o que significa que $\tilde{\gamma}$ é regular. Pela Proposição \ref{prop:regular}, tem-se que $\gamma$ também é regular. 
 
 Agora, suponha que $\gamma$ é regular e considere a função comprimento de arco $s(t)$ para algum ponto inicial. Pela Proposição \ref{prop:s_suave}, $s(t)$ é suave. Além disso, $s'(t) = \|\gammap(t)\| > 0$ para todo $t \in I$. Sendo a derivada estritamente positiva em todo o intervalo $I$, a função $s: I \to \R$ é estritamente crescente e, consequentemente, injetiva.
-Logo, $s$ é uma bijeção sobre sua imagem $J = s(I)$, admitindo uma função inversa $\phi = s^{-1}: J \to I$. Como $s'(t) > 0$ em $I$ é suave e
+Logo, $s$ é uma bijeção sobre sua imagem $J = s(I)$, admitindo uma função inversa $\phi = s^{-1}: J \to I$. Como $s'(t) > 0$ em $I$ e $s$ é suave,
 $$\phi'(\tilde{t}) = \frac{1}{(\phi^{-1})'(\phi(\tilde{t}))} = \frac{1}{s'(t)}, \quad \text{em que } t=\phi(\tilde{t}),$$
 conclui-se que $\phi$ é suave em todo o domínio $J$.
 % , e sua derivada é:
