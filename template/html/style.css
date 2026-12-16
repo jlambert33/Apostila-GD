@@ -312,6 +312,10 @@ html[data-tema="escuro"] mark.grifo.g-amarelo, html[data-tema="escuro"] math.gri
 .g-acoes { display: flex; gap: .6rem; justify-content: space-between; margin-top: .7rem; }
 .g-acoes button { border: 1px solid var(--linha2); background: var(--fundo); color: var(--cor); font: 600 .95rem system-ui, sans-serif; padding: .65rem 1.1rem; border-radius: 12px; cursor: pointer; }
 .g-acoes .g-ok { background: var(--acc); border-color: var(--acc); color: var(--sobre-acc); }
+/* reporting an error: a quiet line, inside the note and at the end of each chapter */
+.g-rep, .rep-aula { font: .85rem system-ui, sans-serif; color: var(--muted); margin: .8rem 0 0 !important; }
+.rep-aula { text-align: center; margin: 2.5rem 0 1rem !important; }
+.g-rep button, .rep-aula button { background: none; border: 0; padding: .3rem .1rem; font: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .sec-t { margin: 1.1rem 0 .3rem; font: 700 .75rem system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .g-trecho { display: block; line-height: 1.5; margin: .15rem 0; }
 .g-nota-t { display: block; font-size: .88rem; color: var(--nav-t2); border-left: 3px solid var(--acc); padding-left: .6rem; margin-top: .25rem; }
@@ -650,7 +654,6 @@ html, body { overflow-x: clip; }
 .app-st { margin: 0 0 .5rem !important; font-size: .82rem; color: var(--nav-t2); }
 
 /* suggest a correction */
-.sb-corr { opacity: .85; }
 .dlg-corr { width: min(26rem, calc(100% - 1.6rem)); max-height: calc(100vh - 2rem); overflow-y: auto; }
 .dlg-corr label { display: block; margin: .55rem 0; font-size: .85rem; font-weight: 600; color: var(--nav-t2); }
 .dlg-corr label i { font-weight: 400; font-style: normal; color: var(--muted); }
@@ -661,7 +664,6 @@ html, body { overflow-x: clip; }
 .corr-loc { font-size: .78rem; color: var(--muted); margin: 0 0 .3rem !important; }
 .corr-erro { color: #b3261e; font-size: .82rem; }
 .corr-isca { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.sel-bar > .sb-corr { border-left: 1px solid rgba(127,127,127,.5); border-radius: 0 999px 999px 0; }
 @media (max-width: 26rem) { .sel-bar { width: max-content; } .sel-bar > button { padding: .55rem .6rem; } .sel-bar .sw { gap: .3rem; padding: 0 .4rem; } }
 @media (max-width: 22rem) { .sel-bar > button { font-size: .85rem; padding: .5rem .45rem; } .sel-bar .sw button { width: 1.5rem; height: 1.5rem; } }
 .sel-bar { max-width: calc(100vw - 1rem); box-sizing: border-box; }

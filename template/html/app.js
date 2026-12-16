@@ -636,7 +636,7 @@
         if (!host && window.__lado && window.__lado.ok()) { window.__lado.ajuda(); return; }
         var ant = document.querySelector(".ajuda:not(.embutida)"); if (ant && !host) ant.remove();
         var antes = host ? estLado().antesAj : "";
-        /* only mentions what is enabled on this site: Google account (CLIENTE), correction pencil (FORM) and privacy */
+        /* only mentions what is enabled on this site: Google account (CLIENTE), Report (FORM) and privacy */
         var b = el("div", "busca ajuda" + (host ? " embutida" : ""), '<div class="busca-topo">' + (host && antes ? '<button type="button" class="lp-volta aj-volta">' + T("← Back") + '</button>' : "") +
           '<b class="ajuda-tit">' + T("How to use the site") + '</b>' + (host ? "" : '<button type="button" class="busca-x" aria-label="' + T("Close") + '">×</button>') + '</div>' +
           '<div class="busca-res ajuda-corpo">' +
@@ -652,8 +652,8 @@
           '<h3>' + T("In the text") + '</h3><ul>' +
           '<li>' + T("<b>Tap a reference</b> such as “Theorem 3.2” or “(2.1)”: the statement opens in a box, without leaving your place.") + '</li>' +
           '<li>' + T("Tap the <b>title</b> of a theorem or section to copy a link to it; the <b>bookmark</b> next to it saves the spot so you can come back later.") + '</li>' +
-          '<li>' + (FORM ? T("<b>Select some text</b> to: <b>Definition</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors, write a <b>Note</b> or tap the <b>pencil</b> to suggest a correction to the author.") :
-            T("<b>Select some text</b> to: <b>Definition</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.")) + '</li></ul>' +
+          '<li>' + (FORM ? T("<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.") + " " + (LIVRO ? T("Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the chapter.") : T("Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the lecture.")) :
+            T("<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.")) + '</li></ul>' +
           '<h3>' + T("Exercises") + '</h3><ul>' +
           '<li>' + T("Mark <b>Done</b> or <b>Question</b>. Questions are gathered in {marc} and {livro}, ready to take to office hours.", { marc: IC.marc, livro: IC.livro }) + '</li>' +
           '<li>' + T("When there are <b>hints</b>, they open one at a time; the next one unlocks only after a while, and the answer comes last. Try first!") + '</li></ul>' +
@@ -1265,7 +1265,7 @@
           '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="' + T("Highlight in yellow") + '"></button>' +
           '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="' + T("Highlight in green") + '"></button>' +
           '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="' + T("Highlight in pink") + '"></button></span>' +
-          '<button type="button" data-a="nota">' + T("Note") + '</button>' + (FORM ? '<button type="button" data-a="corr" class="sb-corr" title="' + T("Suggest a correction") + '">' + T("Report") + '</button>' : ""));
+          '<button type="button" data-a="nota">' + T("Note") + '</button>');
         bar.addEventListener("mousedown", function (e) { e.preventDefault(); });
         bar.addEventListener("click", function (e) {
           var b = e.target.closest("button"); if (!b) return;
@@ -1274,7 +1274,6 @@
           if (ac === "def") procuraTermo(q);
           else if (ac === "g") { if (criaGrifo(rg, b.getAttribute("data-c"))) toast(T("Highlighted")); }
           else if (ac === "nota") { var g = criaGrifo(rg, "amarelo"); if (g) abrirGrifo(g, true); }
-          else if (ac === "corr") sugerirCorrecao(q, rg);
         });
         document.body.appendChild(bar);
         posBar();
@@ -1313,6 +1312,7 @@
         '<input type="text" class="corr-isca" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<p class="corr-erro" hidden></p><button type="submit" class="cfg-acao">' + T("Send") + '</button><button type="button" class="cfg-acao sec corr-x">' + T("Cancel") + '</button>';
       cx.querySelector(".corr-trecho").textContent = t.length > 300 ? t.slice(0, 300) + "…" : t;
+      if (!t) cx.querySelector(".corr-trecho").hidden = true;
       cx.querySelector(".corr-loc").textContent = loc.txt;
       var ta = cx.querySelector("textarea"), ct = cx.querySelector("input[autocomplete=email]"), err = cx.querySelector(".corr-erro");
       ta.addEventListener("input", function () { err.hidden = true; });
@@ -1331,6 +1331,13 @@
         enviaCorr(d).then(function () { toast(T("Thank you! Suggestion sent.")); }, function () { var f = filaCorr(); f.push(d); LS.set("gd-corr-fila", JSON.stringify(f.slice(-10))); toast(T("Could not send now; will try again later.")); });
       };
       document.body.appendChild(fundo); document.body.appendChild(cx); ta.focus();
+    }
+
+    /* end of each chapter: a quiet line to report an error anywhere in it */
+    if (FORM && document.querySelector(".ltx_page_content section.ltx_chapter, .ltx_page_content section.ltx_appendix")) {
+      var fimR = el("p", "rep-aula", (LIVRO ? T("Found an error in this chapter?") : T("Found an error in this lecture?")) + ' <button type="button">' + T("Report") + '</button>');
+      fimR.querySelector("button").onclick = function () { sugerirCorrecao("", null); };
+      document.querySelector(".ltx_page_content").appendChild(fimR);
     }
 
     /* ===== highlights and notes ===== */
@@ -1389,7 +1396,8 @@
       var topo = el("div", "previa-topo", '<span class="previa-rot">' + T("Highlight") + '</span><button type="button" class="previa-x" aria-label="' + T("Close") + '">×</button>');
       var corpo = el("div", "previa-corpo grifo-ed",
         '<blockquote class="g-cit"></blockquote><div class="g-cores"><button type="button" data-c="amarelo" class="c-amarelo"></button><button type="button" data-c="verde" class="c-verde"></button><button type="button" data-c="rosa" class="c-rosa"></button></div>' +
-        '<textarea class="g-nota" rows="4" maxlength="5000" placeholder="' + T("Write a note…") + '"></textarea><div class="g-acoes"><button type="button" class="g-rem">' + T("Remove highlight") + '</button><button type="button" class="g-ok">' + T("Save") + '</button></div>');
+        '<textarea class="g-nota" rows="4" maxlength="5000" placeholder="' + T("Write a note…") + '"></textarea><div class="g-acoes"><button type="button" class="g-rem">' + T("Remove highlight") + '</button><button type="button" class="g-ok">' + T("Save") + '</button></div>' +
+        (FORM ? '<p class="g-rep">' + T("Found an error here?") + ' <button type="button" class="g-rep-b">' + T("Report") + '</button></p>' : ""));
       corpo.querySelector(".g-cit").textContent = g.t + (g.n > 300 ? "…" : "");
       var ta = corpo.querySelector(".g-nota"); ta.value = g.nota || "";
       p.appendChild(topo); p.appendChild(corpo); document.body.appendChild(fundo); document.body.appendChild(p);
@@ -1418,6 +1426,14 @@
         var all = grifos(); all[arquivo] = (all[arquivo] || []).filter(function (x) { return x.ts !== g.ts; }); salvaGrifos(all); renderGrifos(); fechaPrevia(); toast(T("Highlight removed"));
       };
       fundo.onclick = sai; topo.querySelector(".previa-x").onclick = sai;
+      var rb = corpo.querySelector(".g-rep-b");
+      if (rb) rb.onclick = function () {
+        var mk = document.querySelector('mark[data-gid="' + g.ts + '"], math[data-gid="' + g.ts + '"]') || document.getElementById(g.id);
+        /* a note opened only to report: do not leave an empty highlight behind */
+        if (foco && !ta.value.trim()) { var all = grifos(); all[arquivo] = (all[arquivo] || []).filter(function (x) { return x.ts !== g.ts; }); salvaGrifos(all); renderGrifos(); fechaPrevia(); }
+        else sai();
+        sugerirCorrecao(g.t, { commonAncestorContainer: mk && mk.isConnected ? mk : document.getElementById(g.id) });
+      };
       if (foco) ta.focus();
     }
     document.addEventListener("click", function (e) {

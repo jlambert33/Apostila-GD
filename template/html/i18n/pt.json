@@ -87,8 +87,7 @@
   "In the text": "No texto",
   "<b>Tap a reference</b> such as “Theorem 3.2” or “(2.1)”: the statement opens in a box, without leaving your place.": "<b>Toque numa referência</b> como “Teorema 3.2” ou “(2.1)”: o enunciado abre numa caixa, sem sair do lugar.",
   "Tap the <b>title</b> of a theorem or section to copy a link to it; the <b>bookmark</b> next to it saves the spot so you can come back later.": "Toque no <b>título</b> de um teorema ou seção para copiar o link até ele; o <b>marcador</b> ao lado guarda o lugar para voltar depois.",
-  "<b>Select some text</b> to: <b>Definition</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors, write a <b>Note</b> or tap the <b>pencil</b> to suggest a correction to the author.": "<b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores, escrever uma <b>Nota</b> ou tocar no <b>lápis</b> para sugerir uma correção ao autor.",
-  "<b>Select some text</b> to: <b>Definition</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.": "<b>Selecione um trecho</b> para: <b>Definição</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores ou escrever uma <b>Nota</b>.",
+  "<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.": "<b>Selecione um trecho</b> para: <b>Busca</b> (procura nas definições e no índice remissivo), <b>grifar</b> em três cores ou escrever uma <b>Nota</b>.",
   "Mark <b>Done</b> or <b>Question</b>. Questions are gathered in {marc} and {livro}, ready to take to office hours.": "Marque <b>Feito</b> ou <b>Dúvida</b>. As dúvidas aparecem juntas no {marc} e no {livro}, para levar à monitoria.",
   "When there are <b>hints</b>, they open one at a time; the next one unlocks only after a while, and the answer comes last. Try first!": "Quando houver <b>dicas</b>, elas abrem uma de cada vez; a seguinte só libera depois de um tempo, e a resposta vem por último. Tente antes!",
   "Your data": "Seus dados",
@@ -347,5 +346,10 @@
   "made with <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>": "feito com o <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>",
   "<a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a> template: adapted by hand by Jordan Lambert and extended to the web with Claude (Anthropic).": "Modelo <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>: adaptado à mão por Jordan Lambert e ampliado para a web com o Claude (Anthropic).",
   "Search": "Busca",
-  "Report": "Reportar"
+  "Report": "Reportar",
+  "Found an error here?": "Encontrou um erro aqui?",
+  "Found an error in this lecture?": "Encontrou um erro nesta aula?",
+  "Found an error in this chapter?": "Encontrou um erro neste capítulo?",
+  "Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the lecture.": "Encontrou um erro? Toque em <b>Reportar</b> dentro da <b>Nota</b> ou no fim da aula.",
+  "Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the chapter.": "Encontrou um erro? Toque em <b>Reportar</b> dentro da <b>Nota</b> ou no fim do capítulo."
 }
