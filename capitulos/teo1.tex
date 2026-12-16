@@ -289,7 +289,7 @@ Como as equações de compatibilidade são válidas, o Teorema de Bonnet assegur
 Das equações de definição de Christoffel, como os $\Gamma_{ij}^k$ e $f, g$ são zero, obtemos:
 \[ \sigma_{uu} = 0, \quad \sigma_{uv} = 0, \quad \sigma_{vv} = N. \]
 
-Integrando $\sigma_{uu} = 0$ em relação a $u$, resulta $\sigma_u = a(v)$. Como $\sigma_{uv} = 0$, a derivada de $a(v)$ tem de ser zero, logo $\sigma_a = a$ constante. 
+Integrando $\sigma_{uu} = 0$ em relação a $u$, resulta $\sigma_u = a(v)$. Como $\sigma_{uv} = 0$, a derivada de $a(v)$ tem de ser zero, logo $\sigma_u = a$ é constante. 
 Integrando novamente em relação a $u$, obtemos a forma da superfície:
 \begin{equation} \label{eq:cilindro_forma}
     \sigma(u,v) = au + b(v), 
@@ -309,21 +309,21 @@ Integrando em relação a $v$, vem $b''(v) + b(v) = c$ (vetor constante). Defini
 \[ B''(v) + B(v) = 0, \]
 cuja solução geral é $B(v) = c_1\cos v  + d_1\sen v$, com $c_1, d_1 \in \mathbb{R}^3$ vetores constantes. 
 
-Note que $N = b''(v) = B''(v) = B(v)$. Como $\|N\| = 1$, temos $\|B(v)\| = 1$ para todo $v$:
+Note que $N = b''(v) = B''(v) = -B(v)$. Como $\|N\| = 1$, temos $\|B(v)\| = 1$ para todo $v$:
 \[ 1 = B\cdot B = \|c_1\|^2 \cos^2 v  + 2(c_1\cdot d_1)\cos v\sen v  + \|d_1\|^2\sen^2 v.\]
 
 Avaliando em $v=0$ e $v=\pi/2$, verificamos que $\|c_1\|=1$ e $\|d_1\|=1$. Assim, $c_1 \cdot d_1 = 0$ e os vetores $c_1$ e $d_1$ são ortonormais. A menos de um movimento rígido do espaço ambiente, podemos fixar $c_1 = (1,0,0)$ e $d_1 = (0,1,0)$. Logo, a translação $B(v)$ gera a curva plana $B(v) = (\cos v, \sen v, 0)$. O seu vetor tangente é $B'(v) = b'(v) = (-\sen v, \cos v, 0)$.
 
 \noindent\textbf{4. Conclusão:}
 Para descobrir o vetor $a$, usamos a relação 
-$\sigma_u \times \sigma_v = \|\sigma_u \times \sigma_v\| N$. Sabemos que $\sigma_u = a$ e $\sigma_v = b'$, e o fator escalar é $\|\sigma_u \times \sigma_v\| = \sqrt{EG-F^2} = 1$. Portanto, $a \times b' = B$.
+$\sigma_u \times \sigma_v = \|\sigma_u \times \sigma_v\| N$. Sabemos que $\sigma_u = a$ e $\sigma_v = b'$, e o fator escalar é $\|\sigma_u \times \sigma_v\| = \sqrt{EG-F^2} = 1$. Portanto, $a \times b' = N = -B$.
 Escrevendo $a = (a_1, a_2, a_3)$, o produto vetorial resulta em:
 \[ \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ a_1 & a_2 & a_3\\ -\sen v & \cos v & 0 \end{vmatrix} = (-a_3 \cos v, -a_3 \sen v, a_1 \cos v + a_2 \sen v). \]
 
-Igualando isto a $B = (\cos v, \sen v, 0)$, deduzimos imediatamente que $a_3 = -1$ e $a_1 = a_2 = 0$, ou seja, $a = (0,0,-1)$.
+Igualando isto a $-B = (-\cos v, -\sen v, 0)$, deduzimos imediatamente que $a_3 = 1$ e $a_1 = a_2 = 0$, ou seja, $a = (0,0,1)$.
 
 Substituindo $a$ e $B(v)$ na equação inicial, a menos de um movimento rígido, encontramos a parametrização final:
-\[ \sigma(u,v) = (\cos v, \sen v, -u). \]
+\[ \sigma(u,v) = (\cos v, \sen v, u). \]
 Construímos rigorosamente o cilindro circular reto partindo apenas das suas propriedades métricas intrínsecas e extrínsecas.
 \end{exem}
 
