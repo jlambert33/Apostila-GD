@@ -333,9 +333,30 @@ Finalmente, o Lema de Hilbert, que usaremos para provar o Teorema de Liebmann no
 Seja $m$ um ponto de uma superfície $S$ que não é umbílico $(k_{1}(m)>k_{2}(m))$. Se a curvatura principal $k_{1}$ tem um máximo local em $m$, e a curvatura principal $k_{2}$ tem um mínimo local em $m$, então a curvatura Gaussiana $K(m)$ deve ser menor ou igual a zero.
 \end{prop}
 \begin{proof}
-(Esboço) A demonstração formal requer o uso de uma parametrização por linhas de curvatura (onde $F=f=0$). As hipóteses de máximo/mínimo implicam que $(k_1)_v = 0$ e $(k_2)_u = 0$ em $m$.
-As Equações de Codazzi forçam então relações diretas entre as derivadas segundas $(k_1)_{vv}$, $(k_2)_{uu}$ e a curvatura $K$. Analisando os sinais dessas derivadas no ponto extremo, conclui-se obrigatoriamente que $K(m) \le 0$. 
+Como $k_1(m) > k_2(m)$, por continuidade temos $k_1 > k_2$ em uma vizinhança de $m$, e nela $k_1$ e $k_2$ são funções suaves. Além disso, em torno de um ponto não umbílico existe uma parametrização $\sigma(u,v)$ cujas curvas coordenadas são linhas de curvatura (Exercício \ref{exer:linha_curvatura}), isto é, com $F = f = 0$ (ver, por exemplo, \cite{docarmo2010portuguese}, Seção 3-4). Podemos escolhê-la de modo que $\sigma(u_0,v_0) = m$ e
+$$ k_1 = \frac{e}{E}, \qquad k_2 = \frac{g}{G}. $$
+
+Com $F = f = 0$, os símbolos de Christoffel que aparecem nas Equações de Codazzi-Mainardi são $\Gamma_{12}^1 = \frac{E_v}{2E}$, $\Gamma_{11}^2 = -\frac{E_v}{2G}$, $\Gamma_{22}^1 = -\frac{G_u}{2E}$ e $\Gamma_{12}^2 = \frac{G_u}{2G}$, e as equações ficam
+$$ e_v = \frac{E_v}{2}\left(\frac{e}{E} + \frac{g}{G}\right), \qquad g_u = \frac{G_u}{2}\left(\frac{e}{E} + \frac{g}{G}\right). $$
+Substituindo $e = k_1 E$ e $g = k_2 G$, obtemos
+$$ (k_1)_v = \frac{E_v}{2E}\,(k_2 - k_1), \qquad (k_2)_u = \frac{G_u}{2G}\,(k_1 - k_2). $$
+
+Como $k_1$ tem um máximo local em $m$, a função $v \mapsto k_1(u_0, v)$ tem um máximo local em $v_0$, logo $(k_1)_v = 0$ e $(k_1)_{vv} \le 0$ em $m$. Analogamente, $(k_2)_u = 0$ e $(k_2)_{uu} \ge 0$ em $m$. Como $k_1 - k_2 \neq 0$, segue que $E_v = G_u = 0$ em $m$. Derivando as relações acima, em relação a $v$ e a $u$ respectivamente, e avaliando em $m$:
+$$ E_{vv} = -\frac{2E\,(k_1)_{vv}}{k_1 - k_2} \ge 0, \qquad G_{uu} = \frac{2G\,(k_2)_{uu}}{k_1 - k_2} \ge 0. $$
+
+Por fim, para uma parametrização com $F = 0$, a curvatura Gaussiana é dada por (Exercício \ref{exer:K_ortogonal})
+$$ K = -\frac{1}{2\sqrt{EG}}\left[\left(\frac{E_v}{\sqrt{EG}}\right)_v + \left(\frac{G_u}{\sqrt{EG}}\right)_u\right]. $$
+Em $m$, os termos que contêm $E_v$ ou $G_u$ se anulam, e resta
+$$ K(m) = -\frac{E_{vv} + G_{uu}}{2EG} \le 0. \qedhere $$
 \end{proof}
+
+\section{Exercícios}
+
+\begin{exer}\label{exer:K_ortogonal}
+Seja $\sigma(u,v)$ uma parametrização com $F = 0$. Usando a primeira das Equações de Gauss, mostre que
+$$ K = -\frac{1}{2\sqrt{EG}}\left[\left(\frac{E_v}{\sqrt{EG}}\right)_v + \left(\frac{G_u}{\sqrt{EG}}\right)_u\right]. $$
+Use esta fórmula para calcular a curvatura Gaussiana da esfera de raio $r$, com a parametrização $\sigma(u,v) = (r\cos u\cos v, r\cos u \sen v, r\sen u)$.
+\end{exer}
 
 % \section{Teoremas Fundamentais da Teoria de Superfícies}
 
