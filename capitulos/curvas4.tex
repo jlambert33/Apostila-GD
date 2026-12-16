@@ -90,7 +90,9 @@ A torção está definida quando $\kappa(s) \neq 0$.
 A torção mede a taxa de rotação do plano osculador e é um invariante da curva sob reparametrização pelo comprimento de arco.
 
 \begin{obs}
-    Diferente da curvatura, a torção pode ser positiva ou negativa. Observe que, mudando a orientação da curva, o vetor binormal muda de direção, assim como a torção.
+    Diferente da curvatura, a torção pode ser positiva ou negativa (veremos que, na hélice do Exemplo \ref{exem:helice_torcao}, ela tem o sinal de $b$). Por outro lado, nem a curvatura nem a torção dependem da orientação da curva. De fato, se $\tilde\gamma(s) = \gamma(-s)$, então $\tilde T(s) = -T(-s)$, $\tilde N(s) = N(-s)$ e $\tilde B(s) = -B(-s)$. Assim,
+    $$\tilde B'(s) = B'(-s) = -\tau(-s) N(-s) = -\tau(-s)\tilde N(s),$$
+    ou seja, $\tilde\tau(s) = \tau(-s)$: o vetor binormal troca de sentido, mas a torção no ponto correspondente é a mesma.
 \end{obs}
 
 Uma torção nula ($\tau(s) = 0$) implica que $B'(s) = 0$, ou seja, o vetor binormal é constante. Se o vetor binormal é constante, o plano osculador também é constante, o que significa que a curva é plana. 

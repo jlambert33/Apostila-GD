@@ -193,7 +193,7 @@ $$ A(s) = \begin{pmatrix} 0 & \kappa(s) & 0 \\ -\kappa(s) & 0 & \tau(s) \\ 0 & -
 
 Identificando $M_{3 \times 3}(\mathbb{R})$ com $\mathbb{R}^9$, a operação de multiplicação à esquerda por $A(s)$ define um operador linear em $\mathbb{R}^9$. Como as funções $\kappa$ e $\tau$ são contínuas, o Teorema de Existência e Unicidade para Sistemas Lineares garante a existência de uma única matriz solução $F: I \to M_{3 \times 3}(\mathbb{R})$ para a condição inicial $F(s_0) = \Id$, definida em todo o intervalo $I$.
 
-Para verificar a ortonormalidade das colunas de $F(s)$, definimos
+Para verificar a ortonormalidade das linhas de $F(s)$, definimos
 $$G(s) = F(s)\, F(s)^T,$$
 onde $F(s)^T$ denota a transposta de $F(s)$. Diferenciando $G$ e usando que $A(s)^T = -A(s)$, obtemos:
 \begin{align*}
@@ -203,7 +203,7 @@ G'(s)
   &= A(s) G(s) - G(s) A(s)
 \end{align*}
 
-Esta é uma EDO linear para a variável $G(s)$ no espaço $M_{3 \times 3}(\mathbb{R}) \cong \mathbb{R}^9$. Notamos que a função constante $H(s) = \Id $ satisfaz a mesma EDO, pois $A(s)\Id - \Id A(s) = 0 = H'(s)$. Como $G(s_0) = \Id\,\Id^T = \Id $, a unicidade de solução do PVI linear em $\mathbb{R}^9$ impõe que $G(s) = \Id $ para todo $s \in I$. Assim, $F(s)$ é uma matriz ortogonal para todo $s\in I$ e, portanto, as colunas de $F(s)$, denotadas por $\{T(s), N(s), B(s)\}$, formam uma base ortonormal para cada $s$. Visto que $\det(F(s_0)) = 1$ e o determinante é contínuo, a base é positivamente orientada.
+Esta é uma EDO linear para a variável $G(s)$ no espaço $M_{3 \times 3}(\mathbb{R}) \cong \mathbb{R}^9$. Notamos que a função constante $H(s) = \Id $ satisfaz a mesma EDO, pois $A(s)\Id - \Id A(s) = 0 = H'(s)$. Como $G(s_0) = \Id\,\Id^T = \Id $, a unicidade de solução do PVI linear em $\mathbb{R}^9$ impõe que $G(s) = \Id $ para todo $s \in I$. Assim, $F(s)$ é uma matriz ortogonal para todo $s\in I$ e, portanto, as linhas de $F(s)$, denotadas por $\{T(s), N(s), B(s)\}$, formam uma base ortonormal para cada $s$. Visto que $\det(F(s_0)) = 1$ e o determinante é contínuo, a base é positivamente orientada.
 
 A curva $\gamma$ é obtida por integração: $\gamma(s) = \int_{s_0}^s T(u) \, du$. Por construção, $\|\gamma'(s)\| = \|T(s)\| = 1$. As equações de Frenet-Serret são satisfeitas pela definição de $F'(s) = A(s)F(s)$, garantindo que a curvatura e a torção de $\gamma$ sejam $\kappa(s)$ e $\tau(s)$.
 
