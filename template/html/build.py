@@ -899,7 +899,8 @@ def direitos(autor):
     nome, url = licenca(ler_site())
     lic = (T('license') + ' ' + (f'<a href="{html.escape(url)}">{html.escape(nome)}</a>' if url else html.escape(nome)) + ' · ') if nome else ""
     return ('<div class="direitos">© {ano} ' + html.escape(autor) + ' · ' + lic +
-            '<a href="index.html#direitos">' + T('copyright') + '</a></div>')
+            '<a href="index.html#direitos">' + T('copyright') + '</a> · ' +
+            T('made with <a href="https://github.com/jlambert33/azulejo">Azulejo</a>') + '</div>')
 
 
 def pos_processar(site):
@@ -1617,6 +1618,7 @@ def gerar_capa(site):
 <p>© {ano} {esc(author)}. {creditos}</p>
 {texto_lic}
 <p>{TT('The PDF is based on the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>; this HTML version adapts the same template for reading on the web.') if tem_pdf(site) else TT('The look of this site adapts the <a href="https://www.latextemplates.com/template/legrand-orange-book">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en">CC BY-NC-SA 4.0</a>.')}</p>
+<p>{TT('<a href="https://github.com/jlambert33/azulejo">Azulejo</a> template: adapted by hand by Jordan Lambert and extended to the web with Claude (Anthropic).')}</p>
 <p>{TT('Highlights, notes and progress are stored in your browser.') if not google else T('Highlights, notes and progress are stored in your browser; syncing with Google Drive is optional.')}{priv}</p>
 <p class="capa-nota">{TT('Last updated: {data}. Web version generated automatically from the LaTeX source with <a href="https://dlmf.nist.gov/LaTeXML/">LaTeXML</a>.', data=data)}</p></div>
 """

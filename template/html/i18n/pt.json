@@ -343,5 +343,7 @@
   "Table (scroll sideways)": "Tabela (role para o lado)",
   "The look of this site adapts the <a href=\"https://www.latextemplates.com/template/legrand-orange-book\">Legrand Orange Book</a> template by Mathias Legrand (adapted by Goro Akechi), licensed under <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en\">CC BY-NC-SA 4.0</a>.": "O visual deste site adapta o modelo <a href=\"https://www.latextemplates.com/template/legrand-orange-book\">Legrand Orange Book</a> de Mathias Legrand (adaptado por Goro Akechi), licenciado sob <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt\">CC BY-NC-SA 4.0</a>.",
   "Play here": "Assistir aqui",
-  "Open on": "Abrir no"
+  "Open on": "Abrir no",
+  "made with <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>": "feito com o <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>",
+  "<a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a> template: adapted by hand by Jordan Lambert and extended to the web with Claude (Anthropic).": "Modelo <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>: adaptado à mão por Jordan Lambert e ampliado para a web com o Claude (Anthropic)."
 }
