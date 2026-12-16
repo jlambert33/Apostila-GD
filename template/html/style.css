@@ -840,7 +840,7 @@ table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; overflow-
 math msqrt, math mroot { font-family: "Raiz LM", "STIX Math Web", math; }
 math msqrt > *, math mroot > * { font-family: "STIX Math Web", "STIX Two Math", math; }
 /* \text{...} inside formulas: upright text font, as in the PDF */
-math mtext { font-family: "Charis Web", "STIX Math Web", math; font-style: normal; }
+math mtext { font-family: "Charis Web", "STIX Math Web", math; font-style: normal; white-space: nowrap; }   /* as in TeX, \text{…} never breaks: Chrome on Windows measured it a hair short and wrapped "de" out of sight */
 /* LaTeXML marks \text inside theorems as italic (it assumes italic theorem bodies); the theorems here are upright */
 math mtext.ltx_mathvariant_italic { font-style: normal; }
 /* a fraction has a little room on each side, as in TeX (\nulldelimiterspace): -1/2, a/b */
