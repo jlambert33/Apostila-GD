@@ -76,7 +76,7 @@
   "your <b>bookmarks</b>, <b>highlights</b> and <b>notes</b>.": "seus <b>marcadores</b>, <b>grifos</b> e <b>notas</b>.",
   "<b>search</b> in definitions, results, index and text; with the field empty, browse by type (all definitions, theorems…).": "<b>busca</b> em definições, resultados, índice remissivo e texto; com o campo vazio, navega por tipo (todas as definições, teoremas…).",
   "your <b>study</b>: where you stopped, <b>progress</b> per lecture, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.": "seu <b>estudo</b>: onde parou, <b>progresso</b> por aula, exercícios <b>pendentes</b> e com <b>dúvida</b>; e o <b>modo foco</b> (tela cheia, tela acesa, barra que some ao rolar). Com ele ligado, um botão redondo fica na borda (no computador, no canto): toque nele para sair. Sem cronômetro: o modo foco termina quando você sai ou depois de 15 minutos parado, e então mostra quanto tempo durou.",
-  "text size and font, theme (light, sepia, dark), line spacing, alignment, figure size (100%: as in the PDF) and whether wide formulas shrink to fit the screen; and this help.": "tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas, alinhamento, tamanho das figuras (100%: como no PDF) e se as fórmulas largas encolhem para caber na tela; e esta ajuda.",
+  "text size and font, theme (light, sepia, dark), line spacing, alignment, figure size (100%: as in the PDF), whether wide formulas shrink to fit the screen and the language; and this help.": "tamanho e tipo de letra, tema (claro, sépia, escuro), entrelinhas, alinhamento, tamanho das figuras (100%: como no PDF), se as fórmulas largas encolhem para caber na tela e o idioma; e esta ajuda.",
   "Pinch a figure to enlarge only it; a tap brings it back.": "Faça pinça numa figura para ampliar só ela; um toque a traz de volta.",
   "Smaller figures": "Figuras menores",
   "Larger figures": "Figuras maiores",
@@ -356,5 +356,17 @@
   "Where": "Onde",
   "Symbols": "Símbolos",
   "Type to search definitions, results, symbols, index and text. Or browse:": "Digite para buscar definições, resultados, símbolos, índice e texto. Ou navegue:",
-  "Nothing to browse here.": "Nada para navegar aqui."
+  "Nothing to browse here.": "Nada para navegar aqui.",
+  "1 definition": "1 definição",
+  "{n} definitions": "{n} definições",
+  "1 result": "1 resultado",
+  "{n} results": "{n} resultados",
+  "Lecture summary": "Resumo da aula",
+  "Chapter summary": "Resumo do capítulo",
+  "LaTeX copied": "LaTeX copiado",
+  "Copy the LaTeX:": "Copie o LaTeX:",
+  "Copy LaTeX": "Copiar LaTeX",
+  "<b>Hold a formula</b> (on a computer, right-click it) to copy its LaTeX.": "<b>Segure uma fórmula</b> (no computador, clique com o botão direito) para copiar o LaTeX dela.",
+  "At the end of each lecture, <b>Lecture summary</b> lists its definitions and results.": "No fim de cada aula, o <b>Resumo da aula</b> lista as definições e os resultados dela.",
+  "At the end of each chapter, <b>Chapter summary</b> lists its definitions and results.": "No fim de cada capítulo, o <b>Resumo do capítulo</b> lista as definições e os resultados dele."
 }

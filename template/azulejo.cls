@@ -889,6 +889,9 @@
 
 \usepackage{qrcode}
 
+% \nosummary: no "Lecture summary" at the end of this lecture on the website (nothing in the PDF)
+\newcommand{\nosummary}{}
+
 \newcommand{\video}[2]{
     \begin{obsBox} \hspace{7pt}
     \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}

@@ -990,3 +990,26 @@ html[data-tema="escuro"] .ladgrade .capa-lad polygon.q, html[data-tema="escuro"]
 .fig-rolo.ampliada > .ltx_graphics { max-width: none; }
 .fig-rolo.ampliada { cursor: zoom-out; }
 .fig-rolo.centro { display: block; width: fit-content; margin-left: auto; margin-right: auto; }
+
+/* lecture summary (end of each lecture, closed) */
+.resumo-aula { margin: 2.4rem 0 1rem; border: 1px solid var(--linha); border-radius: 12px; background: var(--fundo); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: .92rem; line-height: 1.45; }
+.resumo-aula summary { cursor: pointer; list-style: none; padding: .75rem 1rem; display: flex; gap: .3rem .7rem; align-items: baseline; flex-wrap: wrap; border-radius: 12px; }
+.resumo-aula summary::-webkit-details-marker { display: none; }
+.resumo-aula summary::before { content: "▸"; color: var(--acc); width: .8em; }
+.resumo-aula[open] summary::before { content: "▾"; }
+.resumo-aula summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (hover: hover) { .resumo-aula summary:hover { background: var(--hover); } .ra-l a:hover { background: var(--hover); } }
+.ra-t { font-weight: 700; color: var(--cor); }
+.ra-c { color: var(--muted); font-size: .85rem; }
+.ra-l { padding: 0 1rem .8rem 1.8rem; }
+.ra-l h4 { margin: .5rem 0 .2rem; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ra-l ul { list-style: none; margin: 0 0 .4rem; padding: 0; }
+.ra-l li { margin: 0; }
+.ra-l a { display: block; padding: .2rem .35rem; margin: 0 -.35rem; border-radius: 6px; text-decoration: none; color: var(--texto); }
+.ra-l a b { color: var(--cor); margin-right: .25rem; }
+
+/* "Copy LaTeX" over a held formula */
+.tex-menu { position: fixed; z-index: 140; background: var(--bg); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.18); padding: .25rem; }
+.tex-menu button { font: inherit; font-family: system-ui, sans-serif; font-size: .9rem; border: 0; background: none; color: var(--cor); padding: .45rem .8rem; border-radius: 7px; cursor: pointer; }
+@media (hover: hover) { .tex-menu button:hover { background: var(--hover); } }
+.ltx_page_content math { -webkit-touch-callout: none; }

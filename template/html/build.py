@@ -536,6 +536,9 @@ SITE_PADRAO = {
     "account": "sync",                # account button: "sync" (only with google_client_id) or "always"
     "correction_form": None,          # {"url": ".../formResponse", "fields": {"excerpt", "location", "suggestion", "contact"}} (empty: no "Suggest a correction")
     "privacy_page": "privacy.html",   # html/<this file> becomes the privacy page (missing file: no page and no link)
+    "copy_latex": True,               # hold (or right-click) a formula to copy its LaTeX; false: off
+    "lecture_summary": True,          # "Lecture summary" (definitions and results) at the end of each lecture; false: off
+                                      # (\\nosummary in one lecture turns it off there; appendices never have one)
 }
 
 
@@ -708,6 +711,9 @@ def geogebra_cartoes(h):
         previa = (f'<div class="capinha" aria-live="polite"><div class="capinha-lad">{ladrilho_svg(m.group(1) if m else "hat")}</div>'
                   f'<p class="capinha-tit">{titulo}</p><div class="capinha-fig">{fsvg}</div><span class="capinha-linha"></span></div>')
         h = h.replace(marca("templatepreview"), previa)
+    # \\nosummary: a hidden mark that turns off the lecture summary of this page
+    h = re.sub(r'(?:<div class="ltx_para[^"]*"[^>]*>\s*)?<p class="ltx_p"><span class="ltx_text ltx_font_bold">@nosummary</span></p>(?:\s*</div>)?',
+               '<span class="sem-resumo" hidden></span>', h)
     # \\link and \\video: the same card, with one button that opens the page
     rot_video = termos().get("termvideo", "Video")
     rx2 = re.compile(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">(@link|' + re.escape(rot_video) + r'):</span>\s*'
@@ -2075,7 +2081,7 @@ def escrever_app(site):
     import json
     cfg = ler_site()
     t, _, _, autor = capa_textos()
-    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page")}
+    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page", "copy_latex", "lecture_summary")}
     az.update({"title": t, "author": autor, "language": idioma_doc(), "booktype": "book" if livro() else "lectures",
                "pdf": cfg["pdf"] if tem_pdf(site) else ""})
     # all interface translations (the reader can change the app language in the settings)

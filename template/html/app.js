@@ -698,13 +698,15 @@
           '<li><span class="aj-b">' + IC.marc + '</span> ' + T("your <b>bookmarks</b>, <b>highlights</b> and <b>notes</b>.") + '</li>' +
           '<li><span class="aj-b">' + IC.busca + '</span> ' + T("<b>search</b> in definitions, results, index and text; with the field empty, browse by type (all definitions, theorems…).") + '</li>' +
           '<li><span class="aj-b">' + IC.livro + '</span> ' + (LIVRO ? T("your <b>study</b>: where you stopped, <b>progress</b> per chapter, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.") : T("your <b>study</b>: where you stopped, <b>progress</b> per lecture, <b>pending</b> exercises and those marked as <b>question</b>; and <b>focus mode</b> (full screen, screen kept on, toolbar that hides as you scroll). While it is on, a round button sits at the edge (on a computer, in the corner): tap it to leave. No timer: focus mode ends when you leave it or after 15 idle minutes, and then shows how long it lasted.")) + '</li>' +
-          '<li><span class="aj-b">' + IC.eng + '</span> ' + T("text size and font, theme (light, sepia, dark), line spacing, alignment, figure size (100%: as in the PDF) and whether wide formulas shrink to fit the screen; and this help.") + " " + T("Pinch a figure to enlarge only it; a tap brings it back.") + '</li>' +
+          '<li><span class="aj-b">' + IC.eng + '</span> ' + T("text size and font, theme (light, sepia, dark), line spacing, alignment, figure size (100%: as in the PDF), whether wide formulas shrink to fit the screen and the language; and this help.") + " " + T("Pinch a figure to enlarge only it; a tap brings it back.") + '</li>' +
           (!CONTA ? "" : '<li><span class="aj-b">' + IC.user + '</span> ' + (CLIENTE ? T("your account: sign in with Google to sync your data across devices. Once signed in, your photo or initials appear.") :
             T("your data: export and import a file to take highlights, notes and progress to another device.")) + '</li>') +
           '<li><span class="aj-b">' + IC.foco + '</span> ' + T("on a computer, hides the side panel so you can focus on reading.") + '</li></ul>' +
           '<h3>' + T("In the text") + '</h3><ul>' +
           '<li>' + T("<b>Tap a reference</b> such as “Theorem 3.2” or “(2.1)”: the statement opens in a box, without leaving your place.") + '</li>' +
           '<li>' + T("Tap the <b>title</b> of a theorem or section to copy a link to it; the <b>bookmark</b> next to it saves the spot so you can come back later.") + '</li>' +
+          (AZ.copy_latex === false ? "" : '<li>' + T("<b>Hold a formula</b> (on a computer, right-click it) to copy its LaTeX.") + '</li>') +
+          (AZ.lecture_summary === false ? "" : '<li>' + (LIVRO ? T("At the end of each chapter, <b>Chapter summary</b> lists its definitions and results.") : T("At the end of each lecture, <b>Lecture summary</b> lists its definitions and results.")) + '</li>') +
           '<li>' + (FORM ? T("<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.") + " " + (LIVRO ? T("Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the chapter.") : T("Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the lecture.")) :
             T("<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.")) + '</li></ul>' +
           '<h3>' + T("Exercises") + '</h3><ul>' +
@@ -1411,6 +1413,83 @@
       fimR.querySelector("button").onclick = function () { sugerirCorrecao("", null); };
       document.querySelector(".ltx_page_content").appendChild(fimR);
     }
+
+    /* lecture summary: definitions and results of this lecture, closed at the end (site only;
+       "lecture_summary": false in site.json turns it off, \nosummary in one lecture turns it off there) */
+    (function () {
+      var pc = document.querySelector(".ltx_page_content");
+      if (AZ.lecture_summary === false || !pc || !pc.querySelector("section.ltx_chapter") || pc.querySelector(".sem-resumo")) return;
+      var grupos = [[T("Definitions"), /^definition/], [T("Results"), /^(theor|prop|lem|cor)/]], html = "", cont = [];
+      var ths = [].filter.call(pc.querySelectorAll(".ltx_theorem[id]"), function (t) { return !t.parentNode.closest(".ltx_theorem"); });
+      grupos.forEach(function (g, k) {
+        var it = ths.filter(function (t) { var m = t.className.match(/ltx_theorem_(\w+?)T\b/); return m && g[1].test(m[1]); });
+        if (!it.length) return;
+        cont.push(k ? (it.length === 1 ? T("1 result") : T("{n} results", { n: it.length })) : (it.length === 1 ? T("1 definition") : T("{n} definitions", { n: it.length })));
+        html += "<h4>" + g[0] + "</h4><ul>" + it.map(function (t) {
+          var ti = t.querySelector(".ltx_title"), s = ti ? ti.textContent.replace(/\s+/g, " ").trim().replace(/[.:]\s*$/, "") : "";
+          var m = s.match(/^(\S+\s+[\dA-Z.]*\d)\s*(?:\((.*)\)|(.*))$/), num = m ? m[1] : s, nome = m ? (m[2] || m[3] || "").trim() : "";
+          return '<li><a class="ltx_ref" href="#' + t.id + '"><b>' + esc(num) + "</b>" + (nome ? " " + esc(nome) : "") + "</a></li>";
+        }).join("") + "</ul>";
+      });
+      if (!html) return;
+      var d = el("details", "resumo-aula", "<summary><span class=\"ra-t\">" + (LIVRO ? T("Chapter summary") : T("Lecture summary")) + "</span><span class=\"ra-c\">" + cont.join(" · ") + "</span></summary><div class=\"ra-l\">" + html + "</div>");
+      var rep = pc.querySelector(".rep-aula");
+      if (rep) pc.insertBefore(d, rep); else pc.appendChild(d);
+    })();
+
+    /* hold a formula (or right-click it) to copy its LaTeX ("copy_latex": false in site.json turns it off) */
+    if (AZ.copy_latex !== false) (function () {
+      var menu = null, timer = 0, x0 = 0, y0 = 0, ultimo = 0;
+      function limpa(t) { return (t || "").replace(/^\s*\\displaystyle\s*/, "").replace(/([^\\])%\s+/g, "$1").trim(); }
+      function texDe(m) {
+        var tb = m.closest("table.ltx_equationgroup, table.ltx_eqn_table");
+        if (tb && tb.querySelectorAll("math").length > 1) {
+          var alinha = false;
+          var linhas = [].map.call(tb.querySelectorAll("tr"), function (tr) {
+            var c = [].map.call(tr.querySelectorAll("td math"), function (x) { return limpa(x.getAttribute("alttext")); });
+            if (c.length > 1) alinha = true;
+            return c.join(" & ");
+          }).filter(Boolean);
+          var amb = alinha ? "aligned" : "gathered";
+          return "\\begin{" + amb + "}\n" + linhas.join(" \\\\\n") + "\n\\end{" + amb + "}";
+        }
+        return limpa(m.getAttribute("alttext"));
+      }
+      function fecha() { if (menu) { menu.remove(); menu = null; } }
+      function copia(t) {
+        var ok = function () { toast(T("LaTeX copied")); };
+        if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(ok, function () { prompt(T("Copy the LaTeX:"), t); }); return; }
+        var ta = el("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); ok(); } catch (e) { prompt(T("Copy the LaTeX:"), t); } ta.remove();
+      }
+      function abre(m, x, y) {
+        fecha(); ultimo = Date.now();
+        var t = texDe(m); if (!t) return;
+        menu = el("div", "tex-menu", '<button type="button">' + T("Copy LaTeX") + "</button>");
+        menu.querySelector("button").onclick = function () { fecha(); copia(t); };
+        document.body.appendChild(menu);
+        var w = menu.offsetWidth, h = menu.offsetHeight;
+        menu.style.left = Math.max(8, Math.min(x - w / 2, innerWidth - w - 8)) + "px";
+        menu.style.top = (y - h - 14 > 8 ? y - h - 14 : y + 18) + "px";
+        menu.querySelector("button").focus({ preventScroll: true });
+      }
+      function formula(e) { var m = e.target.closest && e.target.closest("math"); return m && m.closest(".ltx_page_content, .previa, .lado-previa") ? m : null; }
+      document.addEventListener("contextmenu", function (e) {
+        var m = formula(e); if (!m) return;
+        var sel = getSelection(); if (sel && sel.toString().trim() && !sel.containsNode(m, true)) return;
+        e.preventDefault(); if (Date.now() - ultimo > 600) abre(m, e.clientX, e.clientY);
+      });
+      document.addEventListener("touchstart", function (e) {
+        clearTimeout(timer); var m = formula(e); if (!m || e.touches.length > 1) return;
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+        timer = setTimeout(function () { abre(m, x0, y0); }, 550);
+      }, { passive: true });
+      document.addEventListener("touchmove", function (e) { if (Math.abs(e.touches[0].clientX - x0) + Math.abs(e.touches[0].clientY - y0) > 10) clearTimeout(timer); }, { passive: true });
+      document.addEventListener("touchend", function () { clearTimeout(timer); }, { passive: true });
+      document.addEventListener("pointerdown", function (e) { if (menu && !menu.contains(e.target) && Date.now() - ultimo > 600) fecha(); });
+      addEventListener("scroll", function () { if (menu && Date.now() - ultimo > 600) fecha(); }, { passive: true });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecha(); });
+    })();
 
     /* ===== highlights and notes ===== */
     function grifos() { var g = obj(J(LS.get("gd-grifos"), {})); Object.keys(g).forEach(function (f) { if (!Array.isArray(g[f])) delete g[f]; }); return g; }
