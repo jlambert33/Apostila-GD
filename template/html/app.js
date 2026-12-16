@@ -1727,14 +1727,20 @@
         if (novo) velho.replaceWith(novo);
       }
       aplicaCss();
-      /* home page: its cover follows the choices, with a quiet line to undo them */
+      /* every page while trying (the palette applies everywhere, the pattern and the figure on the home cover):
+         a quiet line to undo the choices; on the home page of a showcase site, an invitation to try them */
       var capaLad = document.querySelector("svg.capa-lad"), capaFig = document.querySelector("svg.capa-sup");
-      if ((ex.pal || ex.lad || ex.fig) && (capaLad || capaFig) && !document.querySelector(".ltx_page_content .capinha")) {
+      var naRef = !!document.querySelector(".ltx_page_content .capinha, .pal-volta"), cont = document.querySelector(".ltx_page_content");
+      if ((ex.pal || ex.lad || ex.fig) && !naRef && cont) {
         if (ex.lad && capaLad) troca(capaLad, ex.ladSvg);
         if (ex.fig && capaFig) troca(capaFig, ex.figSvg);
         var av = el("p", "exp-aviso", T("Trying {o} from the reference.", { o: [ex.pal, ex.lad, ex.fig].filter(Boolean).join(", ") }) + ' <button type="button">' + T("Back to the book's choices") + '</button>');
         av.querySelector("button").onclick = function () { ex = {}; grava(); location.reload(); };
-        var cont = document.querySelector(".ltx_page_content"); if (cont) cont.insertBefore(av, cont.firstChild);
+        cont.insertBefore(av, cont.firstChild);
+      } else if (AZ.showcase && (capaLad || capaFig) && !naRef && cont) {
+        var cv = el("p", "exp-aviso exp-convite", T("This is the template's example. Try other colors, tile patterns and cover figures in the reference: the colors change every page, the pattern and the figure change this cover.") +
+          ' <a href="' + AZ.showcase + '">' + T("Try them") + '</a>');
+        cont.insertBefore(cv, cont.firstChild);
       }
       var prev = document.querySelector(".ltx_page_content .capinha"), volta = document.querySelector(".pal-volta");
       if (!prev && !volta) return;

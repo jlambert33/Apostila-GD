@@ -968,6 +968,7 @@ html[data-tema="escuro"] .ladgrade .capa-lad polygon.q, html[data-tema="escuro"]
 /* home page while trying options from the reference */
 .exp-aviso { font: .85rem system-ui, sans-serif; color: var(--muted); text-align: center; margin: 0 0 1rem !important; padding: .5rem .8rem;
   border: 1px dashed var(--linha2); border-radius: .6rem; }
+.exp-convite a { font-weight: 600; color: var(--acc); }
 .exp-aviso button { background: none; border: 0; padding: .2rem .1rem; font: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 /* one hover behaviour for every list and button in the panels: rows get the hover tint; small

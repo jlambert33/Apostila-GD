@@ -539,6 +539,8 @@ SITE_PADRAO = {
     "copy_latex": True,               # hold (or right-click) a formula to copy its LaTeX; false: off
     "lecture_summary": True,          # "Lecture summary" (definitions and results) at the end of each lecture; false: off
                                       # (\\nosummary in one lecture turns it off there; appendices never have one)
+    "showcase": False,                # true: the home page invites readers to try the palettes, patterns and figures
+                                      # of the reference appendix (\\colorpalettes etc.); meant for the template's example
 }
 
 
@@ -2092,6 +2094,7 @@ def escrever_app(site):
     az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page", "copy_latex", "lecture_summary")}
     az.update({"title": t, "author": autor, "language": idioma_doc(), "booktype": "book" if livro() else "lectures",
                "pdf": cfg["pdf"] if tem_pdf(site) else ""})
+    az["showcase"] = ""   # filled in by vitrine(), once the pages have their final names
     # all interface translations (the reader can change the app language in the settings)
     i18n = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((HTML / "i18n").glob("*.json"))}
     js = (HTML / "app.js").read_text(encoding="utf-8")
@@ -2101,6 +2104,21 @@ def escrever_app(site):
         i, j = js.index(marca), js.rindex(marca)
         js = js[:i] + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + js[j + len(marca):]
     (site / "app.js").write_text(js, encoding="utf-8")
+
+
+def vitrine(site):
+    """"showcase": true in site.json: app.js learns the page (and section) with the palette samples."""
+    import json
+    if not ler_site().get("showcase"):
+        return
+    for f in sorted(site.glob("*.html")):
+        s = f.read_text(encoding="utf-8"); i = s.find('class="palgrade"')
+        if i >= 0:
+            ids = re.findall(r'<section[^>]*\bid="([^"]+)"', s[:i])
+            alvo = f.name + ("#" + ids[-1] if ids else "")
+            js = (site / "app.js").read_text(encoding="utf-8")
+            (site / "app.js").write_text(js.replace('"showcase":""', '"showcase":' + json.dumps(alvo), 1), encoding="utf-8")
+            return
 
 
 def env_names(env):
@@ -2267,6 +2285,7 @@ def main():
     gerar_indice(SITE)
     gerar_capa(SITE)
     renomear(SITE)
+    vitrine(SITE)
     gerar_privacidade(SITE)
     sumario_completo(SITE)
     gerar_pwa(SITE)
