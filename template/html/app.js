@@ -1265,7 +1265,7 @@
           '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="' + T("Highlight in yellow") + '"></button>' +
           '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="' + T("Highlight in green") + '"></button>' +
           '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="' + T("Highlight in pink") + '"></button></span>' +
-          '<button type="button" data-a="nota">' + T("Note") + '</button>' + (FORM ? '<button type="button" data-a="corr" class="sb-corr" title="' + T("Suggest a correction") + '">' + T("Fix") + '</button>' : ""));
+          '<button type="button" data-a="nota">' + T("Note") + '</button>' + (FORM ? '<button type="button" data-a="corr" class="sb-corr" title="' + T("Suggest a correction") + '">' + T("Report") + '</button>' : ""));
         bar.addEventListener("mousedown", function (e) { e.preventDefault(); });
         bar.addEventListener("click", function (e) {
           var b = e.target.closest("button"); if (!b) return;
