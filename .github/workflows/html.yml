@@ -1,4 +1,4 @@
-name: Apostila em HTML
+name: Notas de aula em HTML
 
 # A cada push na branch principal, converte o LaTeX em HTML e publica no GitHub Pages.
 on:

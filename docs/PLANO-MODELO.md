@@ -1,4 +1,4 @@
-# Plano: modelo LaTeX + HTML a partir da Apostila de GD
+# Plano: modelo LaTeX + HTML a partir das notas de aula de Geometria Diferencial
 
 Objetivo: transformar o visual e o gerador do site desta apostila num **modelo reutilizável**,
 num repositório próprio, e fazer esta apostila **usar o modelo** e receber as atualizações dele.

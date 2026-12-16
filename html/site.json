@@ -1,8 +1,8 @@
 {
   "icon": "figure",
   "_comment": "This book's site settings (the template reads them; anything missing uses the defaults in template/html/build.py). Title, author and language come from config.tex.",
-  "name": "Apostila GD — Geometria Diferencial",
-  "short_name": "Apostila GD",
+  "name": "Geometria Diferencial",
+  "short_name": "Geom. Dif.",
   "description": "Notas de aula de Geometria Diferencial (UFF Volta Redonda), de Jordan Lambert.",
   "sidebar_line": "Notas de aula · UFF Volta Redonda",
   "credits": "Notas de aula de Geometria Diferencial, Departamento de Matemática, ICEx, UFF — Volta Redonda.",
