@@ -1422,7 +1422,7 @@ def tikz_svg(arq):
     num = r"(-?[\d.]+)"
     esc_ = float((re.search(r"\\begin\{tikzpicture\}\[[^\]]*scale=([\d.]+)", tex) or [0, 1])[1])
     k = 100 * esc_                                   # 1 TikZ unit -> k SVG units
-    pt = k / 28.4528                                 # 1 pt
+    pt = 100 / 28.4528                               # 1 pt (line widths do not follow the TikZ scale)
     base = {}
     mb = re.search(r"\\begin\{tikzpicture\}\[([^\]]*)\]", tex)
     for opt in (mb.group(1).split(",") if mb else []):
@@ -1764,6 +1764,14 @@ def gerar_pwa(site):
                   {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                   {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
     (site / "manifest.webmanifest").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1), encoding="utf-8")
+    # the pages ask for style.css and app.js with the version in the address: a browser that still holds the
+    # previous ones in its HTTP cache (GitHub Pages: 10 minutes) does not mix them with the new pages
+    hv = hashlib.sha256((site / "style.css").read_bytes() + (site / "app.js").read_bytes()).hexdigest()[:10]
+    for pg in site.glob("*.html"):
+        t = pg.read_text(encoding="utf-8")
+        t2 = t.replace('href="style.css"', f'href="style.css?v={hv}"').replace('src="app.js"', f'src="app.js?v={hv}"')
+        if t2 != t:
+            pg.write_text(t2, encoding="utf-8")
     fora = {"sw.js", "offline.json", "versao.json", cfg["pdf"]}
     arqs = sorted(str(f.relative_to(site)).replace("\\", "/") for f in site.rglob("*")
                   if f.is_file() and f.name not in fora and not f.name.startswith("."))
