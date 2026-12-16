@@ -292,7 +292,7 @@
   "See the <a href=\"{page}\">privacy policy</a>.": "Veja a <a href=\"{page}\">política de privacidade</a>.",
   "Version of {data}": "Versão de {data}",
   "lectures": "aulas",
-  "Back to the colors of the book": "Voltar às cores do livro",
+  "Back to the book's choices": "Voltar às escolhas do livro",
   "lecture": "aula",
   "chapter": "capítulo",
   "definition": "definição",
@@ -351,5 +351,6 @@
   "Found an error in this lecture?": "Encontrou um erro nesta aula?",
   "Found an error in this chapter?": "Encontrou um erro neste capítulo?",
   "Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the lecture.": "Encontrou um erro? Toque em <b>Reportar</b> dentro da <b>Nota</b> ou no fim da aula.",
-  "Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the chapter.": "Encontrou um erro? Toque em <b>Reportar</b> dentro da <b>Nota</b> ou no fim do capítulo."
+  "Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the chapter.": "Encontrou um erro? Toque em <b>Reportar</b> dentro da <b>Nota</b> ou no fim do capítulo.",
+  "Trying {o} from the reference.": "Testando {o}, da referência."
 }

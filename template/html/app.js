@@ -1552,11 +1552,35 @@
       }
     }
 
-    /* samples on the reference page: a palette is tried on the whole site (only while the page is open),
-       a pattern or a figure on the small cover (it floats at the corner when the cover is off the screen) */
+    /* samples on the reference page: a palette, a pattern or a figure is tried on the small cover and on the
+       whole site (the cover of the home page too) until the tab is closed; the book itself does not change */
     (function () {
-      var prev = document.querySelector(".ltx_page_content .capinha"), volta = document.querySelector(".pal-volta"), st = null;
-      function marca(sel, b) { document.querySelectorAll(sel).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); }
+      var CH = "az-experimente", ex = {};
+      try { ex = JSON.parse(sessionStorage.getItem(CH) || "{}") || {}; } catch (e) { ex = {}; }
+      function grava() { try { if (ex.pal || ex.lad || ex.fig) sessionStorage.setItem(CH, JSON.stringify(ex)); else sessionStorage.removeItem(CH); } catch (e) {} }
+      var st = null;
+      function aplicaCss() {
+        if (!st && ex.css) { st = document.createElement("style"); st.id = "az-experimente"; document.head.appendChild(st); }
+        if (st) st.textContent = ex.css || "";
+      }
+      function troca(velho, html) {   /* puts a stored figure in the place of one on the page, keeping its classes */
+        if (!velho || !html) return;
+        var t = document.createElement("template"); t.innerHTML = html; var novo = t.content.firstElementChild;
+        if (novo) velho.replaceWith(novo);
+      }
+      aplicaCss();
+      /* home page: its cover follows the choices, with a quiet line to undo them */
+      var capaLad = document.querySelector("svg.capa-lad"), capaFig = document.querySelector("svg.capa-sup");
+      if ((ex.pal || ex.lad || ex.fig) && (capaLad || capaFig) && !document.querySelector(".ltx_page_content .capinha")) {
+        if (ex.lad && capaLad) troca(capaLad, ex.ladSvg);
+        if (ex.fig && capaFig) troca(capaFig, ex.figSvg);
+        var av = el("p", "exp-aviso", T("Trying {o} from the reference.", { o: [ex.pal, ex.lad, ex.fig].filter(Boolean).join(", ") }) + ' <button type="button">' + T("Back to the book's choices") + '</button>');
+        av.querySelector("button").onclick = function () { ex = {}; grava(); location.reload(); };
+        var cont = document.querySelector(".ltx_page_content"); if (cont) cont.insertBefore(av, cont.firstChild);
+      }
+      var prev = document.querySelector(".ltx_page_content .capinha"), volta = document.querySelector(".pal-volta");
+      if (!prev && !volta) return;
+      function marca(sel, val, atr) { document.querySelectorAll(sel).forEach(function (x) { x.setAttribute("aria-pressed", val && x.getAttribute(atr) === val ? "true" : "false"); }); }
       function mostra() {
         if (!prev) return;
         var r = (prev.parentNode.querySelector(".capinha-lugar") || prev).getBoundingClientRect();
@@ -1568,30 +1592,34 @@
           prev.classList.add("flutua");
         }
       }
+      var orig = prev ? { lad: prev.querySelector(".capinha-lad").innerHTML, fig: prev.querySelector(".capinha-fig").innerHTML } : null;
+      function pinta() {   /* the small cover and the buttons, from the stored choices */
+        aplicaCss();
+        if (prev) {
+          prev.querySelector(".capinha-lad").innerHTML = ex.lad ? ex.ladSvg : orig.lad;
+          prev.querySelector(".capinha-fig").innerHTML = ex.fig ? ex.figSvg : orig.fig;
+        }
+        marca(".palgrade .pal", ex.pal, "data-pal"); marca(".amostra[data-lad]", ex.lad, "data-lad"); marca(".amostra[data-fig]", ex.fig, "data-fig");
+        if (volta) volta.hidden = !(ex.pal || ex.lad || ex.fig);
+      }
       if (prev) {
         var x = document.createElement("button"); x.type = "button"; x.className = "capinha-fecha"; x.textContent = "×";
         x.setAttribute("aria-label", T("Close")); prev.appendChild(x);
         x.addEventListener("click", function () { prev.classList.remove("flutua"); var l = prev.parentNode.querySelector(".capinha-lugar"); if (l) l.remove(); });
       }
       document.querySelectorAll(".palgrade .pal").forEach(function (b) {
-        b.setAttribute("aria-pressed", "false");
-        b.addEventListener("click", function () {
-          if (!st) { st = document.createElement("style"); st.id = "az-experimente"; document.head.appendChild(st); }
-          st.textContent = b.getAttribute("data-css") || ""; marca(".palgrade .pal", b);
-          if (volta) volta.hidden = false;
-        });
+        b.addEventListener("click", function () { ex.pal = b.getAttribute("data-pal"); ex.css = b.getAttribute("data-css") || ""; grava(); pinta(); mostra(); });
       });
-      if (volta) volta.addEventListener("click", function () { if (st) st.textContent = ""; marca(".palgrade .pal", null); volta.hidden = true; });
-      [["data-lad", ".capinha-lad"], ["data-fig", ".capinha-fig"]].forEach(function (p) {
+      [["data-lad", "lad"], ["data-fig", "fig"]].forEach(function (p) {
         document.querySelectorAll(".ltx_page_content .amostra[" + p[0] + "]").forEach(function (b) {
-          b.setAttribute("aria-pressed", "false");
           b.addEventListener("click", function () {
-            var alvo = prev && prev.querySelector(p[1]), svg = b.querySelector("svg");
-            if (!alvo || !svg) return;
-            alvo.innerHTML = ""; alvo.appendChild(svg.cloneNode(true)); marca(".amostra[" + p[0] + "]", b); mostra();
+            var svg = b.querySelector("svg"); if (!svg) return;
+            ex[p[1]] = b.getAttribute(p[0]); ex[p[1] + "Svg"] = svg.outerHTML; grava(); pinta(); mostra();
           });
         });
       });
+      if (volta) volta.addEventListener("click", function () { ex = {}; grava(); pinta(); });
+      pinta();
     })();
 
     /* GeoGebra and videos (YouTube, Vimeo): the frame only loads when the reader asks ("Open here", "Play here") */

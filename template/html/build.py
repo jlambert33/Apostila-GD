@@ -662,8 +662,6 @@ def geogebra_cartoes(h):
     if "@coverfigures:" in h:
         nomes = ["hyperbolic", "torus", "moebius", "koch", "petersen", "fourier", "binomial", "lorenz",
                  "cayley", "riemann", "saddle", "pythagoras", "cone", "sierpinski", "commutative", "predatorprey"]
-        grade = "".join(f'<figure>{hiperbolico_svg() if n == "hyperbolic" else tikz_svg(MODELO / "figures" / f"{n}.tex")}'
-                        f'<figcaption><code>{n}</code></figcaption></figure>' for n in nomes)
         grade = "".join(f'<button type="button" class="amostra" data-fig="{n}"><figure>'
                         f'{hiperbolico_svg() if n == "hyperbolic" else tikz_svg(MODELO / "figures" / f"{n}.tex")}'
                         f'<figcaption><code>{n}</code></figcaption></figure></button>' for n in nomes)
@@ -678,7 +676,7 @@ def geogebra_cartoes(h):
                      f' <b style="color:#{ac}">1.1</b></span><span style="background:#{mc}"></span><span style="background:#{ac}"></span></span>')
             bot.append(f'<button type="button" class="amostra pal" data-pal="{n}" data-css="{_h.escape(css_de(mc, ac), quote=True)}">'
                        f'{barra}<code>{n}</code></button>')
-        reset = f'<button type="button" class="pal-volta" hidden>{T("Back to the colors of the book")}</button>'
+        reset = f'<button type="button" class="pal-volta" hidden>{T("Back to the book's choices")}</button>'
         h = h.replace(marca("colorpalettes"), f'<div class="palgrade">{"".join(bot)}</div>{reset}')
     if marca("tilepatterns") in h:
         grade = "".join(f'<button type="button" class="amostra" data-lad="{n}"><figure>{ladrilho_svg(n)}'

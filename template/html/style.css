@@ -802,7 +802,7 @@ table.ltx_eqn_table.com-qed { position: relative; padding-right: 1.4em; }
 .qed-eq { float: none; position: absolute; right: 0; bottom: .35em; }
 
 /* scrollbar only when the formula really doesn't fit (a 1–4 px overflow doesn't become a scrollbar) */
-table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; }
+table.ltx_eqn_table.rola, table.ltx_eqn_table.real { overflow-x: auto; overflow-y: hidden; }
 
 /* \mathcal: LaTeXML asks for "Lucida Calligraphy"/cursive (on Android it becomes handwriting).
    Uses Latin Modern's calligraphic letters (the same as the PDF), only those letters; the rest stays in STIX. */
@@ -855,7 +855,7 @@ td.ltx_eqn_cell:has(> .mml-ml) { width: 100%; }
 .ltx_tabular .ltx_border_tt { border-top-width: 1.5px !important; }
 .ltx_tabular .ltx_border_bb { border-bottom-width: 1.5px !important; }
 .ltx_tabular .ltx_align_justify { text-align: left; -webkit-hyphens: auto; hyphens: auto; }
-.tab-rolo { overflow-x: auto; max-width: 100%; margin: .6em 0; }
+.tab-rolo { overflow-x: auto; overflow-y: hidden; max-width: 100%; margin: .6em 0; }
 .tab-rolo > table.ltx_tabular { margin-left: auto; margin-right: auto; }
 .ltx_page_content pre.ltx_verbatim { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 /* what scrolls sideways fades on the side where there is more */
@@ -927,3 +927,13 @@ html[data-tema="escuro"] .ladgrade .capa-lad polygon.q, html[data-tema="escuro"]
 .capinha.flutua { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; width: 12rem; margin: 0; }
 .capinha.flutua .capinha-fecha { display: block; }
 .capinha.flutua .capinha-lad { height: 4rem; } .capinha.flutua .capinha-fig .capa-sup { width: 4.5rem; height: 4.5rem; }
+@media (min-width: 64rem) {   /* computer: a bigger small cover */
+  .capinha { width: min(100%, 25rem); } .capinha-lad { height: 8rem; } .capinha-tit { font-size: 1.35rem; margin: .3rem 1.4rem .6rem; }
+  .capinha-fig .capa-sup { width: 10rem; height: 10rem; }
+  .capinha.flutua { width: 17rem; } .capinha.flutua .capinha-lad { height: 5.5rem; } .capinha.flutua .capinha-fig .capa-sup { width: 6.5rem; height: 6.5rem; }
+  .capinha.flutua .capinha-tit { font-size: 1.05rem; }
+}
+/* home page while trying options from the reference */
+.exp-aviso { font: .85rem system-ui, sans-serif; color: var(--muted); text-align: center; margin: 0 0 1rem !important; padding: .5rem .8rem;
+  border: 1px dashed var(--linha2); border-radius: .6rem; }
+.exp-aviso button { background: none; border: 0; padding: .2rem .1rem; font: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
