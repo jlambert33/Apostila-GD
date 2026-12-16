@@ -1026,6 +1026,8 @@ def pos_processar(site):
             lado = "left" if d >= 0 else "right"   # the padding widens the box: the accent moves by d/2
             return f'{m.group(1)}<mo style="padding-{lado}:{abs(d):g}em{extra}">{m.group(3)}</mo></mover>'
         h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9\u00a8])</mo></mover>', _acento, h)
+        # determinants (vmatrix): a class on the matrix gives its entries room next to the bars (style.css)
+        h = re.sub(r'(<mo lspace="0" rspace="0">[|\u2016]</mo>)<mtable(?![^>]*class=)', r'\1<mtable class="az-barras"', h)
         # ∇ is a prefix of f (∇f), not a binary operator: no space around it
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
         # \mid is a relation in TeX (thick space on each side); LaTeXML writes it with no space

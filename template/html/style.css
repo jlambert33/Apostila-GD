@@ -862,6 +862,9 @@ math[display="inline"] mstyle[displaystyle="true"] mfrac > *, math[display="inli
 /* matrices and cases: no column padding against the brackets, as in TeX */
 math mtd:first-child { padding-left: 0; }
 math mtd:last-child { padding-right: 0; }
+/* …but between bars (vmatrix, Vmatrix) the entries keep some room: the bar has no side bearing of its own */
+math mtable.az-barras > mtr > mtd:first-child { padding-left: .4em; }
+math mtable.az-barras > mtr > mtd:last-child { padding-right: .3em; }
 /* align: the "=" keeps only its own thick space, without the cell padding */
 table.ltx_eqn_table td.ltx_eqn_cell.ltx_align_left { padding-left: 0; }
 table.ltx_eqn_table td.ltx_eqn_cell.ltx_align_right { padding-right: 0; }
