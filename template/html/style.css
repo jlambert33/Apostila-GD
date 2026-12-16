@@ -911,6 +911,9 @@ td.ltx_eqn_cell:has(> .mml-ml) { width: 100%; }
 /* hyperbolic cover figure: in the dark theme the dark blue of the tiles would vanish into the background */
 html[data-tema="escuro"] .capa-hip { --p-tit: var(--p-noite-hip, #7aa2e3); --p-dest: var(--acc); }
 html[data-tema="escuro"] .capa-fig { --fm: var(--p-noite-hip, #7aa2e3); --fa: var(--acc); }
+/* dark card (\coverpattern{band}): the figure in light tones over the card, not in the card's own color */
+.capa-hero:not(.pdf) .capa-hip { --p-tit: #fff; }
+.capa-hero:not(.pdf) .capa-fig { --fm: #fff; --fb: var(--p-tit); }
 
 /* accessibility: "Skip to content" link, visible only with keyboard focus */
 .pular { position: absolute; left: .5rem; top: -4rem; z-index: 1000; padding: .55rem .9rem; border-radius: 10px;
