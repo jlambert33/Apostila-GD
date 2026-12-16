@@ -1153,9 +1153,10 @@
       var rotulo = a.textContent.replace(/\s+/g, " ").trim();
       pegaPagina(arq && arq !== arquivo ? arq : "").then(function (doc) {
         var alvo = doc.getElementById(id);
-        if (!alvo || !alvo.matches(".ltx_theorem, table.ltx_equation, table.ltx_equationgroup, li.ltx_bibitem, figure.ltx_figure, .ltx_listing, .ltx_proof")) { irPara_(href); return; }
-        var tit = alvo.querySelector(".ltx_title_theorem");
-        mostraPrevia(alvo, href, tit ? tit.textContent.replace(/\s+/g, " ").trim() : (alvo.matches("li") ? T("Reference") : rotulo));
+        if (!alvo || !alvo.matches(".ltx_theorem, table.ltx_equation, table.ltx_equationgroup, li.ltx_bibitem, figure.ltx_figure, figure.ltx_table, .ltx_listing, .ltx_proof")) { irPara_(href); return; }
+        /* figures and tables: the title is "Figure 2.1" (from the caption), not just the number of the link */
+        var tit = alvo.querySelector(".ltx_title_theorem") || (alvo.matches("figure") ? alvo.querySelector(".ltx_tag_figure, .ltx_tag_table") : null);
+        mostraPrevia(alvo, href, tit ? tit.textContent.replace(/\s+/g, " ").replace(/[:.]\s*$/, "").trim() : (alvo.matches("li") ? T("Reference") : rotulo));
       }, function () { irPara_(href); });
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechaPrevia(); });
