@@ -1864,7 +1864,7 @@
           if (!temMarc(arquivo, id)) alternaMarc(arquivo, id, rot + " (" + Math.round(pct() * 100) + "%)", titulo);
           telaMarc(); toast(T("Bookmark added"));
         };
-        corpo.querySelectorAll(".marc-item button").forEach(function (x) {
+        corpo.querySelectorAll(".marc-item button[data-i]").forEach(function (x) {
           x.onclick = function () { var alvo = a[parseInt(x.getAttribute("data-i"), 10)]; if (alvo && temMarc(alvo.f, alvo.id)) alternaMarc(alvo.f, alvo.id); telaMarc(); };
         });
         corpo.querySelectorAll(".marc-item a").forEach(function (x) { x.addEventListener("click", function () { setTimeout(fechar, 0); }); });
