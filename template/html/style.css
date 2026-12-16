@@ -663,7 +663,6 @@ html, body { overflow-x: clip; }
 .corr-isca { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .sel-bar > .sb-corr { padding: .5rem .7rem; display: inline-flex; border-left: 1px solid rgba(127,127,127,.5); border-radius: 0 999px 999px 0; }
 .sel-bar { max-width: calc(100vw - 1rem); box-sizing: border-box; }
-.sel-bar > .sb-lupa { padding: .5rem .75rem; display: inline-flex; }
 
 .cfg-link { display: block; margin: .5rem auto 0; border: 0; background: none; color: var(--muted); font: 600 .82rem system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: .3rem; }
 .cfg-acao.perigo { background: none; color: #b3261e; font-weight: 600; margin-top: .9rem !important; }

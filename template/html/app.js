@@ -1261,7 +1261,7 @@
         tiraChip();
         rgSel = sel.getRangeAt(0).cloneRange();
         var def = t.length <= 60 && !ce.closest("math");
-        bar = el("div", "sel-bar", (def ? '<button type="button" data-a="def" class="sb-lupa" aria-label="' + T("Look it up in the book") + '" title="' + T("Look it up in the book") + '"><svg ' + SVG + '><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>' : "") +
+        bar = el("div", "sel-bar", (def ? '<button type="button" data-a="def" title="' + T("Look it up in the book") + '">' + T("Search") + '</button>' : "") +
           '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="' + T("Highlight in yellow") + '"></button>' +
           '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="' + T("Highlight in green") + '"></button>' +
           '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="' + T("Highlight in pink") + '"></button></span>' +
