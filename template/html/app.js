@@ -706,6 +706,7 @@
           '<li>' + T("<b>Tap a reference</b> such as “Theorem 3.2” or “(2.1)”: the statement opens in a box, without leaving your place.") + '</li>' +
           '<li>' + T("Tap the <b>title</b> of a theorem or section to copy a link to it; the <b>bookmark</b> next to it saves the spot so you can come back later.") + '</li>' +
           (AZ.copy_latex === false ? "" : '<li>' + T("<b>Hold a formula</b> (on a computer, right-click it) to copy its LaTeX.") + '</li>') +
+          (AZ.copy_code === false || !document.querySelector(".ltx_page_content pre.ltx_verbatim") ? "" : '<li>' + T("<b>Code blocks</b> have a Copy button in the corner.") + '</li>') +
           (AZ.lecture_summary === false ? "" : '<li>' + (LIVRO ? T("At the end of each chapter, <b>Chapter summary</b> lists its definitions and results.") : T("At the end of each lecture, <b>Lecture summary</b> lists its definitions and results.")) + '</li>') +
           '<li>' + (FORM ? T("<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.") + " " + (LIVRO ? T("Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the chapter.") : T("Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the lecture.")) :
             T("<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.")) + '</li></ul>' +
@@ -1490,6 +1491,22 @@
       addEventListener("scroll", function () { if (menu && Date.now() - ultimo > 600) fecha(); }, { passive: true });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecha(); });
     })();
+
+    /* code blocks (verbatim) get a "Copy" button in the corner ("copy_code": false in site.json turns it off) */
+    if (AZ.copy_code !== false) document.querySelectorAll(".ltx_page_content pre.ltx_verbatim").forEach(function (pre) {
+      var caixa = el("div", "cod-caixa"); pre.parentNode.insertBefore(caixa, pre); caixa.appendChild(pre);
+      var b = el("button", "cod-copia", T("Copy")); b.type = "button"; b.setAttribute("aria-label", T("Copy the code"));
+      var tm;
+      b.onclick = function () {
+        var t = pre.textContent.replace(/\n+$/, "");
+        var ok = function () { b.textContent = T("Copied"); b.classList.add("ok"); clearTimeout(tm);
+          tm = setTimeout(function () { b.textContent = T("Copy"); b.classList.remove("ok"); }, 1600); };
+        if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(ok, function () { prompt(T("Copy the code:"), t); }); return; }
+        var ta = el("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); ok(); } catch (e) { prompt(T("Copy the code:"), t); } ta.remove();
+      };
+      caixa.appendChild(b);
+    });
 
     /* ===== highlights and notes ===== */
     function grifos() { var g = obj(J(LS.get("gd-grifos"), {})); Object.keys(g).forEach(function (f) { if (!Array.isArray(g[f])) delete g[f]; }); return g; }

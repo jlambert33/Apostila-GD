@@ -1015,6 +1015,12 @@ html[data-tema="escuro"] .ladgrade .capa-lad polygon.q, html[data-tema="escuro"]
 .ra-l a b { color: var(--cor); margin-right: .25rem; }
 
 /* "Copy LaTeX" over a held formula */
+/* code blocks: a "Copy" button in the top-right corner (always visible on touch screens, on hover with a mouse) */
+.cod-caixa { position: relative; }
+.cod-copia { position: absolute; top: .4rem; right: .4rem; font: 600 .75rem system-ui, sans-serif; color: var(--cor); background: var(--bg); border: 1px solid var(--linha); border-radius: 6px; padding: .2rem .55rem; cursor: pointer; }
+.cod-copia.ok { color: var(--acc); }
+@media (hover: none) { .cod-caixa > pre.ltx_verbatim { padding-top: 2.3rem; } }   /* touch: the button stays visible, so it gets its own row */
+@media (hover: hover) { .cod-copia { opacity: 0; transition: opacity .15s; } .cod-caixa:hover .cod-copia, .cod-copia:focus-visible, .cod-copia.ok { opacity: 1; } .cod-copia:hover { background: var(--fundo); } }
 .tex-menu { position: fixed; z-index: 140; background: var(--bg); border: 1px solid var(--linha); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.18); padding: .25rem; }
 .tex-menu button { font: inherit; font-family: system-ui, sans-serif; font-size: .9rem; border: 0; background: none; color: var(--cor); padding: .45rem .8rem; border-radius: 7px; cursor: pointer; }
 @media (hover: hover) { .tex-menu button:hover { background: var(--hover); } }

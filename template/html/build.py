@@ -547,6 +547,7 @@ SITE_PADRAO = {
     "correction_form": None,          # {"url": ".../formResponse", "fields": {"excerpt", "location", "suggestion", "contact"}} (empty: no "Suggest a correction")
     "privacy_page": "privacy.html",   # html/<this file> becomes the privacy page (missing file: no page and no link)
     "copy_latex": True,               # hold (or right-click) a formula to copy its LaTeX; false: off
+    "copy_code": True,                # a "Copy" button on code blocks (verbatim); false: off
     "lecture_summary": True,          # "Lecture summary" (definitions and results) at the end of each lecture; false: off
                                       # (\\nosummary in one lecture turns it off there; appendices never have one)
     "showcase": False,                # true: the home page invites readers to try (or shuffle) the palettes, patterns and figures
@@ -1056,6 +1057,9 @@ def pos_processar(site):
             lado = "left" if d >= 0 else "right"   # the padding widens the box: the accent moves by d/2
             return f'{m.group(1)}<mo style="padding-{lado}:{abs(d):g}em{extra}">{m.group(3)}</mo></mover>'
         h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9\u00a8])</mo></mover>', _acento, h)
+        # verbatim and \verb: LaTeXML turns ' and ` into curly quotes; code must keep the ASCII ones (to copy it)
+        h = re.sub(r'(<(pre|code)\b[^>]*class="[^"]*ltx_verbatim[^"]*"[^>]*>)(.*?)(</\2>)',
+                   lambda m: m.group(1) + m.group(3).replace("\u2019", "'").replace("\u2018", "`") + m.group(4), h, flags=re.S)
         # ∇ is a prefix of f (∇f), not a binary operator: no space around it
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
         # \mid is a relation in TeX (thick space on each side); LaTeXML writes it with no space
@@ -2101,7 +2105,7 @@ def escrever_app(site):
     import json
     cfg = ler_site()
     t, _, _, autor = capa_textos()
-    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page", "copy_latex", "lecture_summary")}
+    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page", "copy_latex", "copy_code", "lecture_summary")}
     az.update({"title": t, "author": autor, "language": idioma_doc(), "booktype": "book" if livro() else "lectures",
                "pdf": cfg["pdf"] if tem_pdf(site) else ""})
     az["showcase"] = ""   # filled in by vitrine(), once the pages have their final names
