@@ -1056,14 +1056,14 @@ def pos_processar(site):
             lado = "left" if d >= 0 else "right"   # the padding widens the box: the accent moves by d/2
             return f'{m.group(1)}<mo style="padding-{lado}:{abs(d):g}em{extra}">{m.group(3)}</mo></mover>'
         h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9\u00a8])</mo></mover>', _acento, h)
-        # determinants (vmatrix): a class on the matrix gives its entries room next to the bars (style.css)
-        h = re.sub(r'(<mo lspace="0" rspace="0">[|\u2016]</mo>)<mtable(?![^>]*class=)', r'\1<mtable class="az-barras"', h)
         # ∇ is a prefix of f (∇f), not a binary operator: no space around it
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
         # \mid is a relation in TeX (thick space on each side); LaTeXML writes it with no space
         h = re.sub(r'<mo\b[^>]*>\u2223</mo>', '<mo lspace="0.2778em" rspace="0.2778em">\u2223</mo>', h)
         # | and \| (also with \left \right, as in \abs and \norm) are ordinary symbols in TeX: no space around them
         h = re.sub(r'<mo( stretchy="false")?>([|\u2016])</mo>', r'<mo\1 lspace="0" rspace="0">\2</mo>', h)
+        # (after the line above) determinants (vmatrix): a class on the matrix gives its entries room next to the bars (style.css)
+        h = re.sub(r'(<mo lspace="0" rspace="0">[|\u2016]</mo>)<mtable(?![^>]*class=)', r'\1<mtable class="az-barras"', h)
         # align/gather: LaTeXML puts each row in its own <tbody>, and the CSS turns each <tbody> into a table,
         # so the columns (the "=" of align) did not line up. One <tbody> per table; the row keeps the id.
         def _uma_tbody(m):
