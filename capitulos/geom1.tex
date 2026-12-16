@@ -111,7 +111,7 @@ $$\I = du^2 + x^2 dv^2.$$
 % \end{exem}
 \begin{exem} A esfera $S_r$ de raio $r>0$ é um exemplo de superfície de revolução. Utilizamos a parametrização esférica padrão, onde $u$ é a latitude e $v$ é a longitude, dada por:
 $$\sigma(u, v) = \left(r \cos \left(\frac{u}{r}\right) \cos v, r \cos \left(\frac{u}{r}\right) \sen v, r \sen \left(\frac{u}{r}\right)\right).$$
-Neste caso, temos $x(u) = r \cos \left(\frac{u}{r}\right)$ e $z(u) = r \sen \left(\frac{u}{r}\right)$. Claramente, satisfaz a condição $(x')^2 + (z')^2 = 1$. Logo, a Primeira Forma Fundamental da esfera de raio $R$ é dada por:
+Neste caso, temos $x(u) = r \cos \left(\frac{u}{r}\right)$ e $z(u) = r \sen \left(\frac{u}{r}\right)$. Claramente, satisfaz a condição $(x')^2 + (z')^2 = 1$. Logo, a Primeira Forma Fundamental da esfera de raio $r$ é dada por:
 $$\I = du^2 + r^2 \cos^2 \left(\frac{u}{r}\right)\, dv^2.$$
 
 Os coeficientes da Primeira Forma Fundamental são $E=1$, $F=0$, e $G=r^2 \cos^2 \left(\frac{u}{r}\right)$.
@@ -123,7 +123,7 @@ Os coeficientes da Primeira Forma Fundamental são $E=1$, $F=0$, e $G=r^2 \cos^2
 \section{Comprimento de arco de curvas}
 
 Dada uma curva regular $\gamma: I \to S$, o comprimento de arco é obtido pela integral: 
-$$s(t) = \int_{t_0}^{t} \|\gamma''(\tau)\| d\tau = \int_{t_0}^{t} \sqrt{\langle\gamma'(\tau), \gamma'(\tau)\rangle}\, d\tau.$$
+$$s(t) = \int_{t_0}^{t} \|\gamma'(\tau)\| d\tau = \int_{t_0}^{t} \sqrt{\langle\gamma'(\tau), \gamma'(\tau)\rangle}\, d\tau.$$
 %Podemos interpretar o produto escalar $\gamma'(t) \cdot \gamma'(t)$ como um produto interno de vetores pertencentes ao plano tangente $T_p S$. Isso formaliza a noção da Primeira Forma Fundamental.
 Suponha que a curva é obtida a partir de uma parametrização $\gamma(t) = \sigma(u(t), v(t))$ uma curva em $S$. Seu vetor tangente é dado pela regra da cadeia: $\gamma'(t) = u'(t)\sigma_u + v'(t)\sigma_v$.
 O quadrado da norma do vetor tangente, $\langle \gamma', \gamma' \rangle$, é dado por: $$\langle \gamma', \gamma' \rangle = E(u')^2 + 2F u' v' + G (v')^2.$$

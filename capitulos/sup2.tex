@@ -57,7 +57,7 @@ Seja $F: U \to \R^n$ uma função suave, onde $U$ é um aberto de $\R^n$. Suponh
 Em outras palavras, o teorema diz que se a matriz Jacobiana for invertível em um ponto, então $F$ se comporta localmente como um difeomorfismo. 
 
 \begin{teo}
-    Seja $f: V\subset \R^3\to \R$ uma função suave definida no aberto $V\subset \R^3$. Se $c\in f(V)$ é valor de $f$, então a superfície de nível $S=f^{-1}(c)\subset V$ é uma superfície regular.
+    Seja $f: V\subset \R^3\to \R$ uma função suave definida no aberto $V\subset \R^3$. Se $c\in f(V)$ é valor regular de $f$, então a superfície de nível $S=f^{-1}(c)\subset V$ é uma superfície regular.
 \end{teo}
 \begin{proof} A demonstração deste teorema é uma aplicação do Teorema da Função Inversa. A ideia é mostrar que, localmente, a condição $\nabla f \neq 0$ nos permite expressar uma das coordenadas em função das outras duas, o que nos fornece uma parametrização local regular, como exigido na definição de superfície diferenciável.
 Seja $p=(x_0, y_0, z_0) \in S$, ou seja, $f(p)=c$. Como $c$ é valor regular, então o vetor gradiente é $\nabla f(p) = \left(f_x(p), f_y(p), f_z(p)\right)\neq 0$. Isso significa que pelo menos uma de suas componentes é diferente de zero. Sem perda de generalidade, suponha que $f_z(p) \neq 0$.
@@ -70,7 +70,7 @@ $$ J(F)(x,y,z) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ f_x & f_y & f_z \end{
 No ponto $p$, o determinante da Jacobiana é 
 $$\det(J(F)(p)) = f_z(p) \neq 0.$$
 
-Como a Jacobiana é invertível em $p$, o Teorema da Função Inversa nos garante a existência de abertos $W \subset V$ contendo $p$ e $\tilde U \subset \mathbb{R}^3$ contendo $F(p) = (x_0,y_0,c)$, tais que $F|_{W}: W \to \tilde U$ é um difeomorfismo. Seja $G = F|_{\tilde U}^{-1}: \tilde U \to W$ a sua inversa, que também é suave.
+Como a Jacobiana é invertível em $p$, o Teorema da Função Inversa nos garante a existência de abertos $W \subset V$ contendo $p$ e $\tilde U \subset \mathbb{R}^3$ contendo $F(p) = (x_0,y_0,c)$, tais que $F|_{W}: W \to \tilde U$ é um difeomorfismo. Seja $G = (F|_{W})^{-1}: \tilde U \to W$ a sua inversa, que também é suave.
 Como $F(x,y,z)=(x,y,f(x,y,z))$, a sua inversa $G$ deve ter a forma 
 $$G(x,y,z) = (x, y, g(x,y,z))$$
 para alguma função suave $g:\tilde U\to \R$. Podemos supor, sem perda de generalidade, que $\tilde U = U\times I$, com $U\subset \R^2$ aberto contendo $(x_0,y_0)$ e $I\subset\R$ intervalo aberto contendo $c$.

@@ -316,14 +316,14 @@ Avaliando em $v=0$ e $v=\pi/2$, verificamos que $\|c_1\|=1$ e $\|d_1\|=1$. Assim
 
 \noindent\textbf{4. Conclusão:}
 Para descobrir o vetor $a$, usamos a relação 
-$\sigma_u \times \sigma_v = \|\sigma_u \times \sigma_v\| N$. Sabemos que $\sigma_u = a$ e $\sigma_v = -b'$, e o fator escalar é $\|\sigma_u \times \sigma_v\| = \sqrt{EG-F^2} = 1$. Portanto, $a \times (-b') = B$.
+$\sigma_u \times \sigma_v = \|\sigma_u \times \sigma_v\| N$. Sabemos que $\sigma_u = a$ e $\sigma_v = b'$, e o fator escalar é $\|\sigma_u \times \sigma_v\| = \sqrt{EG-F^2} = 1$. Portanto, $a \times b' = B$.
 Escrevendo $a = (a_1, a_2, a_3)$, o produto vetorial resulta em:
-\[ \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ a_1 & a_2 & a_3\\ \sen v & -\cos v & 0 \end{vmatrix} = (a_3 \cos v, a_3 \sen v, -a_1 \cos v - a_2 \sen v). \]
+\[ \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ a_1 & a_2 & a_3\\ -\sen v & \cos v & 0 \end{vmatrix} = (-a_3 \cos v, -a_3 \sen v, a_1 \cos v + a_2 \sen v). \]
 
-Igualando isto a $B = (\cos v, \sen v, 0)$, deduzimos imediatamente que $a_3 = 1$ e $a_1 = a_2 = 0$, ou seja, $a = (0,0,1)$.
+Igualando isto a $B = (\cos v, \sen v, 0)$, deduzimos imediatamente que $a_3 = -1$ e $a_1 = a_2 = 0$, ou seja, $a = (0,0,-1)$.
 
 Substituindo $a$ e $B(v)$ na equação inicial, a menos de um movimento rígido, encontramos a parametrização final:
-\[ \sigma(u,v) = (\cos u, \sen u, v). \]
+\[ \sigma(u,v) = (\cos v, \sen v, -u). \]
 Construímos rigorosamente o cilindro circular reto partindo apenas das suas propriedades métricas intrínsecas e extrínsecas.
 \end{exem}
 

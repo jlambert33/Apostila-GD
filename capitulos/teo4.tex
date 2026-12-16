@@ -341,11 +341,11 @@ Uma \textbf{triangulação} de uma região regular $R \subset S$ é uma família
 \end{enumerate}
 \end{defic}
 
-É um teorema clássico da topologia de superfícies que toda região regular admite uma triangulação. Dada uma triangulação $\mathcal{T}$ de $R$, denotemos por $V$ o número total de vértices, por $A$ o número total de arestas e por $F$ o número total de faces (triângulos).
+É um teorema clássico da topologia de superfícies que toda região regular admite uma triangulação. Dada uma triangulação $\mathcal{T}$ de $R$, denotemos por $V$ o número total de vértices, por $E$ o número total de arestas e por $F$ o número total de faces (triângulos).
 
 \begin{defic}[Característica de Euler]\index{Característica de Euler}
 A \textbf{Característica de Euler} da região $R$, denotada por $\chi(R)$, é o número inteiro definido por:
-\[ \chi(R) = V - A + F.\]
+\[ \chi(R) = V - E + F.\]
 \end{defic}
 
 A propriedade mais notável da Característica de Euler, que sustenta o Teorema de Gauss-Bonnet Global, é a sua natureza de invariante topológico. 
@@ -370,8 +370,8 @@ Mais ainda, vale que:
 
 \begin{exem}%[Característica de Euler de Superfícies Clássicas]
 \begin{itemize}Característica de Euler de Superfícies Clássicas:
-    \item \textbf{Esfera ($S^2$):} Possui gênero $g=0$. Projetando um tetraedro na esfera, obtemos $V=4, A=6, F=4$, o que resulta em $\chi(S^2) = 4 - 6 + 4 = 2$. Um cubo projetado resulta em $V=8, A=12, F=6$, confirmando $\chi = 8 - 12 + 6 = 2$.
-    \item \textbf{Toro ($T^2$):} Possui gênero $g=1$ (uma alça). Uma triangulação do toro planificado (um retângulo com arestas opostas identificadas) pode ser feita com um único vértice $V=1$ e três arestas $A=3$ que dividem a superfície em $F=2$ faces. Logo, $\chi(T^2) = 1 - 3 + 2 = 0$.
+    \item \textbf{Esfera ($S^2$):} Possui gênero $g=0$. Projetando um tetraedro na esfera, obtemos $V=4, E=6, F=4$, o que resulta em $\chi(S^2) = 4 - 6 + 4 = 2$. Um cubo projetado resulta em $V=8, E=12, F=6$, confirmando $\chi = 8 - 12 + 6 = 2$.
+    \item \textbf{Toro ($T^2$):} Possui gênero $g=1$ (uma alça). Uma triangulação do toro planificado (um retângulo com arestas opostas identificadas) pode ser feita com um único vértice $V=1$ e três arestas $E=3$ que dividem a superfície em $F=2$ faces. Logo, $\chi(T^2) = 1 - 3 + 2 = 0$.
     \item \textbf{Bitoro:} Superfície de gênero $g=2$ (duas alças). Consequentemente, $\chi = 2 - 2(2) = -2$.
 \end{itemize}
 \end{exem}

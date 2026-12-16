@@ -328,15 +328,15 @@ Rearranjando os termos:
 
 Para reduzir o lado direito à Característica de Euler $\chi(R)$, evocamos as relações de Euler para a triangulação. Como cada face possui três arestas e as arestas internas são contadas duas vezes, temos $3F = 2E_{int} + E_{ext}$. Além disso, como a fronteira $\partial R$ é composta por curvas fechadas particionadas pelas arestas e vértices externos, $E_{ext} = V_{ext}$. Temos $E = E_{int} + E_{ext}$ e $V = V_{int} + V_{ext}$. Assim,
 \begin{align*}
-    2\pi V_{int} + \pi V_{ext} - \pi F &= \pi (2V_{int} + V_{ext}) - 2\pi F \\
-    &= \pi (2V - V_{ext}) - 2\pi F \\
-    &= \pi (2V - E_{ext}) - 2\pi F
+    2\pi V_{int} + \pi V_{ext} - \pi F &= \pi (2V_{int} + V_{ext}) - \pi F \\
+    &= \pi (2V - V_{ext}) - \pi F \\
+    &= \pi (2V - E_{ext}) - \pi F
 \end{align*}
 
 Substituindo $E_{ext} = 3F - 2E_{int} = 3F - 2(E - E_{ext})$, obtemos $E_{ext} = -3F + 2E$. Portanto,
 \begin{align*}
 2\pi V_{int} + \pi V_{ext} - \pi F
-  &= \pi \bigl(2V - (-3F + 2E)\bigr) - 2\pi F \\
+  &= \pi \bigl(2V - (-3F + 2E)\bigr) - \pi F \\
   &= \pi (2V + 3F - 2E - F) \\
   &= \pi (2V - 2E + 2F) \\
   &= 2\pi \, \chi(R).
