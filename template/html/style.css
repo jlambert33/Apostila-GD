@@ -191,6 +191,7 @@ details.sumario[open] > .ltx_TOC { display: block; position: fixed; left: .5rem;
   .ltx_page_navbar > a::before { font-size: 1.25rem; }
   .ltx_page_navbar > a::after { content: var(--az-sidebar); white-space: pre-line; display: block; margin-top: .2rem; font-size: .8rem; line-height: 1.45; font-weight: 400; color: var(--muted); }
   details.sumario > summary { display: none; }
+  details.sumario::details-content { content-visibility: visible; display: contents; }
   details.sumario > .ltx_TOC, details.sumario[open] > .ltx_TOC { display: block; position: static; inset: auto; padding: 0; background: none; overflow: visible; }
   .ltx_page_main { grid-column: 2; max-width: 48rem; }
   .ltx_page_footer { grid-column: 2; max-width: 48rem; padding: 0 1rem 3rem; }

@@ -1045,6 +1045,11 @@
     /* ===== table of contents ===== */
     document.querySelectorAll("details.sumario").forEach(function (d) {
       if (wide) d.open = true;
+      /* computer: the contents are the sidebar and stay open, also when the window was narrow at load
+         or became wide later (resize, zoom); a closed <details> hides its list in Chrome even with display:block */
+      var mqTOC = matchMedia("(min-width: 64rem)"), abreTOC = function () { if (mqTOC.matches && !d.open) d.open = true; };
+      mqTOC.addEventListener && mqTOC.addEventListener("change", abreTOC);
+      d.addEventListener("toggle", abreTOC);
       /* phone: the contents open with the book's header (on the computer it is already at the top of the sidebar) */
       var toc = d.querySelector(".ltx_TOC");
       if (toc && !toc.querySelector(".toc-cab")) toc.insertBefore(el("a", "toc-cab", "<b>" + esc(cfgSite("title", "")) + "</b><span>" + esc(cfgSite("author", "")) + "</span>" + (cfgSite("sidebar_line", "") ? "<span>" + esc(cfgSite("sidebar_line", "")) + "</span>" : "")), toc.firstChild).href = "./";
