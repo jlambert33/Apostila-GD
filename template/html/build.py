@@ -680,7 +680,8 @@ def geogebra_cartoes(h):
     h = rx.sub(card, h)
     if "@coverfigures:" in h:
         nomes = ["hyperbolic", "torus", "moebius", "koch", "petersen", "fourier", "binomial", "lorenz",
-                 "cayley", "riemann", "saddle", "pythagoras", "cone", "sierpinski", "commutative", "predatorprey"]
+                 "cayley", "riemann", "saddle", "pythagoras", "cone", "sierpinski", "commutative", "predatorprey",
+                 "bst", "lissajous", "spacetime", "hilbert", "ulam", "trefoil", "pappus", "voronoi", "zsquared", "zeta", "skewlines"]
         grade = "".join(f'<button type="button" class="amostra" data-fig="{n}"><figure>'
                         f'{hiperbolico_svg() if n == "hyperbolic" else tikz_svg(MODELO / "figures" / f"{n}.tex")}'
                         f'<figcaption><code>{n}</code></figcaption></figure></button>' for n in nomes)
@@ -1542,8 +1543,14 @@ def tikz_svg(arq):
         lw = float(re.sub(r"pt$", "", o.get("line width", ".4pt"))) * pt
         fill = _cor_svg(o["fill"]) if o.get("fill") else "none"
         st = f";stroke:{_cor_svg(stroke)};stroke-width:{lw:.2f}" if stroke else ""
+        cap = o.get("line cap")
+        if stroke and cap in ("butt", "round", "rect"):
+            st += ";stroke-linecap:" + ("square" if cap == "rect" else cap)
         estilo = f' style="fill:{fill}{st}"'
         pts = [(float(x) * k, -float(y) * k) for x, y in re.findall(r"\(" + num + "," + num + r"\)", corpo)]
+        if "rectangle" in corpo and len(pts) == 2:
+            (ax, ay), (bx, by) = pts
+            pts = [(ax, ay), (bx, ay), (bx, by), (ax, by)]; corpo += " cycle"
         mc = re.search(r"circle \(" + num + r"\)", corpo)
         if mc and pts:
             (x, y), r = pts[0], float(mc.group(1)) * k
@@ -1554,14 +1561,15 @@ def tikz_svg(arq):
         xs += [p[0] for p in pts]; ys += [p[1] for p in pts]
         tag = "polygon" if "cycle" in corpo else "polyline"
         out.append(f'<{tag} points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}"{estilo}/>')
-    tam = {"\\large": 14.4, "\\Large": 17.3, "\\LARGE": 20.7, "\\huge": 24.9}
+    tam = {"\\tiny": 5, "\\scriptsize": 7, "\\footnotesize": 8, "\\small": 9, "\\large": 14.4, "\\Large": 17.3, "\\LARGE": 20.7, "\\huge": 24.9}
     for mm in re.finditer(r"\\node\[([^\]]*)\] at \(" + num + "," + num + r"\) \{(.*?)\};\s*$", tex, re.M):
         opts, x, y, txt = mm.groups()
         cor = next((o.strip() for o in opts.split(",") if o.strip() and "=" not in o), "maincolor")
-        fs = next((tam[v.strip()] for kk, v in (o.split("=", 1) for o in opts.split(",") if "=" in o) if kk.strip() == "font" and v.strip() in tam), 10)
+        fnt = next((v.strip() for kk, v in (o.split("=", 1) for o in opts.split(",") if "=" in o) if kk.strip() == "font"), "")
+        fs = next((tam[c] for c in re.findall(r"\\[A-Za-z]+", fnt) if c in tam), 10)
         mt = re.fullmatch(r"\$\\math(sf|it|rm)\{(.*?)\}\$", txt.strip())
-        fam, letra = (mt.group(1), mt.group(2)) if mt else ("rm", txt.strip("$ "))
-        fonte = "font-family:sans-serif" if fam == "sf" else "font-family:serif" + (";font-style:italic" if fam == "it" else "")
+        fam, letra = (mt.group(1), mt.group(2)) if mt else ("sf" if "\\sffamily" in fnt else "rm", txt.strip("$ "))
+        fonte = ("font-family:sans-serif" if fam == "sf" else "font-family:serif" + (";font-style:italic" if fam == "it" else "")) + (";font-weight:700" if "\\bfseries" in fnt else "")
         out.append(f'<text x="{float(x) * k:.1f}" y="{-float(y) * k:.1f}" text-anchor="middle" dominant-baseline="central" '
                    f'style="fill:{_cor_svg(cor)};{fonte};font-size:{fs / 28.4528 * 100:.1f}px">{html.escape(letra)}</text>')
     mbb = re.search(r"\\useasboundingbox \(" + num + "," + num + r"\) rectangle \(" + num + "," + num + r"\)", tex)

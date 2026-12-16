@@ -5,7 +5,7 @@ the website draws the same file in SVG. Run it once (python3 template/figures/ma
 if you change a figure. torus.tex and moebius.tex come from make_surfaces.py,
 hyperbolic.tex from make_hyperbolic.py.
 """
-import cmath, itertools, math, pathlib
+import cmath, itertools, math, pathlib, random
 
 
 def P(pts):
@@ -265,13 +265,277 @@ def predatorprey():  # differential equations: closed orbits of the Lotka-Volter
     return L
 
 
+
+def lissajous():   # physics: Lissajous figure 3:2 over a faint 5:4
+    L = []
+    for a, b, d, col, w in ((5, 4, math.pi/2, "maincolor!22", .8), (3, 2, math.pi/2, "maincolor!85", 1.6)):
+        pts = [(.9*math.sin(a*t + d), .9*math.sin(b*t)) for t in [2*math.pi*k/1200 for k in range(1201)]]
+        L.append(rf"\draw[{col}, line width={w}pt] {P(pts)};")
+    t = .35; L.append(rf"\filldraw[fill=accentcolor, draw=white, line width=1pt] ({.9*math.sin(3*t+math.pi/2):.3f},{.9*math.sin(2*t):.3f}) circle (.07);")
+    return L
+
+
+def pappus():   # projective geometry: Pappus's theorem, the three points on the accent line
+    def lin(p, q, t): return (p[0] + t*(q[0] - p[0]), p[1] + t*(q[1] - p[1]))
+    def inter(p1, p2, p3, p4):
+        x1, y1 = p1; x2, y2 = p2; x3, y3 = p3; x4, y4 = p4
+        d = (x1-x2)*(y3-y4) - (y1-y2)*(x3-x4)
+        a = x1*y2 - y1*x2; b = x3*y4 - y3*x4
+        return ((a*(x3-x4) - (x1-x2)*b)/d, (a*(y3-y4) - (y1-y2)*b)/d)
+    l1 = ((-1, .75), (1, .45)); l2 = ((-1, -.85), (1, -.35))
+    A = [lin(*l1, t) for t in (.12, .45, .85)]; B = [lin(*l2, t) for t in (.1, .5, .9)]
+    X = [inter(A[0], B[1], A[1], B[0]), inter(A[0], B[2], A[2], B[0]), inter(A[1], B[2], A[2], B[1])]
+    L = [rf"\draw[maincolor!45, line width=1pt] {P(l)};" for l in (l1, l2)]
+    for i, j in ((0, 1), (1, 0), (0, 2), (2, 0), (1, 2), (2, 1)):
+        L.append(rf"\draw[maincolor!70, line width=.8pt] {P([A[i], B[j]])};")
+    e = (X[2][0] - X[0][0], X[2][1] - X[0][1]); m = math.hypot(*e); e = (e[0]/m, e[1]/m)
+    L.append(rf"\draw[accentcolor, line width=1.4pt] {P([(X[0][0] - .25*e[0], X[0][1] - .25*e[1]), (X[2][0] + .25*e[0], X[2][1] + .25*e[1])])};")
+    for p in A + B: L.append(rf"\filldraw[fill=maincolor, draw=white, line width=.8pt] ({p[0]:.3f},{p[1]:.3f}) circle (.055);")
+    for p in X: L.append(rf"\filldraw[fill=accentcolor, draw=white, line width=.8pt] ({p[0]:.3f},{p[1]:.3f}) circle (.06);")
+    return L
+
+
+def voronoi():   # discrete geometry: a Voronoi diagram, two cells in the accent color
+    random.seed(11); pts = []
+    while len(pts) < 26:
+        p = (random.uniform(-.95, .95), random.uniform(-.95, .95))
+        if all(math.hypot(p[0]-q[0], p[1]-q[1]) > .25 for q in pts): pts.append(p)
+    def clip(poly, a, b, c):   # keep a*x + b*y <= c
+        out = []
+        for i in range(len(poly)):
+            p, q = poly[i], poly[(i+1) % len(poly)]
+            fp, fq = a*p[0] + b*p[1] - c, a*q[0] + b*q[1] - c
+            if fp <= 0: out.append(p)
+            if fp*fq < 0:
+                t = fp/(fp - fq); out.append((p[0] + t*(q[0]-p[0]), p[1] + t*(q[1]-p[1])))
+        return out
+    L = []
+    for i, p in enumerate(pts):
+        poly = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        for j, q in enumerate(pts):
+            if i == j: continue
+            a, b = q[0] - p[0], q[1] - p[1]; c = (q[0]**2 + q[1]**2 - p[0]**2 - p[1]**2)/2
+            poly = clip(poly, a, b, c)
+        col = "accentcolor!80" if i in (3, 17) else f"maincolor!{18 + (i*37) % 55}"
+        L.append(rf"\filldraw[fill={col}, draw=white, line width=1.6pt] {P(poly)} -- cycle;")
+        L.append(rf"\fill[white] ({p[0]:.3f},{p[1]:.3f}) circle (.025);")
+    return L
+
+
+def bst():   # computing: a binary search tree, the search path in the accent color
+    L = []; nos = {}
+    def pos(d, i): return (-.95 + 1.9*(i + .5)/2**d, .78 - d*.5)
+    for d in range(4):
+        for i in range(2**d): nos[(d, i)] = pos(d, i)
+    cam = [(0, 0), (1, 1), (2, 2), (3, 5)]
+    for (d, i), p in nos.items():
+        if d < 3:
+            for j in (2*i, 2*i + 1):
+                q = nos[(d + 1, j)]; on = (d, i) in cam and (d + 1, j) in cam
+                L.append(rf"\draw[{'accentcolor' if on else 'maincolor!45'}, line width={1.8 if on else 1.1}pt] {P([p, q])};")
+    vals = {}
+    k = [0]
+    def inorder(d, i):
+        if d > 3: return
+        inorder(d + 1, 2*i); k[0] += 1; vals[(d, i)] = k[0]; inorder(d + 1, 2*i + 1)
+    inorder(0, 0)
+    for (d, i), p in nos.items():
+        on = (d, i) in cam
+        r = .12 if d < 3 else .1
+        L.append(rf"\filldraw[fill={'accentcolor' if on else 'maincolor!' + str(85 - 12*d)}, draw=white, line width=1pt] ({p[0]:.3f},{p[1]:.3f}) circle ({r});")
+        if d < 3:
+            L.append(rf"\node[white, font=\sffamily\bfseries\scriptsize] at ({p[0]:.3f},{p[1]:.3f}) {{{vals[(d, i)]}}};")
+    return L
+
+
+def _primo(k): return k > 1 and all(k % d for d in range(2, int(k**.5) + 1))
+
+
+def _espiral(N):
+    grid = {(0, 0): 1}; x = y = 0; k = 1; dx, dy = 1, 0; passo = 1
+    while k < N*N:
+        for _ in range(2):
+            for _ in range(passo):
+                x += dx; y += dy; k += 1; grid[(x, y)] = k
+            dx, dy = -dy, dx
+        passo += 1
+    return grid
+
+
+def ulam():   # number theory: the Ulam spiral of primes; in the accent color the diagonal of Euler's n^2 + n + 41 (spiral starting at 41)
+    N = 25; c = N//2; g = _espiral(N); s = 1.9/N; L = []
+    for (x, y), k in g.items():
+        if abs(x) > c or abs(y) > c: continue
+        v = k + 40; X, Y = x*s, y*s
+        euler = x == y and x <= 0 or x == -y + 1 and x > 0   # where n^2+n+41 falls
+        if _primo(v):
+            col = "accentcolor!90" if euler else "maincolor!80"
+        else:
+            col = "maincolor!8"
+        L.append(rf"\fill[{col}] ({X-s*.42:.3f},{Y-s*.42:.3f}) rectangle ({X+s*.42:.3f},{Y+s*.42:.3f});")
+    return L
+
+
+def trefoil():   # topology: the trefoil knot, drawn back to front so the crossings show
+    def p(t): return (-(math.sin(t) + 2*math.sin(2*t)), -(math.cos(t) - 2*math.cos(2*t)), -math.sin(3*t))
+    n = 600; Q = [p(2*math.pi*k/n) for k in range(n + 1)]; sc = .3; segs = []
+    for i in range(n):
+        a, b = Q[i], Q[i+1]
+        segs.append(((a[2] + b[2])/2, i, (sc*a[0], sc*a[1] - .05), (sc*b[0], sc*b[1] - .05)))
+    L = []
+    for z, i, a, b in sorted(segs):
+        col = "accentcolor!88" if 140 <= i < 270 else f"maincolor!{int(62 + 30*(z + 1)/2)}"
+        L.append(rf"\draw[white, line width=7pt, line cap=butt] {P([a, b])};")
+        L.append(rf"\draw[{col}, line width=4.6pt, line cap=round] {P([a, b])};")
+    return L
+
+
+def hilbert():   # fractals: the Hilbert curve; one of the 16 repeated blocks, on a light square, in the accent color
+    def d2xy(n, d):
+        x = y = 0; s = 1; t = d
+        while s < n:
+            rx = 1 & (t // 2); ry = 1 & (t ^ rx)
+            if ry == 0:
+                if rx == 1: x, y = s - 1 - x, s - 1 - y
+                x, y = y, x
+            x += s*rx; y += s*ry; t //= 4; s *= 2
+        return x, y
+    n = 16; pts = [d2xy(n, d) for d in range(n*n)]; f = lambda x, y: (-.9 + 1.8*(x + .5)/n, -.9 + 1.8*(y + .5)/n)
+    q = [f(*p) for p in pts]; B = 6   # block index
+    xs = [pts[k][0] for k in range(16*B, 16*B + 16)]; ys = [pts[k][1] for k in range(16*B, 16*B + 16)]
+    a0, b0 = f(min(xs) - .5, min(ys) - .5); a1, b1 = f(max(xs) + .5, max(ys) + .5)
+    L = [rf"\fill[accentcolor!14] ({a0:.3f},{b0:.3f}) rectangle ({a1:.3f},{b1:.3f});",
+         rf"\draw[maincolor!75, line width=1.5pt] {P(q[:16*B + 1])};",
+         rf"\draw[maincolor!75, line width=1.5pt] {P(q[16*B + 15:])};",
+         rf"\draw[accentcolor, line width=1.9pt] {P(q[16*B:16*B + 16])};"]
+    return L
+
+
+def spacetime():   # physics: a heavy star bends the sheet; a planet makes its own small dent; the orbit is a level circle around the well
+    Mx, My, mR = .82*math.cos(-.35), .82*math.sin(-.35), .82
+    def z(x, y): return -1.0/(1 + 3*(x*x + y*y)) - .22/(1 + 45*((x - Mx)**2 + (y - My)**2))
+    a, b = math.radians(25), math.radians(47); sc = .8
+    def V(x, y, zz):
+        X = x*math.cos(a) - y*math.sin(a); Y = x*math.sin(a) + y*math.cos(a)
+        return (X*sc, (Y*math.cos(b) + zz*math.sin(b))*sc + .2), Y*math.sin(b) - zz*math.cos(b)
+    N = 30; M = 1.3; h = 2*M/N; objs = []
+    for i in range(N):
+        for j in range(N):
+            x0, y0 = -M + i*h, -M + j*h
+            pr = [V(x, y, z(x, y)) for x, y in ((x0, y0), (x0 + h, y0), (x0 + h, y0 + h), (x0, y0 + h))]
+            r = math.hypot(x0 + h/2, y0 + h/2)
+            objs.append((sum(p[1] for p in pr)/4, rf"\filldraw[fill=white, draw=maincolor!{int(24 + 36*max(0, 1 - r/M))}, line width=.4pt] {P([p[0] for p in pr])} -- cycle;"))
+    r3 = .27; c, dc = V(0, 0, -1.0 + r3*.92)
+    R = r3*sc
+    objs.append((dc + .03, rf"\fill[accentcolor] ({c[0]:.3f},{c[1]:.3f}) circle ({R:.3f});"))
+    # orbit: drawn just above the sheet, in pieces so the near side passes in front of the star
+    K = 240
+    for k in range(K):
+        t0, t1 = 2*math.pi*k/K, 2*math.pi*(k + 1)/K
+        p0, d0 = V(mR*math.cos(t0), mR*math.sin(t0), z(mR*math.cos(t0), mR*math.sin(t0)) + .02)
+        p1, d1 = V(mR*math.cos(t1), mR*math.sin(t1), z(mR*math.cos(t1), mR*math.sin(t1)) + .02)
+        objs.append(((d0 + d1)/2 - .005, rf"\draw[accentcolor!70, line width=1pt] {P([p0, p1])};"))
+    # arrowhead showing the direction of motion, a little ahead of the planet
+    t = -.35 + .55; p0, d0 = V(mR*math.cos(t), mR*math.sin(t), z(mR*math.cos(t), mR*math.sin(t)) + .02)
+    p1, _ = V(mR*math.cos(t + .08), mR*math.sin(t + .08), z(mR*math.cos(t + .08), mR*math.sin(t + .08)) + .02)
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]; m = math.hypot(dx, dy); dx, dy = dx/m, dy/m
+    tip = (p0[0] + .07*dx, p0[1] + .07*dy)
+    tri = [tip, (p0[0] - .03*dy, p0[1] + .03*dx), (p0[0] + .03*dy, p0[1] - .03*dx)]
+    objs.append((d0 - .01, rf"\fill[accentcolor!70] {P(tri)} -- cycle;"))
+    q, dq = V(Mx, My, z(Mx, My) + .06)
+    objs.append((dq - .02, rf"\filldraw[fill=maincolor, draw=white, line width=.8pt] ({q[0]:.3f},{q[1]:.3f}) circle (.06);"))
+    return [o for _, o in sorted(objs, key=lambda o: -o[0])]
+
+
+def zsquared():   # complex analysis: the image of a square grid under w = z^2; the curves still meet at right angles
+    S = 1.2; n = 12; sc = .68; dy = -.98
+    def w(x, y): return (sc*(x*x - y*y), sc*2*x*y + dy)
+    L = []
+    def curva(fun, col, lw):
+        pts = [w(*fun(t)) for t in [S*k/120 for k in range(121)]]
+        L.append(rf"\draw[{col}, line width={lw}pt] {P(pts)};")
+    ca, cb = 8, 5   # the two accent curves: x = 8/12*S and y = 5/12*S
+    x0, y0 = ca*S/n, cb*S/n; d = 2*S/n
+    cel = [w(x0, y0), w(x0 + d, y0), w(x0 + d, y0 + d), w(x0, y0 + d)]
+    pts = [w(x0 + d*t, y0) for t in (0, .5, 1)] + [w(x0 + d, y0 + d*t) for t in (.5, 1)] + [w(x0 + d*(1 - t), y0 + d) for t in (.5, 1)] + [w(x0, y0 + d*(1 - t)) for t in (.5,)]
+    L.append(rf"\fill[accentcolor!25] {P(pts)} -- cycle;")
+    for k in range(n + 1):
+        c = S*k/n
+        curva(lambda t, c=c: (c, t), "maincolor!" + str(30 + 40*k//n), .7)
+        curva(lambda t, c=c: (t, c), "maincolor!" + str(30 + 40*k//n), .7)
+    curva(lambda t: (x0, t), "accentcolor", 1.4); curva(lambda t: (t, y0), "accentcolor", 1.4)
+    p = w(x0, y0); L.append(rf"\filldraw[fill=accentcolor, draw=white, line width=.8pt] ({p[0]:.3f},{p[1]:.3f}) circle (.045);")
+    return L
+
+
+def zeta():   # number theory: zeta(1/2 + it) in the complex plane, 0 <= t <= 40; it passes through 0 at each zero
+    import mpmath   # only needed to regenerate this figure
+    T = 40; n = 1600; pts = []
+    for k in range(n + 1):
+        z = mpmath.zeta(mpmath.mpc(.5, T*k/n)); pts.append((float(z.real), float(z.imag)))
+    sc = .36; cx = -.25; Q = [(cx + sc*x, sc*y) for x, y in pts]
+    L = [r"\draw[maincolor!25, line width=.5pt] (-1,0) -- (1,0);", r"\draw[maincolor!25, line width=.5pt] (-.25,-1) -- (-.25,1);"]
+    m = len(Q)
+    for i in range(0, m - 1, 40):
+        L.append(rf"\draw[maincolor!{int(30 + 55*i/m)}, line width={.6 + .7*i/m:.2f}pt] {P(Q[i:i + 41])};")
+    L.append(r"\filldraw[fill=accentcolor, draw=white, line width=.8pt] (-.25,0) circle (.05);")
+    return L
+
+
+def _cena(objs3, a=35, b=62, sc=.62, dy=0):
+    a, b = math.radians(a), math.radians(b)
+    def V(p):
+        x, y, z = p; X = x*math.cos(a) - y*math.sin(a); Y = x*math.sin(a) + y*math.cos(a)
+        return (sc*X, sc*(Y*math.cos(b) + z*math.sin(b)) + dy), Y*math.sin(b) - z*math.cos(b)
+    out = []
+    for kind, pts, style in objs3:
+        pr = [V(p) for p in pts]; d = sum(q[1] for q in pr)/len(pr)
+        if kind == "poly": out.append((d, rf"\filldraw[{style}] {P([q[0] for q in pr])} -- cycle;"))
+        else: out.append((d - .06, rf"\draw[{style}] {P([q[0] for q in pr])};"))
+    return [s for _, s in sorted(out, key=lambda o: -o[0])]
+
+
+def _plano(o, u, v, n, style):   # parallelogram o + s u + t v, 0<=s,t<=1, cut in n x n pieces
+    out = []
+    for i in range(n):
+        for j in range(n):
+            q = [tuple(o[k] + (i + di)/n*u[k] + (j + dj)/n*v[k] for k in range(3)) for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1))]
+            out.append(("poly", q, style))
+    return out
+
+
+def _reta(p, q, n, style):
+    return [("line", [tuple(p[k] + (q[k] - p[k])*i/n for k in range(3)), tuple(p[k] + (q[k] - p[k])*(i + 1)/n for k in range(3))], style) for i in range(n)]
+
+
+def skewlines():   # analytic geometry: skew lines and their common perpendicular
+    o = []; S = 1.1
+    o += _plano((-S, -S, -.9), (2*S, 0, 0), (0, 2*S, 0), 10, "fill=maincolor!8, draw=maincolor!8, line width=.3pt")
+    p1, d1 = (0, 0, -.45), (1, .35, 0); p2, d2 = (0, 0, .45), (-.3, 1, 0)
+    o += _reta(tuple(p1[k] - 1.25*d1[k] for k in range(3)), tuple(p1[k] + 1.25*d1[k] for k in range(3)), 30, "maincolor, line width=1.6pt")
+    o += _reta(tuple(p2[k] - 1.15*d2[k] for k in range(3)), tuple(p2[k] + 1.15*d2[k] for k in range(3)), 30, "maincolor!55, line width=1.6pt")
+    o += _reta(p1, p2, 6, "accentcolor, line width=1.4pt")
+    out = _cena(o, a=30, b=60, sc=.62, dy=.05)
+    a, b = math.radians(30), math.radians(60)
+    for p in (p1, p2):
+        x, y, z = p; Yv = x*math.sin(a) + y*math.cos(a)
+        out.append(rf"\filldraw[fill=accentcolor, draw=white, line width=.8pt] (0,{.62*(Yv*math.cos(b) + z*math.sin(b)) + .05:.3f}) circle (.045);")
+    return out
+
+
 FIGURAS = {"koch": koch, "petersen": petersen, "fourier": fourier, "binomial": binomial, "lorenz": lorenz,
            "cayley": cayley, "riemann": riemann, "saddle": saddle, "pythagoras": pythagoras, "cone": cone,
-           "sierpinski": sierpinski, "commutative": commutative, "predatorprey": predatorprey}
+           "sierpinski": sierpinski, "commutative": commutative, "predatorprey": predatorprey,
+           "bst": bst, "lissajous": lissajous, "spacetime": spacetime, "hilbert": hilbert, "ulam": ulam, "trefoil": trefoil,
+           "pappus": pappus, "voronoi": voronoi, "zsquared": zsquared, "zeta": zeta, "skewlines": skewlines}
 
 if __name__ == "__main__":
+    import sys
     aqui = pathlib.Path(__file__).parent
+    so = sys.argv[1:]   # optional: only these figures
     for nome, f in FIGURAS.items():
+        if so and nome not in so:
+            continue
         linhas = [f"% Generated by template/figures/make_covers.py ({nome}). Do not edit by hand.",
                   r"\begin{tikzpicture}[scale=2.4, line join=round, line cap=round]",
                   r"\useasboundingbox (-1.08,-1.08) rectangle (1.08,1.08);"] + f() + [r"\end{tikzpicture}"]
