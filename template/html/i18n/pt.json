@@ -257,10 +257,6 @@
   "<b>{feitos} of {total}</b> exercises done": "<b>{feitos} de {total}</b> exercícios feitos",
   "Search…": "Buscar…",
   "See all ({n})": "Ver todos ({n})",
-  "Type to search definitions, results, index and text. Or browse by type:": "Digite para buscar em definições, resultados, índice remissivo e texto. Ou navegue por tipo:",
-  "this lecture only": "só esta aula",
-  "Nothing of this type in this lecture.": "Nada deste tipo nesta aula.",
-  "Nothing of this type.": "Nada deste tipo.",
   "Could not load search. Check your connection and try again.": "Não consegui carregar a busca. Verifique a conexão e tente de novo.",
   "Results": "Resultados",
   "Index": "Índice remissivo",
@@ -326,8 +322,6 @@
   "<kbd>←</kbd> <kbd>→</kbd> previous and next chapter": "<kbd>←</kbd> <kbd>→</kbd> capítulo anterior e próximo",
   "Exercises in this chapter": "Exercícios deste capítulo",
   "{n} pending exercises. Those in this chapter come first.": "{n} exercícios pendentes. Os deste capítulo vêm primeiro.",
-  "this chapter only": "só este capítulo",
-  "Nothing of this type in this chapter.": "Nada deste tipo neste capítulo.",
   "{p}% of the chapter": "{p}% do capítulo",
   "Chapters {a}–{b}": "Capítulos {a}–{b}",
   "chapters": "capítulos",
@@ -352,5 +346,12 @@
   "Found an error in this chapter?": "Encontrou um erro neste capítulo?",
   "Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the lecture.": "Encontrou um erro? Toque em <b>Reportar</b> dentro da <b>Nota</b> ou no fim da aula.",
   "Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the chapter.": "Encontrou um erro? Toque em <b>Reportar</b> dentro da <b>Nota</b> ou no fim do capítulo.",
-  "Trying {o} from the reference.": "Testando {o}, da referência."
+  "Trying {o} from the reference.": "Testando {o}, da referência.",
+  "This chapter": "Este capítulo",
+  "This lecture": "Esta aula",
+  "Whole book": "Livro todo",
+  "Where": "Onde",
+  "Symbols": "Símbolos",
+  "Type to search definitions, results, symbols, index and text. Or browse:": "Digite para buscar definições, resultados, símbolos, índice e texto. Ou navegue:",
+  "Nothing to browse here.": "Nada para navegar aqui."
 }

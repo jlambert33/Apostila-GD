@@ -174,7 +174,7 @@
   \ifdim\pagegoal<\maxdimen
     \ifdim\dimexpr\pagegoal-\pagetotal\relax>0.45\textheight
       \vfill
-      {\centering\colorlet{maincolor}{maincolor!45}\colorlet{accentcolor}{accentcolor!45}\fig@figura{\chapterendfigure}{0.38\textwidth}\par}%
+      {\centering\colorlet{maincolor}{maincolor!28}\colorlet{accentcolor}{accentcolor!28}\fig@figura{\chapterendfigure}{0.22\textwidth}\par}%
       \vspace*{0.04\textheight}%
     \fi
   \fi\fi\fi}
@@ -182,7 +182,7 @@
 % E.g.: \vfill\ornament  (at the foot of the page)  or  \ornament[moebius]. The HTML version ignores it.
 \newcommand{\ornament}[1][cover]{%
   \par\vspace{1.2em}%
-  {\centering\colorlet{maincolor}{maincolor!45}\colorlet{accentcolor}{accentcolor!45}\fig@figura{#1}{0.38\textwidth}\par}%
+  {\centering\colorlet{maincolor}{maincolor!28}\colorlet{accentcolor}{accentcolor!28}\fig@figura{#1}{0.22\textwidth}\par}%
   \vspace{1.2em}}
 \newcommand{\enablechapterend}{\fig@fimaulatrue}
 % (each lecture is in an \include, which already ends the page: the hook runs at the end of the file)

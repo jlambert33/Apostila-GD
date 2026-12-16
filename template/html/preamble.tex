@@ -59,6 +59,9 @@
 \newenvironment{remark}{\begin{obs}}{\end{obs}}
 \newenvironment{answer}{\begin{respostaT}}{\end{respostaT}}
 \newcommand{\printhints}{}
+% \defsymbol: a mark that the build turns into an anchor and an entry of the search; \printsymbols: its page
+\newcommand{\defsymbol}[2]{\textbf{@symbol:}\ensuremath{#1}\textbf{@meaning:}#2\textbf{@end:}}
+\newcommand{\printsymbols}{\chapter*{\termsymbollist}\par\textbf{@symbollist:}\par}
 
 % --- the author's macros (shared with the PDF); after the environments, so aliases can see them ---
 \input{macros}

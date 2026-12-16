@@ -352,7 +352,7 @@
     if (i >= 0) a.splice(i, 1); else a.unshift({ f: f, id: id, t: String(t).slice(0, 400), c: c == null ? c : String(c).slice(0, 300), ts: Date.now() });   /* sizes as in VALIDA */
     LS.set("gd-marc", JSON.stringify(a)); return i < 0;
   }
-  var TIPOS = [["definitionT", T("Definitions")], ["theoremeT", T("Theorems")], ["propT", T("Propositions")], ["lemaT", T("Lemmas")], ["corollaryT", T("Corollaries")], ["exampleT", T("Examples")], ["exerciseT", T("Exercises")], ["obs", T("Remarks")]];
+  var TIPOS = [["symbol", "α"], ["definitionT", T("Definitions")], ["theoremeT", T("Theorems")], ["propT", T("Propositions")], ["lemaT", T("Lemmas")], ["corollaryT", T("Corollaries")], ["exampleT", T("Examples")], ["exerciseT", T("Exercises")], ["obs", T("Remarks")]];
 
   var titulo = "";
 
@@ -1118,7 +1118,14 @@
     var SECAO = /^(S\d+(\.SS\d+)*(\.SSS\d+)*|Ch\d+|A\d+|Pt\d+|part\d+|chapter\d+|appendix\d+)$/;
     function limpaSel() { try { getSelection().removeAllRanges(); } catch (e) {} if (document.activeElement && document.activeElement.blur && document.activeElement.tagName !== "INPUT") document.activeElement.blur(); }
     function fechaPrevia() { var p = document.querySelector(".previa"); if (p) p.remove(); var f = document.querySelector(".previa-fundo"); if (f) f.remove(); }
+    /* \defsymbol leaves an empty anchor: the preview shows the definition around it (or just before it) */
+    function alvoNot(a) {
+      if (!a || !a.classList || !a.classList.contains("az-not")) return a;
+      var p = a.previousElementSibling; while (p && p.classList.contains("az-not")) p = p.previousElementSibling;
+      return a.closest(".ltx_theorem") || (p && p.matches(".ltx_theorem") ? p : null) || a.closest(".ltx_para") || p || a;
+    }
     function clonaPrevia(alvo) {
+      alvo = alvoNot(alvo);
       var clone = alvo.cloneNode(true);
       clone.removeAttribute("id");   /* the element itself too: otherwise "Go to" found the copy in the sidebar instead of the original */
       clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
@@ -1152,8 +1159,8 @@
       e.preventDefault();
       var rotulo = a.textContent.replace(/\s+/g, " ").trim();
       pegaPagina(arq && arq !== arquivo ? arq : "").then(function (doc) {
-        var alvo = doc.getElementById(id);
-        if (!alvo || !alvo.matches(".ltx_theorem, table.ltx_equation, table.ltx_equationgroup, li.ltx_bibitem, figure.ltx_figure, figure.ltx_table, .ltx_listing, .ltx_proof")) { irPara_(href); return; }
+        var alvo = alvoNot(doc.getElementById(id));
+        if (!alvo || !alvo.matches(".ltx_theorem, .ltx_para, table.ltx_equation, table.ltx_equationgroup, li.ltx_bibitem, figure.ltx_figure, figure.ltx_table, .ltx_listing, .ltx_proof")) { irPara_(href); return; }
         /* figures and tables: the title is "Figure 2.1" (from the caption), not just the number of the link */
         var tit = alvo.querySelector(".ltx_title_theorem") || (alvo.matches("figure") ? alvo.querySelector(".ltx_tag_figure, .ltx_tag_table") : null);
         mostraPrevia(alvo, href, tit ? tit.textContent.replace(/\s+/g, " ").replace(/[:.]\s*$/, "").trim() : (alvo.matches("li") ? T("Reference") : rotulo));
@@ -1182,6 +1189,9 @@
     }
     var fz = {};
     function linhaRes(it) {
+      if (it.tp === "symbol")   /* a symbol: the formula, its meaning and where it is introduced (s is MathML made by the build) */
+        return '<button type="button" class="lista-item li-sim" data-k="' + esc(it.f + "#" + it.id) + '"><span class="li-s">' + (it.s || "") + '</span>' +
+          '<span class="li-sm"><span class="li-m">' + esc(it.x) + '</span><span class="li-c">' + esc(it.c || "") + '</span></span></button>';
       return '<button type="button" class="lista-item" data-k="' + esc(it.f + "#" + it.id) + '"><span class="li-r">' + (ehFeito(fz[it.f + "#" + it.id]) ? "✓ " : fz[it.f + "#" + it.id] === "d" ? "? " : "") + esc(it.r) + (it.n ? ' <span class="li-n">· ' + esc(it.n) + "</span>" : "") +
         '</span><span class="li-x">' + esc(it.x.slice(0, 120)) + "…</span></button>";
     }
@@ -1907,14 +1917,26 @@
       var nav0 = obj(host ? estLado().nav : null), tipoN = typeof nav0.t === "string" ? nav0.t : "", soAqui = typeof nav0.c === "boolean" ? nav0.c : !!capAqui;
       function navegaTipos() {
         if (!resDados) { res.innerHTML = '<p class="busca-dica">' + T("Loading…") + '</p>'; carregaRes().then(navegaTipos, function () { res.innerHTML = '<p class="busca-dica">' + T("Could not load. Check your connection.") + '</p>'; }); return; }
-        var its = tipoN ? resDados.filter(function (it) { return it.tp === tipoN && (!soAqui || !capAqui || it.f === capAqui); }) : [];
         fz = feitos();
-        res.innerHTML = '<p class="busca-dica">' + T("Type to search definitions, results, index and text. Or browse by type:") + '</p>' +
-          '<div class="chips">' + TIPOS.map(function (t) { return '<button type="button" data-nt="' + t[0] + '" class="' + (tipoN === t[0] ? "on" : "") + '">' + t[1] + "</button>"; }).join("") + "</div>" +
-          (capAqui ? '<label class="so-cap"><input type="checkbox" ' + (soAqui ? "checked" : "") + "> " + (LIVRO ? T("this chapter only") : T("this lecture only")) + "</label>" : "") +
-          (tipoN ? (its.length ? its.map(linhaRes).join("") : '<p class="busca-dica">' + (soAqui && capAqui ? (LIVRO ? T("Nothing of this type in this chapter.") : T("Nothing of this type in this lecture.")) : T("Nothing of this type.")) + "</p>") : "");
+        /* scope: only on a lecture page, as two segments; types: only those with something in the scope */
+        var noEscopo = resDados.filter(function (it) { return !soAqui || !capAqui || it.f === capAqui; });
+        var tem = {}; noEscopo.forEach(function (it) { tem[it.tp] = (tem[it.tp] || 0) + 1; });
+        if (tipoN && !tem[tipoN]) tipoN = "";
+        var its = tipoN ? noEscopo.filter(function (it) { return it.tp === tipoN; }) : [];
+        var aqui = LIVRO ? T("This chapter") : T("This lecture");
+        res.innerHTML = '<p class="busca-dica">' + T("Type to search definitions, results, symbols, index and text. Or browse:") + '</p>' +
+          (capAqui ? '<div class="escopo" role="group" aria-label="' + T("Where") + '"><button type="button" data-esc="1" aria-pressed="' + soAqui + '">' + aqui +
+            '</button><button type="button" data-esc="0" aria-pressed="' + !soAqui + '">' + T("Whole book") + "</button></div>" : "") +
+          '<div class="chips">' + TIPOS.filter(function (t) { return tem[t[0]]; }).map(function (t) {
+            var sim = t[0] === "symbol";
+            return '<button type="button" data-nt="' + t[0] + '" aria-pressed="' + (tipoN === t[0]) + '"' + (sim ? ' class="chip-sim" title="' + T("Symbols") + '" aria-label="' + T("Symbols") + '"' : "") + ">" + t[1] + "</button>";
+          }).join("") + "</div>" +
+          (tipoN ? its.map(linhaRes).join("") : "") +
+          (Object.keys(tem).length ? "" : '<p class="busca-dica">' + T("Nothing to browse here.") + "</p>");
         res._itens = its;
-        var sc = res.querySelector(".so-cap input"); if (sc) sc.onchange = function () { soAqui = sc.checked; if (host) salvaEst({ nav: { t: tipoN, c: soAqui } }); navegaTipos(); };
+        res.querySelectorAll("[data-esc]").forEach(function (b) {
+          b.onclick = function (e) { e.stopPropagation(); soAqui = b.getAttribute("data-esc") === "1"; if (host) salvaEst({ nav: { t: tipoN, c: soAqui } }); navegaTipos(); };
+        });
       }
       function buscar() {
         var q = norm(inp.value).trim(); if (!q) { navegaTipos(); return; }
@@ -1924,16 +1946,20 @@
           return;
         }
         var tk = q.split(/\s+/).filter(Boolean), tks = q.split(/[^a-z0-9]+/).filter(function (t) { return t.length >= 2; });
-        var defs = [], rs = [], ix = [];
+        var defs = [], rs = [], ix = [], sims = [];
         if (tks.length) {
           resDados.forEach(function (it) {
             if (!casa(it.hay, tks)) return;
             var sc = (norm(it.n || "") === q ? 20 : 0) + (it.nk.some(function (k) { return k === q; }) ? 15 : 0) - (it.n || "").length / 40;
-            (it.tp === "definitionT" ? defs : rs).push([sc, it]);
+            (it.tp === "symbol" ? sims : it.tp === "definitionT" ? defs : rs).push([sc, it]);
           });
           idxDados.forEach(function (e) { if (casa(e.nk, tks)) ix.push([(e.nk === q ? 20 : 0) - e.k.length / 40, e]); });
         }
-        defs.sort(function (a, b) { return b[0] - a[0]; });
+        if (/[^a-z0-9\s]/.test(q))   /* a symbol typed as itself (κ, ∇): matched against the symbols as written */
+          resDados.forEach(function (it) {
+            if (it.tp === "symbol" && !sims.some(function (x) { return x[1] === it; }) && it.nk.some(function (k) { return k.indexOf(q.replace(/\s+/g, "")) >= 0; })) sims.push([5, it]);
+          });
+        defs.sort(function (a, b) { return b[0] - a[0]; }); sims.sort(function (a, b) { return b[0] - a[0]; });
         rs.sort(function (a, b) { return (ORDEM[a[1].tp] || 9) - (ORDEM[b[1].tp] || 9) || b[0] - a[0]; });
         ix.sort(function (a, b) { return b[0] - a[0]; });
         var out = [];
@@ -1948,7 +1974,8 @@
         });
         out.sort(function (a, b) { return b[0] - a[0]; });
         fz = feitos();
-        var h = grupo("def", T("Definitions"), defs.map(function (x) { return x[1]; }), 5, linhaRes) +
+        var h = grupo("sim", T("Symbols"), sims.map(function (x) { return x[1]; }), 5, linhaRes) +
+          grupo("def", T("Definitions"), defs.map(function (x) { return x[1]; }), 5, linhaRes) +
           grupo("res", T("Results"), rs.map(function (x) { return x[1]; }), 5, linhaRes) +
           grupo("idx", T("Index"), ix.map(function (x) { return x[1]; }), 5, function (e) {
             return '<div class="idx-item"><span class="idx-k">' + esc(e.k) + '</span><span class="idx-refs">' +
@@ -1956,7 +1983,7 @@
           }) +
           grupo("txt", T("In the text"), out.slice(0, 60), 8, function (o) { return linhaTexto(o, q, tk); });
         res.innerHTML = h || '<p class="busca-dica">' + T("Nothing found.") + '</p>';
-        res._itens = defs.concat(rs).map(function (x) { return x[1]; });
+        res._itens = sims.concat(defs, rs).map(function (x) { return x[1]; });
       }
       res.addEventListener("click", function (e) {
         var m = e.target.closest(".bg-mais"); if (m) { abertos[m.getAttribute("data-g")] = 1; buscar(); return; }

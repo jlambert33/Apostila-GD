@@ -935,6 +935,28 @@
   \let\thechapterspacebelow\az@bk@below}
 \let\chapterclear\backchapter % the name used in version 1.0
 
+% \defsymbol{symbol}{meaning}: defines a symbol where it is introduced (best inside the
+% definition). It prints nothing there; \printsymbols, at the end of the book, lists
+% every symbol with its meaning and page (unnumbered chapter, in order of appearance).
+% On the website the symbols go to the search (type "α") and to a page of their own.
+\newcounter{az@not}
+\gdef\az@notlist{}
+\newcommand{\defsymbol}[2]{%
+  \stepcounter{az@not}\phantomsection\label{az@not:\arabic{az@not}}%
+  \expandafter\gdef\csname az@not@s\arabic{az@not}\endcsname{#1}%
+  \expandafter\gdef\csname az@not@m\arabic{az@not}\endcsname{#2}%
+  \begingroup\edef\x{\endgroup\noexpand\g@addto@macro\noexpand\az@notlist{\noexpand\az@notrow{\arabic{az@not}}}}\x
+  \ignorespaces}
+\newcommand{\az@notrow}[1]{%
+  \par\noindent\makebox[.2\linewidth][l]{$\csname az@not@s#1\endcsname$}%
+  \parbox[t]{.66\linewidth}{\raggedright\csname az@not@m#1\endcsname}%
+  \hfill\hyperref[az@not:#1]{\pageref*{az@not:#1}}\par\smallskip}
+\newcommand{\printsymbols}{%
+  \ifx\az@notlist\@empty\else
+    \backchapter{\termsymbollist}%
+    \begingroup\setlength{\parindent}{0pt}\az@notlist\endgroup
+  \fi}
+
 \RequirePackage{letltxmacro}
 % \printindex gets the same look by itself (no pattern, less space, headers)
 \AtBeginDocument{\@ifundefined{printindex}{}{%

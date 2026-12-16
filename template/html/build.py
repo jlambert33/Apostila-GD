@@ -115,6 +115,9 @@ def read_main():
         if s == r"\printindex":
             items.append(("index",))
             continue
+        if s == r"\printsymbols":   # the list of symbols (\defsymbol): a page of the site
+            items.append(("symbols",))
+            continue
         if s == r"\printhints":     # an unnumbered chapter only in the PDF: the site shows the hints under each exercise
             continue
         m = re.match(r"\\(?:include|input)\{(.+?)\}", s)
@@ -901,6 +904,40 @@ def direitos(autor):
             T('made with <a href="https://github.com/jlambert33/azulejo">Azulejo</a>') + '</div>')
 
 
+NOTACOES = []   # \defsymbol of every page: {f, id, s (MathML of the symbol), a (its LaTeX), m (meaning, HTML)}
+
+
+def notacoes_da_pagina(h, arq):
+    """\\defsymbol{symbol}{meaning} arrives as three bold marks around the formula and the meaning: each one becomes
+    an empty anchor (the place where the symbol is introduced) and an entry of NOTACOES. A paragraph that held
+    only marks is dropped, keeping the anchors."""
+    import html as _html
+    # LaTeXML puts the formula (and the marks of the next \\defsymbol) inside the bold of the marks: they are read
+    # as text. Each match holds one </span> and one bold <span>, so what is left stays balanced.
+    B = '<span class="ltx_text ltx_font_bold">'
+    rx = re.compile(r"@symbol:(.*?)@meaning:(.*?)@end:", re.S)
+    n = [0]
+    def _um(m):
+        n[0] += 1
+        ident = f"not{n[0]}"
+        mm = re.search(r"<math\b.*?</math>", m.group(1), re.S)
+        s = mm.group(0) if mm else ""
+        alt = _html.unescape(re.search(r'alttext="([^"]*)"', s).group(1)) if 'alttext="' in s else ""
+        s = re.sub(r'\s(?:id|xref)="[^"]*"', "", s)
+        s = re.sub(r'<annotation.*?</annotation>', "", s, flags=re.S)
+        sig = re.sub(r"^\s*</span>", "", m.group(2))
+        sig = re.sub(re.escape(B) + r"\s*$", "", sig).strip()
+        sig = re.sub(r'\s(?:id|xref)="[^"]*"', "", sig)      # formulas in the meaning: no repeated ids elsewhere
+        NOTACOES.append({"f": arq, "id": ident, "s": s, "a": alt, "m": sig})
+        return f'<span id="{ident}" class="az-not"></span>'
+    h = rx.sub(_um, h)
+    if n[0]:
+        h = re.sub(re.escape(B) + r'((?:<span id="not\d+" class="az-not"></span>)+)</span>', r"\1", h)
+        h = re.sub(r'<div id="[^"]*" class="ltx_para">\s*<p class="ltx_p">\s*((?:<span id="not\d+" class="az-not"></span>\s*)+)</p>\s*</div>',
+                   lambda m: m.group(1), h)
+    return h
+
+
 def pos_processar(site):
     """Document language, collapsible table of contents, primes in MathML and the site script (app.js)."""
     cfg, tm = ler_site(), termos()
@@ -1079,6 +1116,7 @@ def pos_processar(site):
             return re.sub(r"<object(?![^>]*aria-label)", '<object role="img" aria-label="' + html.escape(t[:300], quote=True) + '"', blk)
         h = re.sub(r"<figure\b.*?</figure>", _fig_desc, h, flags=re.S)
         h = re.sub(r'<object(?![^>]*aria-label)([^>]*)>', r'<object role="img" aria-label="' + tm.get("termfigure", "Figure") + r'"\1>', h)
+        h = notacoes_da_pagina(h, f.name)
         # security policy: only the site's scripts (and Google sign-in), connections only to Google Drive
         h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", h)
         h = re.sub(r'(<meta (?:charset="[^"]*"|http-equiv="content-type"[^>]*?)\s*/?>)', lambda m: m.group(1) + CSP, h, count=1, flags=re.I)
@@ -1259,7 +1297,37 @@ def gerar_resultados(site):
         if c["f"].startswith("Chx") and parte.get(c["f"]) and sum(1 for d in caps if d["t"] == c["t"]) > 1:
             c["t"] = parte[c["f"]] + " · " + c["t"]
     (site / "capitulos.json").write_text(json.dumps(caps, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    notacoes_no_site(site, regs, caps)
     print(f"resultados.json: {len(regs)} items; capitulos.json: {len(caps)}")
+
+
+def notacoes_no_site(site, regs, caps):
+    """The symbols of \\defsymbol: entries of type "symbol" in resultados.json (search and browse by type),
+    and the table of the page of \\printsymbols, in the order of the book."""
+    import html as _html, json
+    if not NOTACOES:
+        return
+    pos = {c["f"]: i for i, c in enumerate(caps)}
+    tit = {c["f"]: c["t"] for c in caps}
+    itens = sorted(NOTACOES, key=lambda e: (pos.get(e["f"], 999), int(e["id"][3:])))
+    for e in itens:
+        txt = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", "", e["m"])).replace("\u2062", "").replace("\u2061", "")).strip()
+        nomes = re.sub(r"[{}_^\\]+", " ", re.sub(r"\\([A-Za-z]+)", r" \1 ", e["a"])).split()   # \kappa_{g} → kappa g
+        uni = re.sub(r"\s+", "", _html.unescape(re.sub(r"<[^>]+>", "", e["s"])))                # κg
+        regs.append({"id": e["id"], "f": e["f"], "tp": "symbol", "r": "", "n": "", "x": txt, "s": e["s"],
+                     "k": [txt, " ".join(nomes), uni, e["a"]], "c": tit.get(e["f"], "")})
+    (site / "resultados.json").write_text(json.dumps(regs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    marca = '<p class="ltx_p"><span class="ltx_text ltx_font_bold">@symbollist:</span></p>'
+    for f in site.glob("*.html"):
+        h = f.read_text(encoding="utf-8")
+        if marca not in h:
+            continue
+        linhas = "".join(f'<tr><td class="nt-s">{e["s"]}</td><td class="nt-m">{e["m"]}</td>'
+                         f'<td class="nt-p"><a href="{e["f"]}#{e["id"]}" class="ltx_ref">{_html.escape(tit.get(e["f"], ""))}</a></td></tr>'
+                         for e in itens)
+        h = h.replace(marca, f'<table class="notacoes"><tbody>{linhas}</tbody></table>')
+        f.write_text(h, encoding="utf-8")
+    print(f"symbols: {len(itens)}")
 
 
 def gerar_indice(site):
@@ -2046,6 +2114,8 @@ def main():
             figs_body.append(r"\nocite{*}")
         elif kind == "index":
             web_body.append(r"\printindex")
+        elif kind == "symbols":
+            web_body.append(r"\printsymbols")
 
     web_text = "\n".join(web_body)
 
