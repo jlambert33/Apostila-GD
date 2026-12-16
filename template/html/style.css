@@ -870,6 +870,10 @@ table.ltx_eqn_table td.ltx_eqn_cell.ltx_align_left { padding-left: 0; }
 table.ltx_eqn_table td.ltx_eqn_cell.ltx_align_right { padding-right: 0; }
 /* gather: room between the lines (\jot), as in the PDF */
 table.ltx_eqn_gather tr.ltx_eqn_row + tr.ltx_eqn_row > td { padding-top: .45em; }
+/* align: tall rows (fractions, integrals) kept only .1em between them; TeX leaves about .4em (lineskip + \jot).
+   Tighter line height and a padding between rows: tall rows .4em apart, short rows unchanged */
+table.ltx_eqn_align td.ltx_eqn_cell { line-height: 1.25; }
+table.ltx_eqn_align tr.ltx_eqn_row + tr.ltx_eqn_row > td { padding-top: .35em; }
 /* multline: first line on the left, last line on the right */
 tr:has(.mml-ml) > td.ltx_eqn_center_padleft, tr:has(.mml-ml) > td.ltx_eqn_center_padright { width: 0; min-width: 0; }
 td.ltx_eqn_cell:has(> .mml-ml) { width: 100%; }
