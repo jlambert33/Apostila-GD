@@ -38,7 +38,7 @@ img, svg { max-width: 100%; height: auto; }
 .ltx_theorem_exerciseT { border-top: 1px solid var(--cor); border-radius: 0; }
 .ltx_theorem_obs { background: var(--caixa); border: 1px solid var(--linha2); }
 .ltx_theorem .ltx_title_theorem { font-family: system-ui, sans-serif; font-size: .94em; color: var(--cor); }
-.ltx_proof { margin: .8em 0; }
+.ltx_proof { margin: .8em 0 1.4em; }   /* room below the ∎ when it falls on a line of its own */
 @media (max-width: 40rem) {
   html { font-size: 106%; }
   .ltx_page_main { padding: 0 .7rem 3rem; }
