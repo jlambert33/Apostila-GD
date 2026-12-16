@@ -30,7 +30,7 @@ Dado um subconjunto $S \subset \mathbb{R}^3$ e um ponto $p \in S$, uma \textbf{v
 \begin{enumerate}
 \item $\sigma$ é suave;
 
-\item $\sigma$ é um homeomorfismo de $U$ em $W$. Como $\sigma$ é contínua pela condição 1, então $\sigma^{-1}:W\to U$ deve ser contínua; 
+\item $\sigma$ é um homeomorfismo de $U$ em $W$. Como $\sigma$ já é contínua pela condição 1, esta condição exige que $\sigma$ seja bijetora e que $\sigma^{-1}:W\to U$ seja contínua; 
 
 \item (Condição de regularidade)\index{Condição! de regularidade} 
 %Para todo $(u,v) \in U$, a aplicação diferencial $D_{(u,v)}\sigma$ é injetiva. Esta condição é chamada de regularidade e é equivalente a afirmar que 
@@ -424,10 +424,10 @@ Seja $F: A \subset \R^n \to \R^m$ uma aplicação contínua. Se $A$ é um conjun
 Suponha, por absurdo, que o cone seja uma superfície. Então, deve existir uma vizinhança $W \subset S$ contendo o vértice $p$, um aberto $U \subset \mathbb{R}^2$ e um homeomorfismo $\sigma: U \to W$.
 Se $\sigma: U \to W$ é um homeomorfismo, então a aplicação restrita $\sigma|_{U - \{a\}}: U - \{a\} \to W - \{p\}$ também é um homeomorfismo, onde $a = \sigma^{-1}(p)$ é o ponto em $U$ que corresponde ao vértice.
 
-Podemos assumir, sem perda de generalidade, que $U$ é um disco aberto (pois todo aberto contém um disco) conexo por caminhos, i.e., existe um caminho contínuo ligando quaisquer dois pontos de $U$. Se removermos um ponto $a$ de um disco aberto $U$, o conjunto resultante, $U - \{a\}$, permanece conexo por caminhos.
+Podemos assumir, sem perda de generalidade, que $U$ é um disco aberto centrado em $a=\sigma^{-1}(p)$ (pois todo aberto contém um disco; basta trocar $W$ pela imagem desse disco, que ainda é uma vizinhança de $p$ em $S$). Um disco aberto é conexo por caminhos, i.e., existe um caminho contínuo ligando quaisquer dois pontos de $U$. Se removermos um ponto $a$ de um disco aberto $U$, o conjunto resultante, $U - \{a\}$, permanece conexo por caminhos.
 %Ou seja, quaisquer dois pontos em $U \setminus {a}$ podem ser ligados por um caminho contínuo que não sai do conjunto.
 
-Por outro lado, o conjunto $W - \{p\}$ é desconexo. A remoção do vértice $v$ separa a vizinhança em duas partes distintas: uma na folha superior do cone e outra na folha inferior. Não existe um caminho contínuo inteiramente contido em $W - \{p\}$ que ligue um ponto da parte superior a um ponto da parte inferior.
+Por outro lado, o conjunto $W - \{p\}$ é desconexo. A remoção do vértice $p$ separa a vizinhança em duas partes distintas: uma na folha superior do cone e outra na folha inferior. Não existe um caminho contínuo inteiramente contido em $W - \{p\}$ que ligue um ponto da parte superior a um ponto da parte inferior.
 Como um homeomorfismo preserva conexidade por caminhos, temos uma contradição.
 
 \begin{center}

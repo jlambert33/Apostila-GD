@@ -108,7 +108,7 @@ $$T_pS = \text{span}\{\sigma_u, \sigma_v\}.$$
 Ademais, o subespaço $T_pS$ independe da escolha da parametrização regular $\sigma$.
 \end{prop}
 \begin{proof}
-Seja $\gamma(t) = \sigma(u(t), v(t))$ uma curva suave em $S$ com $\gamma(0) = p$. Pela regra da cadeia, $\gamma'(0) = u'(0)\sigma_u(u_0, v_0) + v'(0)\sigma_v(u_0, v_0)$. Isso mostra que qualquer vetor tangente pertence ao espaço gerado, ou seja, $T_pS \subseteq \text{span}\{\sigma_u, \sigma_v\}$.
+Seja $\gamma$ uma curva suave em $S$ com $\gamma(0) = p$. Escrevemos $\gamma(t) = \sigma(u(t), v(t))$, onde $(u(t),v(t)) = \sigma^{-1}(\gamma(t))$ é suave, pois $\sigma^{-1}$ é diferenciável. Pela regra da cadeia, $\gamma'(0) = u'(0)\sigma_u(u_0, v_0) + v'(0)\sigma_v(u_0, v_0)$. Isso mostra que qualquer vetor tangente pertence ao espaço gerado, ou seja, $T_pS \subseteq \text{span}\{\sigma_u, \sigma_v\}$.
 
 Reciprocamente, dado um vetor qualquer $w = a\sigma_u(u_0, v_0) + b\sigma_v(u_0, v_0)$ no espaço gerado, podemos construir a curva $\gamma(t) = \sigma(u_0 + at, v_0 + bt)$. Esta curva é suave, $\gamma(0) = p$, e sua derivada é $\gamma'(0) = w$. Portanto, $w$ é um vetor tangente, garantindo que $\text{span}\{\sigma_u, \sigma_v\} \subseteq T_pS$.
 

@@ -240,11 +240,15 @@ Para uma superfície de revolução parametrizada por $\sigma(u,v) = (x(u) \cos 
 É importante notar que a igualdade das curvaturas Gaussianas é uma condição \textit{necessária}, mas não \textit{suficiente} para a existência de uma isometria local. 
 
 \begin{exem}
-Considere o helicoide $\sigma(u,v) = (u \cos v, u \sen v, v)$ e a superfície de revolução $\tilde{\sigma}(u,v) = (u \cos v, u \sen v, \ln u)$. Ambas possuem a mesma curvatura Gaussiana:
+Considere o helicoide $\sigma(u,v) = (u \cos v, u \sen v, v)$ e a superfície de revolução $\tilde{\sigma}(u,v) = (u \cos v, u \sen v, \ln u)$, $u>0$. Ambas possuem a mesma curvatura Gaussiana:
 \[ K = \tilde{K} = -\frac{1}{(1+u^2)^2}. \]
 No entanto, as suas Primeiras Formas Fundamentais são:
 \[ \I = du^2 + (1+u^2)dv^2, \quad \tilde{\I} = \left(1 + \frac{1}{u^2}\right)du^2 + u^2 dv^2. \]
-Como não existe uma reparametrização que iguale as duas (pois $E=1$ e $\tilde{E}=1+1/u^2$), as superfícies possuem a mesma ``forma intrínseca'' do ponto de vista da curvatura gaussiana, mas não são localmente isométricas.
+Assim, a correspondência $\sigma(u,v)\mapsto\tilde\sigma(u,v)$ preserva a curvatura gaussiana, mas não é uma isometria. Mais do que isso, não existe isometria local entre um aberto do helicoide em torno de um ponto com $u_0>0$ e um aberto da segunda superfície.
+
+De fato, suponha que $\phi$ seja uma tal isometria local. Pelo Teorema Egregium, $\tilde K\circ\phi = K$. Como $K$ e $\tilde K$ são dadas pela mesma função de $u$, estritamente monótona para $u>0$, $\phi$ leva cada curva $u=c$ do helicoide na curva $u=c$ da outra superfície. As curvas $v=\text{const}$ são ortogonais às curvas $u=\text{const}$ nas duas superfícies ($F=\tilde F=0$). Como $\phi$ preserva ângulos, ela leva o arco de $v=v_0$ entre $u=a$ e $u=b$ ($0<a<b$) em um arco de uma curva $v=\text{const}$ entre $u=a$ e $u=b$. Mas esses arcos têm comprimentos diferentes. De fato, o arco $u\mapsto\sigma(u,v_0)$, $u\in[a,b]$, tem vetor tangente $\sigma_u$ e $\|\sigma_u\| = \sqrt{E}$; o mesmo vale para $\tilde\sigma$, com $\|\tilde\sigma_u\|=\sqrt{\tilde E}$. Como $E$ e $\tilde E$ não dependem de $v$, os comprimentos são:
+\[ \int_a^b \sqrt{E}\,du = b-a \quad\text{e}\quad \int_a^b \sqrt{\tilde E}\,du = \int_a^b\sqrt{1+\frac{1}{u^2}}\,du > b-a, \]
+o que contradiz o fato de $\phi$ preservar comprimentos.
 \end{exem}
 
 \section{Teoremas Fundamentais da Teoria de Superfícies}

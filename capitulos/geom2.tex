@@ -93,7 +93,7 @@ Os coeficientes da sua Primeira Forma Fundamental são:
 Assim, a Primeira Forma Fundamental do helicoide é $\I = du^2 + (1 + u^2) dv^2$.
 
 Agora, considere o \textbf{catenoide}\index{Catenóide} como uma superfície de revolução gerada pela catenária no plano $xz$, dada por $x(s) = \cosh s$ e $z(s) = s$. A parametrização é:
-$$ \tilde{\sigma}(s, \theta) = (\cosh s \cos \theta, \cosh s \sen \theta, s), \quad (s, \theta) \in \mathbb{R} \times [0, 2\pi). $$
+$$ \tilde{\sigma}(s, \theta) = (\cosh s \cos \theta, \cosh s \sen \theta, s), \quad (s, \theta) \in \mathbb{R} \times (0, 2\pi). $$
 
 Calculando os coeficientes de sua Primeira Forma Fundamental:
 \begin{align*}
@@ -165,6 +165,10 @@ Defina $\lambda(p) = \|df_p(e_1)\|^2 = \|df_p(e_2)\|^2$. Como $f$ é um difeomor
 
 Pela identidade de polarização:
 $$ \langle df_p(w_1), df_p(w_2) \rangle = \lambda(p) \langle w_1, w_2 \rangle.$$
+
+Resta ver que $\lambda$ é suave. Como $\|df_p(w)\|^2 = \lambda(p)\|w\|^2$ para todo $w\in T_pS_1$, o número $\lambda(p)$ não depende da base escolhida. Dada uma parametrização $\sigma$ de $S_1$, tomando $w=\sigma_u$ obtemos
+$$ \lambda(\sigma(u,v)) = \frac{\|(f\circ\sigma)_u\|^2}{\|\sigma_u\|^2},$$
+que é suave em $(u,v)$, pois $df(\sigma_u) = (f\circ\sigma)_u$.
 \end{proof}
 
 \begin{coro} Um difeomorfismo local $f: S_1 \to S_2$ é conforme se, e somente se, dada uma parametrização $\sigma_1$ de $S_1$, as primeiras formas fundamentais de $\sigma_1$ em $S_1$ e $\sigma_2=f\circ \sigma_1$ de $S_2$ são proporcionais, isto é, $ \I_2 = \lambda \I_1$, onde $\lambda(u,v)$ é um fator de escala suave.
@@ -240,9 +244,9 @@ para um subconjunto aberto do plano $xy$.
 \end{exer}
 
 \begin{exer}
-Mostre que a \textbf{superfície de Enneper}\index{Superfície!de Enneper}, dada pela parametrização
+Considere a \textbf{superfície de Enneper}\index{Superfície!de Enneper}, dada pela parametrização
 $$ \sigma(u,v) = \left(u - \frac{u^3}{3} + uv^2, v - \frac{v^3}{3} + vu^2, u^2 - v^2\right) $$
-é conforme.
+Mostre que a parametrização $\sigma$ é conforme, isto é, $E=G$ e $F=0$.
 \end{exer}
 
 \begin{exer}

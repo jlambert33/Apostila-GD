@@ -102,7 +102,7 @@ Este resultado mostra que a curvatura Gaussiana da esfera de raio $r$ é constan
 
 \section{A interpretação geométrica de Gauss}
 
-Inicialmente, definimos a curvatura Gaussiana $K$ em um ponto $p$ da superfície $S$ como o determinante do Mapa de Weingarten $\mathcal{W}_p$. Contudo, Gauss descobriu uma forma de calcular $K$ utilizando a aplicação de Gauss $G$ diretamente, em vez de sua diferencial (a aplicação de Weingarten).
+Inicialmente, definimos a curvatura Gaussiana $K$ em um ponto $p$ da superfície $S$ como o determinante do Mapa de Weingarten $\mathcal{W}_p$. Contudo, Gauss descobriu uma forma de calcular $K$ utilizando a aplicação de Gauss $N$ diretamente, em vez de sua diferencial (a aplicação de Weingarten).
 
 Lembrem-se de que a aplicação de Gauss $N: S \to S^2$ mapeia cada ponto $p \in S$ para o vetor normal unitário ${N}_p$ na esfera unitária $S^2$.
 
@@ -129,6 +129,7 @@ A área da imagem na esfera $A_N(R_\delta)$ é dada pela integral do elemento de
 $$
 A_N(R_\delta) = \iint_{R_\delta} \| {N}_u \times {N}_v \| \, dudv
 $$
+Esta integral é a área da imagem $N(\sigma(R_\delta))$ quando $N\circ\sigma$ é injetiva em $R_\delta$, o que vale para $\delta$ pequeno se $K(p)\neq 0$. Se $K(p)=0$, isso pode falhar, mas a integral é sempre maior ou igual à área da imagem, e a conta abaixo continua valendo.
 
 Precisamos estabelecer uma relação entre o elemento de área na superfície e o elemento de área induzido pela aplicação normal, que envolve a curvatura gaussiana $K$.
 
@@ -154,7 +155,7 @@ $$
 
 Para tomar o limite quando $\delta \to 0$ (ou seja, quando $R_\delta$ encolhe até o ponto $p = \sigma(u_0, v_0)$), usamos a continuidade de $K$.
 
-Pela definição de continuidade de $K$ em $(u_0, v_0)$, para todo $\varepsilon > 0$, existe $\delta > 0$ tal que, se $(u, v) \in R_\delta$, então $|K(u, v) - K(u_0, v_0)| < \varepsilon$. Como para todo par real $a,b$ temos $|a-b|>||a|-|b||$, dentro da região $R_\delta$:
+Pela definição de continuidade de $K$ em $(u_0, v_0)$, para todo $\varepsilon > 0$, existe $\delta > 0$ tal que, se $(u, v) \in R_\delta$, então $|K(u, v) - K(u_0, v_0)| < \varepsilon$. Como para todo par real $a,b$ temos $|a-b|\geq||a|-|b||$, dentro da região $R_\delta$:
 $$
 |K(u_0, v_0)| - \varepsilon < |K(u, v)| < |K(u_0, v_0)| + \varepsilon.
 $$

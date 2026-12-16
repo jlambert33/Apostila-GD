@@ -10,7 +10,7 @@ Um passo natural e essencial é considerarmos funções que mapeiam uma superfí
 
 
 \begin{defic}[Função diferenciável]
-Seja $S \subset \mathbb{R}^3$ uma superfície regular. Uma função $f: S \to \mathbb{R}$ é dita \textbf{diferenciável em um ponto}\index{Função!diferenciável} $p \in S$ se existir uma parametrização regular $\sigma: U \to W$ de $S$, com $p \in W$, tal que a função composta $f \circ \sigma: U \to \mathbb{R}$ seja diferenciável no ponto $\sigma^{-1}(p)$ (no sentido do cálculo diferencial em $\mathbb{R}^2$). 
+Seja $S \subset \mathbb{R}^3$ uma superfície regular. Uma função $f: S \to \mathbb{R}$ é dita \textbf{diferenciável em um ponto}\index{Função!diferenciável} $p \in S$ se existir uma parametrização regular $\sigma: U \to W$ de $S$, com $p \in W$, tal que a função composta $f \circ \sigma: U \to \mathbb{R}$ seja suave em uma vizinhança de $\sigma^{-1}(p)$ (no sentido do cálculo diferencial em $\mathbb{R}^2$). Neste texto, ``diferenciável'' significa sempre suave. 
 
 Dizemos que $f$ é \textbf{diferenciável em $S$} se for diferenciável em todos os pontos $p \in S$.
 \end{defic}
@@ -67,7 +67,7 @@ Tendo estabelecido o cálculo para funções reais $f: S \to \mathbb{R}$, o pass
 \begin{defic}[Aplicação diferenciável]\label{def:mapa_diferenciavel}\index{Aplicação!diferenciável}
 Sejam $S_1$ e $S_2$ superfícies regulares. Uma aplicação $f: S_1 \to S_2$ é \textbf{diferenciável em um ponto } $p \in S_1$ se existirem parametrizações regulares $\sigma_1: U_1 \to W_1$ contendo $p$, e $\sigma_2: U_2 \to W_2$ contendo $f(p)$, com $f(W_1) \subset W_2$, tais que a composição
 \[ \sigma_2^{-1} \circ f \circ \sigma_1 : U_1 \to U_2 \]
-seja uma aplicação diferenciável no ponto $\sigma_1^{-1}(p)$ (no sentido do cálculo em $\mathbb{R}^2$).
+seja uma aplicação suave em uma vizinhança de $\sigma_1^{-1}(p)$ (no sentido do cálculo em $\mathbb{R}^2$).
 
 Dizemos que $f$ é \textbf{diferenciável em $S_1$} se for diferenciável em todos os seus pontos.
 \end{defic}
@@ -173,7 +173,7 @@ Para facilitar a verificação de diferenciabilidade sem precisarmos recorrer co
 Sejam $S_1$ e $S_2$ superfícies regulares. Suponha que $S_1 \subset V \subset \mathbb{R}^3$, com $V$ aberto, e que $F: V \to \mathbb{R}^3$ seja uma aplicação diferenciável no espaço ambiente tal que $F(S_1) \subset S_2$. Então, a restrição $f = F|_{S_1}: S_1 \to S_2$ é uma aplicação diferenciável.
 \end{prop}
 \begin{proof}
-Dado $p\in S_1$ e parametrizações $\sigma_1:U_1\to W_1$, $\sigma_2:U_2\to W_2$ em $p$ e $f(p)$, respectivamente, a composição $\sigma_2^{-1}\circ F\circ \sigma_1:U_1\to U_2$ atua localmente entre abertos de $\mathbb{R}^2$. Como $F$, $\sigma_1$ e $\sigma_2^{-1}$ são diferenciáveis, a regra da cadeia garante a diferenciabilidade de $f$.
+Dado $p\in S_1$, tome parametrizações $\sigma_1:U_1\to W_1$ e $\sigma_2:U_2\to W_2$ em $p$ e $f(p)$, respectivamente. Como $F$ é contínua, diminuindo $U_1$ podemos supor que $F(\sigma_1(U_1))\subset W_2$. Como visto na demonstração da Proposição \ref{prop:mudanca_parametros} (Apêndice \ref{ap:mudanca_parametros}), perto de $f(p)$ a inversa $\sigma_2^{-1}$ coincide com uma aplicação suave definida em um aberto de $\mathbb{R}^3$, da forma $G^{-1}\circ\pi$, com $\pi$ uma projeção sobre um plano coordenado (lá denotada $F^{-1}\circ\pi$). Assim, $\sigma_2^{-1}\circ F\circ \sigma_1$ é, perto de $\sigma_1^{-1}(p)$, uma composição de aplicações suaves entre abertos de espaços euclidianos e, pela regra da cadeia, é suave.
 \end{proof}
 
 \begin{exem}[Simetria]\index{Aplicação!simétrica}
@@ -297,13 +297,11 @@ Finalmente, os difeomorfismos nos fornecem um método para transportar parametri
 Seja $f: S_1 \to S_2$ um difeomorfismo. Se $\sigma: U \to W$ é uma parametrização regular de $S_1$, então $f \circ \sigma: U \to f(W)$ é uma parametrização regular de $S_2$. 
 \end{prop}
 \begin{proof}
-Sejam $\sigma: U \to W$ e $\tilde\sigma: \tilde U \to \tilde W$ parametrizações regulares ao redor de $p\in S_1$ e $f(p)\in S_2$, respectivamente. Como $f$ é um difeomorfismo, temos que $F:U_1\to U_2$ tal que
+A aplicação $f\circ\sigma: U\to f(W)$ é suave e é um homeomorfismo, por ser composta de homeomorfismos; além disso, $f(W)$ é aberto em $S_2$. Resta a condição de regularidade, que é local. Dado $(u_0,v_0)\in U$, seja $\tilde\sigma: \tilde U \to \tilde W$ uma parametrização regular de $S_2$ em torno de $f(\sigma(u_0,v_0))$. Como $f$ é um difeomorfismo, a aplicação
 \begin{equation*}
-    F = \sigma_2^{-1}\circ f\circ\sigma_1
+    F = \tilde\sigma^{-1}\circ f\circ\sigma,
 \end{equation*}
-é um difeomorfismo.
-
-Assim, pela Proposição \ref{prop:reparametrizacao_regular}, $f\circ\sigma_1 = \sigma_2\circ F$ é uma parametrização regular de $S_2$.
+definida perto de $(u_0,v_0)$, é um difeomorfismo entre abertos de $\mathbb{R}^2$. Assim, pela Proposição \ref{prop:reparametrizacao_regular}, $f\circ\sigma = \tilde\sigma\circ F$ é regular perto de $(u_0,v_0)$.
 \end{proof}
 
 \begin{coro}\label{coro:difeomorfismo_local_patch_prop}

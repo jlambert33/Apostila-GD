@@ -84,7 +84,7 @@ As derivadas são $\sigma_u = \gamma'$ e $\sigma_v = a$. Os coeficientes são:
 \end{align*}
 A Primeira Forma Fundamental é:
 $$I = du^2 + dv^2$$
-A coincidência desta forma com a do plano tem grande significado geométrico: o plano e o cilindro são \textit{localmente isométricos}, ou seja, existe uma função suave que preserva o comprimento de curvas.
+A coincidência desta forma com a do plano tem grande significado geométrico: o plano e o cilindro são \textit{localmente isométricos}, ou seja, perto de cada ponto existe um difeomorfismo entre abertos das duas superfícies que preserva o comprimento de curvas (a definição precisa será dada na próxima aula).
 \end{exem}
 \begin{exem} Considere uma superfície de revolução parametrizada por $$\sigma(u, v) = (x(u) \cos v, x(u) \sen v, z(u)),$$
 onde $x(u)>0$ e $(x')^2 + (z')^2 = 1$. Assim,
@@ -192,7 +192,7 @@ Note que, embora os coeficientes $E, F, G$ mudem sob reparametrização, a área
 \begin{proof} Seja $\tilde \sigma$ uma reparametrização de $\sigma$, dada por $\tilde \sigma(\tilde{u}, \tilde{v}) = \sigma(\Phi(\tilde{u}, \tilde{v}))$.
 A relação entre os produtos vetoriais das parametrizações é dada por: 
 \[ \tilde \sigma_{\tilde u} \times \tilde \sigma_{\tilde v} = \det(J(\Phi))(\sigma_u \times \sigma_v) \]
-onde $J(\Phi)$ é a matriz Jacobiana do mapa de reparametrização $\Phi$. Logo, a área sob a parametrização $\tilde \sigma$ é dada por: 
+onde $J(\Phi)$ é a matriz Jacobiana do mapa de reparametrização $\Phi$. Seja $\tilde R = \Phi^{-1}(R)$, de modo que $\tilde\sigma(\tilde R) = \sigma(R)$. Logo, a área sob a parametrização $\tilde \sigma$ é dada por (a última igualdade é o teorema de mudança de variáveis para $\Phi:\tilde R\to R$): 
 \begin{align*}
   A_{\tilde \sigma}(\tilde{R}) &= \iint_{\tilde{R}} \| \tilde \sigma_{\tilde u} \times \tilde \sigma_{\tilde v} \| d\tilde{u} d\tilde{v}\\
   &= \iint_{\tilde{R}} \| \det(J(\Phi))(\sigma_u \times \sigma_v) \| d\tilde{u} d\tilde{v} \\

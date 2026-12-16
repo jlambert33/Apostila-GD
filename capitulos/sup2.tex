@@ -59,7 +59,7 @@ Em outras palavras, o teorema diz que se a matriz Jacobiana for invertível em u
 \begin{teo}
     Seja $f: V\subset \R^3\to \R$ uma função suave definida no aberto $V\subset \R^3$. Se $c\in f(V)$ é valor regular de $f$, então a superfície de nível $S=f^{-1}(c)\subset V$ é uma superfície regular.
 \end{teo}
-\begin{proof} A demonstração deste teorema é uma aplicação do Teorema da Função Inversa. A ideia é mostrar que, localmente, a condição $\nabla f \neq 0$ nos permite expressar uma das coordenadas em função das outras duas, o que nos fornece uma parametrização local regular, como exigido na definição de superfície diferenciável.
+\begin{proof} A demonstração deste teorema é uma aplicação do Teorema da Função Inversa. A ideia é mostrar que, localmente, a condição $\nabla f \neq 0$ nos permite expressar uma das coordenadas em função das outras duas, o que nos fornece uma parametrização local regular, como exigido na definição de superfície regular.
 Seja $p=(x_0, y_0, z_0) \in S$, ou seja, $f(p)=c$. Como $c$ é valor regular, então o vetor gradiente é $\nabla f(p) = \left(f_x(p), f_y(p), f_z(p)\right)\neq 0$. Isso significa que pelo menos uma de suas componentes é diferente de zero. Sem perda de generalidade, suponha que $f_z(p) \neq 0$.
 Vamos definir uma nova função $F: V \to \mathbb{R}^3$ por
 $$F(x,y,z) = (x, y, f(x,y,z)).$$
@@ -193,7 +193,7 @@ Vamos verificar as três condições para que $\sigma$ seja uma parametrização
 
 Vamos agora explorar alguns exemplos.
 \begin{exem} Seja a reta $\gamma(u)=(a, 0, u)$, com $a>0$ constante, no plano $xz$. A rotação desta reta em torno do eixo $z$ gera um cilindro circular de raio $a$. A parametrização é: $$ \sigma(u, v) = (a \cos v, a \sen v, u). $$
-A geratriz é $\gamma(v) = (a, 0, v)$ e o eixo de rotação é o eixo $z$.
+A geratriz é $\gamma(u) = (a, 0, u)$ e o eixo de rotação é o eixo $z$.
 \begin{center} 
 \begin{tikzpicture}[scale=1]
     \tdplotsetmaincoords{75}{135}
@@ -224,7 +224,7 @@ A geratriz é $\gamma(v) = (a, 0, v)$ e o eixo de rotação é o eixo $z$.
 \end{center}
 \end{exem}
 
-\begin{exem} A esfera de raio $r$ pode ser gerada pela rotação de uma semicircunferência no plano $xz$ em torno do eixo $z$. A geratriz é $\gamma(u) = (r \cos u, 0, r \sen u)$, com $-\pi/2 < u < \pi/2$. A parametrização resultante é: $$ \sigma(u, v) = (r \cos u \cos v, r \cos u \sen v, r \sen u) $$ Esta é a parametrização por latitude ($u$) e longitude ($v$).
+\begin{exem} A esfera de raio $r$ pode ser gerada pela rotação de uma semicircunferência no plano $xz$ em torno do eixo $z$. A geratriz é $\gamma(u) = (r \cos u, 0, r \sen u)$, com $-\pi/2 < u < \pi/2$. A parametrização resultante é: $$ \sigma(u, v) = (r \cos u \cos v, r \cos u \sen v, r \sen u) $$ Esta é a parametrização por latitude ($u$) e longitude ($v$). Como a geratriz não pode tocar o eixo de rotação, os polos $(0,0,\pm r)$ não são cobertos: a Proposição \ref{prop:revolucao_regular} mostra que a esfera sem os polos é regular. Girando uma semicircunferência do plano $xy$ em torno do eixo $x$, obtemos da mesma forma a esfera sem os pontos $(\pm r, 0, 0)$. As duas famílias de parametrizações juntas cobrem a esfera inteira.
 \begin{center}
 \begin{tikzpicture}[scale=1.2]
     \tdplotsetmaincoords{75}{135}

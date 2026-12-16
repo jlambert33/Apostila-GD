@@ -164,7 +164,7 @@ Se $R \subset \sigma(U)$, a integral de uma função diferenciável $f: S \to \m
 
 
 \begin{teo}[Gauss-Bonnet Local]\index{Teorema!de Gauss-Bonnet Local}
-Seja $\sigma: U \to S$ uma parametrização ortogonal ($F=0$) compatível com a orientação de $S$. Seja $R \subset \sigma(U)$ uma região simples com $\partial R = \gamma(s)$ orientada positivamente e de comprimento $l$. Se $\theta_0, \dots, \theta_k$ são os ângulos externos nos vértices de $\gamma$, então:
+Seja $\sigma: U \to S$ uma parametrização compatível com a orientação de $S$. Seja $R \subset \sigma(U)$ uma região simples com $\partial R = \gamma(s)$, $s\in[0,l]$, orientada positivamente. Sejam $0=s_0<s_1<\dots<s_n=l$ tais que $\gamma$ é regular em cada $[s_{i-1},s_i]$, e sejam $\theta_1, \dots, \theta_n$ os ângulos externos nos vértices $\gamma(s_1),\dots,\gamma(s_n)$. Então:
 \[ \sum_{i=1}^{n} \int_{s_{i-1}}^{s_{i}} k_g(s) \, ds + \iint_{R} K \, dA + \sum_{i=1}^{n} \theta_i = 2\pi. \]
 \end{teo}
 
@@ -331,7 +331,7 @@ Começamos definindo rigorosamente o escopo das regiões admissíveis.
 Um subconjunto $R \subset S$ é chamado de \textbf{região regular} se for compacto e a sua fronteira $\partial R$ for constituída por uma união finita de curvas regulares por partes, simples e fechadas, que não se intersectam. Caso $R = S$ seja uma superfície compacta sem fronteira, assumimos que $\partial R = \emptyset$.
 \end{defic}
 
-A ferramenta geométrica para particionar $R$ é a triangulação. Um ``triângulo geodésico'' ou simplesmente ``triângulo'' em $S$ é uma região simples cuja fronteira é formada por três arcos de curva regular (as arestas) e três vértices.
+A ferramenta geométrica para particionar $R$ é a triangulação. Um \textbf{triângulo} em $S$ é uma região simples cuja fronteira é formada por três arcos de curva regular (as arestas) e três vértices.
 
 \begin{defic}[Triangulação]\index{Triangulação}
 Uma \textbf{triangulação} de uma região regular $R \subset S$ é uma família finita de triângulos $\mathcal{T} = \{T_1, T_2, \dots, T_n\}$ tais que:
@@ -371,9 +371,10 @@ Mais ainda, vale que:
 \begin{exem}[Característica de Euler de Superfícies Clássicas]
 \begin{itemize}
     \item \textbf{Esfera ($S^2$):} Possui gênero $g=0$. Projetando um tetraedro na esfera, obtemos $V=4, E=6, F=4$, o que resulta em $\chi(S^2) = 4 - 6 + 4 = 2$. Um cubo projetado resulta em $V=8, E=12, F=6$, confirmando $\chi = 8 - 12 + 6 = 2$.
-    \item \textbf{Toro ($T^2$):} Possui gênero $g=1$ (uma alça). Uma triangulação do toro planificado (um retângulo com arestas opostas identificadas) pode ser feita com um único vértice $V=1$ e três arestas $E=3$ que dividem a superfície em $F=2$ faces. Logo, $\chi(T^2) = 1 - 3 + 2 = 0$.
+    \item \textbf{Toro ($T^2$):} Possui gênero $g=1$ (uma alça). Uma decomposição do toro planificado (um retângulo com arestas opostas identificadas) pode ser feita com um único vértice $V=1$ e três arestas $E=3$ que dividem a superfície em $F=2$ faces. Logo, $\chi(T^2) = 1 - 3 + 2 = 0$.
     \item \textbf{Bitoro:} Superfície de gênero $g=2$ (duas alças). Consequentemente, $\chi = 2 - 2(2) = -2$.
 \end{itemize}
+O cubo e a decomposição do toro acima não são triangulações no sentido da definição: as faces do cubo são quadrados, e os dois triângulos do toro se intersectam em três arestas (a menor triangulação do toro tem $7$ vértices). Mesmo assim, $V - E + F$ dá a característica de Euler, pois a fórmula vale também para decomposições em polígonos desse tipo.
 \end{exem}
 
 \section{O Teorema de Gauss-Bonnet Global}
@@ -386,7 +387,7 @@ $$ \iint_{S} K \, dA = 2\pi \chi(S). $$
 \end{teo}
 
 \begin{proof}
-Seja $\mathcal{T} = \{T_1, \dots, T_F\}$ uma triangulação da superfície $S$ tal que cada triângulo geodésico $T_j$ esteja inteiramente contido em uma vizinhança coordenada onde o Teorema de Gauss-Bonnet Local seja aplicável. Denotemos por $E$ o número total de arestas e por $V$ o número total de vértices desta triangulação.
+Seja $\mathcal{T} = \{T_1, \dots, T_F\}$ uma triangulação da superfície $S$ tal que cada triângulo $T_j$ esteja inteiramente contido em uma vizinhança coordenada onde o Teorema de Gauss-Bonnet Local seja aplicável. Denotemos por $E$ o número total de arestas e por $V$ o número total de vértices desta triangulação.
 
 Para cada triângulo $T_j$, aplicamos o Teorema de Gauss-Bonnet Local ($\chi(T_j) = 1$):
 $$ \int_{\partial T_j} k_g(s) \, ds + \iint_{T_j} K \, dA + \sum_{k=1}^{3} \theta_{jk} = 2\pi, $$

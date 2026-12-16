@@ -45,7 +45,7 @@ A equação de decomposição da aceleração no referencial de Darboux escreve-
 \[ \gamma''(s) = k_g V(s) + k_n N(s). \]
 \end{defic}
 
-A curvatura geodésica $k_g$ é um \textit{invariante intrínseco} (pode ser calculada apenas com os coeficientes da Primeira Forma Fundamental), enquanto a curvatura normal $k_n$ é \textit{extrínseca}. 
+Pode-se mostrar que a curvatura geodésica $k_g$ é um \textit{invariante intrínseco}: a menos do sinal, que depende da orientação, ela pode ser calculada apenas com os coeficientes da Primeira Forma Fundamental e suas derivadas. Já a curvatura normal $k_n$ é \textit{extrínseca}. 
 
 \begin{center}
     \begin{tikzpicture}[x={(170:1cm)},y={(55:.7cm)},z={(90:1cm)},>=stealth]
@@ -366,9 +366,7 @@ Concluímos que as geodésicas não verticais do semi-plano hiperbólico são ex
 \end{center}
 \end{exem}
 
-Como os Símbolos de Christoffel dependem exclusivamente da Primeira Forma Fundamental, deduzimos que \textit{as geodésicas são um conceito intrínseco} da superfície. Um ser bidimensional a viver na superfície poderia calcular as suas geodésicas efetuando apenas medições locais de distâncias.
-
-Uma consequência direta desta natureza intrínseca é que o comportamento geodésico é inalterado por deformações que preservem distâncias (isometrias).
+Como vimos, as geodésicas são um conceito intrínseco da superfície. Uma consequência direta desta natureza intrínseca é que o comportamento geodésico é inalterado por deformações que preservem distâncias (isometrias).
 
 \begin{prop}[Invariância por Isometrias Locais]\index{Isometria!invariância de geodésicas}
 Se $f: S_1 \to S_2$ é uma isometria local e $\gamma: I \to S_1$ é uma geodésica em $S_1$, então a curva imagem $\tilde{\gamma} = f \circ \gamma$ é uma geodésica em $S_2$.
@@ -398,7 +396,7 @@ A análise destas equações permite identificar imediatamente o comportamento g
 \begin{itemize}
     \item \textbf{Meridianos ($v = v_0$):} Como $v' = v'' = 0$, a equação (\ref{eq:geo_rev_v}) é satisfeita identicamente e a equação (\ref{eq:geo_rev_u}) reduz-se a $u'' = 0$, o que é naturalmente satisfeito uma vez que a geratriz está parametrizada pelo comprimento de arco. Assim, \emph{todos os meridianos são geodésicas}.
     
-    \item \textbf{Paralelos ($u = u_0$):} Se $u$ é constante, então $u' = u'' = 0$. A equação (\ref{eq:geo_rev_v}) exige $v'' = 0$ (velocidade angular constante). A equação (\ref{eq:geo_rev_u}) torna-se $-x(u_0) x'(u_0) (v')^2 = 0$. Para uma curva não degenerada ($v' \neq 0$), isto ocorre se, e somente se, $x'(u_0) = 0$. Ou seja, um paralelo é geodésica se, e somente se, \emph{o raio da superfície possui um ponto crítico} (máximo, mínimo ou sela com tangente horizontal).
+    \item \textbf{Paralelos ($u = u_0$):} Se $u$ é constante, então $u' = u'' = 0$. A equação (\ref{eq:geo_rev_v}) exige $v'' = 0$ (velocidade angular constante). A equação (\ref{eq:geo_rev_u}) torna-se $-x(u_0) x'(u_0) (v')^2 = 0$. Para uma curva não degenerada ($v' \neq 0$), isto ocorre se, e somente se, $x'(u_0) = 0$. Ou seja, um paralelo é geodésica se, e somente se, \emph{o raio da superfície possui um ponto crítico} (máximo, mínimo ou ponto de inflexão com tangente horizontal).
 \end{itemize}
 \begin{center}
     \begin{tikzpicture}[scale=1.2]
@@ -442,7 +440,7 @@ Ao longo de qualquer geodésica numa superfície de revolução, o produto do ra
 \[ x(u) \sen \beta = c \]
 \end{prop}
 
-Esta relação descreve de forma muito elegante o comportamento qualitativo da trajetória. Se uma geodésica se desloca para uma região de menor raio ($x$ diminui), o ângulo $\beta$ tem de aumentar para manter o produto constante. Se a geodésica atingir um raio crítico tal que $x = c$, então $\sen \beta = 1$, o que significa que a geodésica se torna perfeitamente tangente a um paralelo nesse ponto e acaba por voltar para as regiões de maior raio.
+Esta relação descreve de forma muito elegante o comportamento qualitativo da trajetória. Se uma geodésica se desloca para uma região de menor raio ($x$ diminui), o ângulo $\beta$ tem de aumentar para manter o produto constante. Como $|\sen\beta|\leq 1$, ao longo da geodésica temos sempre $x\geq |c|$. Se a geodésica atingir um ponto em que $x = |c|$, então $|\sen \beta| = 1$, o que significa que ela é tangente ao paralelo que passa por esse ponto. Se esse paralelo não é uma geodésica ($x'\neq 0$ ali), a geodésica o toca e volta para as regiões de maior raio. Se ele é uma geodésica ($x'=0$ ali), então, pela unicidade das geodésicas, a geodésica é o próprio paralelo. Também pode acontecer de a geodésica se aproximar assintoticamente de um paralelo geodésico sem nunca atingi-lo, como veremos no exemplo do toro.
 
 \begin{exem}[O Toro]
 Considere o toro de revolução gerado pela rotação de um círculo de raio $r$ cujo centro dista $R$ do eixo de rotação ($R > r$). A distância de um ponto da superfície ao eixo de rotação é dada pela função raio $x(u)$, que assume valores estritamente no intervalo fechado $[R-r, R+r]$.

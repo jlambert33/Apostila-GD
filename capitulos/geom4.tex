@@ -151,7 +151,7 @@ Como um plano $P$ é uma superfície orientável, ao escolhermos uma orientaçã
 
 \begin{exem}\label{exem:II_esfera} Consideremos a esfera $S_r$ de raio $r$ centrada na origem.
 Tomemos a orientação externa canônica, de modo que o vetor normal unitário em um ponto $p \in S_r$ é $N(p) = p/r$. A aplicação de Gauss é, portanto, dado por $N(p) = p/r$.
-Para obter o diferencial da aplicação de Gauss $dN_p$, tomamos um vetor tangente $w \in T_p S_r$. Seja $\gamma(t)$ uma curva suave em $S_e$ tal que $\gamma(0) = p$ e $\gammap(0) = w$. Assim,
+Para obter o diferencial da aplicação de Gauss $dN_p$, tomamos um vetor tangente $w \in T_p S_r$. Seja $\gamma(t)$ uma curva suave em $S_r$ tal que $\gamma(0) = p$ e $\gammap(0) = w$. Assim,
 \begin{align*}
 dN_p(w) &= \left.\frac{d}{dt}\right|_{t=0} N(\gamma(t)) = \left.\frac{d}{dt}\right|_{t=0} \left( \frac{\gamma(t)}{r} \right) \\
 &= \frac{1}{r} \gammap(0) = \frac{w}{r}.   
@@ -189,7 +189,7 @@ Vimos que o plano tangente $T_p S$ é gerado por $\sigma_u$ e $\sigma_v$. Assim,
 Precisamos calcular a aplicação de Weingarten no vetor $w$. Seja $\gamma:(-\varepsilon,\varepsilon)\to S$ a curva em $S$ definida por $\gamma(t)=\sigma(at+u_0,bt+v_0)$, onde temos que $\gamma(0)=p$ e $\gammap(0)=w$.
 Assim,
 \begin{align*}
-    \mathcal{W}(w) &= -dN_p(\gammap(0)) = -(N\circ\gamma)'(0) = - \left.\frac{d}{dt}\right|_{t=0}N(at+u_0,bt+v_0)) \\
+    \mathcal{W}(w) &= -dN_p(\gammap(0)) = -(N\circ\gamma)'(0) = - \left.\frac{d}{dt}\right|_{t=0}N(at+u_0,bt+v_0) \\
     & = - (a N_u + b N_v). 
 \end{align*}
 
@@ -285,7 +285,7 @@ g &= \sigma_{vv} \cdot N = x z'. \end{align*} Portanto, a Segunda Forma Fundamen
 \begin{obs}
 Podemos interpretar geometricamente a Segunda Forma Fundamental como o desvio da superfície em relação ao seu plano tangente, analisando a posição de um ponto vizinho de $\sigma(u, v)$.
 
-Seja $w = a \sigma_u+b\sigma_v$ uma direção unitária no plano de parâmetros. Pela fórmula de Taylor para funções de duas variáveis:
+Sejam $(a,b)\in\mathbb{R}^2$ e $w = a \sigma_u+b\sigma_v \in T_pS$, onde $p=\sigma(u,v)$. Pela fórmula de Taylor para funções de duas variáveis:
 \begin{align*}
     \sigma(u + ha, v + hb) &= \sigma(u,v) + h(a\sigma_u +b \sigma_v) +\\
     & \qquad + \frac{h^2}{2}(a^2\sigma_{uu} + 2ab\sigma_{uv} + b^2\sigma_{vv}) + \varepsilon(h)\\
@@ -295,7 +295,7 @@ onde $\lim_{h \to 0} \frac{\|\varepsilon(h)\|}{h^2} = 0$.
 
 Considere o desvio $d(h)$, definido como a projeção ortogonal do vetor deslocamento sobre a direção normal à superfície $N(p)$. Assim:
 \begin{align*}
-    d(h) &= (\sigma(u+hw_1, v+hw_2) - \sigma(u,v)) \cdot N \\
+    d(h) &= (\sigma(u+ha, v+hb) - \sigma(u,v)) \cdot N \\
     %&= h w \cdot N + \frac{h^2}{2}(a^2\sigma_{uu} + 2ab\sigma_{uv} + b^2\sigma_{vv}) \cdot N + \varepsilon(h) \cdot N \\
     &= \frac{h^2}{2} (e a^2 + 2f ab + g b^2) + \varepsilon(h) \cdot N\\
     &= \frac{h^2}{2} \II(w) + \varepsilon(h) \cdot N.
@@ -405,7 +405,7 @@ Dada uma direção tangente unitária $w \in T_pS$, a \textbf{seção normal} é
 
 Para a curva de seção normal, o seu traço se restringe inteiramente a este plano de corte ortogonal. Consequentemente, o seu vetor normal principal $N_\gamma$ (do referencial de Frenet de $\gamma$) é colinear com o vetor normal da superfície $N$, verificando-se $N_\gamma = \pm N$. Neste caso, a curvatura normal $k_n(w)$ coincide, a menos de sinal, com a curvatura escalar plana $\kappa$ desta curva de interseção.
 
-O sinal de $k_n(w)$ possui uma interpretação geométrica fundamental, pois reflete como a superfície se curva naquela direção específica. Se $k_n(w) > 0$, a seção normal se curva na direção do vetor normal $N$. Se $k_n(w) < 0$, a curva se dobra na direção oposta, $-N$. Se $k_n(w) = 0$, a seção normal tem um ponto de inflexão em $p$, e a direção $w$ é chamada de \textbf{direção assintótica}\index{Direção assintótica}.
+O sinal de $k_n(w)$ possui uma interpretação geométrica fundamental, pois reflete como a superfície se curva naquela direção específica. Se $k_n(w) > 0$, a seção normal se curva na direção do vetor normal $N$. Se $k_n(w) < 0$, a curva se dobra na direção oposta, $-N$. Se $k_n(w) = 0$, a seção normal tem curvatura nula em $p$, e a direção $w$ é chamada de \textbf{direção assintótica}\index{Direção assintótica}.
 
 % Podemos agora estabelecer a ligação geral entre a curvatura normal $k_n$ e a curvatura escalar $\kappa$ de uma curva qualquer $\gamma(s)$ contida na superfície. Usando a equação de Frenet $\gamma''(s) = \kappa N_\gamma$ e substituindo na fórmula da curvatura normal:
 % \[ k_n(w) =  \gamma''\cdot  N = \kappa (N_\gamma\cdot N).\]
