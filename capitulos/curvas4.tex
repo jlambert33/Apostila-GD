@@ -1,6 +1,6 @@
 \chapter{Curvas no espaço, curvatura e torção}
 
-Nesta aula, iremos generalizar o estudo de curvatura para curvas em $R^3$. Assim como para curvas planas, a noção de curvatura $\kappa$ mede o quão rapidamente o vetor tangente unitário $T(s)$ muda de direção em relação ao comprimento de arco $s$. No entanto, para curvas no espaço, o comportamento da curva pode ser mais complexo, pois ela pode se ``torcer'' para fora de um plano.
+Nesta aula, iremos generalizar o estudo de curvatura para curvas em $\R^3$. Assim como para curvas planas, a noção de curvatura $\kappa$ mede o quão rapidamente o vetor tangente unitário $T(s)$ muda de direção em relação ao comprimento de arco $s$. No entanto, para curvas no espaço, o comportamento da curva pode ser mais complexo, pois ela pode se ``torcer'' para fora de um plano.
 
 \begin{defic}[Curvatura]\index{Curvatura}
     Seja $\gamma(s)$ uma curva parametrizada pelo comprimento de arco (p.p.c.a). A \textbf{curvatura} $\kappa(s)$ de $\gamma$ no ponto $\gamma(s)$ é a magnitude de sua aceleração:
@@ -219,7 +219,7 @@ A fórmula para a aceleração é particularmente informativa. A componente tang
 %Para realizar cálculos práticos, precisamos de fórmulas que expressem o aparato de Frenet diretamente em termos de $\gamma$ e suas derivadas.
 
 \begin{prop}%[Fórmulas Computacionais]
-Seja $\gamma(t)$ uma curva regular em $\mathbb{R}^3$. Então,
+Seja $\gamma(t)$ uma curva regular em $\mathbb{R}^3$. Então, a fórmula para $T$ vale sempre e, se $\gamma'\times\gamma''\neq 0$ (isto é, $\kappa\neq 0$), valem também as demais:
 \begin{align*}
     & T = \dfrac{\gamma'}{\|\gamma'\|}, & & \kappa = \dfrac{\|\gamma' \times \gamma''\|}{\|\gamma'\|^3}, \\
     & B = \dfrac{\gamma' \times \gamma''}{\|\gamma' \times \gamma''\|}, & & \tau = \dfrac{(\gamma' \times \gamma'') \cdot \gamma'''}{\|\gamma' \times \gamma''\|^2}, \\
