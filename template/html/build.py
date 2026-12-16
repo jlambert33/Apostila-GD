@@ -172,6 +172,7 @@ SO_PARA_O_PDF = {
 
 # ---- formulas closer to the PDF: MathML adjustments on the LaTeXML output ----
 ESCRITAS = {"msub": (1,), "msup": (1,), "msubsup": (1, 2), "munder": (1,), "mover": (1,), "munderover": (1, 2), "mmultiscripts": None}
+LARG_IMG = {}   # Images/x -> width asked for in the LaTeX, in pt
 INTEGRAIS = set("∫∬∭∮∯∰⨌")
 ACENTOS = set("¯^ˆ̂~˜̃→⃗˙¨ˇ´`˘")
 
@@ -262,8 +263,14 @@ def ajusta_arvore(m, alt):
         # --- integral with limits: the subscript tucks under the sign, as in TeX, and no extra gap before the integrand
         if tag in ("msub", "msubsup") and filhos and filhos[0].tag == "mo" and _texto(filhos[0]) in INTEGRAIS:
             filhos[0].set("rspace", "0.167em")   # TeX: thin space between an operator and what follows
-            if tag == "msub":
+            if tag == "msub" and _texto(filhos[0]) in "∫∮":
                 filhos[1].set("style", "margin-left:-.25em")
+            elif tag == "msub":
+                # ∬, ∭...: the wide sign has room on its right; the subscript goes beside the lower end (as in TeX)
+                # and the integrand comes closer, so the two don't look apart
+                filhos[1].set("style", "margin-left:.1em")
+                curto = len("".join(filhos[1].itertext()).replace("\u02dc", "").replace("\u0303", "")) <= 2
+                el.set("style", "margin-right:" + ("-.35em" if curto else "-.1em"))   # a long subscript keeps its room
         # --- {}_{…} attached to the next symbol (LaTeXML reads R^{\mu}{}_{\nu} , as a prescript of the comma)
         if tag == "mmultiscripts" and filhos and filhos[0].tag == "mo":
             k = [i for i, x in enumerate(filhos) if x.tag == "mprescripts"]
@@ -486,8 +493,14 @@ def process_chapter(name, counter):
             larg = float(re.search(r"Page size:\s*([\d.]+)", info).group(1))
         except Exception:
             return m.group(0)
-        return "\\includegraphics[width=%.1fpt]{%s.pdf}" % (float(esc.group(1)) * larg, m.group(2))
+        LARG_IMG[m.group(2)] = float(esc.group(1)) * larg
+        return "\\includegraphics[width=%.1fpt]{%s.pdf}" % (LARG_IMG[m.group(2)], m.group(2))
     web = re.sub(r"\\includegraphics\[([^\]]*)\]\{(Images/[\w\-]+)\.pdf\}", _escala, web)
+    # width=... as written (pt, cm, mm, in, or a fraction of \textwidth/\linewidth): kept for the website too,
+    # because LaTeXML often cannot read the SVG and drops the size
+    UN = {"pt": 1, "bp": 72.27 / 72, "cm": 28.4528, "mm": 2.84528, "in": 72.27, "\\textwidth": 335, "\\linewidth": 335}
+    for m in re.finditer(r"\\includegraphics\[[^\]]*?width\s*=\s*([\d.]*)\s*(pt|bp|cm|mm|in|\\textwidth|\\linewidth)[^\]]*\]\{(Images/[\w\-]+)\.(?:pdf|svg)\}", web):
+        LARG_IMG[m.group(3)] = float(m.group(1) or 1) * UN[m.group(2)]
     web = re.sub(r"(Images/[\w\-]+)\.pdf", r"\1.svg", web)
     return figs, web
 
@@ -1068,12 +1081,18 @@ def pos_processar(site):
         # figures without width/height in the HTML: read them from the SVG itself (figure sizing depends on it)
         def _dims(m):
             tagobj = m.group(0)
-            if re.search(r'\swidth="', tagobj) and re.search(r'\sheight="', tagobj):
-                return tagobj
             arq = site / m.group(1)
+            pedida = LARG_IMG.get(m.group(1)[:-4]) if m.group(1).startswith("Images/") else None   # width asked for in the LaTeX (pt)
+            if pedida:
+                tagobj = re.sub(r'\s(width|height)="[^"]*"', "", tagobj)
+            elif re.search(r'\swidth="', tagobj) and re.search(r'\sheight="', tagobj):
+                return tagobj
             try:
                 cab = arq.read_text(encoding="utf-8", errors="replace")[:600]
                 w = re.search(r'<svg[^>]*\swidth="([\d.]+)', cab); hh = re.search(r'<svg[^>]*\sheight="([\d.]+)', cab)
+                if w and hh and pedida and m.group(1).startswith("Images/"):
+                    k = pedida * 100 / 72.27 / float(w.group(1))   # in px at 100 dpi, like LaTeXML (converted back to pt below)
+                    return tagobj[:-1] + f' width="{round(float(w.group(1)) * k)}" height="{round(float(hh.group(1)) * k)}">'
                 if w and hh:
                     return tagobj[:-1] + f' width="{round(float(w.group(1)))}" height="{round(float(hh.group(1)))}">'
             except OSError:
