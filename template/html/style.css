@@ -784,6 +784,7 @@ li.fechado > .toc-seta svg { transform: rotate(0deg); }
 .capa-hero.pdf { display: flex; flex-direction: column; align-items: center; background: var(--bg); color: var(--texto);
   border: 1px solid var(--linha); padding-top: max(7.5rem, 33%); }
 .capa-hero.pdf .capa-lad { z-index: 0; }
+.capa-hero.pdf:not(:has(.capa-lad)) { padding-top: 2.5rem; }   /* \coverpattern{none}: no room for the pattern */
 .capa-hero.pdf > :not(.capa-lad) { position: relative; z-index: 1; }
 .capa-hero.pdf .capa-eyebrow { order: 1; color: var(--acc); opacity: 1; }
 .capa-hero.pdf .capa-titulo { order: 2; color: var(--cor); }

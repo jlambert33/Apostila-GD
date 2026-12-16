@@ -512,6 +512,16 @@ def ler_config():
     return strip_comments("\n".join(textos))
 
 
+# defaults of azulejo.cls, used when config.tex does not set the option
+PADROES_CAPA = {"coverpattern": "triangles", "chapterpattern": "triangles", "coverfigure": "none", "chapterendfigure": "none"}
+
+
+def opcao_capa(nome):
+    """\\coverpattern, \\coverfigure... as config.tex sets them, or the class default."""
+    m = re.search(r"\\renewcommand\{\\" + nome + r"\}\{([^{}]*)\}", ler_config())
+    return m.group(1).strip() if m else PADROES_CAPA[nome]
+
+
 SITE_PADRAO = {
     "name": "", "short_name": "",     # name of the installable app (empty: the document title)
     "description": "",                # description of the installable app (empty: title and author)
@@ -707,11 +717,9 @@ def geogebra_cartoes(h):
         h = h.replace(marca("tilepatterns"), f'<div class="figgrade ladgrade">{grade}</div>')
     if marca("templatepreview") in h:
         titulo = _h.escape(re.sub(r"\\[A-Za-z]+|[{}]", "", capa_textos()[0]).strip())
-        m = re.search(r"\\renewcommand\{\\coverfigure\}\{([a-z]+)\}", ler_config())
-        fig = m.group(1) if m else "hyperbolic"
+        fig = opcao_capa("coverfigure")
         fsvg = hiperbolico_svg() if fig == "hyperbolic" else (tikz_svg(MODELO / "figures" / f"{fig}.tex") if (MODELO / "figures" / f"{fig}.tex").exists() else "")
-        m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", ler_config())
-        previa = (f'<div class="capinha" aria-live="polite"><div class="capinha-lad">{ladrilho_svg(m.group(1) if m else "hat")}</div>'
+        previa = (f'<div class="capinha" aria-live="polite"><div class="capinha-lad">{ladrilho_svg()}</div>'
                   f'<p class="capinha-tit">{titulo}</p><div class="capinha-fig">{fsvg}</div><span class="capinha-linha"></span></div>')
         h = h.replace(marca("templatepreview"), previa)
     # \\nosummary: a hidden mark that turns off the lecture summary of this page
@@ -1487,8 +1495,7 @@ def figura_capa():
     """Figure of the site cover, the same as \\coverfigure of config.tex: a figure of the template
     (template/figures/<name>.tex, drawn again in SVG), none, or an image file (shown if an .svg of the
     same name exists in the book)."""
-    m = re.search(r"\\renewcommand\{\\coverfigure\}\{([^{}]*)\}", ler_config())
-    nome = m.group(1).strip() if m else "none"
+    nome = opcao_capa("coverfigure")
     if nome in ("none", ""):
         return ""
     if nome == "hyperbolic":
@@ -1598,8 +1605,7 @@ def ladrilho_svg(nome=None):
     """Cover strip with the same tiling as the PDF (\\coverpattern in config.tex, or the pattern named), read from
     template/figures/tiles-*.tex. The colors come from the CSS (--p-tit and --p-dest): they follow the palette and the theme."""
     if nome is None:
-        m = re.search(r"\\renewcommand\{\\coverpattern\}\{([A-Za-z]+)\}", ler_config())
-        nome = m.group(1) if m else None
+        nome = opcao_capa("coverpattern")
     arq = MODELO / "figures" / f"tiles-{nome}.tex" if nome else None
     if not arq or not arq.exists():
         return ""
@@ -1705,7 +1711,9 @@ def gerar_capa(site):
     google = bool(cfg["google_client_id"])
     curva = ""
     lad = ladrilho_svg()
-    html_capa = f"""<section class="capa-hero{' pdf' if lad else ''}">{curva}{lad}
+    # the site cover looks like the PDF's (white, with the pattern if there is one); only \\coverpattern{band}
+    # keeps the dark card, its counterpart of the PDF's plain band
+    html_capa = f"""<section class="capa-hero{'' if opcao_capa('coverpattern') == 'band' else ' pdf'}">{curva}{lad}
 {logo}<p class="capa-eyebrow">{esc(eyebrow)}</p>
 <h1 class="capa-titulo">{esc(principal)}</h1>
 <p class="capa-sub">{esc(txt(sub).replace("--", "–")) if sub else ""}</p>
@@ -2012,8 +2020,7 @@ def gerar_icones(dest, cfg):
     fundo = cor_config("maincolor", cfg["theme_color"].lstrip("#").upper())
     figura = None
     if cfg["icon"] == "figure":     # the cover figure on white; the small favicon keeps the initials
-        m = re.search(r"\\renewcommand\{\\coverfigure\}\{([^{}]*)\}", ler_config())
-        nome = m.group(1).strip() if m else ""
+        nome = opcao_capa("coverfigure")
         if re.fullmatch(r"[a-z]+", nome) and nome != "figures" and (MODELO / "figures" / f"{nome}.tex").exists():
             # compiled on its own first, cropped to the drawing (not to its square box)
             (tmp / "figura.tex").write_text(
