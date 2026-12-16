@@ -1265,7 +1265,7 @@
           '<span class="sw"><button type="button" data-a="g" data-c="amarelo" class="c-amarelo" aria-label="' + T("Highlight in yellow") + '"></button>' +
           '<button type="button" data-a="g" data-c="verde" class="c-verde" aria-label="' + T("Highlight in green") + '"></button>' +
           '<button type="button" data-a="g" data-c="rosa" class="c-rosa" aria-label="' + T("Highlight in pink") + '"></button></span>' +
-          '<button type="button" data-a="nota">' + T("Note") + '</button>' + (FORM ? '<button type="button" data-a="corr" class="sb-corr" aria-label="' + T("Suggest a correction") + '" title="' + T("Suggest a correction") + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-4l11-11 4 4-11 11z"/><path d="M13 8l4 4"/></svg></button>' : ""));
+          '<button type="button" data-a="nota">' + T("Note") + '</button>' + (FORM ? '<button type="button" data-a="corr" class="sb-corr" title="' + T("Suggest a correction") + '">' + T("Fix") + '</button>' : ""));
         bar.addEventListener("mousedown", function (e) { e.preventDefault(); });
         bar.addEventListener("click", function (e) {
           var b = e.target.closest("button"); if (!b) return;

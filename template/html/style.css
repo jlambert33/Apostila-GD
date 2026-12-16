@@ -661,7 +661,9 @@ html, body { overflow-x: clip; }
 .corr-loc { font-size: .78rem; color: var(--muted); margin: 0 0 .3rem !important; }
 .corr-erro { color: #b3261e; font-size: .82rem; }
 .corr-isca { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.sel-bar > .sb-corr { padding: .5rem .7rem; display: inline-flex; border-left: 1px solid rgba(127,127,127,.5); border-radius: 0 999px 999px 0; }
+.sel-bar > .sb-corr { border-left: 1px solid rgba(127,127,127,.5); border-radius: 0 999px 999px 0; }
+@media (max-width: 26rem) { .sel-bar { width: max-content; } .sel-bar > button { padding: .55rem .6rem; } .sel-bar .sw { gap: .3rem; padding: 0 .4rem; } }
+@media (max-width: 22rem) { .sel-bar > button { font-size: .85rem; padding: .5rem .45rem; } .sel-bar .sw button { width: 1.5rem; height: 1.5rem; } }
 .sel-bar { max-width: calc(100vw - 1rem); box-sizing: border-box; }
 
 .cfg-link { display: block; margin: .5rem auto 0; border: 0; background: none; color: var(--muted); font: 600 .82rem system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: .3rem; }

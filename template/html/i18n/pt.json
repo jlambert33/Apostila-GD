@@ -346,5 +346,6 @@
   "Open on": "Abrir no",
   "made with <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>": "feito com o <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>",
   "<a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a> template: adapted by hand by Jordan Lambert and extended to the web with Claude (Anthropic).": "Modelo <a href=\"https://github.com/jlambert33/azulejo\">Azulejo</a>: adaptado à mão por Jordan Lambert e ampliado para a web com o Claude (Anthropic).",
-  "Search": "Busca"
+  "Search": "Busca",
+  "Fix": "Corrigir"
 }
