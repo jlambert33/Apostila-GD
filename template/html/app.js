@@ -1751,6 +1751,8 @@
       var cams = [].slice.call(ex.querySelectorAll(".ltx_theorem_dicaT, .ltx_theorem_respostaT"));
       if (!cams.length) return;
       var k = arquivo + "#" + ex.id, nd = 0, armado = false, tArm, tCont;
+      /* what was opened stays unlocked (no wait or confirmation the next time), but each visit starts closed */
+      var vis = 0;
       cams.forEach(function (c) {
         c.classList.add("camada");
         if (c.classList.contains("ltx_theorem_dicaT")) { nd++; c.setAttribute("data-n", nd); }
@@ -1764,11 +1766,16 @@
       function rotulo(t) { b.setAttribute("data-l", t); b.setAttribute("aria-label", t); }
       function pinta() {
         var e = estado();
-        cams.forEach(function (c, i) { c.classList.toggle("aberta", i < e.n); });
-        b.setAttribute("aria-expanded", e.n > 0 ? "true" : "false");
+        cams.forEach(function (c, i) { c.classList.toggle("aberta", i < vis); });
+        b.setAttribute("aria-expanded", vis > 0 ? "true" : "false");
         clearTimeout(tCont);
-        if (e.n >= cams.length) { bar.hidden = true; return; }
+        if (vis >= cams.length) { bar.hidden = true; return; }
         bar.hidden = false;
+        if (vis < e.n) {   /* already seen before: one tap shows it again */
+          b.disabled = false; b.classList.remove("armado");
+          rotulo(e.n > 1 ? T("See again what you opened") : T("See {qual} again", { qual: rot(0) }));
+          info.setAttribute("data-l", ""); return;
+        }
         var resta = e.n ? e.t + ESPERA - Date.now() : 0, prox = rot(e.n);
         b.disabled = resta > 0;
         b.classList.toggle("armado", armado && resta <= 0);
@@ -1788,11 +1795,13 @@
       }
       b.addEventListener("click", function (ev) {
         ev.preventDefault(); ev.stopPropagation();
-        var e = estado(); if (e.n >= cams.length || (e.n && e.t + ESPERA > Date.now())) return;
+        var e = estado();
+        if (vis < e.n) { var pv = vis; vis = e.n; pinta(); var c0 = cams[pv]; if (c0) { c0.tabIndex = -1; c0.focus({ preventScroll: true }); } return; }
+        if (e.n >= cams.length || (e.n && e.t + ESPERA > Date.now())) return;
         var precisa = e.n === 0 || cams[e.n].classList.contains("ltx_theorem_respostaT");
         if (precisa && !armado) { armado = true; clearTimeout(tArm); tArm = setTimeout(function () { armado = false; pinta(); }, 4000); pinta(); return; }
         armado = false; clearTimeout(tArm);
-        var m = dicasSalvas(); m[k] = { n: e.n + 1, t: Date.now() }; LS.set("gd-dicas", JSON.stringify(m));
+        var m = dicasSalvas(); m[k] = { n: e.n + 1, t: Date.now() }; vis = e.n + 1; LS.set("gd-dicas", JSON.stringify(m));
         pinta();
         /* the screen reader goes to the layer that just opened */
         var nova = cams[e.n]; if (nova) { nova.tabIndex = -1; nova.focus({ preventScroll: true }); }
