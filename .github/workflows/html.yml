@@ -3,7 +3,7 @@ name: Notas de aula em HTML
 # A cada push na branch principal, converte o LaTeX em HTML e publica no GitHub Pages.
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, claude/teste-imagem]
   workflow_dispatch:
 
 permissions:
@@ -12,12 +12,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-24.04
+    # LaTeX, LaTeXML e o navegador do teste já vêm instalados na imagem do Azulejo
+    container: ghcr.io/jlambert33/azulejo-build:test
     steps:
       - uses: actions/checkout@v4
 
@@ -29,21 +31,11 @@ jobs:
           key: azulejo-figs-${{ github.run_id }}
           restore-keys: azulejo-figs-
 
-      - name: Instalar LaTeX e LaTeXML
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list   # not needed here; when it is down, apt-get update fails
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            latexml latexmk biber make poppler-utils gnuplot-nox \
-            texlive-latex-extra texlive-fonts-extra texlive-fonts-recommended \
-            texlive-science texlive-pictures texlive-bibtex-extra \
-            texlive-plain-generic texlive-lang-portuguese texlive-luatex
-
       - name: Compilar o PDF (oferecido para download no site)
         continue-on-error: true
         run: |
           # sem -outdir: o gnuplot (gráficos do tkz-fct) roda na pasta atual e não acharia os dados
-          latexmk -f -pdf -shell-escape -interaction=nonstopmode main.tex || true
+          latex-auto latexmk -f -pdf -shell-escape -interaction=nonstopmode main.tex || true
           mkdir -p /tmp/pdf
           cp main.pdf /tmp/pdf/main.pdf
           ls -la /tmp/pdf/main.pdf
@@ -52,18 +44,18 @@ jobs:
         run: python3 template/html/build.py --pdf /tmp/pdf/main.pdf
 
       - name: Teste de fumaça (abre o site num navegador; falha se algo quebrou)
-        run: |
-          pip install --break-system-packages --quiet "playwright==1.63.0"   # versão fixa: o teste não muda sozinho
-          python3 -m playwright install --with-deps chromium
-          python3 template/html/smoke_test.py site
+        run: python3 template/html/smoke_test.py site
 
       - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
         with:
           path: site
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
