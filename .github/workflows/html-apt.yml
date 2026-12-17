@@ -2,6 +2,8 @@ name: Teste apt
 
 # A cada push na branch principal, converte o LaTeX em HTML e publica no GitHub Pages.
 on:
+  push:
+    branches: [claude/teste-imagem]   # o GitHub só dispara manualmente workflows que estão no main
   workflow_dispatch:
 
 permissions:
