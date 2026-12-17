@@ -21,6 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Recuperar as figuras compiladas nos builds anteriores
+        # só as figuras que mudaram são compiladas de novo (o cache é apagado após 7 dias sem uso)
+        uses: actions/cache@v4
+        with:
+          path: .azulejo-cache
+          key: azulejo-figs-${{ github.run_id }}
+          restore-keys: azulejo-figs-
+
       - name: Instalar LaTeX e LaTeXML
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list   # not needed here; when it is down, apt-get update fails

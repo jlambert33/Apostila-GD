@@ -38,6 +38,9 @@ BUILD = ROOT / "build"
 SITE = ROOT / "site"
 FIGS = BUILD / "figs"      # compilation with real LaTeX (for the figures)
 WEB = BUILD / "web"        # LaTeXML input
+CACHE = ROOT / ".azulejo-cache" / "figs"   # compiled figures kept between builds (see figure_cache)
+FIG_SRC = {}      # figure name -> its TikZ code, for the cache
+FIG_SETUP = []    # \tikzset and similar settings found in the chapters (they change how figures look)
 
 
 def run(cmd, cwd, check=True, timeout=3000, **kw):
@@ -454,6 +457,62 @@ def _drop_fora(text):
     return text
 
 
+SETTING = re.compile(r"\\(?:tikzset|tikzstyle|pgfplotsset|pgfkeys|usetikzlibrary|usepgfplotslibrary"
+                     r"|definecolor|colorlet|pgfmathsetmacro|(?:re)?newcommand\*?|def)(?![A-Za-z])")
+
+
+def settings_outside_figures(text, figpat):
+    """Settings written in a chapter outside the figures (\\tikzset{...}, \\definecolor..., \\newcommand...),
+    with their arguments: they can change how later figures look."""
+    rest = figpat.sub("", text)
+    out = []
+    for m in SETTING.finditer(rest):
+        i, n = m.end(), len(rest)
+        while i < n:
+            c = rest[i]
+            if c in " \t*=":
+                i += 1
+            elif c in "{[":
+                close, depth, j = "}" if c == "{" else "]", 0, i
+                while j < n:
+                    if rest[j] == c:
+                        depth += 1
+                    elif rest[j] == close:
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    j += 1
+                i = j + 1
+            elif c == "\\":
+                mm = re.match(r"\\[A-Za-z@]+", rest[i:])
+                i += len(mm.group(0)) if mm else 2
+            elif c == "#" and i + 1 < n:
+                i += 2
+            else:
+                break
+        out.append(rest[m.start():i])
+    return out
+
+
+def figure_cache(figs):
+    """Compiled figures are kept in .azulejo-cache/figs/ between builds, under a key made of the figure's
+    code and of everything that can change its look (preamble, config.tex, macros, the template's LaTeX
+    files, Images/, the \\tikzset of the chapters). A figure whose key is in the cache is not compiled again.
+    Returns {figure name: key}."""
+    import hashlib
+    base = hashlib.sha256(b"azulejo-figs-1")
+    files = [ROOT / n for n in ("config.tex", "macros.tex", "preamble.tex")]
+    files += sorted(ROOT.glob("*.sty")) + sorted(ROOT.glob("*.cls"))
+    files += sorted(f for f in MODELO.rglob("*") if f.is_file() and HTML not in f.parents and f.suffix != ".pyc")
+    files += sorted(f for f in (ROOT / "Images").rglob("*") if f.is_file()) if (ROOT / "Images").is_dir() else []
+    for f in files:
+        if f.is_file():
+            base.update(str(f.relative_to(ROOT)).encode() + b"\0" + f.read_bytes() + b"\0")
+    base.update("\n".join(FIG_SETUP).encode())
+    base.update(figs.encode())   # the preamble of the figures document
+    return {fig: hashlib.sha256(base.digest() + code.encode()).hexdigest()[:24] for fig, code in FIG_SRC.items()}
+
+
 def process_chapter(name, counter):
     """Returns (text_for_figs, text_for_web) with the figures numbered."""
     text = strip_comments((ROOT / (name + ".tex")).read_text(encoding="utf-8"))
@@ -468,11 +527,13 @@ def process_chapter(name, counter):
         fig = f"fig{counter[0]:03d}"
         figs_parts.append(text[pos:m.start()])
         figs_parts.append(f"\\tikzsetnextfilename{{{fig}}}" + m.group(0))
+        FIG_SRC[fig] = m.group(0)
         web_parts.append(text[pos:m.start()])
         web_parts.append(f"\\htmlfig{{{fig}}}")
         pos = m.end()
     figs_parts.append(text[pos:])
     web_parts.append(text[pos:])
+    FIG_SETUP.extend(settings_outside_figures(text, pat))
     # Blank lines inside \tikzset{...} break externalization.
     figs = map_blocks("".join(figs_parts), "tikzset",
                       lambda b: re.sub(r"\n[ \t]*(?=\n)", "", b))
@@ -2253,7 +2314,22 @@ def main():
     if not args.sem_figs:
         run(["pdflatex", "-shell-escape", "-interaction=nonstopmode", "figs.tex"], FIGS, check=False)
         run(["biber", "figs"], FIGS, check=False)
+        keys = figure_cache(pre)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        reused = 0
+        for fig, key in keys.items():   # copied after the run above: newer than its .md5, make skips it
+            if (CACHE / (key + ".pdf")).is_file():
+                shutil.copy(CACHE / (key + ".pdf"), FIGS / "figs" / (fig + ".pdf"))
+                reused += 1
+        print(f"figures from the cache: {reused} of {len(keys)}", flush=True)
         run(["make", "-j2", "-k", "-f", "figs.makefile"], FIGS, check=False)
+        for fig, key in keys.items():
+            pdf = FIGS / "figs" / (fig + ".pdf")
+            if pdf.is_file() and not (CACHE / (key + ".pdf")).is_file():
+                shutil.copy(pdf, CACHE / (key + ".pdf"))
+        for old in CACHE.glob("*.pdf"):   # keep only the figures of this version
+            if old.stem not in keys.values():
+                old.unlink()
 
     n_svg = 0
     for pdf in sorted((FIGS / "figs").glob("fig*.pdf")):
