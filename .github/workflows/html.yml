@@ -2,8 +2,6 @@ name: Notas de aula em HTML
 
 # A cada push na branch principal, converte o LaTeX em HTML e publica no GitHub Pages.
 on:
-  push:
-    branches: [main, master, claude/teste-imagem]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +10,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: img-${{ github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -22,14 +20,6 @@ jobs:
     container: ghcr.io/jlambert33/azulejo-build:test
     steps:
       - uses: actions/checkout@v4
-
-      - name: Recuperar as figuras compiladas nos builds anteriores
-        # só as figuras que mudaram são compiladas de novo (o cache é apagado após 7 dias sem uso)
-        uses: actions/cache@v4
-        with:
-          path: .azulejo-cache
-          key: azulejo-figs-${{ github.run_id }}
-          restore-keys: azulejo-figs-
 
       - name: Compilar o PDF (oferecido para download no site)
         continue-on-error: true

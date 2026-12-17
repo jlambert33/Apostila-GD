@@ -1,0 +1,48 @@
+name: Teste apt
+
+# A cada push na branch principal, converte o LaTeX em HTML e publica no GitHub Pages.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: apt-${{ github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar LaTeX e LaTeXML
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list   # not needed here; when it is down, apt-get update fails
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexml latexmk biber make poppler-utils gnuplot-nox \
+            texlive-latex-extra texlive-fonts-extra texlive-fonts-recommended \
+            texlive-science texlive-pictures texlive-bibtex-extra \
+            texlive-plain-generic texlive-lang-portuguese texlive-luatex
+
+      - name: Compilar o PDF (oferecido para download no site)
+        continue-on-error: true
+        run: |
+          # sem -outdir: o gnuplot (gráficos do tkz-fct) roda na pasta atual e não acharia os dados
+          latexmk -f -pdf -shell-escape -interaction=nonstopmode main.tex || true
+          mkdir -p /tmp/pdf
+          cp main.pdf /tmp/pdf/main.pdf
+          ls -la /tmp/pdf/main.pdf
+
+      - name: Gerar o HTML
+        run: python3 template/html/build.py --pdf /tmp/pdf/main.pdf
+
+      - name: Teste de fumaça (abre o site num navegador; falha se algo quebrou)
+        run: |
+          pip install --break-system-packages --quiet "playwright==1.63.0"   # versão fixa: o teste não muda sozinho
+          python3 -m playwright install --with-deps chromium
+          python3 template/html/smoke_test.py site
