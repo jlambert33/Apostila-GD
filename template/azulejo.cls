@@ -894,35 +894,39 @@
 % \nosummary: no "Lecture summary" at the end of this lecture on the website (nothing in the PDF)
 \newcommand{\nosummary}{}
 
-\newcommand{\video}[2]{
-    \begin{obsBox} \hspace{7pt}
-    \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
-    % Button
+% \link, \video, \geogebra, \colab: a box with the QR code of the address and, beside it, the title
+% (the title wraps beside the QR code, never under it)
+\newcommand{\az@caixalink}[3]{% address, icon, title
+    \begin{obsBox}[nobreak=true]\noindent\hspace{7pt}%
+    \begin{minipage}[c]{1.5cm}\qrcode[hyperlink,height=1.5cm]{#1}\end{minipage}\hspace{10pt}%
+    \begin{minipage}[c]{\dimexpr\linewidth-1.5cm-24pt\relax}\raggedright\sffamily\bfseries #2#3\end{minipage}
+    \end{obsBox}}
+
+\newcommand{\video}[2]{\az@caixalink{#1}{\raisebox{-.25\height}{\az@iconevideo}\hspace{6pt}}{#2}}
+\newcommand{\az@iconevideo}{%
     \begin{tikzpicture}[x=0.75pt,y=.75pt,yscale=-.5,xscale=.5]
     \draw  [fill={rgb, 255:red, 255; green, 70; blue, 70 }  , fill opacity=1 ][blur shadow={shadow xshift=0.75pt,shadow yshift=-0.75pt, shadow blur radius=0.75pt, shadow blur steps=4 ,shadow opacity=100}] (0,6) .. controls (0,2.69) and (2.69,0) .. (6,0) -- (34,0) .. controls (37.31,0) and (40,2.69) .. (40,6) -- (40,24) .. controls (40,27.31) and (37.31,30) .. (34,30) -- (6,30) .. controls (2.69,30) and (0,27.31) .. (0,24) -- cycle ;
     %Shape: Triangle [id:dp8628339000818188] 
     \draw  [color={rgb, 255:red, 125; green, 3; blue, 19 }  ,draw opacity=1 ][fill={rgb, 255:red, 255; green, 255; blue, 255 }  ,fill opacity=1 ] (30.21,15.2) -- (14.18,22.57) -- (14.18,7.82) -- cycle ;
-    \end{tikzpicture}
-    \hspace{4pt} {\sffamily\bfseries #2}
-    \end{obsBox}
-}
+    \end{tikzpicture}}
 
+\newcommand{\geogebra}[2]{\az@caixalink{#1}{\raisebox{-.3\height}{\includegraphics[height=1.4em]{template/images/geogebra.pdf}}\hspace{6pt}}{#2}}
 
-\newcommand{\geogebra}[2]{
-    \begin{obsBox} \hspace{7pt}
-    \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
-    % Button
-    {\sffamily\bfseries\raisebox{-.3\height}{\includegraphics[height=1.4em]{template/images/geogebra.pdf}} \hspace{4pt} #2}
-    \end{obsBox}
-}
+\newcommand{\link}[2]{\az@caixalink{#1}{}{#2}}
 
-\newcommand{\link}[2]{
-    \begin{obsBox} \hspace{7pt}
-    \qrcode[hyperlink,height=1.5cm]{#1} \hspace{7pt}
-    % Button
-    {\sffamily\bfseries\hspace{4pt} #2}
-    \end{obsBox}
-}
+% \colab{notebook}{title}: a Jupyter notebook that opens in Google Colab.
+% notebook = a path in the repository named by \colabrepo (e.g. notebooks/curves.ipynb),
+% or a full address (a Colab link, or any page). The repository must be public.
+\newcommand{\colabrepo}[1]{\gdef\az@colabrepo{#1}}     % e.g. \colabrepo{your-user/your-book}
+\newcommand{\colabbranch}[1]{\gdef\az@colabbranch{#1}} % default: main
+\def\az@colabrepo{}\def\az@colabbranch{main}
+\newcommand{\colab}[2]{%
+  \in@{://}{#1}%
+  \ifin@\def\az@colaburl{#1}\else
+    \ifx\az@colabrepo\@empty\ClassWarning{azulejo}{\string\colab{#1}: set \string\colabrepo{user/repository} in config.tex}\fi
+    \edef\az@colaburl{https://colab.research.google.com/github/\az@colabrepo/blob/\az@colabbranch/\detokenize{#1}}\fi
+  \expandafter\az@colabbox\expandafter{\az@colaburl}{#2}}
+\newcommand{\az@colabbox}[2]{\az@caixalink{#1}{{\color{maincolor}\termnotebook:}\hspace{.35em}}{#2}}
 
 % \backchapter{Title}: an unnumbered chapter for the back matter (references,
 % glossary, notation...): no tile pattern, less space above the title, an entry

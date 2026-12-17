@@ -747,7 +747,34 @@ def geogebra_cartoes(h):
         return (f'<div class="ggb lnk{" lnk-video" if video else ""}"><div class="ggb-topo"><span class="ggb-rot">{_h.escape(rot)}</span>'
                 f'<span class="ggb-tit">{txt}</span></div>'
                 f'<div class="ggb-acoes"><a class="ggb-abrir" href="{_h.escape(url)}" target="_blank" rel="noopener">{botao} ↗</a></div></div>')
-    return rx2.sub(card2, h)
+    h = rx2.sub(card2, h)
+    # \\colab: a notebook card, "Open in Colab" (+ "View on GitHub" for a notebook of the repository)
+    rx3 = re.compile(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">@colab:</span>\s*<a href="([^"]+)"[^>]*>(.*?)</a></p>', re.S)
+    def card3(m):
+        alvo, txt = _h.unescape(m.group(1)), m.group(2)
+        colab, gh = colab_urls(alvo)
+        extra = f'<a class="ggb-ext" href="{_h.escape(gh)}" target="_blank" rel="noopener">{T("View on GitHub")} ↗</a>' if gh else ""
+        return (f'<div class="ggb lnk lnk-colab"><div class="ggb-topo"><span class="ggb-rot">{_h.escape(termos().get("termnotebook", "Notebook"))}</span>'
+                f'<span class="ggb-tit">{txt}</span></div>'
+                f'<div class="ggb-acoes"><a class="ggb-abrir" href="{_h.escape(colab)}" target="_blank" rel="noopener">{T("Open in Colab")} ↗</a>{extra}</div></div>')
+    return rx3.sub(card3, h)
+
+
+def colab_urls(alvo):
+    """(Colab link, GitHub page or None) for the argument of \\colab: a path in \\colabrepo, or a full address."""
+    cfg = ler_config()
+    m = re.search(r"\\colabrepo\{([^{}]*)\}", cfg); repo = m.group(1).strip() if m else ""
+    m = re.search(r"\\colabbranch\{([^{}]*)\}", cfg); ramo = m.group(1).strip() if m else "main"
+    if "://" in alvo:
+        g = re.match(r"https?://github\.com/([^/]+/[^/]+)/blob/(.+\.ipynb)$", alvo)
+        if g:   # a notebook on GitHub: open it in Colab
+            return f"https://colab.research.google.com/github/{g.group(1)}/blob/{g.group(2)}", alvo
+        return alvo, None
+    if not repo:
+        print(f"  warning: \\colab{{{alvo}}} without \\colabrepo{{user/repository}} in config.tex")
+    caminho = alvo.lstrip("/")
+    return (f"https://colab.research.google.com/github/{repo}/blob/{ramo}/{caminho}",
+            f"https://github.com/{repo}/blob/{ramo}/{caminho}")
 
 
 def _fim_elemento(h, i):
