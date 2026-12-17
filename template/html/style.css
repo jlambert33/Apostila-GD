@@ -633,9 +633,6 @@ html.sincronizando .fbtn-conta { animation: pulsaSinc 1.1s ease-out infinite; }
   .ltx_page_navbar { height: 60px; padding: 0 12px; }
   body { padding-top: 60px; }
   details.sumario[open] > .ltx_TOC { top: 60px; }
-  /* reading progress under the bar, not at the very top: in the installed app (Android) the page can shift
-     a few pixels up while scrolling, and a line at top 0 then hides behind the status bar */
-  .progresso { top: 60px; transition: top .25s ease; }
 }
 /* previous/next footer: columns that shrink and long words that break */
 .ltx_page_footer .ltx_align_center { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
