@@ -1,6 +1,6 @@
 % Preamble of the HTML version (compiled with LaTeXML).
 % The PDF uses main.tex + template/azulejo.cls; here we use a simple
-% equivalent, because LaTeXML understands neither the class nor mdframed.
+% equivalent, because LaTeXML understands neither the class nor tcolorbox.
 % The math macros come from macros.tex (shared with the PDF).
 
 \documentclass{book}
@@ -31,7 +31,7 @@
 \renewcommand{\figurename}{\termfigure}
 
 % --- Theorem-like environments (same names and numbering as in the PDF) ---
-\theoremstyle{plain}
+\theoremstyle{definition}% upright text, as in the PDF
 \newtheorem{theoremeT}{\termtheorem}[chapter]
 \newtheorem{propT}[theoremeT]{\termproposition}
 \newtheorem{lemaT}[theoremeT]{\termlemma}
@@ -42,8 +42,43 @@
 \newtheorem{exerciseT}{\termexercise}[chapter]
 \newtheorem{ferramentaT}{\termtool}[chapter]
 \newtheorem{notation}{\termnotation}[chapter]
+\newtheorem{vocabulary}{\termvocabulary}[chapter]
+\newtheorem{problem}{\termproblem}[chapter]
 \theoremstyle{remark}
-\newtheorem*{obs}{\termremark}
+% remark and its themes: one environment per theme, so each gets its own class (ltx_theorem_obsquestion...)
+\providecommand{\termquestion}{Question}\providecommand{\termwarning}{Warning}\providecommand{\termtip}{Tip}
+\providecommand{\termhistory}{Historical note}\providecommand{\termapplication}{Application}
+\makeatletter
+\def\az@rmtitle{\termremark}
+\newtheorem*{obs}{\az@rmtitle}
+\newtheorem*{obsquestion}{\az@rmtitle}\def\az@rm@question{{obsquestion}{\termquestion}}
+\newtheorem*{obswarning}{\az@rmtitle}\def\az@rm@warning{{obswarning}{\termwarning}}
+\newtheorem*{obstip}{\az@rmtitle}\def\az@rm@tip{{obstip}{\termtip}}
+\newtheorem*{obshistory}{\az@rmtitle}\def\az@rm@history{{obshistory}{\termhistory}}
+\newtheorem*{obsapplication}{\az@rmtitle}\def\az@rm@application{{obsapplication}{\termapplication}}
+\def\az@rmset#1#2{\def\az@rmenv{#1}\def\az@rmtitle{#2}}
+% a theme made with \remarktheme in the book: on the website, a grey remark with its title
+\newcommand\remarktheme[6]{\@ifundefined{az@rm@#1}{\@namedef{az@rm@#1}{{obs}{#6}}}{}}
+% \begin{remark}, \begin{remark}[theme or title], \begin{remark}[theme][title] (plain LaTeX: xparse is very slow in LaTeXML)
+\newenvironment{remark}{\az@rmset{obs}{\termremark}\@ifnextchar[\az@rma{\begin{\az@rmenv}}}{\end{\az@rmenv}}
+\def\az@rma[#1]{\if\relax\detokenize{#1}\relax\else\@ifundefined{az@rm@\detokenize{#1}}{\def\az@rmtitle{#1}}{\expandafter\expandafter\expandafter\az@rmset\csname az@rm@\detokenize{#1}\endcsname}\fi
+  \@ifnextchar[\az@rmb{\begin{\az@rmenv}}}
+\def\az@rmb[#1]{\def\az@rmtitle{#1}\begin{\az@rmenv}}
+% \num{3.14} and \qty{9.8}{m/s^2} without siunitx (it loads expl3, which LaTeXML takes minutes to read):
+% the decimal point becomes \azdecimal (a comma in Portuguese, from the language file)
+\providecommand{\azdecimal}{.}
+\def\az@dec#1.#2\@nil{#1\if\relax\detokenize{#2}\relax\else\azdecimal\az@decb#2\@nil\fi}
+\def\az@decb#1.\@nil{#1}
+% an exponent written with e (1e5, 2.5e-3) becomes \times 10^{...}, as in the PDF
+\def\az@num#1e#2\@nil{\az@dec#1.\@nil\if\relax\detokenize{#2}\relax\else\times10^{\az@exp#2\@nil}\fi}
+\def\az@exp#1e\@nil{#1}
+\newcommand\num[1]{\ensuremath{\az@num#1e\@nil}}
+\newcommand\qty[2]{\ensuremath{\az@num#1e\@nil\,\mathrm{#2}}}
+\makeatother
+\providecommand{\termsource}{Source}
+\newcommand{\source}[1]{\par{\small\termsource: #1}\par}
+% \begin{exercises}[2]: short exercises side by side (build.py makes a box with columns)
+\newenvironment{exercises}[1][2]{\par\textbf{@cols#1:}\par}{\par\textbf{@endcols:}\par}
 \newtheorem*{dicaT}{\termhint}
 \newtheorem*{respostaT}{\termanswer}
 
@@ -56,7 +91,6 @@
 \newenvironment{exercise}{\begin{exerciseT}}{\end{exerciseT}}
 \newenvironment{tool}{\begin{ferramentaT}}{\end{ferramentaT}}
 \newenvironment{hint}{\begin{dicaT}}{\end{dicaT}}
-\newenvironment{remark}{\begin{obs}}{\end{obs}}
 \newenvironment{answer}{\begin{respostaT}}{\end{respostaT}}
 \newcommand{\printhints}{}
 % \defsymbol: a mark that the build turns into an anchor and an entry of the search; \printsymbols: its page
@@ -72,6 +106,8 @@
 \newcommand{\geogebra}[2]{\par\noindent\textbf{GeoGebra:} \href{#1}{#2}\par}
 \newcommand{\video}[2]{\par\noindent\textbf{\termvideo:} \href{#1}{#2}\par}
 \newcommand{\link}[2]{\par\noindent\textbf{@link:} \href{#1}{#2}\par}% marker: build.py makes a card
+\newcommand{\colab}[2]{\par\noindent\textbf{@colab:} \href{#1}{#2}\par}% marker: build.py makes the Colab card
+\newcommand{\colabrepo}[1]{}\newcommand{\colabbranch}[1]{}% read from config.tex by build.py
 \newcommand{\nosummary}{\par\noindent\textbf{@nosummary}\par}% marker: no lecture summary on this page
 
 % --- TikZ figures: build.py replaces each tikzpicture with \htmlfig{name},

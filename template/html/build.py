@@ -38,6 +38,9 @@ BUILD = ROOT / "build"
 SITE = ROOT / "site"
 FIGS = BUILD / "figs"      # compilation with real LaTeX (for the figures)
 WEB = BUILD / "web"        # LaTeXML input
+CACHE = ROOT / ".azulejo-cache" / "figs"   # compiled figures kept between builds (see figure_cache)
+FIG_SRC = {}      # figure name -> its TikZ code, for the cache
+FIG_SETUP = []    # \tikzset and similar settings found in the chapters (they change how figures look)
 
 
 def run(cmd, cwd, check=True, timeout=3000, **kw):
@@ -454,6 +457,67 @@ def _drop_fora(text):
     return text
 
 
+SETTING = re.compile(r"\\(?:tikzset|tikzstyle|pgfplotsset|pgfkeys|usetikzlibrary|usepgfplotslibrary"
+                     r"|definecolor|colorlet|pgfmathsetmacro|(?:re)?newcommand\*?|def)(?![A-Za-z])")
+
+
+def settings_outside_figures(text, figpat):
+    """Settings written in a chapter outside the figures (\\tikzset{...}, \\definecolor..., \\newcommand...),
+    with their arguments: they can change how later figures look."""
+    rest = figpat.sub("", text)
+    out = []
+    for m in SETTING.finditer(rest):
+        i, n = m.end(), len(rest)
+        while i < n:
+            c = rest[i]
+            if c in " \t*=":
+                i += 1
+            elif c in "{[":
+                close, depth, j = "}" if c == "{" else "]", 0, i
+                while j < n:
+                    if rest[j] == c:
+                        depth += 1
+                    elif rest[j] == close:
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    j += 1
+                i = j + 1
+            elif c == "\\":
+                mm = re.match(r"\\[A-Za-z@]+", rest[i:])
+                i += len(mm.group(0)) if mm else 2
+            elif c == "#" and i + 1 < n:
+                i += 2
+            else:
+                break
+        out.append(rest[m.start():i])
+    return out
+
+
+def figure_cache(figs):
+    """Compiled figures are kept in .azulejo-cache/figs/ between builds, under a key made of the figure's
+    code and of everything that can change its look (preamble, config.tex, macros, the template's LaTeX
+    files, Images/, the \\tikzset of the chapters). A figure whose key is in the cache is not compiled again.
+    Returns {figure name: key}."""
+    import hashlib
+    base = hashlib.sha256(b"azulejo-figs-1")
+    # the same files that are copied into the figures document (any .tex a figure may \\input, .bib, .sty...)
+    files = sorted(f for f in ROOT.glob("*") if f.is_file() and f.suffix in (".tex", ".bib", ".sty", ".cls", ".ist")
+                   and f.name != "main.tex")
+    files += sorted(f for f in MODELO.rglob("*") if f.is_file() and HTML not in f.parents and f.suffix != ".pyc")
+    files += sorted(f for f in (ROOT / "Images").rglob("*") if f.is_file()) if (ROOT / "Images").is_dir() else []
+    for f in files:
+        if f.is_file():
+            base.update(str(f.relative_to(ROOT)).encode() + b"\0" + f.read_bytes() + b"\0")
+    base.update("\n".join(FIG_SETUP).encode())
+    base.update(figs.encode())   # the preamble of the figures document
+    # a figure that shows a number of the book (\\ref, \\cite, a counter) changes when the text around it changes:
+    # it is always compiled again
+    depende = re.compile(r"\\(?:ref|eqref|pageref|autoref|cref|Cref|nameref|cite\w*|the[A-Za-z]+|arabic|roman|Roman|alph|value)\b")
+    return {fig: hashlib.sha256(base.digest() + code.encode()).hexdigest()[:24]
+            for fig, code in FIG_SRC.items() if not depende.search(code)}
+
+
 def process_chapter(name, counter):
     """Returns (text_for_figs, text_for_web) with the figures numbered."""
     text = strip_comments((ROOT / (name + ".tex")).read_text(encoding="utf-8"))
@@ -468,11 +532,13 @@ def process_chapter(name, counter):
         fig = f"fig{counter[0]:03d}"
         figs_parts.append(text[pos:m.start()])
         figs_parts.append(f"\\tikzsetnextfilename{{{fig}}}" + m.group(0))
+        FIG_SRC[fig] = m.group(0)
         web_parts.append(text[pos:m.start()])
         web_parts.append(f"\\htmlfig{{{fig}}}")
         pos = m.end()
     figs_parts.append(text[pos:])
     web_parts.append(text[pos:])
+    FIG_SETUP.extend(settings_outside_figures(text, pat))
     # Blank lines inside \tikzset{...} break externalization.
     figs = map_blocks("".join(figs_parts), "tikzset",
                       lambda b: re.sub(r"\n[ \t]*(?=\n)", "", b))
@@ -547,6 +613,7 @@ SITE_PADRAO = {
     "correction_form": None,          # {"url": ".../formResponse", "fields": {"excerpt", "location", "suggestion", "contact"}} (empty: no "Suggest a correction")
     "privacy_page": "privacy.html",   # html/<this file> becomes the privacy page (missing file: no page and no link)
     "copy_latex": True,               # hold (or right-click) a formula to copy its LaTeX; false: off
+    "copy_code": True,                # a "Copy" button on code blocks (verbatim); false: off
     "lecture_summary": True,          # "Lecture summary" (definitions and results) at the end of each lecture; false: off
                                       # (\\nosummary in one lecture turns it off there; appendices never have one)
     "showcase": False,                # true: the home page invites readers to try (or shuffle) the palettes, patterns and figures
@@ -602,6 +669,25 @@ def livro():
     """True with \\renewcommand{\\booktype}{book} in config.tex: chapters, not lectures."""
     m = re.search(r"\\renewcommand\{\\booktype\}\{(\w+)\}", ler_config())
     return bool(m and m.group(1) == "book")
+
+
+def exercicio_palavra():
+    """True with \\renewcommand{\\exerciselabel}{word} in config.tex: "Exercise 2.1." (default: only the number)."""
+    m = re.search(r"\\renewcommand\{\\exerciselabel\}\{(\w+)\}", ler_config())
+    return bool(m and m.group(1) == "word")
+
+
+def rotulo_exercicio(site):
+    """\\exerciselabel in config.tex: "number" (default) leaves only the number in the title of an exercise, as in the PDF."""
+    if exercicio_palavra():
+        return
+    pat = re.compile(r'(<div id="Thmexercise[^"]*" class="ltx_theorem ltx_theorem_exerciseT">\s*<h3 class="ltx_title ltx_runin ltx_title_theorem">\s*'
+                     r'<span class="ltx_tag ltx_tag_theorem"><span class="ltx_text ltx_font_bold">)[^<\d]*?(\d)')
+    for f in sorted(site.glob("*.html")):
+        h = f.read_text(encoding="utf-8")
+        h2 = pat.sub(r"\1\2", h)
+        if h2 != h:
+            f.write_text(h2, encoding="utf-8")
 
 
 def idioma_doc():
@@ -693,7 +779,7 @@ def geogebra_cartoes(h):
     if "@coverfigures:" in h:
         nomes = ["hyperbolic", "torus", "moebius", "koch", "petersen", "fourier", "binomial", "lorenz",
                  "cayley", "riemann", "saddle", "pythagoras", "cone", "sierpinski", "commutative", "predatorprey",
-                 "bst", "lissajous", "spacetime", "hilbert", "ulam", "trefoil", "pappus", "voronoi", "zsquared", "zeta", "skewlines"]
+                 "bst", "lissajous", "spacetime", "hilbert", "ulam", "trefoil", "pappus", "voronoi", "zsquared", "zeta", "skewlines", "golden"]
         grade = "".join(f'<button type="button" class="amostra" data-fig="{n}"><figure>'
                         f'{hiperbolico_svg() if n == "hyperbolic" else tikz_svg(MODELO / "figures" / f"{n}.tex")}'
                         f'<figcaption><code>{n}</code></figcaption></figure></button>' for n in nomes)
@@ -722,6 +808,14 @@ def geogebra_cartoes(h):
         previa = (f'<div class="capinha" aria-live="polite"><div class="capinha-lad">{ladrilho_svg()}</div>'
                   f'<p class="capinha-tit">{titulo}</p><div class="capinha-fig">{fsvg}</div><span class="capinha-linha"></span></div>')
         h = h.replace(marca("templatepreview"), previa)
+    # lecture title as in the PDF: "Lecture 1" -> label and number in their own spans (the CSS puts the number big)
+    h = re.sub(r'<span class="ltx_tag ltx_tag_chapter">([^<]*?)\s*(\d+)\s*</span>(.*?)</h1>',
+               r'<span class="ltx_tag ltx_tag_chapter"><span class="cap-num">\2</span><span class="cap-rot">\1</span></span><span class="cap-tit">\3</span></h1>', h, count=1, flags=re.S)
+    # \\begin{exercises}[n]: the marks become paragraphs of their own, siblings of the exercises between them;
+    # the opening one becomes the box with n columns and the closing one closes it
+    par = r'<div[^>]*class="ltx_para[^"]*"[^>]*>\s*<p class="ltx_p"><span class="ltx_text ltx_font_bold">{}</span></p>\s*</div>'
+    h = re.sub(par.format(r'@cols(\d):'), r'<div class="ex-cols" style="--cols:\1">', h)
+    h = re.sub(par.format('@endcols:'), '</div>', h)
     # \\nosummary: a hidden mark that turns off the lecture summary of this page
     h = re.sub(r'(?:<div class="ltx_para[^"]*"[^>]*>\s*)?<p class="ltx_p"><span class="ltx_text ltx_font_bold">@nosummary</span></p>(?:\s*</div>)?',
                '<span class="sem-resumo" hidden></span>', h)
@@ -731,6 +825,8 @@ def geogebra_cartoes(h):
                      r'<a href="([^"]+)"[^>]*>(.*?)</a></p>', re.S)
     def card2(m):
         tipo, url, txt = m.group(1), _h.unescape(m.group(2)), m.group(3)
+        if not re.match(r"https?://", url):
+            sys.exit(f"ERROR: \\link and \\video take a web address starting with http:// or https:// (got {url[:80]!r})")
         video = tipo != "@link"
         rot = rot_video if video else re.sub(r"^www\.", "", re.sub(r"^[a-z]+://([^/]+).*$", r"\1", url))
         botao = T("Watch") if video else T("Open")
@@ -746,7 +842,36 @@ def geogebra_cartoes(h):
         return (f'<div class="ggb lnk{" lnk-video" if video else ""}"><div class="ggb-topo"><span class="ggb-rot">{_h.escape(rot)}</span>'
                 f'<span class="ggb-tit">{txt}</span></div>'
                 f'<div class="ggb-acoes"><a class="ggb-abrir" href="{_h.escape(url)}" target="_blank" rel="noopener">{botao} ↗</a></div></div>')
-    return rx2.sub(card2, h)
+    h = rx2.sub(card2, h)
+    # \\colab: a notebook card, "Open in Colab" (+ "View on GitHub" for a notebook of the repository)
+    rx3 = re.compile(r'<p class="ltx_p"><span class="ltx_text ltx_font_bold">@colab:</span>\s*<a href="([^"]+)"[^>]*>(.*?)</a></p>', re.S)
+    def card3(m):
+        alvo, txt = _h.unescape(m.group(1)), m.group(2)
+        colab, gh = colab_urls(alvo)
+        extra = f'<a class="ggb-ext" href="{_h.escape(gh)}" target="_blank" rel="noopener">{T("View on GitHub")} ↗</a>' if gh else ""
+        return (f'<div class="ggb lnk lnk-colab"><div class="ggb-topo"><span class="ggb-rot">{_h.escape(termos().get("termnotebook", "Notebook"))}</span>'
+                f'<span class="ggb-tit">{txt}</span></div>'
+                f'<div class="ggb-acoes"><a class="ggb-abrir" href="{_h.escape(colab)}" target="_blank" rel="noopener">{T("Open in Colab")} ↗</a>{extra}</div></div>')
+    return rx3.sub(card3, h)
+
+
+def colab_urls(alvo):
+    """(Colab link, GitHub page or None) for the argument of \\colab: a path in \\colabrepo, or a full address."""
+    cfg = ler_config()
+    m = re.search(r"\\colabrepo\{([^{}]*)\}", cfg); repo = m.group(1).strip() if m else ""
+    m = re.search(r"\\colabbranch\{([^{}]*)\}", cfg); ramo = m.group(1).strip() if m else "main"
+    if ":" in alvo and not re.match(r"https?://", alvo):
+        sys.exit(f"ERROR: \\colab takes a notebook path or an address starting with https:// (got {alvo[:80]!r})")
+    if "://" in alvo:
+        g = re.match(r"https?://github\.com/([^/]+/[^/]+)/blob/(.+\.ipynb)$", alvo)
+        if g:   # a notebook on GitHub: open it in Colab
+            return f"https://colab.research.google.com/github/{g.group(1)}/blob/{g.group(2)}", alvo
+        return alvo, None
+    if not repo:
+        print(f"  warning: \\colab{{{alvo}}} without \\colabrepo{{user/repository}} in config.tex")
+    caminho = alvo.lstrip("/")
+    return (f"https://colab.research.google.com/github/{repo}/blob/{ramo}/{caminho}",
+            f"https://github.com/{repo}/blob/{ramo}/{caminho}")
 
 
 def _fim_elemento(h, i):
@@ -1056,6 +1181,9 @@ def pos_processar(site):
             lado = "left" if d >= 0 else "right"   # the padding widens the box: the accent moves by d/2
             return f'{m.group(1)}<mo style="padding-{lado}:{abs(d):g}em{extra}">{m.group(3)}</mo></mover>'
         h = re.sub(r'(<mover accent="true"><mi>([^<])</mi>)<mo>([\u02dc\u02d9\u00a8])</mo></mover>', _acento, h)
+        # verbatim and \verb: LaTeXML turns ' and ` into curly quotes; code must keep the ASCII ones (to copy it)
+        h = re.sub(r'(<(pre|code)\b[^>]*class="[^"]*ltx_verbatim[^"]*"[^>]*>)(.*?)(</\2>)',
+                   lambda m: m.group(1) + m.group(3).replace("\u2019", "'").replace("\u2018", "`") + m.group(4), h, flags=re.S)
         # ∇ is a prefix of f (∇f), not a binary operator: no space around it
         h = re.sub(r'<mo(?: rspace="[^"]*")?>\u2207</mo>', '<mo lspace="0" rspace="0.05em">\u2207</mo>', h)
         # \mid is a relation in TeX (thick space on each side); LaTeXML writes it with no space
@@ -1426,7 +1554,8 @@ def renomear(site):
     def titulo(f):
         h = (site / f).read_text(encoding="utf-8")
         m = re.search(r'<h1 class="ltx_title[^"]*">(.*?)</h1>', h, re.S)
-        t = re.sub(r'<span class="ltx_tag[^"]*">.*?</span>', " ", m.group(1), flags=re.S) if m else f
+        t = re.sub(r'<span class="cap-(?:num|rot)">.*?</span>', " ", m.group(1)) if m else f   # lecture label and number
+        t = re.sub(r'<span class="ltx_tag[^"]*">.*?</span>', " ", t, flags=re.S) if m else f
         return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
     alvo = [f.name for f in site.glob("*.html") if re.match(r"(Ch\d+|Chx\d+|A\d+|Pt\d+)\.html$", f.name)]
     tm = termos()
@@ -1874,6 +2003,28 @@ def sumario_completo(site):
     print(f"full table of contents: {len(filhos_parte)} parts, {len(secoes)} lectures with sections, {len(paginas)} pages")
 
 
+def titulos_aba(site):
+    """Browser tab titles, as LaTeXML writes them, run words together: "Lecture 2 How to Use ‣ Notes: Title Subtitle".
+    They become "Lecture 2: How to Use ‣ Notes: Title" (the subtitle is left out: the title is long enough)."""
+    titulo, sub, _, _ = front_matter()
+    tm = termos()
+    rotulos = [tm.get(k) for k in ("termlecture", "termchapter", "termpart", "termappendix") if tm.get(k)]
+    num = re.compile(r"^((?:" + "|".join(map(re.escape, rotulos)) + r") [0-9IVXLCA-Z]+) (?!‣)(.+)$") if rotulos else None
+    for f in site.glob("*.html"):
+        h = f.read_text(encoding="utf-8")
+        m = re.search(r"<title>([^<]*)</title>", h)
+        if not m:
+            continue
+        partes = [p.strip() for p in html.unescape(m.group(1)).split(" ‣ ")]
+        if sub:
+            partes = [titulo if p == f"{titulo} {sub}" else p for p in partes]
+        if num:
+            partes = [num.sub(r"\1: \2", p) for p in partes]
+        novo = "<title>" + html.escape(" ‣ ".join(partes), quote=False) + "</title>"
+        if novo != m.group(0):
+            f.write_text(h[:m.start()] + novo + h[m.end():], encoding="utf-8")
+
+
 def gerar_pwa(site):
     """Installable app: manifest, icons, service worker (offline reading) and the file list for "Download everything"."""
     import hashlib, json
@@ -2101,7 +2252,7 @@ def escrever_app(site):
     import json
     cfg = ler_site()
     t, _, _, autor = capa_textos()
-    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page", "copy_latex", "lecture_summary")}
+    az = {k: cfg[k] for k in ("storage_prefix", "id", "short_name", "sidebar_line", "google_client_id", "account", "correction_form", "privacy_page", "copy_latex", "copy_code", "lecture_summary")}
     az.update({"title": t, "author": autor, "language": idioma_doc(), "booktype": "book" if livro() else "lectures",
                "pdf": cfg["pdf"] if tem_pdf(site) else ""})
     az["showcase"] = ""   # filled in by vitrine(), once the pages have their final names
@@ -2222,7 +2373,22 @@ def main():
     if not args.sem_figs:
         run(["pdflatex", "-shell-escape", "-interaction=nonstopmode", "figs.tex"], FIGS, check=False)
         run(["biber", "figs"], FIGS, check=False)
+        keys = figure_cache(pre)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        reused = 0
+        for fig, key in keys.items():   # copied after the run above: newer than its .md5, make skips it
+            if (CACHE / (key + ".pdf")).is_file():
+                shutil.copy(CACHE / (key + ".pdf"), FIGS / "figs" / (fig + ".pdf"))
+                reused += 1
+        print(f"figures from the cache: {reused} of {len(keys)}", flush=True)
         run(["make", "-j2", "-k", "-f", "figs.makefile"], FIGS, check=False)
+        for fig, key in keys.items():
+            pdf = FIGS / "figs" / (fig + ".pdf")
+            if pdf.is_file() and not (CACHE / (key + ".pdf")).is_file():
+                shutil.copy(pdf, CACHE / (key + ".pdf"))
+        for old in CACHE.glob("*.pdf"):   # keep only the figures of this version
+            if old.stem not in keys.values():
+                old.unlink()
 
     n_svg = 0
     for pdf in sorted((FIGS / "figs").glob("fig*.pdf")):
@@ -2232,7 +2398,8 @@ def main():
     missing = [f"fig{i:03d}" for i in range(1, counter[0] + 1)
                if not (WEB / "figs" / f"fig{i:03d}.svg").exists()]
     if missing:
-        print("WARNING: no figure for", ", ".join(missing))
+        # a figure that failed to compile must stop the build (and the CI), not leave a gap on the site
+        sys.exit("ERROR: no figure for " + ", ".join(missing) + " (the LaTeX errors of each figure are in build/figs/figs/figNNN.log)")
 
     for pdf in (ROOT / "Images").glob("*.pdf"):
         run(["pdftocairo", "-svg", str(pdf), str(WEB / "Images" / (pdf.stem + ".svg"))], ROOT)
@@ -2298,6 +2465,8 @@ def main():
     vitrine(SITE)
     gerar_privacidade(SITE)
     sumario_completo(SITE)
+    rotulo_exercicio(SITE)
+    titulos_aba(SITE)
     gerar_pwa(SITE)
     log = (WEB / "latexml.log").read_text(errors="replace") if (WEB / "latexml.log").exists() else ""
     for line in log.splitlines()[-6:]:

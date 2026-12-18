@@ -26,7 +26,7 @@ self.addEventListener("activate", function (e) {
         return caches.open(k).then(function (v) {
           return v.keys().then(function (reqs) {
             return Promise.all(reqs.map(function (r) {
-              return novo.match(r).then(function (ja) { return ja ? null : v.match(r).then(function (resp) { return resp && novo.put(r, resp); }); });
+              return novo.match(r).then(function (ja) { return ja ? null : v.match(r).then(function (resp) { return resp && marcaVelha(resp).then(function (m) { return novo.put(r, m); }); }); });
             }));
           });
         }).then(function () { return caches.delete(k); });
@@ -35,6 +35,13 @@ self.addEventListener("activate", function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+/* a copy carried over from an older version: a figure may have changed (figure files are numbered in order),
+   so it is used only when the network fails, until it is downloaded again */
+function marcaVelha(resp) {
+  var h = new Headers(resp.headers); h.set("x-azulejo-old", "1");
+  return resp.blob().then(function (b) { return new Response(b, { status: resp.status, statusText: resp.statusText, headers: h }); });
+}
+function velha(r) { return r && r.headers.get("x-azulejo-old") === "1"; }
 function guarda(req, resp) {
   if (resp && resp.ok && resp.type === "basic") { var c2 = resp.clone(); caches.open(CACHE).then(function (c) { c.put(req, c2); }); }
   return resp;
@@ -53,6 +60,7 @@ function redePrimeiro(req) {
 }
 function copiaPrimeiro(req) {
   return caches.match(req, { ignoreSearch: true }).then(function (r) {
+    if (velha(r)) return redePrimeiro(req);
     var rede = fetch(req).then(function (x) { return guarda(req, x); }, function () { return r || Response.error(); });
     return r || rede;
   });
@@ -77,9 +85,8 @@ self.addEventListener("message", function (e) {
       function proximo() {
         if (i >= lista.length) return Promise.resolve();
         var arq = lista[i++];
-        return c.match(arq).then(function (ja) {
-          return ja ? null : fetch(arq).then(function (r) { if (r.ok) return c.put(arq, r); falhas++; }, function () { falhas++; });
-        }).then(function () { feitos++; if (feitos % 5 === 0 || feitos === lista.length) avisa({ tipo: "progresso", feitos: feitos, total: lista.length }); return proximo(); });
+        /* always from the network (a copy may be from an older version); on failure the old copy stays */
+        return fetch(arq, { cache: "no-cache" }).then(function (r) { if (r.ok) return c.put(arq, r); falhas++; }, function () { falhas++; }).then(function () { feitos++; if (feitos % 5 === 0 || feitos === lista.length) avisa({ tipo: "progresso", feitos: feitos, total: lista.length }); return proximo(); });
       }
       return Promise.all([proximo(), proximo(), proximo(), proximo()]).then(function () { avisa({ tipo: "pronto", total: lista.length, falhas: falhas }); });
     });

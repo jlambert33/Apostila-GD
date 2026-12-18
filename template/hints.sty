@@ -39,9 +39,12 @@
 \AtBeginDocument{\edef\hints@m{\exercisehints}\ifx\hints@m\hints@w@pages\hints@paginastrue\fi}
 \newcommand\hints@link[2]{\hyperref[#1]{#2,~p.~\pageref*{#1}}}
 \newcommand\hints@marca[2]{\mbox{\scriptsize\sffamily\color{maincolor!65}\hyperref[#1]{#2}}}
-\newcommand\hints@fim{\ifvmode\noindent\else\unskip\fi\nobreak\hskip 1em plus 1filll\relax}
+% the mark "Hints · Answer" goes at the right of the last line (after a list or a display too)
+\newcommand\hints@fim{\ifvmode\vspace{-\baselineskip}\noindent\hfill\else\unskip\nobreak\hskip 1em plus 1filll\relax\fi}
 
+\newcommand\hints@semex[1]{\ifnum\value{exerciseT}=0 \PackageWarning{hints}{#1 before the first exercise of this chapter: it goes with exercise \theexerciseT}\fi}
 \NewEnviron{hint}{%
+  \hints@semex{hint}%
   \global\hints@temdicatrue
   \stepcounter{hintN}%
   \edef\hints@ex{\theexerciseT}%
@@ -60,6 +63,7 @@
 }
 
 \NewEnviron{answer}{%
+  \hints@semex{answer}%
   \global\hints@temrestrue
   \edef\hints@ex{\theexerciseT}%
   \ifx\hints@ex\hints@marcares\else

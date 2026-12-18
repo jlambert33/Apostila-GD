@@ -28,14 +28,14 @@ def koch():      # fractals: Koch snowflake, three generations
     return L
 
 
-def petersen():  # graph theory: Petersen graph
+def petersen():  # graph theory: Petersen graph; in the accent color a largest independent set (4 vertices, no two joined), not symmetric
     out = [cmath.exp(1j * (math.pi / 2 + 2 * math.pi * k / 5)) * .95 for k in range(5)]
     inn = [cmath.exp(1j * (math.pi / 2 + 2 * math.pi * k / 5)) * .45 for k in range(5)]
     E = ([(out[k], out[(k + 1) % 5]) for k in range(5)] + [(out[k], inn[k]) for k in range(5)]
          + [(inn[k], inn[(k + 2) % 5]) for k in range(5)])
     L = [rf"\draw[maincolor!70, line width=1.6pt] {P([(a.real, a.imag), (b.real, b.imag)])};" for a, b in E]
     for k, v in enumerate(out + inn):
-        col = "accentcolor!85" if k in (0, 7, 8) else "maincolor"
+        col = "accentcolor!85" if k in (0, 2, 8, 9) else "maincolor"   # outer 0 and 2, inner 3 and 4
         L.append(rf"\filldraw[fill={col}, draw=white, line width=1.2pt] ({v.real:.3f},{v.imag:.3f}) circle (0.09);")
     return L
 
@@ -108,7 +108,7 @@ def riemann():   # calculus: Riemann sums under a curve, centered
     return L
 
 
-def saddle():    # several variables: the saddle z = x^2 - y^2, its highest part in the accent color
+def saddle():    # several variables: the saddle z = x^2 - y^2; in the accent color the saddle point and the two parabolas through it
     a, b = .6, .55
     def R(x, y, z):
         X = x * math.cos(a) - y * math.sin(a); Y = x * math.sin(a) + y * math.cos(a)
@@ -120,11 +120,21 @@ def saddle():    # several variables: the saddle z = x^2 - y^2, its highest part
             P3 = [R(x, y, x * x - y * y) for x, y in c]
             zc = (c[0][0] + c[2][0]) ** 2 / 4 - (c[0][1] + c[2][1]) ** 2 / 4
             Q.append((sum(p[2] for p in P3), [(p[0], p[1]) for p in P3], zc))
-    Q.sort(reverse=True)
+    # the two parabolas through the saddle point (y = 0 and x = 0), cut in pieces that go into the depth order
+    for fun in (lambda t: (t, 0.0), lambda t: (0.0, t)):
+        for k in range(n * 2):
+            t0, t1 = -1 + k / n, -1 + (k + 1) / n
+            a3, b3 = R(*fun(t0), fun(t0)[0]**2 - fun(t0)[1]**2), R(*fun(t1), fun(t1)[0]**2 - fun(t1)[1]**2)
+            Q.append(((a3[2] + b3[2]) * 2 - .02, [(a3[0], a3[1]), (b3[0], b3[1])], "linha"))
+    Q.sort(key=lambda q: -q[0])
     L = []
     for _, pts, zc in Q:
-        col = f"maincolor!{int(30 + 45 * (zc + 1) / 2)}" if zc < .55 else "accentcolor!80"
-        L.append(rf"\filldraw[fill={col}, draw=white, line width=.4pt] {P(pts)} -- cycle;")
+        if zc == "linha":
+            L.append(rf"\draw[accentcolor, line width=1.9pt] {P(pts)};")
+            continue
+        L.append(rf"\filldraw[fill=maincolor!{int(25 + 50 * (zc + 1) / 2)}, draw=white, line width=.4pt] {P(pts)} -- cycle;")
+    o = R(0, 0, 0)
+    L.append(rf"\filldraw[fill=accentcolor, draw=white, line width=.9pt] ({o[0]:.3f},{o[1]:.3f}) circle (.07);")
     return L
 
 
@@ -341,10 +351,10 @@ def bst():   # computing: a binary search tree, the search path in the accent co
     inorder(0, 0)
     for (d, i), p in nos.items():
         on = (d, i) in cam
-        r = .12 if d < 3 else .1
+        r = .12 if d < 3 else .105
         L.append(rf"\filldraw[fill={'accentcolor' if on else 'maincolor!' + str(85 - 12*d)}, draw=white, line width=1pt] ({p[0]:.3f},{p[1]:.3f}) circle ({r});")
-        if d < 3:
-            L.append(rf"\node[white, font=\sffamily\bfseries\scriptsize] at ({p[0]:.3f},{p[1]:.3f}) {{{vals[(d, i)]}}};")
+        fonte = r"\scriptsize" if d < 3 else r"\tiny"
+        L.append(rf"\node[white, font=\sffamily\bfseries{fonte}] at ({p[0]:.3f},{p[1]:.3f}) {{{vals[(d, i)]}}};")
     return L
 
 
@@ -376,7 +386,8 @@ def ulam():   # number theory: the Ulam spiral of primes; in the accent color th
     return L
 
 
-def trefoil():   # topology: the trefoil knot, drawn back to front so the crossings show
+def trefoil():   # topology: the trefoil knot, drawn back to front so the crossings show; its three arcs
+                 # (from one under-crossing to the next) in three colors, as in a 3-coloring of the knot
     def p(t): return (-(math.sin(t) + 2*math.sin(2*t)), -(math.cos(t) - 2*math.cos(2*t)), -math.sin(3*t))
     n = 600; Q = [p(2*math.pi*k/n) for k in range(n + 1)]; sc = .3; segs = []
     for i in range(n):
@@ -384,7 +395,8 @@ def trefoil():   # topology: the trefoil knot, drawn back to front so the crossi
         segs.append(((a[2] + b[2])/2, i, (sc*a[0], sc*a[1] - .05), (sc*b[0], sc*b[1] - .05)))
     L = []
     for z, i, a, b in sorted(segs):
-        col = "accentcolor!88" if 140 <= i < 270 else f"maincolor!{int(62 + 30*(z + 1)/2)}"
+        arco = 0 if 25 <= i < 225 else 1 if 225 <= i < 425 else 2   # the under-crossings are at i = 25, 225, 425 (n = 600)
+        col = ("accentcolor!88", "maincolor", "maincolor!45")[arco]
         L.append(rf"\draw[white, line width=7pt, line cap=butt] {P([a, b])};")
         L.append(rf"\draw[{col}, line width=4.6pt, line cap=round] {P([a, b])};")
     return L
@@ -510,12 +522,14 @@ def _reta(p, q, n, style):
 
 def skewlines():   # analytic geometry: skew lines and their common perpendicular
     o = []; S = 1.1
-    o += _plano((-S, -S, -.9), (2*S, 0, 0), (0, 2*S, 0), 10, "fill=maincolor!8, draw=maincolor!8, line width=.3pt")
     p1, d1 = (0, 0, -.45), (1, .35, 0); p2, d2 = (0, 0, .45), (-.3, 1, 0)
+    # the plane through the first line, centered at the foot of the common perpendicular
+    plano = _plano((p1[0] - S, p1[1] - S, p1[2]), (2*S, 0, 0), (0, 2*S, 0), 10, "fill=maincolor!8, draw=maincolor!8, line width=.3pt")
     o += _reta(tuple(p1[k] - 1.25*d1[k] for k in range(3)), tuple(p1[k] + 1.25*d1[k] for k in range(3)), 30, "maincolor, line width=1.6pt")
     o += _reta(tuple(p2[k] - 1.15*d2[k] for k in range(3)), tuple(p2[k] + 1.15*d2[k] for k in range(3)), 30, "maincolor!55, line width=1.6pt")
     o += _reta(p1, p2, 6, "accentcolor, line width=1.4pt")
-    out = _cena(o, a=30, b=60, sc=.62, dy=.05)
+    # seen from above, the plane is under everything: drawn first, so the line on it is not cut
+    out = _cena(plano, a=30, b=60, sc=.62, dy=.05) + _cena(o, a=30, b=60, sc=.62, dy=.05)
     a, b = math.radians(30), math.radians(60)
     for p in (p1, p2):
         x, y, z = p; Yv = x*math.sin(a) + y*math.cos(a)
@@ -523,11 +537,41 @@ def skewlines():   # analytic geometry: skew lines and their common perpendicula
     return out
 
 
+def golden():    # basic mathematics: Euclid's extreme and mean ratio; the golden rectangle and its spiral
+    phi = (1 + 5 ** .5) / 2
+    k = 1.9 / phi
+    T = lambda x, y: ((x - phi / 2) * k, (y - .5) * k)
+    x0, y0, x1, y1 = 0.0, 0.0, phi, 1.0      # the rectangle still to be cut
+    L, arcos = [], []
+    for i in range(10):
+        lado = ["left", "top", "right", "bottom"][i % 4]
+        if lado == "left":
+            s = y1 - y0; q = (x0, y0, x0 + s, y1); x0 += s; c, a = (q[2], q[1]), 180
+        elif lado == "top":
+            s = x1 - x0; q = (x0, y1 - s, x1, y1); y1 -= s; c, a = (q[0], q[1]), 90
+        elif lado == "right":
+            s = y1 - y0; q = (x1 - s, y0, x1, y1); x1 -= s; c, a = (q[0], q[3]), 0
+        else:
+            s = x1 - x0; q = (x0, y0, x1, y0 + s); y0 += s; c, a = (q[2], q[3]), -90
+        tinta = min(8 + 11 * i, 85)
+        L.append(rf"\filldraw[fill=maincolor!{tinta}, draw=white, line width={max(1.4 - .12 * i, .4):.2f}pt] "
+                 + P([T(q[0], q[1]), T(q[2], q[1]), T(q[2], q[3]), T(q[0], q[3])]) + " -- cycle;")
+        cx, cy = T(*c)
+        # the quarter circle, sampled (the site converter reads points, not arcs)
+        n = max(4, int(40 * s))
+        for j in range(0 if not arcos else 1, n + 1):
+            t = math.radians(a - 90 * j / n)
+            arcos.append((cx + s * k * math.cos(t), cy + s * k * math.sin(t)))
+    L.append(r"\draw[accentcolor, line width=1.6pt] " + P(arcos) + ";")   # one path: the arcs join smoothly
+    return L
+
+
 FIGURAS = {"koch": koch, "petersen": petersen, "fourier": fourier, "binomial": binomial, "lorenz": lorenz,
            "cayley": cayley, "riemann": riemann, "saddle": saddle, "pythagoras": pythagoras, "cone": cone,
            "sierpinski": sierpinski, "commutative": commutative, "predatorprey": predatorprey,
            "bst": bst, "lissajous": lissajous, "spacetime": spacetime, "hilbert": hilbert, "ulam": ulam, "trefoil": trefoil,
-           "pappus": pappus, "voronoi": voronoi, "zsquared": zsquared, "zeta": zeta, "skewlines": skewlines}
+           "pappus": pappus, "voronoi": voronoi, "zsquared": zsquared, "zeta": zeta, "skewlines": skewlines,
+           "golden": golden}
 
 if __name__ == "__main__":
     import sys
