@@ -1,0 +1,79 @@
+% template/options.tex — what the class options bleed, draft and watermark do once config.tex has been read
+% (read at the top of template/preamble.tex). Do not edit it in your book.
+
+\makeatletter
+\ifaz@bleed
+  % the sheet is the trimmed page plus 3 mm on each side; drawings that touch the edge reach the sheet edge
+  \newdimen\az@tw\newdimen\az@th\az@tw=\paperwidth\az@th=\paperheight
+  \geometry{layoutwidth=\az@tw,layoutheight=\az@th,paperwidth=\dimexpr\az@tw+6mm\relax,paperheight=\dimexpr\az@th+6mm\relax,layoutoffset={3mm,3mm},showcrop}
+  \renewcommand{\fig@prepbox}[1]{\@ifundefined{fig@box@#1}{% tiles as wide as the sheet
+    \expandafter\newsavebox\csname fig@box@#1\endcsname
+    \expandafter\sbox\csname fig@box@#1\endcsname{\colorlet{fig@quente}{accentcolor!65!maincolor}\resizebox{\dimexpr\az@tw+6mm\relax}{!}{\fig@desenho{#1}}}}{}}
+  \AtBeginDocument{\xdef\Gm@lmargin{\the\dimexpr\Gm@lmargin+3mm\relax}}% titles placed from the sheet edge keep lining up with the text
+  \pgfmathsetmacro\az@twbp{\az@tw/1bp}\pgfmathsetmacro\az@thbp{\az@th/1bp}
+  \pgfmathsetmacro\az@x{8.5039+\az@twbp}\pgfmathsetmacro\az@y{8.5039+\az@thbp}
+  \pgfmathsetmacro\az@X{17.0079+\az@twbp}\pgfmathsetmacro\az@Y{17.0079+\az@thbp}
+  \edef\az@caixas{/TrimBox [8.5039 8.5039 \az@x\space\az@y] /BleedBox [0 0 \az@X\space\az@Y]}
+  \AddToHook{shipout/before}{\xdef\az@tmp{\the\pdfpageattr\space\az@caixas}\global\pdfpageattr\expandafter{\az@tmp}}
+  \AddToHook{shipout/after}{\global\pdfpageattr\expandafter{\az@antes}}
+  \AtBeginDocument{\xdef\az@antes{\the\pdfpageattr}}
+\fi
+\ifaz@draft % draft: no tiles or cover figures (config.tex was just read)
+  \renewcommand{\coverpattern}{none}\renewcommand{\chapterpattern}{none}%
+  \renewcommand{\coverfigure}{none}\renewcommand{\chapterendfigure}{none}
+\fi
+
+% Figures of the text and the draft option. A normal compilation notes the size of every TikZ picture
+% of the text in the .aux; with the draft option those pictures are not drawn (nor their gnuplot plots):
+% an empty frame of the same size takes their place, so the pages break as in the final PDF.
+\newcount\az@tpl % > 0 while the template draws its own pictures (cover, openings, tiles, icons)
+\newcount\az@lvl % depth of tikzpictures (a picture inside a node of another one is not counted)
+\newif\ifaz@mede
+\newcount\az@nfig \newbox\az@figb \def\az@isenv{0}
+\newcommand\azfigsize[4]{\expandafter\gdef\csname az@fs@#1\endcsname{{#2}{#3}{#4}}}
+\def\az@tplon{\global\advance\az@tpl 1 \ifaz@draft\tikzset{external/export=false}\fi}
+\def\az@tploff{\global\advance\az@tpl -1 \ifaz@draft\ifnum\az@tpl=0 \tikzset{external/export=true}\fi\fi}
+\@for\az@c:=makecover,titlepage,outputpartpage,outputchaptertitle,az@iconevideo,fig@desenho,fig@figura,coverfigures\do{%
+  \expandafter\pretocmd\csname\az@c\endcsname{\az@tplon}{}{\typeout{AZ: patch of \az@c\space failed}}%
+  \expandafter\apptocmd\csname\az@c\endcsname{\az@tploff}{}{\typeout{AZ: patch of \az@c\space failed}}}% now: the template preamble already draws the lecture pattern
+\ifaz@draft
+  \usetikzlibrary{external}
+  \tikzexternalize[mode=list only]
+  \AtBeginDocument{\@ifpackageloaded{tcolorbox}{\tcbset{shield externalize}}{}}
+  \AddToHook{env/tikzpicture/before}{\global\advance\az@lvl 1
+    \ifnum\az@lvl=1 \ifnum\az@tpl=0 \global\advance\az@nfig 1 \gdef\az@isenv{1}\fi\fi}
+  \AddToHook{env/tikzpicture/after}{\global\advance\az@lvl -1 }
+  \newcommand\az@caixafig[4]{% #1 number, #2 width, #3 height, #4 depth
+    \immediate\write\@auxout{\string\azfigsize{#1}{#2}{#3}{#4}}% kept for the next compilations
+    \setbox\az@figb\hbox{\raisebox{-#4}{\setlength\fboxsep{0pt}\setlength\fboxrule{.4pt}\fcolorbox{black!22}{black!3}{%
+      \parbox[b][\dimexpr#3+#4-.8pt][c]{\dimexpr#2-.8pt}{\centering\sffamily\scriptsize\color{black!45}figure}}}}%
+    \wd\az@figb=#2\relax\ht\az@figb=#3\relax\dp\az@figb=#4\relax\box\az@figb}% exactly the size of the figure
+  \tikzset{external/image discarded text={%
+    \ifnum\az@isenv=1 \gdef\az@isenv{0}%
+      \@ifundefined{az@fs@\the\az@nfig}{\fcolorbox{black!30}{black!4}{\sffamily\scriptsize\color{black!55}\,figure\,}}%
+        {\edef\az@tmp{\noexpand\az@caixafig{\the\az@nfig}\csname az@fs@\the\az@nfig\endcsname}\az@tmp}%
+    \else\fcolorbox{black!30}{black!4}{\sffamily\scriptsize\color{black!55}\,figure\,}\fi}}
+\else
+  % measure each picture of the text: it is set in a box, noted in the .aux and then placed
+  \AddToHook{env/tikzpicture/before}{\global\advance\az@lvl 1
+    \ifnum\az@lvl=1 \ifnum\az@tpl=0\global\az@medetrue\leavevmode\global\advance\az@nfig 1 \setbox\az@figb\hbox\bgroup\fi\fi}
+  \AddToHook{env/tikzpicture/after}{\global\advance\az@lvl -1
+    \ifnum\az@lvl=0 \ifaz@mede\egroup\global\az@medefalse
+      \immediate\write\@auxout{\string\azfigsize{\the\az@nfig}{\the\wd\az@figb}{\the\ht\az@figb}{\the\dp\az@figb}}%
+      \usebox\az@figb\fi\fi}
+\fi
+
+% watermark: "DRAFT" ("RASCUNHO") and the date along the outer edge of every page, outside the text,
+% so no box or figure hides it (\documentclass[watermark]{...}); the word is \termwatermark (language file)
+\ifaz@watermark
+  \AddToHook{shipout/foreground}{\put(\if@twoside\ifodd\c@page\paperwidth-5mm\else5mm\fi\else\paperwidth-5mm\fi,-.5\paperheight){\makebox(0,0){\rotatebox{90}{%
+    \sffamily\bfseries\footnotesize\color{black!40}\MakeUppercase{\termwatermark}\quad\mdseries\today}}}}
+\fi
+% draft: images as the same grey frame as the figures, of the image's real size (LaTeX would show the file name)
+\ifaz@draft
+  \newsavebox\az@gb
+  \AtBeginDocument{\let\az@ig\includegraphics
+    \RenewDocumentCommand\includegraphics{s O{} m}{\sbox\az@gb{\IfBooleanTF{#1}{\az@ig*[#2]{#3}}{\az@ig[#2]{#3}}}%
+      \setlength\fboxsep{0pt}\setlength\fboxrule{.4pt}\fcolorbox{black!22}{black!3}{\parbox[b][\dimexpr\ht\az@gb+\dp\az@gb-.8pt][c]{\dimexpr\wd\az@gb-.8pt}{\centering\sffamily\scriptsize\color{black!45}image}}}}
+\fi
+\makeatother

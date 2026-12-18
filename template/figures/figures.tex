@@ -54,7 +54,7 @@
 %   \coverpattern     background: triangles | hat | penrose | hexagons | girih | truchet | cubes | cairo | portuguese | copacabana | band | none | file
 %   \coverfigure figure:     hyperbolic | torus | moebius | koch | petersen | fourier | binomial | lorenz
 %                            | cayley | riemann | saddle | pythagoras | cone | sierpinski | commutative | predatorprey
-%                            | bst | lissajous | spacetime | hilbert | ulam | trefoil | pappus | voronoi | zsquared | zeta | skewlines | none | file
+%                            | bst | lissajous | spacetime | hilbert | ulam | trefoil | pappus | voronoi | zsquared | zeta | skewlines | golden | none | file
 %   \supertitle, \booktitle, \booksubtitle, \bookauthor, \coverlogo  (empty = not shown)
 \newcommand{\fig@figura}[2]{% #1 = name (cover = the same as \coverfigure), #2 = width
   \edef\fig@y{#1}\ifx\fig@y\fig@w@capa\edef\fig@y{\coverfigure}\fi
@@ -63,11 +63,13 @@
   \IfFileExists{template/figures/\fig@y.tex}%
     {\resizebox{#2}{!}{\input{template/figures/\fig@y.tex}}}%   a figure of the template
     {\includegraphics[width=#2]{\fig@y}}\fi\fi}
+% a sample is shipped at once as a PDF form, so a page of 27 figures does not fill TeX's memory
+\newcommand{\fig@amostra}[1]{\ifdefined\pdfxform\setbox0\hbox{#1}\immediate\pdfxform0\pdfrefxform\pdflastxform\else#1\fi}
 % \coverfigures: all the figures of the template, with their names (a sample page)
-\def\fig@todas{hyperbolic,torus,moebius,koch,petersen,fourier,binomial,lorenz,cayley,riemann,saddle,pythagoras,cone,sierpinski,commutative,predatorprey,bst,lissajous,spacetime,hilbert,ulam,trefoil,pappus,voronoi,zsquared,zeta,skewlines}
+\def\fig@todas{hyperbolic,torus,moebius,koch,petersen,fourier,binomial,lorenz,cayley,riemann,saddle,pythagoras,cone,sierpinski,commutative,predatorprey,bst,lissajous,spacetime,hilbert,ulam,trefoil,pappus,voronoi,zsquared,zeta,skewlines,golden}
 \newcommand{\coverfigures}{\par\noindent\@for\fig@n:=\fig@todas\do{%
   \begin{minipage}[t]{.19\linewidth}\centering
-    \parbox[c][1.75cm][c]{1.75cm}{\centering\fig@figura{\fig@n}{1.7cm}}\\[1pt]{\scriptsize\ttfamily\fig@n}\par\smallskip
+    \parbox[c][1.75cm][c]{1.75cm}{\centering\fig@amostra{\fig@figura{\fig@n}{1.7cm}}}\\[1pt]{\scriptsize\ttfamily\fig@n}\par\smallskip
   \end{minipage}\hskip .011\linewidth plus .02\linewidth\relax}\par}% fixed gaps: the last row starts at the left
 % \colorpalettes: the ready-made palettes, each as a 60-30-10 bar (background, main color, accent)
 \def\az@paletas{azulejo,forest,graphite,wine,petrol,plum,ink,terracotta}

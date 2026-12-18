@@ -336,7 +336,7 @@
   var arquivo = location.pathname.split("/").pop() || "index.html";
   var ehCapa = arquivo === "index.html";
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
-  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function norm(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   var toastT;
   function toast(msg) {
@@ -352,8 +352,10 @@
   function alternaMarc(f, id, t, c) {
     var a = marcs(), i = a.findIndex(function (m) { return m.f === f && m.id === id; });
     if (i >= 0) a.splice(i, 1); else a.unshift({ f: f, id: id, t: String(t).slice(0, 400), c: c == null ? c : String(c).slice(0, 300), ts: Date.now() });   /* sizes as in VALIDA */
-    LS.set("gd-marc", JSON.stringify(a)); return i < 0;
+    LS.set("gd-marc", JSON.stringify(a)); pintaMarcas(); return i < 0;
   }
+  /* the bookmark buttons of this page follow the list, wherever it changed (panel, title, another tab) */
+  function pintaMarcas() { document.querySelectorAll(".mk-btn[data-mk]").forEach(function (b) { b.classList.toggle("on", temMarc(arquivo, b.getAttribute("data-mk"))); }); }
   var TIPOS = [["symbol", "α"], ["definitionT", T("Definitions")], ["theoremeT", T("Theorems")], ["propT", T("Propositions")], ["lemaT", T("Lemmas")], ["corollaryT", T("Corollaries")], ["exampleT", T("Examples")], ["exerciseT", T("Exercises")], ["obs", T("Remarks")]];
 
   var titulo = "";
@@ -706,6 +708,7 @@
           '<li>' + T("<b>Tap a reference</b> such as “Theorem 3.2” or “(2.1)”: the statement opens in a box, without leaving your place.") + '</li>' +
           '<li>' + T("Tap the <b>title</b> of a theorem or section to copy a link to it; the <b>bookmark</b> next to it saves the spot so you can come back later.") + '</li>' +
           (AZ.copy_latex === false ? "" : '<li>' + T("<b>Hold a formula</b> (on a computer, right-click it) to copy its LaTeX.") + '</li>') +
+          (AZ.copy_code === false || !document.querySelector(".ltx_page_content pre.ltx_verbatim") ? "" : '<li>' + T("<b>Code blocks</b> have a Copy button in the corner.") + '</li>') +
           (AZ.lecture_summary === false ? "" : '<li>' + (LIVRO ? T("At the end of each chapter, <b>Chapter summary</b> lists its definitions and results.") : T("At the end of each lecture, <b>Lecture summary</b> lists its definitions and results.")) + '</li>') +
           '<li>' + (FORM ? T("<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.") + " " + (LIVRO ? T("Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the chapter.") : T("Found an error? Tap <b>Report</b> inside the <b>Note</b> or at the end of the lecture.")) :
             T("<b>Select some text</b> to: <b>Search</b> (looks it up in the definitions and the index), <b>highlight</b> in three colors or write a <b>Note</b>.")) + '</li></ul>' +
@@ -743,7 +746,7 @@
         } catch (e) {}
         return d.toDateString() === new Date().toDateString() ? h : ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " + h;
       }
-      function iniciais(n) { var w = (n || "").trim().split(/\s+/); return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase(); }
+      function iniciais(n) { var w = String(n || "").trim().split(/\s+/); return ((w[0] || "?").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase(); }
       function pintaSinc() {
         var u = sincLigada() ? J(LS.get("gd-sinc-user"), null) : null;
         bConta.classList.toggle("alerta", sincLigada() && !tok());
@@ -1491,6 +1494,22 @@
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecha(); });
     })();
 
+    /* code blocks (verbatim) get a "Copy" button in the corner ("copy_code": false in site.json turns it off) */
+    if (AZ.copy_code !== false) document.querySelectorAll(".ltx_page_content pre.ltx_verbatim").forEach(function (pre) {
+      var caixa = el("div", "cod-caixa"); pre.parentNode.insertBefore(caixa, pre); caixa.appendChild(pre);
+      var b = el("button", "cod-copia", T("Copy")); b.type = "button"; b.setAttribute("aria-label", T("Copy the code"));
+      var tm;
+      b.onclick = function () {
+        var t = pre.textContent.replace(/\n+$/, "");
+        var ok = function () { b.textContent = T("Copied"); b.classList.add("ok"); clearTimeout(tm);
+          tm = setTimeout(function () { b.textContent = T("Copy"); b.classList.remove("ok"); }, 1600); };
+        if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(ok, function () { prompt(T("Copy the code:"), t); }); return; }
+        var ta = el("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); ok(); } catch (e) { prompt(T("Copy the code:"), t); } ta.remove();
+      };
+      caixa.appendChild(b);
+    });
+
     /* ===== highlights and notes ===== */
     function grifos() { var g = obj(J(LS.get("gd-grifos"), {})); Object.keys(g).forEach(function (f) { if (!Array.isArray(g[f])) delete g[f]; }); return g; }
     function salvaGrifos(o) { LS.set("gd-grifos", JSON.stringify(o)); }
@@ -1627,7 +1646,7 @@
     addEventListener("storage", function (e) {
       if (!e.key || !/-(grifos|marc|feitos)$/.test(e.key) || e.key.indexOf(PFX) !== 0) return;
       renderGrifos(); PINTA_EX.forEach(function (f) { f(); });
-      document.querySelectorAll(".mk-btn[data-mk]").forEach(function (b) { b.classList.toggle("on", temMarc(arquivo, b.getAttribute("data-mk"))); });
+      pintaMarcas();
     });
 
 
@@ -1713,8 +1732,10 @@
     /* samples on the reference page: a palette, a pattern or a figure is tried on the small cover and on the
        whole site (the cover of the home page too) until the tab is closed; the book itself does not change */
     (function () {
-      var CH = "az-experimente", ex = {};
+      /* per book (two books on one domain share sessionStorage); names checked, they go into the page */
+      var CH = K("gd-experimente"), ex = {}, NOME = /^[a-z0-9-]{1,40}$/;
       try { ex = JSON.parse(sessionStorage.getItem(CH) || "{}") || {}; } catch (e) { ex = {}; }
+      if (typeof ex !== "object" || ["pal", "lad", "fig"].some(function (k) { return ex[k] && !NOME.test(ex[k]); })) ex = {};
       function grava() { try { if (ex.pal || ex.lad || ex.fig) sessionStorage.setItem(CH, JSON.stringify(ex)); else sessionStorage.removeItem(CH); } catch (e) {} }
       var st = null;
       function aplicaCss() {
@@ -1734,7 +1755,7 @@
       if ((ex.pal || ex.lad || ex.fig) && !naRef && cont) {
         if (ex.lad && capaLad) troca(capaLad, ex.ladSvg);
         if (ex.fig && capaFig) troca(capaFig, ex.figSvg);
-        var av = el("p", "exp-aviso", T("Trying {o} from the reference.", { o: [ex.pal, ex.lad, ex.fig].filter(Boolean).join(", ") }) + ' <button type="button">' + T("Back to the book's choices") + '</button>');
+        var av = el("p", "exp-aviso", T("Trying {o} from the reference.", { o: esc([ex.pal, ex.lad, ex.fig].filter(Boolean).join(", ")) }) + ' <button type="button">' + T("Back to the book's choices") + '</button>');
         av.querySelector("button").onclick = function () { ex = {}; grava(); location.reload(); };
         if (AZ.showcase && (capaLad || capaFig)) botaoSorteia(av);
         cont.insertBefore(av, cont.firstChild);
@@ -1788,6 +1809,18 @@
         marca(".palgrade .pal", ex.pal, "data-pal"); marca(".amostra[data-lad]", ex.lad, "data-lad"); marca(".amostra[data-fig]", ex.fig, "data-fig");
         if (volta) volta.hidden = !(ex.pal || ex.lad || ex.fig);
       }
+      /* back in its place when its place is on the screen again (before, it stayed floating and left a gap) */
+      function encaixa() {
+        var l = prev && prev.parentNode.querySelector(".capinha-lugar");
+        if (!l || !prev.classList.contains("flutua")) return;
+        var r = l.getBoundingClientRect();
+        if (r.top < window.innerHeight - 40 && r.bottom > 40) { prev.classList.remove("flutua"); l.remove(); }
+      }
+      var encaixaPend = false;
+      window.addEventListener("scroll", function () {
+        if (encaixaPend) return; encaixaPend = true;
+        requestAnimationFrame(function () { encaixaPend = false; encaixa(); });
+      }, { passive: true });
       if (prev) {
         var x = document.createElement("button"); x.type = "button"; x.className = "capinha-fecha"; x.textContent = "×";
         x.setAttribute("aria-label", T("Close")); prev.appendChild(x);
@@ -1997,7 +2030,7 @@
           "" : "") + (verG ? '<h4 class="sec-t">' + (filtroM === "notas" ? T("Notes") : T("Highlights and notes")) + '</h4>' +
           (lst.length ? lst.map(function (x, i) {
             return '<div class="marc-item"><a href="' + esc(x[0] + "#" + x[1].id) + '" data-f="' + esc(x[0]) + '" data-gid="' + esc(String(x[1].ts)) + '"><span class="busca-ctx">' + esc(x[1].ch || "") +
-              '</span><span class="g-trecho"><mark class="grifo g-' + (CORES[x[1].c] === 1 ? x[1].c : "amarelo") + '">' + esc(x[1].t.slice(0, 140)) + '</mark></span>' + (x[1].nota ? '<span class="g-nota-t">' + esc(x[1].nota) + "</span>" : "") +
+              '</span><span class="g-trecho"><mark class="grifo g-' + (CORES[x[1].c] === 1 ? x[1].c : "amarelo") + '">' + esc(String(x[1].t || "").slice(0, 140)) + '</mark></span>' + (x[1].nota ? '<span class="g-nota-t">' + esc(x[1].nota) + "</span>" : "") +
               '</a><button type="button" data-gi="' + i + '" aria-label="' + T("Remove") + '">×</button></div>';
           }).join("") : '<p class="busca-dica">' + T("No highlights. Select some text and choose a color or “Note”.") + '</p>') : "");
         corpo.querySelectorAll("[data-fm]").forEach(function (x) { x.onclick = function (e) { e.stopPropagation(); filtroM = x.getAttribute("data-fm"); if (host) salvaEst({ painel: { f: filtroM } }); telaMarc(); }; });
