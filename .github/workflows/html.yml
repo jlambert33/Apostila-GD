@@ -7,9 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: read   # o build só lê; o direito de publicar fica só com o job deploy
 
 concurrency:
   group: pages
@@ -20,6 +18,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Restaurar as figuras compiladas em builds anteriores
+        # só as figuras que mudaram são compiladas de novo (o cache é descartado após 7 dias sem uso)
+        uses: actions/cache@v4
+        with:
+          path: .azulejo-cache
+          key: azulejo-figs-${{ github.run_id }}
+          restore-keys: azulejo-figs-
 
       - name: Instalar LaTeX e LaTeXML
         run: |
@@ -36,9 +42,15 @@ jobs:
         run: |
           # sem -outdir: o gnuplot (gráficos do tkz-fct) roda na pasta atual e não acharia os dados
           latexmk -f -pdf -shell-escape -interaction=nonstopmode main.tex || true
+          if [ ! -f main.pdf ]; then
+            # o site é publicado mesmo assim, sem o PDF; o erro aparece na página da execução
+            echo "::error title=O PDF não compilou::O site foi publicado sem o PDF. Primeiros erros do LaTeX abaixo e no main.log."
+            { echo "### O PDF não compilou"; echo '```'; grep -m5 -A4 '^!' main.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            grep -m5 -A4 '^!' main.log
+            exit 1
+          fi
           mkdir -p /tmp/pdf
           cp main.pdf /tmp/pdf/main.pdf
-          ls -la /tmp/pdf/main.pdf
 
       - name: Gerar o HTML
         run: python3 template/html/build.py --pdf /tmp/pdf/main.pdf
@@ -57,6 +69,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
